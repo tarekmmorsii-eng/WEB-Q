@@ -5,11 +5,13 @@ import { SURAHS } from '../constants/surahData';
 import { getSurahStartPage, getJuzForPage } from '../services/quranService';
 import { LocationData, VerseBookmark } from '../types';
 import { Translations } from '../i18n/translations';
-import { X, Clock } from 'lucide-react';
+import { X, Clock, BookOpenText } from 'lucide-react';
 import clsx from 'clsx';
+import SettingsDialogIcon from './SettingsDialogIcon';
 
 interface SurahIndexProps {
   isOpen: boolean;
+  fromSettings?: boolean;
   onClose: () => void;
   onSelectPage: (page: number) => void;
   pageBookmarks: LocationData[];
@@ -25,7 +27,7 @@ interface SurahIndexProps {
 type Tab = 'surah' | 'juz' | 'bookmarks';
 
 const SurahIndex: React.FC<SurahIndexProps> = ({
-  isOpen, onClose, onSelectPage,
+  isOpen, fromSettings, onClose, onSelectPage,
   pageBookmarks, verseBookmarks, history,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
   currentPage
@@ -416,11 +418,13 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
         {/* Header */}
         <div className="sticky top-0 bg-[var(--bg-card)] z-10 border-b border-[var(--border-primary)] p-4 flex justify-between items-center shadow-sm">
           <div className="flex items-center gap-3">
-            <img
-              src="/mushaf_logo_v2.png?v=10"
-              alt="Logo"
-              className="w-10 h-10 rounded-full border border-[var(--dialog-line)]"
-            />
+            {fromSettings ? <SettingsDialogIcon icon={BookOpenText} /> : (
+              <img
+                src="/mushaf_logo_v2.png?v=10"
+                alt="Logo"
+                className="w-10 h-10 rounded-full border border-[var(--dialog-line)]"
+              />
+            )}
             <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.indexTitle}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">

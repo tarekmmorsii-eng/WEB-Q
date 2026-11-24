@@ -1,6 +1,6 @@
-import ModalLogo from './ModalLogo';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React from 'react';
-import { X, Check, Sun, Moon, Contrast } from 'lucide-react';
+import { X, Check, Sun, Moon, Contrast, Palette } from 'lucide-react';
 import clsx from 'clsx';
 import { DAY_THEME_ID, HIGH_CONTRAST_THEME_ID, NIGHT_THEME_ID, THEMES, getThemeDisplayName } from '../constants/themes';
 import type { Translations } from '../i18n/translations';
@@ -34,9 +34,11 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
             {/* Bottom Sheet */}
             <div className="w-full max-w-md rounded-t-3xl shadow-2xl relative z-10 animate-in slide-in-from-bottom duration-300 pointer-events-auto pb-10 pt-2 max-h-[85vh] overflow-y-auto bg-[var(--bg-card)] border-t border-[var(--border-primary)]"
             >
-                {/* Drag Handle & Close */}
-                <div className="relative flex items-center justify-center py-3">
-                    <ModalLogo />
+                <div className="relative flex items-center justify-center px-14 py-3">
+                    <h2 className="modal-branded-title dialog-heading justify-center text-center text-lg font-medium">
+                        <SettingsDialogIcon icon={Palette} />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{t.chooseColor}</span>
+                    </h2>
                     <button
                         type="button"
                         aria-label={t.close}
@@ -48,10 +50,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                 </div>
 
                 <div className="text-center mb-4">
-                    <span className="text-[var(--text-primary)] font-medium text-lg">
-                        {t.chooseColor}
-                    </span>
-                    <div className="dialog-muted text-xs mt-1">
+                    <div className="dialog-muted text-xs">
                         {currentTheme && getThemeDisplayName(currentTheme, t)}
                     </div>
                 </div>

@@ -3096,8 +3096,8 @@ export default function App() {
           paddingBottom: 'env(safe-area-inset-bottom)'
         }}
       >
-        <FeedbackModal />
-        <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
+        <FeedbackModal fromSettings={isSettingsOpen} />
+        <MeasurementConsent fromSettings={isSettingsOpen} language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
           requireConfirmation={confirmLanguageDownload}
           forceTranslationRefresh={!!import.meta.env.VITE_TEST_LANGUAGE_ONBOARDING && !confirmLanguageDownload}
@@ -3537,6 +3537,7 @@ export default function App() {
         }
 
         <SurahIndex
+          fromSettings={isSettingsOpen}
           isOpen={isIndexOpen || showOnboardingIndex}
           onClose={() => setIsIndexOpen(false)}
           onSelectPage={(p) => { setIsSettingsOpen(false); setCurrentPage(p); }}
@@ -3553,6 +3554,7 @@ export default function App() {
         {isSearchOpen && (
           <Suspense fallback={null}>
             <SearchModal
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsSearchOpen(false)}
               onSelectPage={(page) => {
@@ -3569,6 +3571,7 @@ export default function App() {
         )}
 
         <NotificationManager
+          fromSettings={isSettingsOpen}
           isOpen={isNotificationOpen}
           onClose={() => setIsNotificationOpen(false)}
           notifications={notifications}
@@ -3589,6 +3592,7 @@ export default function App() {
         {isMemorizationStatsOpen && (
           <Suspense fallback={null}>
             <MemorizationStats
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsMemorizationStatsOpen(false)}
               ratings={memorizationRatings}
@@ -3648,6 +3652,7 @@ export default function App() {
         )}
 
         <SocialShareModal
+          fromSettings={isSettingsOpen}
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}
           currentLanguage={settings.language as Language}
@@ -3656,6 +3661,7 @@ export default function App() {
         {isTranslationManagerOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale><TranslationManagerModal
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsTranslationManagerOpen(false)}
               currentLanguage={settings.language}
@@ -3666,6 +3672,7 @@ export default function App() {
         {isAudioDownloadOpen && (
           <Suspense fallback={null}>
             <AudioDownloadModal
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsAudioDownloadOpen(false)}
               language={settings.language}
@@ -3692,6 +3699,7 @@ export default function App() {
         />}
 
         <InAppNotificationsModal
+          fromSettings={isSettingsOpen}
           isOpen={isNotificationsModalOpen}
           onClose={() => setIsNotificationsModalOpen(false)}
           notifications={inAppNotifications}
@@ -3796,6 +3804,7 @@ export default function App() {
           surahRatingModalData && (
             <Suspense fallback={null}>
             <ReadingDialogScale><SurahRatingModal
+              fromSettings={isSettingsOpen}
               isOpen={!!surahRatingModalData}
               onClose={() => setSurahRatingModalData(null)}
               surahNumber={surahRatingModalData}
@@ -3824,6 +3833,7 @@ export default function App() {
         {isMutashabihatIndexOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen><MutashabihatIndex
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsMutashabihatIndexOpen(false)}
               mutashabihatData={actualMutashabihatData}
@@ -3845,6 +3855,7 @@ export default function App() {
         {isMutashabihatModalOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale><MutashabihatModal
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => {setIsMutashabihatModalOpen(false);setMutashabihatReturnAyah(null);}}
               onBack={() => {setIsMutashabihatModalOpen(false);if(mutashabihatReturnAyah)setRatingModalData(mutashabihatReturnAyah);setMutashabihatReturnAyah(null);}}
@@ -3872,6 +3883,7 @@ export default function App() {
         {isSelectorOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale><MutashabihatSelectorModal
+              fromSettings={isSettingsOpen}
               isOpen
               onClose={() => setIsSelectorOpen(false)}
               onSelect={handleSelectSimilarAyah}

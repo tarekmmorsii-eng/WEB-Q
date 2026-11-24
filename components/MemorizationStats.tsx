@@ -1,12 +1,14 @@
 import DeleteIcon from './DeleteIcon';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React, { useMemo, useState, useRef, useLayoutEffect } from 'react';
-import { X,  AlertTriangle } from 'lucide-react';
+import { X, AlertTriangle, BarChart3 } from 'lucide-react';
 import clsx from 'clsx';
 import { MemorizationRating } from '../types';
 import { SURAHS } from '../constants/surahData';
 import { Translations } from '../i18n/translations';
 
 interface MemorizationStatsProps {
+    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     ratings: MemorizationRating[];
@@ -41,7 +43,7 @@ function SingleLineSurahName({ name }: { name: string }) {
     return <span ref={ref} data-stats-surah-name className="block whitespace-nowrap leading-normal">{name}</span>;
 }
 
-export default function MemorizationStats({ isOpen, onClose, ratings, onNavigateToSurah, onRateSurah, onClearAll, t }: MemorizationStatsProps) {
+export default function MemorizationStats({ isOpen, onClose, ratings, onNavigateToSurah, onRateSurah, onClearAll, t, fromSettings }: MemorizationStatsProps) {
     const [showConfirm, setShowConfirm] = useState(false);
 
     // Calculate statistics for each Surah
@@ -90,11 +92,9 @@ export default function MemorizationStats({ isOpen, onClose, ratings, onNavigate
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-800 dialog-surface-subtle">
                     <div className="flex items-center gap-3">
-                        <img
-                            src="/final_logo.png"
-                            alt="Logo"
-                            className="w-10 h-10 rounded-full border border-amber-500/30"
-                        />
+                        {fromSettings ? <SettingsDialogIcon icon={BarChart3} /> : (
+                            <img src="/final_logo.png" alt="Logo" className="w-10 h-10 rounded-full border border-amber-500/30" />
+                        )}
                         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">{t.memorizationStatsTitle}</h2>
                     </div>
                     <button

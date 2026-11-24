@@ -111,15 +111,25 @@ async function openSettings(page: Page) {
     return settings;
 }
 
-async function openSettingsChild(page: Page, settings: Locator, section: string, actionName: string, headingName: string | RegExp) {
+async function expectSettingsChildIcon(modal: Locator, iconName: string) {
+    const icon = modal.locator('.settings-dialog-icon');
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon.locator(`:scope > svg.lucide-${iconName}`)).toBeVisible();
+    await expect(modal.locator('.modal-title-logo')).toHaveCount(0);
+}
+
+async function openSettingsChild(page: Page, settings: Locator, section: string, actionName: string, headingName: string | RegExp, iconName: string) {
     const sectionButton = settings.locator(`[data-settings-section-button="${section}"]`);
     if (await sectionButton.getAttribute('aria-expanded') === 'false') await sectionButton.tap();
-    await settings.locator(`[data-settings-section="${section}"]`)
-        .getByRole('button', { name: actionName, exact: true }).tap();
+    const action = settings.locator(`[data-settings-section="${section}"]`)
+        .getByRole('button', { name: actionName, exact: true });
+    await expect(action.locator(`svg.settings-action-icon.lucide-${iconName}`)).toBeVisible();
+    await action.tap();
     const heading = page.getByRole('heading', { name: headingName, exact: true });
     const modal = page.locator('.app-modal.dialog-harmonized').filter({ has: heading });
     await expect(modal).toBeVisible({ timeout: 15000 });
     await expect(settings).toBeHidden();
+    await expectSettingsChildIcon(modal, iconName);
     return { modal, heading };
 }
 
@@ -167,12 +177,9 @@ for (const { id, dark, monochrome } of themes) {
         await gesture.setChecked(true);
         expect(await storedGesture()).toBe(false);
 
-        await settings.locator('[data-settings-section-button="tools"]').tap();
-        await settings.getByRole('button', { name: 'دليل المتشابهات', exact: true }).tap();
-        const similaritiesHeading = page.getByRole('heading', { name: 'دليل المتشابهات', exact: true });
-        const similarities = page.locator('.dialog-harmonized').filter({ has: similaritiesHeading });
-        await expect(similaritiesHeading).toBeVisible({ timeout: 15000 });
-        await expect(settings).toBeHidden();
+        const { modal: similarities, heading: similaritiesHeading } = await openSettingsChild(
+            page, settings, 'tools', 'دليل المتشابهات', 'دليل المتشابهات', 'layers',
+        );
         const similaritiesPanel = similarities.locator('.app-modal-panel');
         expect((await renderedColors(similaritiesPanel)).background).toEqual(surface);
         await expectReadable(similaritiesHeading, 'Similar verses heading', monochrome);
@@ -229,7 +236,7 @@ for (const { id, dark, monochrome } of themes) {
         const { background: surface } = await renderedColors(settings.locator('[data-settings-section-button="appearance"]'));
 
         await test.step('Reminders list and form', async () => {
-            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'التذكيرات', 'إدارة التذكيرات');
+            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'التذكيرات', 'إدارة التذكيرات', 'alarm-clock');
             await expectSettingsChildColors(modal, heading, surface, monochrome, 'Reminders');
             const defaultReminder = modal.getByRole('heading', { name: 'الكهف', exact: true });
             await expectReadable(defaultReminder, 'Reminder entry title', monochrome);
@@ -251,7 +258,7 @@ for (const { id, dark, monochrome } of themes) {
         });
 
         await test.step('Incoming notification center', async () => {
-            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'مركز الإشعارات', /^الإشعارات(?:\s|$)/);
+            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'مركز الإشعارات', /^الإشعارات(?:\s|$)/, 'inbox');
             await expectSettingsChildColors(modal, heading, surface, monochrome, 'Notifications');
             await expectReadable(modal.getByText('حان وقت مراجعة الورد', { exact: true }), 'Notification message', monochrome);
             const deleteNotification = modal.getByRole('button', { name: 'حذف', exact: true });
@@ -262,7 +269,7 @@ for (const { id, dark, monochrome } of themes) {
         });
 
         await test.step('Recitation and word audio downloads', async () => {
-            const { modal, heading } = await openSettingsChild(page, settings, 'audio', 'تحميل الصوتيات (اختياري)', 'إدارة التحميلات');
+            const { modal, heading } = await openSettingsChild(page, settings, 'audio', 'تحميل الصوتيات (اختياري)', 'إدارة التحميلات', 'volume-2');
             await expectSettingsChildColors(modal, heading, surface, monochrome, 'Audio downloads');
             await expectReadable(modal.getByText('حفظ الملفات للعمل بدون إنترنت', { exact: true }), 'Audio downloads description', monochrome);
             await expectReadable(modal.getByRole('combobox', { name: 'اختر القارئ' }), 'Reciter selector', monochrome);
@@ -279,7 +286,7 @@ for (const { id, dark, monochrome } of themes) {
 
         await test.step('Translation downloads', async () => {
             const title = 'تحميل الترجمة ومعاني الكلمات';
-            const { modal, heading } = await openSettingsChild(page, settings, 'audio', title, title);
+            const { modal, heading } = await openSettingsChild(page, settings, 'audio', title, title, 'globe');
             await expectSettingsChildColors(modal, heading, surface, monochrome, 'Translation and word meanings');
             await expectReadable(modal.getByText(/^أساسي - مدمج/), 'Bundled Arabic word meanings description', monochrome);
             await closeSettingsChild(modal, settings);

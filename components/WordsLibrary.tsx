@@ -1,6 +1,6 @@
 import DeleteIcon from './DeleteIcon';
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Star, Search, Pencil, MapPin,  Volume2, Square, Loader2 } from 'lucide-react';
+import { X, Star, Search, Pencil, MapPin, Volume2, Square, Loader2, BookOpenText } from 'lucide-react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { translations, Language } from '../i18n/translations';
 import { SURAHS } from '../constants/surahData';
@@ -9,6 +9,7 @@ import { loadWordReviewVerses, loadReviewWordFont, ReviewVerse } from '../servic
 import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
 import LibraryDeleteAllDialog from './LibraryDeleteAllDialog';
 import WordReviewEditor from './WordReviewEditor';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import './wordsLibrary.css';
 import './libraryDesign.css';
 
@@ -109,7 +110,7 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
 
     return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel words-library library-design">
         <header className="words-library-header library-header">
-            <img src="/final_logo.png" alt="" className="library-logo" /><h2>{text.wordsTitle}</h2>
+            <SettingsDialogIcon icon={BookOpenText} /><h2>{text.wordsTitle}</h2>
             <div className="library-header-actions">
                 <button type="button" className="library-danger library-header-delete" aria-label={bulk.deleteAllWords} title={bulk.deleteAllWords} disabled={busy||!words.length} onClick={()=>void run(async()=>{await dismissKeyboard();setDeleteAll(true)})}><DeleteIcon size={20}/></button>
                 <button className="library-close" aria-label={text.closeWords} disabled={busy} onClick={() => void run(async () => { stopWordAudio(); await dismissKeyboard(); onClose(); })}><X size={20} /></button>

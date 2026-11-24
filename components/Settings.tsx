@@ -16,6 +16,7 @@ import type { AppSettings, BottomBarSettings } from '../types';
 import HowToUseGuide from './HowToUseGuide';
 import VerseCalculatorModal from './VerseCalculatorModal';
 import DownloadProgressBar from './DownloadProgressBar';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import { SettingsAbout, SettingsHelp } from './SettingsSupport';
 import './settings.css';
 
@@ -262,7 +263,8 @@ export default function Settings({
                     <SettingsSection id="appearance" title={labels.appearance} summary={labels.appearanceSummary}
                         icon={Palette} active={section} onSelect={toggleSection}>
                         <label className="settings-option">
-                            <span>{t.languages}</span>
+                            <Globe className="settings-action-icon" aria-hidden="true" />
+                            <span className="settings-option-copy">{t.languages}</span>
                             <select className="settings-language-select" value={localSettings.language}
                                 onChange={event => setDraft('language', event.target.value)}>
                                 {Object.entries(LANGUAGE_NAMES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
@@ -281,8 +283,9 @@ export default function Settings({
                             </div>
                             <button type="button" className="settings-action-row"
                                 onClick={() => onOpenColorPicker(localSettings.theme, themeId => setDraft('theme', themeId))}>
-                                <span className="settings-theme-sample" style={{ background: currentTheme.colors.background }} />
+                                <Palette className="settings-action-icon" aria-hidden="true" />
                                 <span className="settings-action-label">{t.selectTheme}<small>{themeName}</small></span>
+                                <span className="settings-theme-sample" aria-hidden="true" style={{ background: currentTheme.colors.background }} />
                                 <Disclosure size={16} className="settings-action-disclosure" aria-hidden="true" />
                             </button>
                         </div>
@@ -467,7 +470,9 @@ export default function Settings({
                 <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4"
                     role="alertdialog" aria-modal="true" aria-labelledby="settings-push-title">
                     <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-[var(--border-primary)]">
-                        <h3 id="settings-push-title" className="text-lg font-bold">{t.pushNotifConsentTitle}</h3>
+                        <h3 id="settings-push-title" className="modal-branded-title text-lg font-bold">
+                            <SettingsDialogIcon icon={Bell} />{t.pushNotifConsentTitle}
+                        </h3>
                         <p className="mt-2 text-sm leading-relaxed">{t.pushNotifConsentBody}</p>
                         <div className="settings-actions mt-3">
                             <button type="button" className="settings-cancel" onClick={() => setShowPushConsentModal(false)}>
@@ -492,7 +497,7 @@ export default function Settings({
                         setShowNotes(false);
                     }
                 }} /></Suspense>}
-            <HowToUseGuide isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />
+            <HowToUseGuide fromSettings isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />
             <VerseCalculatorModal isOpen={showVerseCalculator} onClose={() => setShowVerseCalculator(false)}
                 currentLanguage={currentLanguage} memorizationRatings={memorizationRatings} />
         </div>

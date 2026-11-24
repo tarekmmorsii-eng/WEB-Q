@@ -194,24 +194,32 @@ test('word audio plays the local cache and stops on close or unmount', async ({p
 });
 
 
-test('unified library palette, logo and narrow phone layout in both modes', async ({page}) => {
+test('unified library palette, Settings icon and narrow phone layout in both modes', async ({page}) => {
     await page.setViewportSize({width:320,height:740});
     await open(page);
     const library=page.locator('[data-words-library]');
     await expect(library.locator('header h2')).toHaveText('الكلمات');
     await expect(library.locator('header small')).toHaveCount(0);
     await expect(library.locator('.words-library-results')).toContainText(/[4٤]/);
-    await expect(library.locator('.library-logo')).toBeVisible();
+    await expect(library.locator('.settings-dialog-icon > svg.lucide-book-open-text')).toBeVisible();
+    await expect(library.locator('.library-logo')).toHaveCount(0);
     for (const dark of [false,true]) {
         await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
-        await expect(library).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
-        await expect(library.locator('.forgotten').first()).toHaveCSS('background-color','rgb(250, 204, 21)');
-        await expect(library.locator('.pronunciation').first()).toHaveCSS('background-color','rgb(251, 146, 60)');
-        await expect(library.locator('.forgotten').first()).toHaveCSS('color','rgb(66, 32, 6)');
-        await expect(library.locator('.words-library-card h3').first()).toHaveCSS('color',dark?'rgb(251, 191, 36)':'rgb(146, 64, 14)');
-        await expect(library.locator('.words-library-verse').first()).toHaveCSS('color',dark?'rgb(94, 234, 212)':'rgb(15, 118, 110)');
-        await expect(library.locator('.words-library-note').first()).toHaveCSS('color',dark?'rgb(203, 213, 225)':'rgb(51, 65, 85)');
-        await expect(card(page,'2:17:1')).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
+        const surface = dark ? 'rgb(15, 23, 42)' : 'rgb(255, 255, 255)';
+        const subtle = dark ? 'rgb(30, 41, 59)' : 'rgb(241, 245, 249)';
+        const ink = dark ? 'rgb(241, 245, 249)' : 'rgb(30, 41, 59)';
+        const muted = dark ? 'rgb(203, 213, 225)' : 'rgb(71, 85, 105)';
+        const forgotten = library.locator('.forgotten').first();
+        const pronunciation = library.locator('.pronunciation').first();
+        await expect(library).toHaveCSS('background-color', surface);
+        await expect(forgotten).toHaveCSS('background-color', subtle);
+        await expect(pronunciation).toHaveCSS('background-color', subtle);
+        await expect(forgotten).toHaveCSS('color', dark ? 'rgb(252, 211, 77)' : 'rgb(133, 77, 14)');
+        await expect(pronunciation).toHaveCSS('color', dark ? 'rgb(253, 164, 175)' : 'rgb(159, 18, 57)');
+        await expect(library.locator('.words-library-card h3').first()).toHaveCSS('color', ink);
+        await expect(library.locator('.words-library-verse').first()).toHaveCSS('color', ink);
+        await expect(library.locator('.words-library-note').first()).toHaveCSS('color', muted);
+        await expect(card(page,'2:17:1')).toHaveCSS('background-color', surface);
         expect(await library.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
         await page.screenshot({path:`artifacts/library-words-${dark?'dark':'light'}-320.png`});
     }

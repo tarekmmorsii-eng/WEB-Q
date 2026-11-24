@@ -1,9 +1,11 @@
 import ModalLogo from './ModalLogo';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React from 'react';
-import { X, MessageCircle, Send, Facebook, MessageSquare, Copy, Share } from 'lucide-react';
+import { X, MessageCircle, Send, Facebook, MessageSquare, Copy, Share, Share2 } from 'lucide-react';
 import { translations, Language } from '../i18n/translations';
 
 interface SocialShareModalProps {
+    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     currentLanguage: Language;
@@ -18,7 +20,8 @@ export default function SocialShareModal({
     currentLanguage,
     shareUrl = 'https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app',
     shareTitle,
-    shareText
+    shareText,
+    fromSettings
 }: SocialShareModalProps) {
     const t = translations[currentLanguage];
     
@@ -90,7 +93,7 @@ export default function SocialShareModal({
             >
                 {/* Header */}
                 <div className="p-4 border-b border-[var(--border-primary)] flex justify-between items-center bg-[var(--bg-secondary)]">
-                    <h3 className="modal-branded-title text-lg font-bold text-[var(--text-primary)]"><ModalLogo />
+                    <h3 className="modal-branded-title text-lg font-bold text-[var(--text-primary)]">{fromSettings ? <SettingsDialogIcon icon={Share2} /> : <ModalLogo />}
                         {t.shareAppNative}
                     </h3>
                     <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close transition-colors">

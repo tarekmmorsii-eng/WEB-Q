@@ -1,6 +1,7 @@
 import ModalLogo from './ModalLogo';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown } from 'lucide-react';
+import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown, BookOpen } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 
@@ -13,6 +14,7 @@ interface GuideImage {
 }
 
 interface HowToUseGuideProps {
+    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     language: string;
@@ -57,7 +59,7 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
     </div>
 );
 
-export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGuideProps) {
+export default function HowToUseGuide({ isOpen, onClose, language, fromSettings }: HowToUseGuideProps) {
     const t = translations[language as Language] || translations['ar'];
     const guideLanguage = language;
     const guide = t.readingTutorial.guide;
@@ -237,7 +239,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
             {/* Header */}
             <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
                 <div className="flex items-center gap-3">
-                    <ModalLogo />
+                    {fromSettings ? <SettingsDialogIcon icon={BookOpen} /> : <ModalLogo />}
                     <h1 className="text-xl md:text-2xl font-bold text-[var(--text-primary)]">
                         {t.howToUse}
                     </h1>

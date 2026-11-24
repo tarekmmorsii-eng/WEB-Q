@@ -1,6 +1,6 @@
 import DeleteIcon from './DeleteIcon';
 import React,{useEffect,useRef,useState}from'react';
-import{X,Star,Search,FileDown,Share2}from'lucide-react';
+import{X,Star,Search,FileDown,Share2,NotebookPen}from'lucide-react';
 import{Capacitor,registerPlugin}from'@capacitor/core';
 import{AyahNote,listAyahNotes,saveAyahNote,setAyahNotePinned,importAyahNotes,clearAyahNotes}from'../services/ayahNotes';
 import{translations}from'../i18n/translations';
@@ -9,6 +9,7 @@ import{normalizeSharedVerseText}from'../services/ayahSharing';
 import LibraryDeleteAllDialog from './LibraryDeleteAllDialog';
 import {formatNotesText,saveNotesText,shareNotesText,isExportCancelled} from '../services/notesTextExport';
 import AyahToolsModal from'./AyahToolsModal';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import './libraryDesign.css';
 import{ayahToolsText,notesDirection,notesLocale}from'../i18n/ayahToolsText';
 const keyboard=registerPlugin<{hideKeyboard():Promise<void>}>('MushafSystemBars');
@@ -39,9 +40,9 @@ export default function NotesLibrary({language,onClose,onNavigate}:Props){
   try{if(kind==='save')await saveNotesText(text);else if(await shareNotesText(text,tools.notes)==='copied')setExportStatus(tools.copied)}catch(error){if(!isExportCancelled(error))throw error}
  });
  const button='dialog-action px-3 py-2 min-h-11 rounded-lg font-bold disabled:opacity-40';
- if(editing)return <AyahToolsModal mode="notes" surah={editing.surah} ayah={editing.ayah} language={language} reciter="husary" groups={groups} onBack={()=>{setEditing(null);void run(load)}} onClose={()=>{setEditing(null);void run(load)}}/>;
+ if(editing)return <AyahToolsModal fromSettings mode="notes" surah={editing.surah} ayah={editing.ayah} language={language} reciter="husary" groups={groups} onBack={()=>{setEditing(null);void run(load)}} onClose={()=>{setEditing(null);void run(load)}}/>;
  return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[1100]"><div data-notes-library role="dialog" aria-modal="true" aria-label={tools.notes} className="app-modal-panel library-design notes-library flex flex-col" dir={notesDirection(language)}>
- <header className="library-header"><img src="/final_logo.png" alt="" className="library-logo"/><h2>{tools.notes}<small>{notes.length} {t.count}</small></h2><div className="library-header-actions" ref={exportRef} onKeyDown={e=>{if(e.key==='Escape'&&exportOpen){e.stopPropagation();setExportOpen(false)}}}>
+ <header className="library-header"><SettingsDialogIcon icon={NotebookPen}/><h2>{tools.notes}<small>{notes.length} {t.count}</small></h2><div className="library-header-actions" ref={exportRef} onKeyDown={e=>{if(e.key==='Escape'&&exportOpen){e.stopPropagation();setExportOpen(false)}}}>
  <button type="button" className="library-danger library-header-delete" title={bulk.deleteAllNotes} aria-label={bulk.deleteAllNotes} disabled={busy||!notes.length||!loaded} onClick={()=>void run(async()=>{setExportOpen(false);await dismissKeyboard();setDeleteAll(true)})}><DeleteIcon size={20}/></button>
  <button type="button" title={bulk.exportNotes} aria-label={bulk.exportNotes} aria-expanded={exportOpen} disabled={busy||!notes.length} onClick={()=>setExportOpen(v=>!v)}><FileDown size={20}/></button>
  <button className="library-close" disabled={busy} onClick={close} aria-label={tools.close}><X size={24}/></button>

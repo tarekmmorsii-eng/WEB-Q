@@ -1,4 +1,4 @@
-import ModalLogo from './ModalLogo';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Calculator, BookOpen, AlertCircle, ChevronRight, Check, CheckCircle2, BarChart3, Layers } from 'lucide-react';
 import clsx from 'clsx';
@@ -171,11 +171,8 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                 {/* Header */}
                 <div className="bg-[var(--bg-secondary)] p-4 border-b border-[var(--border-primary)] flex justify-between items-center shrink-0">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <ModalLogo />
+                        <SettingsDialogIcon icon={Calculator} />
                         <h2 className="min-w-0 flex-1 text-lg font-bold text-[var(--text-primary)]">{t.title}</h2>
-                        <div className="bg-[var(--dialog-selected)] p-2 rounded-lg shrink-0 mx-2">
-                            <Calculator size={20} className="dialog-accent" />
-                        </div>
                     </div>
                     <button type="button" onClick={onClose} aria-label={trans.close} className="modal-standard-close transition-colors">
                         <X size={24} />

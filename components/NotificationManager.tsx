@@ -1,7 +1,8 @@
 import DeleteIcon from './DeleteIcon';
 import ModalLogo from './ModalLogo';
+import SettingsDialogIcon from './SettingsDialogIcon';
 import React, { useState, useRef } from 'react';
-import { X, Plus, Bell, BellOff, Clock, Music, Play, Pause, Upload, Calendar } from 'lucide-react';
+import { X, Plus, Bell, BellOff, Clock, Music, Play, Pause, Upload, Calendar, AlarmClock } from 'lucide-react';
 import clsx from 'clsx';
 import { NotificationItem } from '../types';
 import { SURAHS } from '../constants/surahData';
@@ -24,6 +25,7 @@ const forceArabicNumerals = (num: number | string): string => {
 
 interface NotificationManagerProps {
     isOpen: boolean;
+    fromSettings?: boolean;
     onClose: () => void;
     notifications: NotificationItem[];
     onSave: (notifications: NotificationItem[]) => void;
@@ -43,7 +45,7 @@ function SurahListSummary({ startPage, endPage, language }: { startPage: number,
     return <span className="dialog-muted block italic text-xs mt-0.5">({summary})</span>;
 }
 
-export default function NotificationManager({ isOpen, onClose, notifications, onSave, onNavigate, t, language }: NotificationManagerProps) {
+export default function NotificationManager({ isOpen, fromSettings, onClose, notifications, onSave, onNavigate, t, language }: NotificationManagerProps) {
     const isArabic = language === 'ar';
 
     // ⭐ هوك الإشعارات الخارجية (Firebase Push) - لربطه بالإشعارات الداخلية
@@ -638,7 +640,10 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between gap-2 p-4 border-b border-[var(--border-primary)]">
                     <div className="flex items-center gap-2">
-                        <h2 className="modal-branded-title dialog-heading text-xl font-bold"><ModalLogo />{t.notificationManagerTitle}</h2>
+                        <h2 className="modal-branded-title dialog-heading text-xl font-bold">
+                            {fromSettings ? <SettingsDialogIcon icon={AlarmClock} /> : <ModalLogo />}
+                            {t.notificationManagerTitle}
+                        </h2>
                         {!showAddForm && (
                             <button
                                 type="button"
@@ -1547,11 +1552,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             <X size={20} className="dialog-muted" />
                         </button>
                         
-                        <div className="dialog-surface-subtle w-16 h-16 text-[var(--dialog-accent)] rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Bell size={32} />
-                        </div>
-                        
-                        <h3 className="modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2"><ModalLogo />
+                        {!fromSettings && (
+                            <div className="dialog-surface-subtle w-16 h-16 text-[var(--dialog-accent)] rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Bell size={32} />
+                            </div>
+                        )}
+
+                        <h3 className={clsx("modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2", fromSettings && "flex-col")}>
+                            {fromSettings ? <SettingsDialogIcon icon={AlarmClock} /> : <ModalLogo />}
                             {t.batteryOptTitle}
                         </h3>
                         
