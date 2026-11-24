@@ -287,9 +287,26 @@ test('page bookmarks close More and mark the page number without shifting readin
     await expect(marker).toBeVisible();
     const mark = (await marker.boundingBox())!;
     const cell = (await pageNumber(originalPageSelector).locator('..').boundingBox())!;
-    expect(mark.width).toBeCloseTo(12, 0);
-    expect(mark.x - (originalNumber!.x + originalNumber!.width)).toBeCloseTo(3, 0);
+    await expect(pageNumber(originalPageSelector).locator('..')).toHaveCSS('overflow-y', 'visible');
+    expect(mark.width).toBeCloseTo(13, 0);
+    expect(mark.height).toBeCloseTo(22, 0);
+    expect(mark.x - (originalNumber!.x + originalNumber!.width)).toBeCloseTo(7, 0);
     expect(mark.x + mark.width).toBeLessThanOrEqual(cell.x + cell.width);
+    const placement = await marker.evaluate((icon, words) => {
+        const header = icon.closest('.page-header')!;
+        const shape = icon.querySelector('path')!.getBoundingClientRect();
+        const rule = header.getBoundingClientRect().bottom;
+        const overlapsWord = Array.from(header.parentElement!.querySelectorAll(words)).some(word => {
+            const bounds = word.getBoundingClientRect();
+            return shape.left < bounds.right && bounds.left < shape.right &&
+                shape.top < bounds.bottom && bounds.top < shape.bottom;
+        });
+        return { crossesRule: shape.top < rule, belowRule: shape.bottom - rule, overlapsWord };
+    }, wordSelector);
+    expect(placement.crossesRule).toBe(true);
+    expect(placement.belowRule).toBeGreaterThan(0);
+    expect(placement.belowRule).toBeLessThan(9);
+    expect(placement.overlapsWord).toBe(false);
     const [red, green, blue] = await marker.evaluate(icon =>
         getComputedStyle(icon).fill.match(/\d+/g)!.map(Number));
     expect(red).toBeGreaterThan(Math.max(green, blue) * 2);

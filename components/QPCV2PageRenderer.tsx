@@ -2095,12 +2095,15 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             {formatNumber(pageNumber, language)}
                             {isPageBookmarked && (
                                 <Bookmark
-                                    size={12}
+                                    width={13}
+                                    height={22}
+                                    preserveAspectRatio="none"
                                     fill="currentColor"
-                                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-red-700 dark:text-red-400"
-                                    style={pageNumberOnRight
-                                        ? { insetInlineStart: 'calc(100% + 3px)' }
-                                        : { insetInlineEnd: 'calc(100% + 3px)' }}
+                                    className="pointer-events-none absolute text-red-700 dark:text-red-400"
+                                    style={{
+                                        top: 'calc(50% - 4px)',
+                                        [pageNumberOnRight ? 'insetInlineStart' : 'insetInlineEnd']: 'calc(100% + 7px)',
+                                    }}
                                     data-page-bookmark={pageNumber}
                                     role="img"
                                     aria-label={t.bookmark}
@@ -2111,7 +2114,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
                     return (
                         <>
-                            <span className="text-right whitespace-nowrap overflow-hidden text-ellipsis">
+                            <span className={clsx("text-right whitespace-nowrap", pageNumberOnRight ? "min-w-0 overflow-x-clip" : "overflow-hidden text-ellipsis")}>
                                 {pageNumberOnRight ? pageNumDisplay : surahDisplay}
                             </span>
 
@@ -2136,7 +2139,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                 })()}
                             </div>
 
-                            <span className="text-left whitespace-nowrap overflow-hidden text-ellipsis">
+                            <span className={clsx("text-left whitespace-nowrap", pageNumberOnRight ? "overflow-hidden text-ellipsis" : "min-w-0 overflow-x-clip")}>
                                 {pageNumberOnRight ? surahDisplay : pageNumDisplay}
                             </span>
                         </>
