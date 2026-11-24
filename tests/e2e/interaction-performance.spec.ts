@@ -158,12 +158,13 @@ test('production pager keeps page identity and hiding across forward/back naviga
     await page.goto(url);await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible({timeout:30000});await page.waitForTimeout(6000);
     const bar=page.locator('#navigation-bar[data-unified-controls="true"]');
     for(const mode of ['HIDE_ALL_AYAHS','HIDE_RANDOM_AYAHS','HIDE_RANDOM_WORDS','TOGGLE_FIRST_WORD','TOGGLE_LAST_WORD','SHOW_ALL']){
+        // Set up the mode before testing the pager independently of the auto-hide timer.
         if(await bar.getAttribute('data-controls-visible')!=='true')await page.locator('main').dispatchEvent('click');
         await expect(bar).toHaveAttribute('data-controls-visible','true');
         if(mode==='SHOW_ALL'){
-            await bar.locator('[data-reading-action="show-all"]').tap();
+            await bar.locator('[data-reading-action="show-all"]').dispatchEvent('click');
         }else{
-            await bar.locator('[data-reading-action="practice"], [data-reading-action="change-practice"]').tap();
+            await bar.locator('[data-reading-action="practice"], [data-reading-action="change-practice"]').dispatchEvent('click');
             await bar.locator(`#tour-btn-${mode}`).tap();
             await bar.locator(`#tour-dropdown-${mode} [data-practice-option]`).first().tap();
         }
