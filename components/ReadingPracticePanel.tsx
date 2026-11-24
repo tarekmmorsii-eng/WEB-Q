@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import { ViewMode } from '../types';
+import { ReadingControlsBackButton } from './UnifiedReadingControls';
 import { readingPracticeModeLabel, readingPracticeOptions } from './readingPracticeOptions';
 import './readingPracticePanel.css';
 
@@ -32,7 +33,6 @@ export default function ReadingPracticePanel({
     const [openMode, setOpenMode] = useState<ViewMode | null>(null);
     const [showDifficultHelp, setShowDifficultHelp] = useState(false);
     const headingRef = useRef<HTMLHeadingElement>(null);
-    const BackIcon = isRTL ? ChevronRight : ChevronLeft;
     const NextIcon = isRTL ? ChevronLeft : ChevronRight;
 
     useEffect(() => {
@@ -51,10 +51,7 @@ export default function ReadingPracticePanel({
     return (
         <section className="reading-practice-panel" data-reading-practice-panel="true" aria-labelledby="reading-practice-title">
             <header className="reading-practice-heading">
-                <button type="button" id="reading-controls-back" className="reading-practice-back"
-                    aria-label={t.previous} onClick={handleBack}>
-                    <BackIcon size={20} aria-hidden="true" />
-                </button>
+                <ReadingControlsBackButton label={t.previous} isRTL={isRTL} onBack={handleBack} />
                 <div className="reading-practice-heading-text">
                     {openMode !== null && <span className="reading-practice-context">{practiceLabel}</span>}
                     <h2 ref={headingRef} id="reading-practice-title" tabIndex={-1}>

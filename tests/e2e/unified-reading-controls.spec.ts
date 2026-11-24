@@ -13,6 +13,7 @@ const toolbarSelector = '#navigation-bar[data-unified-controls="true"]';
 const originalPageSelector = '.swiper-slide-active .mushaf-page-qpc';
 const wordSelector = '[data-word-surah]';
 const playerSelector = '#tour-audio-player';
+const androidNavigationInset = 48;
 
 const toolbar = (page: Page) => page.locator(toolbarSelector);
 const action = (page: Page, name: string) => toolbar(page).locator(`[data-reading-action="${name}"]`);
@@ -22,6 +23,67 @@ const mainActions = ['index', 'practice', 'audio', 'more'];
 async function expectMainActions(page: Page) {
     await expect.poll(() => toolbar(page).locator('[data-reading-action]').evaluateAll(buttons =>
         buttons.map(button => button.getAttribute('data-reading-action')))).toEqual(mainActions);
+}
+
+async function expectAndroidMainDock(page: Page) {
+    const viewport = page.viewportSize()!;
+    await expect(toolbar(page)).toHaveCSS('bottom', '0px');
+    const dock = (await toolbar(page).boundingBox())!;
+    expect(dock.x).toBeCloseTo(0, 0);
+    expect(dock.width).toBeCloseTo(viewport.width, 0);
+    expect(dock.y + dock.height).toBeCloseTo(viewport.height, 0);
+
+    const buttons = await toolbar(page).locator('[data-reading-action]').evaluateAll(elements => elements.map(button => {
+        const bounds = button.getBoundingClientRect();
+        const icon = button.querySelector('svg')!.getBoundingClientRect();
+        return { center: bounds.x + bounds.width / 2, iconCenter: icon.x + icon.width / 2, bottom: bounds.bottom };
+    }));
+    const centers = buttons.map(({ center }) => center).sort((previous, next) => previous - next);
+    for (const [index, center] of centers.entries()) {
+        if (index > 1) expect(center - centers[index - 1]).toBeCloseTo(centers[1] - centers[0], 0);
+    }
+    expect(centers[0] + centers.at(-1)!).toBeCloseTo(viewport.width, 0);
+    for (const { center, iconCenter, bottom } of buttons) {
+        expect(iconCenter).toBeCloseTo(center, 0);
+        expect(bottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
+    }
+}
+
+async function backArrowStyle(page: Page) {
+    const back = toolbar(page).locator('button.reading-controls-back');
+    await expect(back.locator('svg.lucide-chevron-right')).toBeVisible();
+    return back.evaluate(button => {
+        const { width, height, borderRadius, color } = getComputedStyle(button);
+        const arrow = button.querySelector('svg')!.getBoundingClientRect();
+        return { width, height, borderRadius, color, arrowWidth: arrow.width, arrowHeight: arrow.height };
+    });
+}
+
+async function mockAndroidNavigation(page: Page) {
+    await page.addInitScript(inset => {
+        const native = window as Window & { androidBridge?: object; Capacitor?: object };
+        native.androidBridge = {};
+        native.Capacitor = {
+            PluginHeaders: [
+                { name: 'MushafSystemBars', methods: [{ name: 'setVisible', rtype: 'promise' }] },
+                { name: 'MetaMeasurement', methods: [{ name: 'applyChoice', rtype: 'promise' }] },
+            ],
+            async nativePromise(plugin: string, method: string, options: { visible: boolean }) {
+                if (plugin === 'MushafSystemBars' && method === 'setVisible') {
+                    document.documentElement.dataset.testNativeBarsVisible = String(options.visible);
+                    return { top: 24, bottom: inset };
+                }
+                if (plugin === 'MetaMeasurement' && method === 'applyChoice') return { available: false, enabled: false };
+            },
+        };
+    }, androidNavigationInset);
+}
+
+async function expectAndroidNavigation(page: Page, visible: boolean) {
+    await page.clock.runFor(32);
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-android-system-bars', String(visible));
+    await expect(root).toHaveAttribute('data-test-native-bars-visible', String(visible));
 }
 
 async function tapPageMargin(page: Page, preferredY = 160) {
@@ -45,11 +107,11 @@ async function tapPageMargin(page: Page, preferredY = 160) {
 }
 
 async function showControls(page: Page) {
-    const bar = toolbar(page);
-    if (await bar.getAttribute('data-controls-visible') !== 'true') {
-        await page.locator('main').dispatchEvent('click');
-    }
-    await expect(bar).toHaveAttribute('data-controls-visible', 'true');
+    await expect.poll(() => toolbar(page).evaluate(bar => {
+        if (bar.getAttribute('data-controls-visible') === 'true') return true;
+        document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return false;
+    })).toBe(true);
 }
 
 async function openReader(page: Page, baseURL?: string) {
@@ -68,7 +130,7 @@ async function openReader(page: Page, baseURL?: string) {
     await page.route(/^https?:\/\//, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.goto(appURL, { waitUntil: 'domcontentloaded' });
     await expect(page.locator(originalPageSelector).locator(wordSelector).first()).toBeVisible({ timeout: 30000 });
-    await expect(page.getByText('نسخة تجريبية', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('نسخة تجريبية', { exact: true })).toHaveCount(0, { timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
     await showControls(page);
 }
@@ -141,8 +203,11 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expect(toolbar(page)).toHaveCSS('position', 'fixed');
     await expectMainActions(page);
     await expect(action(page, 'audio').locator('svg.lucide-play')).toHaveCount(1);
-    await page.evaluate(() => document.documentElement.style.setProperty('--android-navigation-bar-height', '48px'));
-    await expect(toolbar(page)).toHaveCSS('bottom', '48px');
+    await page.evaluate(inset => {
+        document.documentElement.dataset.androidSystemBars = 'true';
+        document.documentElement.style.setProperty('--android-navigation-bar-height', `${inset}px`);
+    }, androidNavigationInset);
+    await expectAndroidMainDock(page);
     const initial = await originalGeometry(page);
 
     const ordinaryWord = page.locator(originalPageSelector).locator(`${wordSelector}:not(:has(.ayah-number-wrapper))`).first();
@@ -155,13 +220,67 @@ test('tapping the text or margin toggles the single overlay without shifting the
     expect(await originalGeometry(page)).toEqual(initial);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('4');
 
+    await action(page, 'practice').tap();
+    const practiceBack = await backArrowStyle(page);
+    await toolbar(page).locator('#reading-controls-back').tap();
     await action(page, 'more').tap();
+    expect(await backArrowStyle(page)).toEqual(practiceBack);
     await expect(action(page, 'settings')).toBeVisible();
     await expect(action(page, 'theme')).toBeVisible();
     await expect(action(page, 'zoom')).toBeVisible();
     await toolbar(page).locator('#reading-controls-back').tap();
     await expectMainActions(page);
     expect(await originalGeometry(page)).toEqual(initial);
+});
+
+test('main and playing recitation share the Android navigation timer while audio setup stays open', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    await mockAndroidNavigation(page);
+    await openReader(page, baseURL);
+
+    // Let startup finish using real timers before testing the subsequent interactions.
+    await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'false', { timeout: 10000 });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1500);
+    const main = page.locator('main');
+    await showControls(page);
+    await expectAndroidNavigation(page, true);
+    await expectAndroidMainDock(page);
+    await page.clock.runFor(3750);
+    await expect(toolbar(page)).toBeVisible();
+    await page.clock.runFor(260);
+    await expect(toolbar(page)).toBeHidden();
+    await expectAndroidNavigation(page, false);
+
+    await showControls(page);
+    await action(page, 'audio').dispatchEvent('click');
+    const player = page.locator(playerSelector);
+    await expect(player).toHaveAttribute('data-audio-visible', 'true');
+    await expectAndroidNavigation(page, true);
+    await page.clock.runFor(7000);
+    await expect(player).toBeVisible();
+    await expectAndroidNavigation(page, true);
+
+    await main.dispatchEvent('click');
+    await expect(player).toBeHidden();
+    await expectAndroidNavigation(page, false);
+    await main.dispatchEvent('click');
+    await expect(player).toBeVisible();
+    await expectAndroidNavigation(page, true);
+    await page.clock.runFor(7000);
+    await expect(player).toBeVisible();
+
+    // A cold audio request can outlast the toolbar. Its response must not drive the UI timeout.
+    await page.route('https://everyayah.com/data/**', () => {});
+    const pendingAudio = page.waitForRequest('https://everyayah.com/data/**');
+    await player.locator('button:has([data-audio-play-disc])').dispatchEvent('click');
+    await pendingAudio;
+    await page.clock.runFor(3800);
+    await expect(player).toBeVisible();
+    await expectAndroidNavigation(page, true);
+    await page.clock.runFor(220);
+    await expect(player).toBeHidden();
+    await expectAndroidNavigation(page, false);
 });
 
 test('audio replaces the toolbar and clears hiding while keeping the enlarged view', async ({ page, baseURL }) => {

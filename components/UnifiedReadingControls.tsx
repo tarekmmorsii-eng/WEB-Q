@@ -81,12 +81,25 @@ interface PanelProps {
     children: ReactNode;
 }
 
-export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, children }: PanelProps) {
+export function ReadingControlsBackButton({ label, isRTL, onBack }: {
+    label: string;
+    isRTL: boolean;
+    onBack: () => void;
+}) {
     const BackIcon = isRTL ? ChevronRight : ChevronLeft;
+    return (
+        <button type="button" id="reading-controls-back" className="reading-controls-back"
+            aria-label={label} title={label} onClick={onBack}>
+            <BackIcon size={20} aria-hidden="true" />
+        </button>
+    );
+}
+
+export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, children }: PanelProps) {
     return (
         <section aria-label={label}>
             <div className="unified-reading-panel-heading">
-                <button type="button" id="reading-controls-back" aria-label={backLabel} title={backLabel} onClick={onBack}><BackIcon size={19} aria-hidden="true" /></button>
+                <ReadingControlsBackButton label={backLabel} isRTL={isRTL} onBack={onBack} />
                 <span>{label}</span>
             </div>
             {children}

@@ -1,9 +1,10 @@
 .unified-reading-controls {
+    --reading-bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
     --reading-surface: color-mix(in srgb, var(--bg-card) 97%, var(--accent-color, #a16207));
     --reading-tint: color-mix(in srgb, var(--accent-color, #a16207) 12%, var(--reading-surface));
     position: fixed;
     inset-inline: 0;
-    bottom: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
+    bottom: var(--reading-bottom-inset);
     z-index: 60;
     width: min(calc(100% - 20px), 38rem);
     max-height: min(62dvh, 32rem);
@@ -17,6 +18,21 @@
     color: var(--text-primary);
     box-shadow: 0 -3px 18px rgb(0 0 0 / 12%), 0 8px 22px rgb(0 0 0 / 10%);
     transition: transform 160ms ease, opacity 160ms ease, visibility 160ms;
+}
+
+/* Let the same surface extend behind Android's transparent navigation bar. */
+html[data-android-system-bars] .unified-reading-controls[data-reading-panel="main"] {
+    --reading-side-inset: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    bottom: 0;
+    width: 100%;
+    padding: 4px var(--reading-side-inset) calc(4px + var(--reading-bottom-inset));
+    border-inline: 0;
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--bg-card);
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 12%);
+    transition: none;
 }
 
 .unified-reading-controls[data-controls-visible="false"] {
@@ -35,7 +51,6 @@
 .unified-reading-primary {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3px;
 }
 
 .unified-reading-action {
@@ -69,7 +84,11 @@
     border-radius: 10px;
 }
 
-.unified-reading-primary .unified-reading-action[data-prominent] {
+.unified-reading-primary .unified-reading-action[data-prominent]:not(:hover) {
+    background: transparent;
+}
+
+.unified-reading-primary .unified-reading-action[data-prominent] .unified-reading-icon {
     background: var(--reading-tint);
 }
 
@@ -88,8 +107,7 @@
     font-weight: 700;
 }
 
-.unified-reading-action:focus-visible,
-.unified-reading-panel-heading button:focus-visible {
+.unified-reading-action:focus-visible {
     outline: 2px solid var(--accent-color, #a16207);
     outline-offset: -2px;
 }
@@ -152,17 +170,33 @@
 .unified-reading-panel-heading {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
+    padding: 10px 10px 8px;
     border-bottom: 1px solid var(--border-primary);
     font-size: 13px;
     font-weight: 700;
 }
 
-.unified-reading-panel-heading button {
+.reading-controls-back {
+    --reading-back-accent: var(--accent-color, #9b562b);
+    --reading-back-surface: var(--bg-card, #fffaf2);
+    flex: 0 0 44px;
     display: grid;
     place-items: center;
-    min-width: 44px;
-    min-height: 40px;
+    min-height: 44px;
+    border: 1px solid color-mix(in srgb, var(--reading-back-accent) 22%, var(--reading-back-surface));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--reading-back-accent) 8%, var(--reading-back-surface));
+    color: color-mix(in srgb, var(--reading-back-accent) 72%, var(--text-primary, #302014));
+}
+
+.reading-controls-back:active {
+    background: color-mix(in srgb, var(--reading-back-accent) 15%, var(--reading-back-surface));
+}
+
+.reading-controls-back:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 
 .unified-reading-more {

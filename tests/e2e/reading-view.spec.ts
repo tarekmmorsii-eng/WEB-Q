@@ -355,7 +355,11 @@ test('Android and application bars overlay both views without moving or squeezin
         await expect(bar).toHaveAttribute('data-controls-visible', 'true');await page.waitForTimeout(650);
         expect(await geometry()).toEqual(hidden);
         await expect(bar).toHaveCSS('position', 'fixed');
-        await expect(bar).toHaveCSS('bottom', '48px');
+        await expect(bar).toHaveCSS('bottom', '0px');
+        await expect(bar).toHaveAttribute('data-reading-panel', 'main');
+        const dock = (await bar.boundingBox())!;
+        expect(dock.x).toBeCloseTo(0, 0);
+        expect(dock.width).toBeCloseTo(page.viewportSize()!.width, 0);
         await expect(page.locator('.enlarged-reading-toolbar, #mushaf-controls-header')).toHaveCount(0);
         await tapMargin();
         await page.evaluate(()=>{document.documentElement.dataset.androidSystemBars='false'});

@@ -620,6 +620,7 @@ export default function App() {
     return stored;
   });
   const [audioModeActive, setAudioModeActive] = useState(false);
+  const audioDockAwaitingPlayback = useRef(false);
   const [playingAyahId, setPlayingAyahId] = useState<string | null>(null);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
@@ -748,6 +749,7 @@ export default function App() {
   }, [selectedReciterId]);
 
   const closeAudioPlayer = useCallback(() => {
+    audioDockAwaitingPlayback.current = false;
     ayahAudio.stopAudio();
     setAudioModeActive(false);
     setPlayingAyahId(null);
@@ -757,7 +759,7 @@ export default function App() {
     if (!audioModeActive) setSettingsAudioActive(false);
   }, [audioModeActive]);
 
-  const openAudioPlayer = useCallback(() => {
+  const activateAudioMode = useCallback(() => {
     setAudioModeActive(true);
     // Mutual exclusivity: reset view mode when opening audio bar
     setViewMode(ViewMode.SHOW_ALL);
@@ -781,7 +783,11 @@ export default function App() {
       
       if (reciterId) setSelectedReciterId(reciterId);
       
-      openAudioPlayer();
+      activateAudioMode();
+      if (audioDockAwaitingPlayback.current) {
+          audioDockAwaitingPlayback.current = false;
+          handleUiInteraction();
+      }
       
       if (ayahAudio.isPlayingSeq && !overrideSettings) {
           // If already playing and no settings change, just toggle pause/resume elsewhere
@@ -1751,14 +1757,24 @@ export default function App() {
 
   const mainRef = useRef<HTMLDivElement>(null);
   const flipAudioRef = useRef<HTMLAudioElement | null>(null);
+  const useUnifiedReadingControls = (isNative || isTouchDevice || isNarrowScreen) && !isTourActive && !preparingSettingsTour;
 
   const handleUiInteraction = useCallback(() => {
     setShowUi(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (!isIndexOpen && !isSettingsOpen && !isTourActive) {
-      timerRef.current = setTimeout(() => setShowUi(false), 3000);
+    if (!isIndexOpen && !isSettingsOpen && !isTourActive &&
+        !(useUnifiedReadingControls && audioDockAwaitingPlayback.current)) {
+      timerRef.current = setTimeout(() => setShowUi(false), useUnifiedReadingControls ? 4000 : 3000);
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, useUnifiedReadingControls]);
+
+  const openAudioPlayer = useCallback(() => {
+    activateAudioMode();
+    if (useUnifiedReadingControls) {
+      if (!audioModeActive) audioDockAwaitingPlayback.current = true;
+      handleUiInteraction();
+    }
+  }, [activateAudioMode, audioModeActive, handleUiInteraction, useUnifiedReadingControls]);
 
   const handleHeaderInteraction = useCallback(() => {
     handleUiInteraction();
@@ -2885,7 +2901,6 @@ export default function App() {
     />
   );
 
-  const useUnifiedReadingControls = (isNative || isTouchDevice || isNarrowScreen) && !isTourActive && !preparingSettingsTour;
   const showUnifiedReadingControls = showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
     !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
@@ -3117,7 +3132,7 @@ export default function App() {
                 </div>
               </div>
             ) : currentReadingPanel === 'more' ? (
-              <ReadingControlsPanel label={controlLabels.more} backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
+              <ReadingControlsPanel label={controlLabels.more} backLabel={t.previous} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-more">
                   {showAllControl}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
