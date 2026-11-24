@@ -286,40 +286,49 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="reading" title={labels.reading} summary={labels.readingSummary}
-                        icon={BookOpenText} active={section} onSelect={toggleSection}>
-                        <details data-verse-display-options className="settings-options-group" open>
-                            <summary className="settings-options-title">{t.verseDisplayOptions}</summary>
-                            <SettingsToggle label={t.colorStopSigns} checked={localSettings.colorStopSigns === true}
-                                onChange={checked => setDraft('colorStopSigns', checked)} />
-                            <SettingsToggle label={t.showSimilarVersesIndicators} detail={t.similarVersesIndicatorsDesc}
-                                checked={localSettings.showMutashabihatIndicators}
-                                onChange={checked => setDraft('showMutashabihatIndicators', checked)} />
-                            <SettingsToggle label={t.quranWordMeanings} detail={t.wordMeaningsNote}
-                                checked={localSettings.showWordMeanings !== false}
-                                onChange={checked => setLocalSettings(previous => ({ ...previous, showWordMeanings: checked, wordMeaningsSource: 'new' }))} />
-                        </details>
+                    <SettingsSection id="notifications" title={labels.notifications} summary={labels.remindersSummary}
+                        icon={Bell} active={section} onSelect={toggleSection}>
+                        <div className="settings-action-list">
+                            <button type="button" className="settings-action-row" onClick={onOpenReminders}>
+                                <AlarmClock className="settings-action-icon" aria-hidden="true" />
+                                <span className="settings-action-label">{t.reminders}</span>
+                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                            </button>
+                            <button type="button" className="settings-action-row" onClick={onOpenNotifications}>
+                                <Inbox className="settings-action-icon" aria-hidden="true" />
+                                <span className="settings-action-label">{t.pushNotifCenterTitle}</span>
+                                {notificationUnreadCount > 0 && <span className="settings-unread-count">
+                                    {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
+                                </span>}
+                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                            </button>
+                            {isPushSupported && <div data-push-notifications>
+                                <button type="button" className="settings-action-row"
+                                    disabled={isPushLoading || pushPermission === 'granted'}
+                                    onClick={() => setShowPushConsentModal(true)}>
+                                    {isPushLoading ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
+                                        : pushPermission === 'granted' ? <Check className="settings-action-icon" aria-hidden="true" />
+                                        : <Bell className="settings-action-icon" aria-hidden="true" />}
+                                    <span className="settings-action-label">
+                                        {pushPermission === 'granted' ? t.pushNotifActive : t.pushNotifTitle}
+                                        <small>{pushPermission === 'granted' ? t.pushNotifActiveDesc : t.pushNotifDesc}</small>
+                                    </span>
+                                </button>
+                            </div>}
+                        </div>
+                    </SettingsSection>
 
-                        <details className="settings-options-group">
-                            <summary className="settings-options-title">{t.gestureSettings}</summary>
-                            <SettingsToggle label={readingViewText(currentLanguage).pinchGesture}
-                                checked={localSettings.gesturePinchZoom !== false}
-                                onChange={checked => setDraft('gesturePinchZoom', checked)} />
-                            <SettingsToggle label={t.gestureTwoFingerTap} checked={localSettings.gestureTwoFingerTap !== false}
-                                onChange={checked => setDraft('gestureTwoFingerTap', checked)} />
-                            <SettingsToggle label={t.gestureDoubleTap} checked={localSettings.gestureDoubleTap !== false}
-                                onChange={checked => setDraft('gestureDoubleTap', checked)} />
-                            <SettingsToggle label={t.gestureSwipeUp} checked={localSettings.gestureSwipeUp !== false}
-                                onChange={checked => setDraft('gestureSwipeUp', checked)} />
-                        </details>
-
-                        <details className="settings-options-group">
-                            <summary className="settings-options-title">{usesUnifiedControls ? labels.moreShortcuts : t.bottomBarCustomization}</summary>
-                            {shortcutOptions.map(({ key, label }) => (
-                                <SettingsToggle key={key} label={label} checked={localSettings.bottomBar[key] === true}
-                                    onChange={checked => toggleBottomBarItem(key, checked)} />
+                    <SettingsSection id="tools" title={labels.reviewTools} summary={labels.savedReadingTools}
+                        icon={NotebookPen} active={section} onSelect={toggleSection}>
+                        <div className="settings-action-list">
+                            {reviewTools.map(({ icon: Icon, label, onClick }) => onClick && (
+                                <button type="button" key={label} className="settings-action-row" onClick={onClick}>
+                                    <Icon className="settings-action-icon" aria-hidden="true" />
+                                    <span className="settings-action-label">{label}</span>
+                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                                </button>
                             ))}
-                        </details>
+                        </div>
                     </SettingsSection>
 
                     <SettingsSection id="audio" title={labels.audioDownloads} summary={labels.audioSummary}
@@ -384,52 +393,43 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="notifications" title={labels.notifications} summary={labels.remindersSummary}
-                        icon={Bell} active={section} onSelect={toggleSection}>
-                        <div className="settings-action-list">
-                            <button type="button" className="settings-action-row" onClick={onOpenReminders}>
-                                <AlarmClock className="settings-action-icon" aria-hidden="true" />
-                                <span className="settings-action-label">{t.reminders}</span>
-                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="settings-action-row" onClick={onOpenNotifications}>
-                                <Inbox className="settings-action-icon" aria-hidden="true" />
-                                <span className="settings-action-label">{t.pushNotifCenterTitle}</span>
-                                {notificationUnreadCount > 0 && <span className="settings-unread-count">
-                                    {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
-                                </span>}
-                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                            </button>
-                            {isPushSupported && <div data-push-notifications>
-                                <button type="button" className="settings-action-row"
-                                    disabled={isPushLoading || pushPermission === 'granted'}
-                                    onClick={() => setShowPushConsentModal(true)}>
-                                    {isPushLoading ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
-                                        : pushPermission === 'granted' ? <Check className="settings-action-icon" aria-hidden="true" />
-                                        : <Bell className="settings-action-icon" aria-hidden="true" />}
-                                    <span className="settings-action-label">
-                                        {pushPermission === 'granted' ? t.pushNotifActive : t.pushNotifTitle}
-                                        <small>{pushPermission === 'granted' ? t.pushNotifActiveDesc : t.pushNotifDesc}</small>
-                                    </span>
-                                </button>
-                            </div>}
-                        </div>
-                    </SettingsSection>
+                    <SettingsSection id="reading" title={labels.reading} summary={labels.readingSummary}
+                        icon={BookOpenText} active={section} onSelect={toggleSection}>
+                        <details data-verse-display-options className="settings-options-group" open>
+                            <summary className="settings-options-title">{t.verseDisplayOptions}</summary>
+                            <SettingsToggle label={t.colorStopSigns} checked={localSettings.colorStopSigns === true}
+                                onChange={checked => setDraft('colorStopSigns', checked)} />
+                            <SettingsToggle label={t.showSimilarVersesIndicators} detail={t.similarVersesIndicatorsDesc}
+                                checked={localSettings.showMutashabihatIndicators}
+                                onChange={checked => setDraft('showMutashabihatIndicators', checked)} />
+                            <SettingsToggle label={t.quranWordMeanings} detail={t.wordMeaningsNote}
+                                checked={localSettings.showWordMeanings !== false}
+                                onChange={checked => setLocalSettings(previous => ({ ...previous, showWordMeanings: checked, wordMeaningsSource: 'new' }))} />
+                        </details>
 
-                    <SettingsSection id="tools" title={labels.reviewTools} summary={labels.savedReadingTools}
-                        icon={NotebookPen} active={section} onSelect={toggleSection}>
-                        <div className="settings-action-list">
-                            {reviewTools.map(({ icon: Icon, label, onClick }) => onClick && (
-                                <button type="button" key={label} className="settings-action-row" onClick={onClick}>
-                                    <Icon className="settings-action-icon" aria-hidden="true" />
-                                    <span className="settings-action-label">{label}</span>
-                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                                </button>
+                        <details className="settings-options-group">
+                            <summary className="settings-options-title">{t.gestureSettings}</summary>
+                            <SettingsToggle label={readingViewText(currentLanguage).pinchGesture}
+                                checked={localSettings.gesturePinchZoom !== false}
+                                onChange={checked => setDraft('gesturePinchZoom', checked)} />
+                            <SettingsToggle label={t.gestureTwoFingerTap} checked={localSettings.gestureTwoFingerTap !== false}
+                                onChange={checked => setDraft('gestureTwoFingerTap', checked)} />
+                            <SettingsToggle label={t.gestureDoubleTap} checked={localSettings.gestureDoubleTap !== false}
+                                onChange={checked => setDraft('gestureDoubleTap', checked)} />
+                            <SettingsToggle label={t.gestureSwipeUp} checked={localSettings.gestureSwipeUp !== false}
+                                onChange={checked => setDraft('gestureSwipeUp', checked)} />
+                        </details>
+
+                        <details className="settings-options-group">
+                            <summary className="settings-options-title">{usesUnifiedControls ? labels.moreShortcuts : t.bottomBarCustomization}</summary>
+                            {shortcutOptions.map(({ key, label }) => (
+                                <SettingsToggle key={key} label={label} checked={localSettings.bottomBar[key] === true}
+                                    onChange={checked => toggleBottomBarItem(key, checked)} />
                             ))}
-                        </div>
+                        </details>
                     </SettingsSection>
 
-                    <SettingsSection id="help" title={t.help} summary={labels.helpSummary}
+                    <SettingsSection id="help" title={labels.help} summary={labels.helpSummary}
                         icon={HelpCircle} active={section} onSelect={toggleSection}>
                         <SettingsHelp t={t} onStartInteractiveTour={onStartInteractiveTour}
                             onOpenGuide={() => setShowHelpModal(true)} onOpenFeedback={() => openFeedback('settings_notes')} />

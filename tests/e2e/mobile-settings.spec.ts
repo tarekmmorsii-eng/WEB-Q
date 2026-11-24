@@ -9,7 +9,7 @@ test.use({
     actionTimeout: 15000,
 });
 
-const sectionIds = ['appearance', 'reading', 'audio', 'notifications', 'tools', 'help', 'about'] as const;
+const sectionIds = ['appearance', 'notifications', 'tools', 'audio', 'reading', 'help', 'about'] as const;
 type Section = typeof sectionIds[number];
 const sectionButton = (settings: Locator, section: Section) => settings.locator(`[data-settings-section-button="${section}"]`);
 const sectionContent = (settings: Locator, section: Section) => settings.locator(`[data-settings-section="${section}"]`);
@@ -76,6 +76,15 @@ test('mobile Settings opens at its compact menu and expands one section in place
     await expect(scroll).toHaveJSProperty('scrollTop', 0, { timeout: 15000 });
     await expect.poll(() => settings.locator('[data-settings-section-button]').evaluateAll(buttons =>
         buttons.map(button => button.getAttribute('data-settings-section-button'))), { timeout: 15000 }).toEqual([...sectionIds]);
+    await expect(settings.locator('[data-settings-section-button] strong')).toHaveText([
+        'المظهر واللغة',
+        'التذكير والإشعارات',
+        'أدوات المراجعة',
+        'الصوت والتنزيل',
+        'القراءة وأدواتها',
+        'المساعدة التعليمية',
+        'عن التطبيق',
+    ]);
     await expect(settings.locator('[data-settings-section-button][aria-expanded="true"]')).toHaveCount(0);
     await expect(settings.getByRole('button', { name: 'الفهرس', exact: true })).toHaveCount(0);
     await expect(settings.getByRole('button', { name: 'وضع الصلاة', exact: true })).toHaveCount(0);
