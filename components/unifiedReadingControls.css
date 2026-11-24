@@ -3,14 +3,15 @@
     --reading-surface: color-mix(in srgb, var(--bg-card) 97%, var(--accent-color, #a16207));
     --reading-tint: color-mix(in srgb, var(--accent-color, #a16207) 12%, var(--reading-surface));
     position: fixed;
+    display: flex;
+    flex-direction: column;
     inset-inline: 0;
     bottom: var(--reading-bottom-inset);
     z-index: 60;
     width: min(calc(100% - 20px), 38rem);
     max-height: min(62dvh, 32rem);
     margin-inline: auto;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
     padding: 6px;
     border: 1px solid color-mix(in srgb, var(--border-primary) 72%, var(--accent-color, #a16207));
     border-radius: 22px;
@@ -20,8 +21,14 @@
     transition: transform 160ms ease, opacity 160ms ease, visibility 160ms;
 }
 
+.unified-reading-controls-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 /* Let the same surface extend behind Android's transparent navigation bar. */
-html[data-android-system-bars] .unified-reading-controls:is([data-reading-panel="main"], [data-reading-panel="active"]) {
+html[data-android-system-bars] .unified-reading-controls {
     --reading-side-inset: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     bottom: 0;
     width: 100%;

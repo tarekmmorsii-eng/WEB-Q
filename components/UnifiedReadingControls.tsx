@@ -26,7 +26,9 @@ export default function UnifiedReadingControls({ visible, isRTL, panel, onIntera
             onTouchStart={onInteraction}
             onClick={onInteraction}
         >
-            {children}
+            <div key={panel} className="unified-reading-controls-content">
+                {children}
+            </div>
         </div>
     );
 }

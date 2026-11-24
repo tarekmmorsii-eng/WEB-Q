@@ -36,7 +36,10 @@ export default function ReadingPracticePanel({
     const NextIcon = isRTL ? ChevronLeft : ChevronRight;
 
     useEffect(() => {
-        headingRef.current?.focus({ preventScroll: true });
+        const heading = headingRef.current;
+        const scroller = heading?.closest('.unified-reading-controls-content');
+        if (scroller) scroller.scrollTop = 0;
+        heading?.focus({ preventScroll: true });
     }, [openMode]);
 
     const handleBack = () => {

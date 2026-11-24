@@ -19,41 +19,60 @@ const toolbar = (page: Page) => page.locator(toolbarSelector);
 const action = (page: Page, name: string) => toolbar(page).locator(`[data-reading-action="${name}"]`);
 const hiddenWords = (page: Page, selector = originalPageSelector) => page.locator(`${selector} [data-reveal-key]`);
 const mainActions = ['index', 'practice', 'audio', 'more'];
+const dockContent = (page: Page) => toolbar(page).locator('.unified-reading-controls-content');
 
 async function expectMainActions(page: Page) {
     await expect.poll(() => toolbar(page).locator('[data-reading-action]').evaluateAll(buttons =>
-        buttons.map(button => button.getAttribute('data-reading-action')))).toEqual(mainActions);
+        buttons.map(button => button.getAttribute('data-reading-action'))), { timeout: 15000 }).toEqual(mainActions);
 }
 
 async function expectAndroidDock(page: Page) {
     const viewport = page.viewportSize()!;
-    await expect(toolbar(page)).toHaveCSS('bottom', '0px');
-    const dock = (await toolbar(page).boundingBox())!;
+    const bar = toolbar(page);
+    const dock = await bar.evaluate(element => {
+        const style = getComputedStyle(element);
+        const viewport = document.querySelector('[data-mushaf-viewport]')!;
+        const { x, width, bottom } = element.getBoundingClientRect();
+        return {
+            x, width, bottom, bottomOffset: style.bottom,
+            matchesNavigation: style.backgroundColor === getComputedStyle(viewport, '::after').backgroundColor,
+            radii: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius],
+            contentBottom: element.querySelector('.unified-reading-controls-content')!.getBoundingClientRect().bottom,
+        };
+    });
+    expect(dock.bottomOffset).toBe('0px');
     expect(dock.x).toBeCloseTo(0, 0);
     expect(dock.width).toBeCloseTo(viewport.width, 0);
-    expect(dock.y + dock.height).toBeCloseTo(viewport.height, 0);
+    expect(dock.bottom).toBeCloseTo(viewport.height, 0);
+    expect(dock.matchesNavigation).toBe(true);
+    expect(dock.radii).toEqual(['22px', '22px', '0px', '0px']);
+    expect(dock.contentBottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
+}
 
+async function expectAndroidMainDock(page: Page) {
+    await expectAndroidDock(page);
     const buttons = await toolbar(page).locator('[data-reading-action]').evaluateAll(elements => elements.map(button => {
         const bounds = button.getBoundingClientRect();
         const icon = button.querySelector('svg')!.getBoundingClientRect();
         return { center: bounds.x + bounds.width / 2, iconCenter: icon.x + icon.width / 2, bottom: bounds.bottom };
     }));
-    for (const { bottom } of buttons) {
-        expect(bottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
-    }
-    return buttons;
-}
-
-async function expectAndroidMainDock(page: Page) {
-    const buttons = await expectAndroidDock(page);
+    const viewport = page.viewportSize()!;
     const centers = buttons.map(({ center }) => center).sort((previous, next) => previous - next);
     for (const [index, center] of centers.entries()) {
         if (index > 1) expect(center - centers[index - 1]).toBeCloseTo(centers[1] - centers[0], 0);
     }
-    expect(centers[0] + centers.at(-1)!).toBeCloseTo(page.viewportSize()!.width, 0);
-    for (const { center, iconCenter } of buttons) {
+    expect(centers[0] + centers.at(-1)!).toBeCloseTo(viewport.width, 0);
+    for (const { center, iconCenter, bottom } of buttons) {
         expect(iconCenter).toBeCloseTo(center, 0);
+        expect(bottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
     }
+}
+
+async function simulateAndroidNavigation(page: Page) {
+    await page.evaluate(inset => {
+        document.documentElement.dataset.androidSystemBars = 'true';
+        document.documentElement.style.setProperty('--android-navigation-bar-height', `${inset}px`);
+    }, androidNavigationInset);
 }
 
 async function backArrowStyle(page: Page) {
@@ -210,21 +229,16 @@ test('every hiding mode exposes Show All directly in the bottom bar and clears t
 });
 
 test('tapping the text or margin toggles the single overlay without shifting the original page', async ({ page, baseURL }) => {
-    test.setTimeout(60000);
+    test.setTimeout(90000);
     await openReader(page, baseURL);
     await expect(page.locator('#mushaf-controls-header')).toHaveCount(0);
     await expect(toolbar(page)).toHaveCSS('position', 'fixed');
     await expectMainActions(page);
     await expect(action(page, 'audio').locator('svg.lucide-play')).toHaveCount(1);
-    await page.evaluate(inset => {
-        document.documentElement.dataset.androidSystemBars = 'true';
-        document.documentElement.style.setProperty('--android-navigation-bar-height', `${inset}px`);
-    }, androidNavigationInset);
+    await simulateAndroidNavigation(page);
+    await toolbar(page).dispatchEvent('touchstart');
+    await showControls(page);
     await expectAndroidMainDock(page);
-    const mainDockSurface = await toolbar(page).evaluate(dock => {
-        const { backgroundColor, paddingBottom } = getComputedStyle(dock);
-        return { backgroundColor, paddingBottom };
-    });
     const initial = await readingGeometry(page);
 
     const ordinaryWord = page.locator(originalPageSelector).locator(`${wordSelector}:not(:has(.ayah-number-wrapper))`).first();
@@ -238,10 +252,24 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('4');
 
     await action(page, 'practice').tap();
-    await expect(toolbar(page)).toHaveCSS('bottom', `${androidNavigationInset}px`);
+    await expectAndroidDock(page);
     const practiceBack = await backArrowStyle(page);
-    await toolbar(page).locator('#reading-controls-back').tap();
-    await action(page, 'more').tap();
+    await toolbar(page).locator('#tour-btn-TOGGLE_FIRST_WORD').tap();
+    const firstOption = toolbar(page).locator('#tour-dropdown-TOGGLE_FIRST_WORD [data-practice-option]').first();
+    await expect(firstOption).toBeVisible();
+    await expectAndroidDock(page);
+    await firstOption.tap();
+    await expect(hiddenWords(page).first()).toBeAttached();
+    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'active');
+    await expectAndroidDock(page);
+    expect(await readingGeometry(page)).toEqual(initial);
+    await showControls(page);
+    await action(page, 'show-all').tap();
+    await expect(hiddenWords(page)).toHaveCount(0);
+    await expectMainActions(page);
+
+    await openMore(page);
+    await expectAndroidDock(page);
     expect(await backArrowStyle(page)).toEqual(practiceBack);
     await expect(action(page, 'settings')).toBeVisible();
     await expect(action(page, 'theme')).toBeVisible();
@@ -250,22 +278,36 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expectMainActions(page);
     expect(await readingGeometry(page)).toEqual(initial);
 
-    await selectHideMode(page, 'TOGGLE_FIRST_WORD', 0);
-    await expect(hiddenWords(page).first()).toBeAttached();
-    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'active');
+    await openMore(page);
+    await action(page, 'zoom').tap();
+    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'zoom');
     await expectAndroidDock(page);
-    await expect(toolbar(page)).toHaveCSS('background-color', mainDockSurface.backgroundColor);
-    await expect(toolbar(page)).toHaveCSS('padding-bottom', mainDockSurface.paddingBottom);
-    await expect(toolbar(page)).toHaveCSS('border-top-left-radius', '22px');
-    await expect(toolbar(page)).toHaveCSS('border-top-right-radius', '22px');
-    await expect(toolbar(page)).toHaveCSS('border-bottom-left-radius', '0px');
-    await expect(toolbar(page)).toHaveCSS('border-bottom-right-radius', '0px');
-    expect(await readingGeometry(page)).toEqual(initial);
-    await showControls(page);
-    await action(page, 'show-all').tap();
-    await expect(hiddenWords(page)).toHaveCount(0);
+    await action(page, 'original').tap();
     await expectMainActions(page);
-    expect(await readingGeometry(page)).toEqual(initial);
+    await expect.poll(() => readingGeometry(page)).toEqual(initial);
+});
+
+test('long Android menus scroll to their last action above the navigation inset', async ({ page, baseURL }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 390, height: 430 });
+    await openReader(page, baseURL);
+    await simulateAndroidNavigation(page);
+    await openMore(page);
+    await expectAndroidDock(page);
+
+    const scroller = dockContent(page);
+    await expect(scroller).toHaveCSS('overflow-y', 'auto');
+    expect(await scroller.evaluate(element => element.scrollHeight)).toBeGreaterThan(
+        await scroller.evaluate(element => element.clientHeight));
+    const last = toolbar(page).locator('.unified-reading-more button:enabled').last();
+    await last.scrollIntoViewIfNeeded();
+    expect(await scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    const bounds = (await last.boundingBox())!;
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height - androidNavigationInset);
+    expect(await last.evaluate(button => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === button;
+    })).toBe(true);
 });
 
 test('More opens Settings from either button and closes after toggling prayer mode', async ({ page, baseURL }) => {
