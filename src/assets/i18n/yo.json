@@ -884,5 +884,90 @@
     "exportNotes": "Fipamọ́ tàbí pín gbogbo àkọsílẹ̀",
     "saveText": "Fipamọ́ fáìlì ọ̀rọ̀",
     "shareText": "Pín ọ̀rọ̀"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Fọwọ́ kan ojú ìwé Kúránì kí àwọn irinṣẹ́ kíkà hàn ní ìsàlẹ̀ ojú ìbòjú.",
+      "index": "Lo àtọ́ka láti lọ sí sùúrà tàbí júùsì, kí o sì rí àwọn àmì ìwé rẹ.",
+      "index-open": "Wo àwọn taabu sùúrà, júùsì àti àmì ìwé. Lẹ́yìn náà, o lè padà sí ojú ìwé tí o ń kà.",
+      "practice-entry": "Ṣí «Ìdánwò ìrántí» kí o rí bí o ṣe lè dán ara rẹ wò lórí ohun tí o ti há lórí ojú ìwé náà.",
+      "practice": "Fi àwọn àyà tàbí ọ̀rọ̀ pamọ́, tàbí ṣe àdáṣe ìbẹ̀rẹ̀ àti òpin àyà. Gbìyànjú láti fi ọ̀rọ̀ àkọ́kọ́ ti àyà kọ̀ọ̀kan pamọ́.",
+      "practice-masked": "Fọwọ́ kan àwọn ọ̀rọ̀ tí a fi pamọ́ kí wọ́n hàn, kí o sì dán ìrántí rẹ wò. Yan «Ṣe afihan Gbogbo» láti mú kí gbogbo àkọsílẹ̀ náà hàn.",
+      "audio-entry": "Bọ́tìnì ìmúṣeré ṣí ẹ̀rọ fífetí sí kíkà Kúránì. O lè rí àwọn bọ́tìnì rẹ kí o tó bẹ̀rẹ̀ sí í fetí sí i.",
+      "audio": "Yan olùkà láti inú àtòjọ, kí o sì ṣètò àyà tí yóò bẹ̀rẹ̀ àti èyí tí yóò parí nípasẹ̀ àmì ètò. Bọ́tìnì àtúnsọ àti ìyára máa ń hàn nígbà tí ohùn ń lọ.",
+      "more-entry": "Ṣí «Sí i» láti rí àwọn irinṣẹ́ kíkà àti ètò.",
+      "zoom": "Lo bọ́tìnì yìí láti mú lẹ́tà tóbi, tàbí yà ìka méjì síra lórí ojú ìwé Mushaf.",
+      "prayer": "Tan «Ipo Adura» kí o lè fi ọwọ́ kan ṣí ọ̀rọ̀ tí a fi pamọ́ hàn nígbà tí o bá ń kírun.",
+      "download": "Ṣe ìgbàsílẹ̀ kíkà olùkà tí o yàn àti ohùn àwọn ọ̀rọ̀ níbí kí o lè fetí sí wọn láìsí Íńtánẹ́ẹ̀tì.",
+      "downloadWeb": "Fi Mushaf sórí ẹ̀rọ tàbí ṣe ìgbàsílẹ̀ àwọn ojú ìwé kí o lè kà wọn láìsí Íńtánẹ́ẹ̀tì.",
+      "notifications": "Wo àwọn ìfitónilétí tó dé ní «Ifitonileti». Ṣètò ìrántí ní «Ìrántí» kí ìfitónilétí dé ní àkókò tí o yàn.",
+      "help": "O lè rí ìtọ́sọ́nà aláwòrán, fídíò àti ìrìnàjò yìí ní abala ìrànlọ́wọ́ nínú ètò.",
+      "ayah": "Fọwọ́ kan nọ́ńbà àyà kan láti rí àwọn ohun tí o lè ṣe fún un. Àwọ̀ nọ́ńbà náà fi bí o ṣe há àyà náà hàn, ìlà tó wà lábẹ́ rẹ̀ sì tọ́ka sí àwọn àyà tó jọra.",
+      "ayah-menu": "Ka àlàyé àyà, fi àkọsílẹ̀ tàbí àmì ìwé kún un, ṣe àyẹ̀wò bí o ṣe há a, tàbí wo àwọn àyà tó jọra tí wọ́n bá wà.",
+      "surah": "Fọwọ́ kan orúkọ sùúrà láti ṣí àwọn àṣàyàn fún ṣíṣe àyẹ̀wò bí o ṣe há a.",
+      "surah-menu": "Ṣe àyẹ̀wò bí o ṣe há gbogbo sùúrà náà, tàbí yan àyà mélòó kan láti ṣe àyẹ̀wò wọn papọ̀.",
+      "word": "Tẹ ọ̀rọ̀ kan mọ́lẹ̀ fún bí ìdájí ìṣẹ́jú-ààyá. Gẹ́gẹ́ bí ètò rẹ, o lè rí ìtumọ̀ rẹ̀, kí o sì gbọ́ bí a ṣe ń pè é.",
+      "word-meaning": "Ka ìtumọ̀ ọ̀rọ̀ náà níbí, tàbí ṣí àwọn àṣàyàn àtúnyẹ̀wò rẹ̀ láti ṣàmì sí ìṣòro tàbí fi àkọsílẹ̀ kún un.",
+      "word-notes": "Nínú fèrèsé ìtumọ̀ ọ̀rọ̀, ṣàmì sí ọ̀rọ̀ tí o gbàgbé tàbí tí ó ṣòro láti pè, tàbí fi àkọsílẹ̀ kún un. Àwọn ọ̀rọ̀ tí o fi pamọ́ wà ní ilé ìkàwé ọ̀rọ̀.",
+      "settings": "Ṣí àmì ètò nínú «Sí i» láti ṣàtúnṣe ìrísí, ọ̀nà kíkà àti àwọn irinṣẹ́ tí yóò hàn."
+    },
+    "actions": {
+      "index": "Ṣí àtọ́ka",
+      "practice-entry": "Ṣí ìdánwò ìrántí",
+      "practice": "Fi àwọn ọ̀rọ̀ àkọ́kọ́ pamọ́",
+      "audio-entry": "Ṣí ẹ̀rọ fífetí sí kíkà",
+      "more-entry": "Ṣí «Sí i»",
+      "ayah": "Ṣàfihàn àṣàyàn àyà",
+      "surah": "Ṣàfihàn àṣàyàn sùúrà",
+      "word": "Ṣàfihàn ìtumọ̀ ọ̀rọ̀",
+      "word-meaning": "Ṣàfihàn àkọsílẹ̀ ọ̀rọ̀",
+      "settings": "Parí ìrìnàjò"
+    },
+    "labels": {
+      "reveal": "Ṣàfihàn àwọn irinṣẹ́ kíkà",
+      "ayahMenu": "Àwọn àṣàyàn àyà",
+      "surahMenu": "Àyẹ̀wò bí a ṣe há sùúrà",
+      "wordMeaning": "Ìtumọ̀ ọ̀rọ̀",
+      "progress": "Ìgbésẹ̀ {current} nínú {total}",
+      "sampleMeaning": "Ìyìn"
+    },
+    "guide": {
+      "title": "Lílo Mushaf lórí fóònù rẹ",
+      "introduction": "Fọwọ́ kan ojú ìwé Mushaf kí ọ̀pá irinṣẹ́ ìsàlẹ̀ hàn tàbí farapamọ́.",
+      "olderScreenshots": "Àwọn àwòrán ojú ìbòjú láti inú ẹ̀yà ìṣáájú",
+      "olderScreenshotsDescription": "Àwọn àwòrán yìí fi bí àwọn irinṣẹ́ ṣe rí nínú ẹ̀yà ìṣáájú hàn. Díẹ̀ nínú àwọn bọ́tìnì lè wà ní ibòmíràn nínú ẹ̀yà òde òní.",
+      "topics": {
+        "navigation": {
+          "title": "Àtọ́ka, àmì ìwé àti lẹ́tà ńlá",
+          "paragraphs": [
+            "Ṣí «Atọka» láti ọ̀pá irinṣẹ́ láti lọ sí sùúrà tàbí júùsì, tàbí lo «Awọn Ami-iwe Ẹsẹ» láti padà sí ojú ìwé tàbí àyà tí o ti fi pamọ́. Láti fi ojú ìwé tí o wà pamọ́, ṣí «Sí i», kí o yan «Ami-iwe».",
+            "Yan «Sí i», kí o sì yan «Kíkà pẹ̀lú lẹ́tà ńlá». Lo bọ́tìnì ìwọ̀n láti yí ìtóbi ọ̀rọ̀ padà, tàbí yan «Ìwò mushaf» láti padà sí ojú ìwé bí ó ti rí tẹ́lẹ̀."
+          ]
+        },
+        "hifz": {
+          "title": "Dán ìrántí rẹ wò",
+          "paragraphs": [
+            "Ṣí «Ìdánwò ìrántí», yan ohun tí o fẹ́ fi pamọ́. O lè fi gbogbo àyà pamọ́ tàbí fi ọ̀rọ̀ pamọ́ títí dé àwọn àmì ìdúró. O tún lè fi àyà pamọ́ láìtò lẹ́sẹẹsẹ, gẹ́gẹ́ bí ìwọ̀n bí o ṣe há wọn, tàbí fi àyà tí o kò tíì yẹ̀ wò pamọ́. Ní «Tọju Awọn Ọrọ», yan ọ̀rọ̀ láìtò lẹ́sẹẹsẹ, gbogbo ọ̀rọ̀ tàbí ọ̀rọ̀ tó ṣòro.",
+            "Ṣí «Ọrọ Akọkọ» tàbí «Ọrọ Ikẹhin» láti fi ọ̀rọ̀ náà pamọ́ tàbí kí ọ̀rọ̀ náà nìkan hàn. Nígbà àdáṣe, yan «Yí ìdánwò padà» láti gbìyànjú ọ̀nà míì tàbí «Ṣe afihan Gbogbo» láti mú gbogbo ọ̀rọ̀ náà padà."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Àwọn irinṣẹ́ fún sùúrà, àyà àti ọ̀rọ̀",
+          "paragraphs": [
+            "Fọwọ́ kan orúkọ sùúrà láti ṣe àyẹ̀wò bí o ṣe há gbogbo sùúrà náà tàbí díẹ̀ lára àwọn àyà rẹ̀. Fọwọ́ kan nọ́ńbà àyà láti yẹ bí o ṣe há àyà yẹn wò. Pupa fi hàn pé kò lágbára, ofeefee fi ìwọ̀n àárín hàn, ewé sì túmọ̀ sí pé o há a dáadáa.",
+            "Nínú àṣàyàn nọ́ńbà àyà, wo àyà tó jọra, fi àmì ìwé tàbí àkọsílẹ̀ kún un, tàbí ka àlàyé tàbí ìtumọ̀ rẹ̀ tí ó bá wà.",
+            "Tẹ ọ̀rọ̀ tó hàn mọ́lẹ̀ láti gbọ́ bí a ṣe ń pè é tàbí ka ìtumọ̀ rẹ̀, gẹ́gẹ́ bí ètò rẹ àti ohun tó wà."
+          ]
+        },
+        "recitation": {
+          "title": "Fífetí sí kíkà, ṣíṣètò rẹ̀ àti gbígbà á sí ẹ̀rọ",
+          "paragraphs": [
+            "Ṣí «Kika Ayah», yan olùkà, kí o sì tẹ àmì ìmúṣeré onígun mẹ́ta. Orúkọ olùkà máa hàn nígbà tí a bá ń gbọ́ ọ. Fọwọ́ kan ojú ìwé láti ṣàfihàn ẹ̀rọ fífetí sí i tàbí fi pamọ́. Pa ẹ̀rọ náà láti dá ohùn dúró kí o sì padà sí àwọn irinṣẹ́ kíkà.",
+            "Ṣí àmì «Awọn Eto Kika» láti yan àyà ìbẹ̀rẹ̀ àti òpin, ṣe àtúnṣe ìyára, tàbí tún àyà kan tàbí àpá kan kà. Láti dá ohùn dúró ní òpin àpá náà, yan «Mu apakan ti a yan nikan», lẹ́yìn náà yan «Waye».",
+            "Nínú ohun èlò fóònù, ṣí «Sí i», kí o sì yan «Fi sori ẹrọ & Ṣe igbasilẹ Musaf». Ṣe ìgbàsílẹ̀ kíkà àti ohùn àwọn ọ̀rọ̀ kí o lè fetí sí wọn láìsí Íńtánẹ́ẹ̀tì."
+          ]
+        }
+      }
+    }
   }
 }

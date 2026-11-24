@@ -34,10 +34,10 @@ const steps = {
     audio: { number: 4, icon: Play, target: ['#tour-audio-player'] },
     'more-entry': { number: 5, icon: Ellipsis, target: ['[data-reading-action="more"]'] },
     zoom: { number: 6, icon: ZoomIn, target: ['[data-reading-panel="more"] [data-reading-action="zoom"]'] },
-    prayer: { number: 7, icon: CircleDot, target: ['[data-reading-panel="more"] [data-reading-action="prayer"]'] },
-    download: { number: 8, icon: Download, target: ['[data-reading-panel="more"] [data-reading-action="download"]'] },
+    help: { number: 7, icon: CircleHelp, target: ['[data-reading-panel="more"] [data-reading-action="help"]'] },
+    prayer: { number: 8, icon: CircleDot, target: ['[data-reading-panel="more"] [data-reading-action="prayer"]'] },
     notifications: { number: 9, icon: Bell, target: ['[data-reading-panel="more"] [data-reading-action="notifications"]', '[data-reading-panel="more"] [data-reading-action="reminders"]'] },
-    help: { number: 10, icon: CircleHelp, target: ['[data-reading-panel="more"] [data-reading-action="help"]'] },
+    download: { number: 10, icon: Download, target: ['[data-reading-panel="more"] [data-reading-action="download"]'] },
     ayah: { number: 11, icon: Hash, target: ['[data-reading-onboarding-sample] #tour-ayah-number'] },
     'ayah-menu': { number: 11, icon: Hash, target: ['[data-reading-onboarding-ayah-menu]'] },
     surah: { number: 12, icon: BookOpenText, target: ['[data-reading-onboarding-sample] #tour-surah-name'] },
@@ -49,88 +49,6 @@ const steps = {
 } as const;
 const stepCount = steps.settings.number;
 const isNative = Capacitor.isNativePlatform();
-
-const descriptions: Record<'ar' | 'en', Record<ReadingOnboardingStage, string>> = {
-    ar: {
-        reveal: 'المس صفحة المصحف لتظهر أدوات القراءة أسفل الشاشة.',
-        index: 'من الفهرس تنتقل إلى السورة أو الجزء المطلوب وتصل إلى مرجعياتك.',
-        'index-open': 'تصفّح تبويبات السور والأجزاء والمرجعيات. يمكنك العودة إلى الصفحة التي كنت تقرؤها.',
-        'practice-entry': 'افتح «اختبار الحفظ» لترى طرق مراجعة ما حفظته من الصفحة.',
-        practice: 'يمكنك إخفاء الآيات أو الكلمات، أو اختيار «إخفاء أول كلمة» و«إخفاء آخر كلمة». جرّب إخفاء أول كلمة من كل آية.',
-        'practice-masked': 'أثناء القراءة يمكنك لمس الكلمات المخفية لكشفها والتحقق من حفظك. اضغط «ظهور الكل» الآن لاستعادة النص كاملًا.',
-        'audio-entry': 'يفتح زر التشغيل مشغل التلاوة. يمكنك رؤية أدواته قبل بدء الاستماع.',
-        audio: 'يظهر اسم القارئ في المشغّل. غيّره من القائمة وحدّد نطاق الآيات من الإعدادات. يظهر التكرار والسرعة أثناء التشغيل.',
-        'more-entry': 'افتح «المزيد» للوصول إلى أدوات القراءة والإعدادات.',
-        zoom: 'كبّر القراءة بالضغط على هذا الزر أو بإبعاد إصبعين على صفحة المصحف.',
-        prayer: 'أثناء الصلاة، فعّل وضع الصلاة ليظهر زر يكشف النص المخفي بيد واحدة.',
-        download: isNative
-            ? 'نزّل تلاوات القارئ من هنا لسماعها دون إنترنت. ويمكنك أيضًا إعادة سماع الآيات التي حفظها التطبيق أثناء الاستماع.'
-            : 'ثبّت المصحف أو حمّل صفحاته للقراءة دون إنترنت. ويمكن الاستماع إلى التلاوات المحفوظة على جهازك.',
-        notifications: 'اضبط موعد المراجعة من «التذكيرات» في الإعدادات. تجد التنبيه هنا عند وصوله.',
-        help: 'افتح المساعدة لإعادة الجولة أو مشاهدة فيديو الشرح من قسم الشروحات.',
-        ayah: 'المس رقم الآية لفتح خياراتها. يبيّن لون الرقم تقييم حفظك، والخط أسفله يشير إلى المتشابهات.',
-        'ayah-menu': 'من خيارات الآية تقرأ التفسير، وتضيف ملاحظة أو مرجعية، وتقيّم الحفظ، وتطّلع على المتشابهات المتاحة.',
-        surah: 'المس اسم السورة لفتح خيارات تقييم الحفظ.',
-        'surah-menu': 'قيّم حفظ السورة كلها، أو اختر مجموعة من آياتها لتقييمها دفعة واحدة.',
-        word: 'اضغط مطوّلًا على كلمة لنحو نصف ثانية. يظهر معناها ويمكن سماع نطقها حسب إعداداتك.',
-        'word-meaning': 'تجد هنا معنى الكلمة. ويمكنك فتح خيارات المراجعة لتسجيل صعوبة أو ملاحظة تخصّ هذه الكلمة.',
-        'word-notes': 'من نافذة معنى الكلمة سجّل نسيانها أو صعوبة نطقها، أو أضف ملاحظة. تجد كلماتك المسجّلة في مكتبة الكلمات.',
-        settings: 'يفتح الترس شاشة الإعدادات، وفيها تخصيص المظهر والإيماءات والأدوات التي تظهر لك.',
-    },
-    en: {
-        reveal: 'Tap the Quran page to reveal the reading controls at the bottom of the screen.',
-        index: 'Use the index to jump to a surah or juz and find your bookmarks.',
-        'index-open': 'Browse the surah, juz, and bookmark tabs. You can then return to the page you were reading.',
-        'practice-entry': 'Open Review to see ways to practice the page you have memorized.',
-        practice: 'Hide verses or words, or practice the beginnings and endings of verses. Try hiding the first word of each verse.',
-        'practice-masked': 'During reading, tap hidden words to reveal them and check your recall. Select Show All now to restore the full text.',
-        'audio-entry': 'The play button opens the recitation player. You can see its controls before listening.',
-        audio: 'Choose the reciter from the list and set the verse range from the gear. Repeat and speed controls appear in the player during playback.',
-        'more-entry': 'Open More to find reading tools and settings.',
-        zoom: 'Enlarge the text with this button or spread two fingers apart on the Mushaf page.',
-        prayer: 'Turn on Prayer Mode to reveal hidden text with one hand while praying.',
-        download: isNative
-            ? 'Download recitations from your chosen reciter to listen offline. Some recitations you have already heard may be available if the app kept a copy.'
-            : 'Install the Quran or download pages to read offline. You can also listen to recitations saved on your device.',
-        notifications: 'See alerts in Notifications. Create a reminder in Reminders to receive an alert when it is due.',
-        help: 'Find the illustrated guide, video, and this tour in the Help section of Settings.',
-        ayah: 'Tap a verse number to see its options. The number color reflects your memorization rating, and the underline marks similar verses.',
-        'ayah-menu': 'Read the explanation, add a note or bookmark, rate your memorization, or view similar verses when available.',
-        surah: 'Tap the surah name to open its memorization rating options.',
-        'surah-menu': 'Rate your memorization of the entire surah or select a group of verses to rate together.',
-        word: 'Press and hold a word for about half a second. You can see the meaning and hear its pronunciation, depending on your settings.',
-        'word-meaning': 'Read the word’s meaning here, or open its review options to mark a difficulty or add a note.',
-        'word-notes': 'From the word meaning window, mark a forgotten word or a pronunciation difficulty, or add a note. Find saved words in the Words library.',
-        settings: 'Open the gear in More to customize the reading view, appearance, and which tools you see.',
-    },
-};
-
-const actionLabels: Record<'ar' | 'en', Partial<Record<ReadingOnboardingStage, string>>> = {
-    ar: {
-        index: 'افتح الفهرس',
-        'practice-entry': 'افتح اختبار الحفظ',
-        practice: 'أخفِ أول كلمة',
-        'audio-entry': 'افتح مشغل التلاوة',
-        'more-entry': 'افتح المزيد',
-        ayah: 'اعرض خيارات الآية',
-        surah: 'اعرض خيارات السورة',
-        word: 'اعرض معنى الكلمة',
-        'word-meaning': 'اعرض ملاحظات الكلمة',
-        settings: 'إنهاء الجولة',
-    },
-    en: {
-        index: 'Open the index',
-        'practice-entry': 'Open Review',
-        practice: 'Hide first words',
-        'audio-entry': 'Open the recitation player',
-        'more-entry': 'Open More',
-        ayah: 'Show verse options',
-        surah: 'Show surah options',
-        word: 'Show word meaning',
-        'word-meaning': 'Show word notes',
-        settings: 'Finish tour',
-    },
-};
 
 interface Spotlight {
     left: number;
@@ -171,10 +89,10 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
     const { number, icon: Icon, target: selectors } = steps[stage];
     const locale = language as Language;
     const t = translations[locale] || translations.en;
-    const copyLocale = language === 'ar' ? 'ar' : 'en';
+    const { descriptions, actions, labels } = t.readingTutorial;
     const controls = readingControlsText(locale);
     const titles: Record<ReadingOnboardingStage, string> = {
-        reveal: copyLocale === 'ar' ? 'أظهر أدوات القراءة' : 'Show reading controls',
+        reveal: labels.reveal,
         index: t.index,
         'index-open': t.index,
         'practice-entry': controls.practice,
@@ -189,11 +107,11 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
         notifications: t.notifications,
         help: t.help,
         ayah: t.tourAyahNumberTitle,
-        'ayah-menu': copyLocale === 'ar' ? 'خيارات الآية' : 'Verse options',
+        'ayah-menu': labels.ayahMenu,
         surah: t.tourSurahNameTitle,
-        'surah-menu': copyLocale === 'ar' ? 'تقييم حفظ السورة' : 'Surah memorization rating',
+        'surah-menu': labels.surahMenu,
         word: t.tourLongPressTitle,
-        'word-meaning': copyLocale === 'ar' ? 'معنى الكلمة' : 'Word meaning',
+        'word-meaning': labels.wordMeaning,
         'word-notes': t.wordReview.wordNoteLabel,
         settings: t.settings,
     };
@@ -201,8 +119,9 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
     const first = stage === 'reveal';
     const last = stage === 'settings';
     const allowsTargetTap = tappableStages.has(stage);
-    const actionLabel = language === 'ar' || language === 'en' ? actionLabels[language][stage] : undefined;
-    const nextLabel = stage === 'practice-masked' ? t.showAll : actionLabel || (last ? t.tourFinish : t.tourNext);
+    const nextLabel = stage === 'practice-masked' ? t.showAll : stage in actions
+        ? actions[stage as keyof typeof actions] : t.tourNext;
+    const description = descriptions[stage === 'download' && !isNative ? 'downloadWeb' : stage];
     const count = localizeNumber(number, locale);
     const total = localizeNumber(stepCount, locale);
 
@@ -327,7 +246,7 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
     };
 
     return createPortal(
-        <div ref={overlayRef} className="reading-onboarding" dir={isRTL ? 'rtl' : 'ltr'}
+        <div ref={overlayRef} className="reading-onboarding" lang={language} dir={isRTL ? 'rtl' : 'ltr'}
             data-reading-onboarding={stage} data-reading-onboarding-step={number}>
             <div className="reading-onboarding-surface" aria-hidden="true"
                 data-reading-onboarding-reveal={first || undefined}
@@ -347,13 +266,13 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
                 <div className="reading-onboarding-card">
                     <div className="reading-onboarding-heading">
                         <div className="reading-onboarding-icon"><Icon size={21} aria-hidden="true" /></div>
-                        <h2 ref={headingRef} id={headingId} tabIndex={-1}>{titles[stage]}</h2>
+                        <h2 ref={headingRef} id={headingId} dir="auto" tabIndex={-1}>{titles[stage]}</h2>
                         <bdi className="reading-onboarding-count" dir="ltr" role="status"
-                            aria-label={copyLocale === 'ar' ? `الخطوة ${count} من ${total}` : `Step ${count} of ${total}`}>
+                            aria-label={labels.progress.replace('{current}', count).replace('{total}', total)}>
                             {count} / {total}
                         </bdi>
                     </div>
-                    <p id={descriptionId} lang={copyLocale} dir={copyLocale === 'ar' ? 'rtl' : 'ltr'}>{descriptions[copyLocale][stage]}</p>
+                    <p id={descriptionId} dir="auto">{description}</p>
                     <div className="reading-onboarding-progress" aria-hidden="true">
                         {Array.from({ length: stepCount }, (_, index) =>
                             <span key={index} data-complete={index < number} data-current={index === number - 1} />

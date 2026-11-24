@@ -884,5 +884,90 @@
     "exportNotes": "Lưu hoặc chia sẻ tất cả ghi chú",
     "saveText": "Lưu tệp văn bản",
     "shareText": "Chia sẻ văn bản"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Chạm vào trang Mushaf để hiện các công cụ đọc ở cuối màn hình.",
+      "index": "Dùng chỉ mục để chuyển đến một Surah hoặc Juz và tìm các dấu trang đã lưu.",
+      "index-open": "Xem các thẻ Surah, Juz và dấu trang. Bạn có thể quay lại trang đang đọc.",
+      "practice-entry": "Mở «Ôn thuộc» để chọn cách ôn phần đã học thuộc trên trang này.",
+      "practice": "Bạn có thể ẩn câu kinh hoặc từ, hay ôn phần đầu và cuối mỗi câu. Hãy thử ẩn từ đầu tiên của mỗi câu kinh.",
+      "practice-masked": "Khi đọc, hãy chạm vào từ bị ẩn để hiện lại và tự kiểm tra trí nhớ. Chọn «Hiển thị tất cả» để khôi phục toàn bộ văn bản.",
+      "audio-entry": "Nút phát mở trình phát bài tụng. Bạn có thể xem các nút điều khiển trước khi nghe.",
+      "audio": "Chọn người đọc trong danh sách và dùng biểu tượng bánh răng để đặt phạm vi câu kinh. Nút lặp và tốc độ xuất hiện khi đang phát.",
+      "more-entry": "Mở «Thêm» để tìm các công cụ đọc và phần cài đặt.",
+      "zoom": "Nhấn nút này hoặc tách hai ngón tay trên trang Mushaf để phóng to chữ.",
+      "prayer": "Bật «Chế độ cầu nguyện» để hiện phần văn bản bị ẩn bằng một tay khi đang cầu nguyện.",
+      "download": "Tải xuống các bài tụng của người đọc và âm thanh phát âm từng từ tại đây để nghe ngoại tuyến.",
+      "downloadWeb": "Cài đặt Mushaf hoặc tải các trang xuống để đọc ngoại tuyến.",
+      "notifications": "Xem thông báo trong mục «Thông báo». Đặt lịch trong «Lời Nhắc» để nhận thông báo khi đến giờ.",
+      "help": "Trong «Trợ giúp & Hướng dẫn» của phần Cài đặt có hướng dẫn bằng hình, video và tour này.",
+      "ayah": "Chạm vào số của câu kinh để mở các tùy chọn. Màu số cho biết mức độ học thuộc của bạn, còn gạch dưới báo có câu kinh tương tự.",
+      "ayah-menu": "Bạn có thể đọc phần giải thích, thêm ghi chú hoặc dấu trang, đánh giá mức độ học thuộc hoặc xem các câu kinh tương tự nếu có.",
+      "surah": "Chạm vào tên Surah để mở các tùy chọn đánh giá mức độ học thuộc.",
+      "surah-menu": "Đánh giá mức độ học thuộc cả Surah hoặc chọn nhiều câu kinh để đánh giá cùng lúc.",
+      "word": "Nhấn giữ một từ khoảng nửa giây. Tùy cài đặt, bạn có thể xem nghĩa và nghe cách phát âm.",
+      "word-meaning": "Xem nghĩa của từ tại đây. Mở tùy chọn ôn tập để ghi lại điểm khó hoặc thêm ghi chú.",
+      "word-notes": "Trong cửa sổ nghĩa của từ, bạn có thể đánh dấu từ đã quên, ghi nhận khó khăn khi phát âm hoặc thêm ghi chú. Tìm lại các từ đã lưu trong thư viện từ.",
+      "settings": "Nhấn biểu tượng bánh răng trong «Thêm» để tùy chỉnh chế độ đọc, giao diện và các công cụ hiển thị."
+    },
+    "actions": {
+      "index": "Mở chỉ mục",
+      "practice-entry": "Mở Ôn thuộc",
+      "practice": "Ẩn từ đầu tiên",
+      "audio-entry": "Mở trình phát bài tụng",
+      "more-entry": "Mở Thêm",
+      "ayah": "Xem tùy chọn câu kinh",
+      "surah": "Xem tùy chọn Surah",
+      "word": "Xem nghĩa của từ",
+      "word-meaning": "Xem ghi chú của từ",
+      "settings": "Kết thúc hướng dẫn"
+    },
+    "labels": {
+      "reveal": "Hiện công cụ đọc",
+      "ayahMenu": "Tùy chọn câu kinh",
+      "surahMenu": "Đánh giá mức độ học thuộc Surah",
+      "wordMeaning": "Nghĩa của từ",
+      "progress": "Bước {current} trên {total}",
+      "sampleMeaning": "Sự ca ngợi"
+    },
+    "guide": {
+      "title": "Sử dụng Mushaf trên điện thoại",
+      "introduction": "Chạm vào trang Mushaf để hiện hoặc ẩn thanh công cụ bên dưới.",
+      "olderScreenshots": "Ảnh chụp từ phiên bản trước",
+      "olderScreenshotsDescription": "Các ảnh này cho thấy công cụ trong phiên bản trước. Vị trí các nút có thể khác trong giao diện hiện tại.",
+      "topics": {
+        "navigation": {
+          "title": "Chỉ mục, dấu trang và đọc chữ lớn",
+          "paragraphs": [
+            "Mở chỉ mục từ thanh công cụ để chuyển đến Surah hoặc Juz. Dùng mục dấu trang để quay lại trang hoặc câu kinh đã lưu. Để lưu trang hiện tại, mở «Thêm» rồi chọn «Đánh dấu».",
+            "Mở «Thêm» rồi chọn «Đọc chữ lớn». Dùng các nút điều chỉnh cỡ chữ hoặc chọn «Xem bản mushaf» để trở lại trang gốc."
+          ]
+        },
+        "hifz": {
+          "title": "Ôn lại phần đã học thuộc",
+          "paragraphs": [
+            "Mở «Ôn thuộc» và chọn nội dung muốn ẩn. Bạn có thể ẩn cả câu kinh hoặc ẩn đến dấu ngắt, cũng như ẩn câu ngẫu nhiên, câu theo mức độ học thuộc hoặc câu chưa được đánh giá. Trong «Ẩn từ», bạn có thể chọn từ ngẫu nhiên, tất cả các từ hoặc từ khó.",
+            "Mở «Ẩn từ đầu tiên» hoặc «Ẩn từ cuối cùng» để ẩn từ đó hoặc chỉ hiện từ đó. Khi đang ôn, chọn «Đổi bài ôn» để thử chế độ khác hoặc «Hiển thị tất cả» để khôi phục toàn bộ văn bản."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Công cụ cho Surah, câu kinh và từ",
+          "paragraphs": [
+            "Chạm vào tên Surah để đánh giá cả Surah hoặc một nhóm câu kinh. Chạm vào số của câu kinh để đánh giá câu đó. Màu đỏ là chưa thuộc vững, màu vàng là trung bình, màu xanh lá là thuộc tốt.",
+            "Từ menu số của câu kinh, bạn có thể xem câu tương tự, thêm dấu trang hoặc ghi chú, hoặc đọc phần giải thích hay bản dịch nếu có.",
+            "Nhấn giữ một từ đang hiển thị để nghe cách phát âm hoặc xem nghĩa, tùy theo cài đặt và nội dung sẵn có."
+          ]
+        },
+        "recitation": {
+          "title": "Phát, điều chỉnh và tải bài tụng",
+          "paragraphs": [
+            "Mở trình phát bài tụng, chọn người đọc rồi nhấn nút phát hình tam giác. Tên người đọc sẽ xuất hiện khi đang phát. Chạm vào trang để hiện hoặc ẩn trình phát, hoặc nhấn nút đóng để dừng phát và quay lại công cụ đọc.",
+            "Mở biểu tượng bánh răng trong trình phát để chọn câu bắt đầu và kết thúc, đặt tốc độ và lặp một câu hoặc cả đoạn. Để dừng ở cuối đoạn, chọn «Chỉ phát phạm vi đã chọn» rồi nhấn «Áp dụng».",
+            "Trong ứng dụng điện thoại, mở «Thêm» rồi chọn «Cài đặt và tải xuống Mushaf». Tải xuống các bài tụng của người đọc và âm thanh phát âm từng từ để nghe khi không có kết nối Internet."
+          ]
+        }
+      }
+    }
   }
 }

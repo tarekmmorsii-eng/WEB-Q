@@ -884,5 +884,90 @@
     "exportNotes": "Yaadannoowwan hunda kuusi ykn qoodi",
     "saveText": "Faayila barruu kuusi",
     "shareText": "Barruu qoodi"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Meeshaalee dubbisaa jala iskiriinii irratti agarsiisuuf fuula Qur’aanaa tuqi.",
+      "index": "Gara suuraa yookaan juz’a deemuu fi mallattoolee kee argachuuf tarree fayyadami.",
+      "index-open": "Caancaloota suuraawwan, juz’ootaa fi mallattoolee ilaali. Sana booda gara fuula dubbisaa turteetti deebi’uu dandeessa.",
+      "practice-entry": "Akkaataa waan fuula kana irraa sammuutti qabatte itti shaakaltu ilaaluuf «Qormaata hifzii» bani.",
+      "practice": "Aayata yookaan jechoota dhoksi, yookaan jalqabaa fi dhuma aayataa shaakali. Jecha jalqabaa aayata hunda dhoksuuf yaali.",
+      "practice-masked": "Jechoota dhokatan mul’isuufii waan sammuutti qabatte mirkaneessuuf isaan tuqi. Barruu guutuu deebisuuf «Hunda Agarsiisi» fili.",
+      "audio-entry": "Qabduun taphachiisaa sagalee qaraatii Qur’aanaa bana. Osoo hin dhaggeeffatin qabduuwwan isaa ilaaluu dandeessa.",
+      "audio": "Qara’aa tarree keessaa fili, sana booda daangaa aayataa sajoo irraa qindeessi. Qabduuwwan irra deebi’uu fi saffisaa yeroo qaraatiin taphatu mul’atu.",
+      "more-entry": "Meeshaalee dubbisaa fi sajoo argachuuf «Dabalata» bani.",
+      "zoom": "Qabduu kanaan barruu guddisi, yookaan fuula mus’haafaa irratti quba lama wal irraa fageessi.",
+      "prayer": "Yeroo salaataa barruu dhokate harka tokkoon mul’isuuf «Haala Kadhannaa» kaasi.",
+      "download": "Intarneeta malee dhaggeeffachuuf qaraatii qara’aa filatamee fi sagalee jechootaa as irraa buufadhu.",
+      "downloadWeb": "Intarneeta malee dubbisuuf mus’haafa fe’i yookaan fuulota isaa buufadhu.",
+      "notifications": "Beeksisa siif dhufe «Beeksisa» keessatti ilaali. Yeroo murteessitetti beeksisa argachuuf «Gorsa» keessatti yaadachiisa qopheessi.",
+      "help": "Qajeelfama suuraa, viidiyoo fi daawwannaa kana kutaa «Gargaarsa & Barnoota» sajoo keessaa argadhu.",
+      "ayah": "Filannoowwan aayataa ilaaluuf lakkoofsa isaa tuqi. Halluun lakkoofsichaa sadarkaa hifzii kee agarsiisa, sararri jalaa immoo aayata wal fakkaatan agarsiisa.",
+      "ayah-menu": "Ibsa dubbisi, yaadannoo yookaan mallattoo dabali, hifzii kee madaali, yookaan aayata wal fakkaatan yoo jiraatan ilaali.",
+      "surah": "Filannoowwan madaallii hifzii suuraa banuuf maqaa suuraa tuqi.",
+      "surah-menu": "Hifzii suuraa guutuu madaali, yookaan aayata muraasa filadhuutii waliin madaali.",
+      "word": "Jecha tokko gara walakkaa sekoondii tuqiitii qabi. Akka sajoo keetiitti hiika isaa ilaaluu fi akkaataa itti dubbatamu dhaga’uu dandeessa.",
+      "word-meaning": "Hiika jechaa asitti dubbisi, yookaan rakkina galmeessuuf yookaan yaadannoo dabaluuf filannoowwan irra deebi’anii shaakaluu bani.",
+      "word-notes": "Foddaa hiika jechaa keessaa jecha irraanfatte yookaan sirriitti dubbachuun sitti ulfaate galmeessi, yookaan yaadannoo dabali. Jechoota kuufaman mana kitaabaa jechootaa keessatti argatta.",
+      "settings": "Mul’ata dubbisaa, bifa fi meeshaalee mul’atan sirreessuuf mallattoo sajoo «Dabalata» keessaa bani."
+    },
+    "actions": {
+      "index": "Tarree bani",
+      "practice-entry": "Qormaata hifzii bani",
+      "practice": "Jechoota jalqabaa dhoksi",
+      "audio-entry": "Taphachiisaa qaraatii bani",
+      "more-entry": "«Dabalata» bani",
+      "ayah": "Filannoowwan aayataa agarsiisi",
+      "surah": "Filannoowwan suuraa agarsiisi",
+      "word": "Hiika jechaa agarsiisi",
+      "word-meaning": "Yaadannoo jechaa agarsiisi",
+      "settings": "Daawwannaa xumuri"
+    },
+    "labels": {
+      "reveal": "Meeshaalee dubbisaa agarsiisi",
+      "ayahMenu": "Filannoowwan aayataa",
+      "surahMenu": "Madaallii hifzii suuraa",
+      "wordMeaning": "Hiika jechaa",
+      "progress": "Sadarkaa {current} keessaa {total}",
+      "sampleMeaning": "Galata"
+    },
+    "guide": {
+      "title": "Mus’haafa bilbila irratti fayyadamuu",
+      "introduction": "Ulaa meeshaalee jalaa agarsiisuuf yookaan dhoksuuf fuula mus’haafaa tuqi.",
+      "olderScreenshots": "Suuraalee iskiriinii maxxansa duraa",
+      "olderScreenshotsDescription": "Suuraaleen kun meeshaalee maxxansa duraa agarsiisu. Qabduuwwan tokko tokko maxxansa ammaa keessatti bakka biraa jiraachuu danda’u.",
+      "topics": {
+        "navigation": {
+          "title": "Tarree, mallattoolee fi dubbisa qubee guddaa",
+          "paragraphs": [
+            "Gara suuraa yookaan juz’a deemuuf «Tarree» ulaa meeshaalee irraa bani. Gara fuula yookaan aayata kuufameetti deebi’uuf «Mallattoo Aayaa» fayyadami. Fuula ammaa kuusuuf «Dabalata» baniitii «Mallattoo» fili.",
+            "«Dabalata» fili, itti aansuun «Dubbisa qubee guddaa» fili. Qubee sirreessuuf qabduuwwan guddinaa fayyadami, yookaan gara fuula jalqabaatti deebi’uuf «Mul’ata mus’hafaa» fili."
+          ]
+        },
+        "hifz": {
+          "title": "Hifzii kee shaakali",
+          "paragraphs": [
+            "«Qormaata hifzii» baniitii waan dhoksuu barbaaddu fili. Aayata hunda yookaan barruu hanga mallattoo dhaabuu dhoksi. Aayata carraan filataman, sadarkaa hifziitiin filataman yookaan kanneen hanga ammaatti hin madaalamne dhoksuu dandeessa. «Jechoota Dhoksaa» jalatti jechoota carraan filataman, jechoota hunda yookaan jechoota rakkisaa fili.",
+            "Jecha dhoksuuf yookaan isa qofa agarsiisuuf «Jecha Jalqabaa» yookaan «Jecha Dhumaa» bani. Yeroo shaakalaatti akkaataa biraa yaaluuf «Shaakala jijjiiri», barruu guutuu deebisuuf «Hunda Agarsiisi» fili."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Meeshaalee suuraa, aayataa fi jechaa",
+          "paragraphs": [
+            "Hifzii suuraa guutuu yookaan aayata isaa keessaa muraasa madaaluuf maqaa suuraa tuqi. Hifzii aayata tokkoo madaaluuf lakkoofsa isaa tuqi. Halluun diimaan dadhabaa, keelloon giddu-galeessa, magariisni gaarii agarsiisa.",
+            "Baafata lakkoofsa aayataa keessaa aayata wal fakkaatan ilaali, mallattoo yookaan yaadannoo dabali, yookaan yoo jiru ibsa isaa yookaan hiika isaa dubbisi.",
+            "Akka sajoo keetii fi qabiyyee jiruutti, jecha mul’atu tuqiitii qabi, akkaataa itti dubbatamu dhaggeeffadhu yookaan hiika isaa dubbisi."
+          ]
+        },
+        "recitation": {
+          "title": "Qaraatii dhaggeeffachuu, sirreessuu fi buufachuu",
+          "paragraphs": [
+            "«Aya dubbisuu» bani, qara’aa fili, sana booda mallattoo taphachiisaa rog-sadee tuqi. Maqaan qara’aa yeroo dhaggeeffattu mul’ata. Taphachiisaa agarsiisuuf yookaan dhoksuuf fuula tuqi; qaraatii dhaabuufii gara meeshaalee dubbisaatti deebi’uuf taphachiisaa cufi.",
+            "Aayata jalqabaa fi dhumaa filachuuf, saffisa qindeessuuf, aayata yookaan kutaa irra deebi’uuf «Sajoo Qara’aa» bani. Dhuma kutaa irratti dhaabuuf «Kutaa filatame qofa taphachiisi» fili, sana booda «Hojiirra Oolchi» fili.",
+            "Appii bilbilaa keessatti «Dabalata» baniitii mallattoo mus’haafa ittiin fe’uu fi buufachuu fili. Intarneeta malee dhaggeeffachuuf qaraatii fi sagalee jechootaa buufadhu."
+          ]
+        }
+      }
+    }
   }
 }

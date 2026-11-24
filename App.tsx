@@ -212,7 +212,7 @@ const ModalMonitor: React.FC<{
 
 const readingOnboardingStages: readonly ReadingOnboardingStage[] = [
   'reveal', 'index', 'index-open', 'practice-entry', 'practice', 'practice-masked',
-  'audio-entry', 'audio', 'more-entry', 'zoom', 'prayer', 'download', 'notifications', 'help',
+  'audio-entry', 'audio', 'more-entry', 'zoom', 'help', 'prayer', 'notifications', 'download',
   'ayah', 'ayah-menu', 'surah', 'surah-menu', 'word', 'word-meaning', 'word-notes', 'settings',
 ];
 const onboardingMoreStages: ReadonlySet<ReadingOnboardingStage> = new Set([
@@ -528,6 +528,7 @@ export default function App() {
   const [isMemorizationStatsOpen, setIsMemorizationStatsOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsTopRequest, setSettingsTopRequest] = useState(0);
   const [settingsAudioActive, setSettingsAudioActive] = useState(false);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
@@ -1693,8 +1694,14 @@ export default function App() {
   const moveReadingOnboarding = (offset: number) => {
     if (!readingOnboardingStage) return;
     const next = readingOnboardingStages.indexOf(readingOnboardingStage) + offset;
-    if (next >= readingOnboardingStages.length) finishReadingOnboarding();
-    else if (next >= 0) showReadingOnboardingStage(readingOnboardingStages[next]);
+    if (next >= readingOnboardingStages.length) {
+      finishReadingOnboarding();
+      setHighlightSettingsHelp(false);
+      setIsSettingsOpen(true);
+      setSettingsTopRequest(request => request + 1);
+    } else if (next >= 0) {
+      showReadingOnboardingStage(readingOnboardingStages[next]);
+    }
   };
 
   const handleStartTour = () => {
@@ -3624,6 +3631,7 @@ export default function App() {
               memorizationRatings={memorizationRatings}
               onStartInteractiveTour={handleStartInteractiveTour}
               highlightHelp={highlightSettingsHelp}
+              startAtTopRequest={settingsTopRequest}
               highlightOffline={highlightOffline}
               onOpenShare={handleOpenShare}
               onOpenAudioDownload={() => setIsAudioDownloadOpen(true)}

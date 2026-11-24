@@ -2,7 +2,6 @@ import ModalLogo from './ModalLogo';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
-import { mobileGuideText } from '../i18n/mobileGuideText';
 import { translations, Language } from '../i18n/translations';
 
 interface GuideImage {
@@ -60,9 +59,8 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
 
 export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGuideProps) {
     const t = translations[language as Language] || translations['ar'];
-    const guideLanguage = language === 'ar' ? 'ar' : 'en';
-    const guideDirection = guideLanguage === 'ar' ? 'rtl' : 'ltr';
-    const guide = mobileGuideText[guideLanguage];
+    const guideLanguage = language;
+    const guide = t.readingTutorial.guide;
     const [activeTab, setActiveTab] = useState<'interface' | 'settings'>('interface');
     const [selectedImage, setSelectedImage] = useState<GuideImage | null>(null);
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -323,7 +321,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                 <div className="max-w-screen-2xl mx-auto space-y-8">
                     {activeTab === 'interface' ? (
                         <>
-                            <article data-mobile-guide lang={guideLanguage} dir={guideDirection} className="select-text">
+                            <article data-mobile-guide lang={guideLanguage} dir="auto" className="select-text">
                                 <h2 className="text-xl md:text-2xl font-bold text-[var(--text-primary)]">
                                     {guide.title}
                                 </h2>
@@ -344,11 +342,11 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                             </article>
 
                             <details data-guide-legacy-gallery className="rounded-2xl border border-[var(--border-primary)]">
-                                <summary lang={guideLanguage} dir={guideDirection}
+                                <summary lang={guideLanguage} dir="auto"
                                     className="cursor-pointer p-4 font-semibold text-[var(--text-primary)]">
                                     {guide.olderScreenshots}
                                 </summary>
-                                <p lang={guideLanguage} dir={guideDirection}
+                                <p lang={guideLanguage} dir="auto"
                                     className="px-4 pb-5 text-sm leading-relaxed text-[var(--text-secondary)]">
                                     {guide.olderScreenshotsDescription}
                                 </p>
@@ -391,7 +389,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     ) : (
                         /* Settings Tab Organized into Sections */
                         <>
-                            <aside lang={guideLanguage} dir={guideDirection} className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] flex items-start gap-3 p-4">
+                            <aside lang={guideLanguage} dir="auto" className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] flex items-start gap-3 p-4">
                                 <Info size={20} aria-hidden="true" className="shrink-0 text-[var(--text-primary)]" />
                                 <div>
                                     <h2 className="font-semibold text-[var(--text-primary)]">{guide.olderScreenshots}</h2>
@@ -513,7 +511,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                         {/* Middle: Prominent Counter */}
                         <div className="flex flex-col items-center gap-1">
-                            <p lang={guideLanguage} dir={guideDirection} className="text-white text-xs text-center">{guide.olderScreenshots}</p>
+                            <p lang={guideLanguage} dir="auto" className="text-white text-xs text-center">{guide.olderScreenshots}</p>
                             <span dir="ltr" className="rounded-full border border-amber-400/50 bg-amber-600 px-4 py-1 text-white font-bold text-sm">
                                 {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
                             </span>

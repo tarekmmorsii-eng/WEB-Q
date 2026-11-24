@@ -884,5 +884,90 @@
     "exportNotes": "Adana ko raba duk bayanai",
     "saveText": "Adana fayil na rubutu",
     "shareText": "Raba rubutu"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Taɓa shafin Alƙur’ani don nuna kayan karatu a ƙasan allo.",
+      "index": "Yi amfani da fihirisa don zuwa wata sura ko juz’i, ko don samun alamomin littafinka.",
+      "index-open": "Duba shafukan surori, juz’ai da alamomin littafi. Daga nan za ka iya komawa shafin da kake karantawa.",
+      "practice-entry": "Buɗe «Gwajin haddacewa» don ganin hanyoyin gwada haddar shafin.",
+      "practice": "Ɓoye ayoyi ko kalmomi, ko yi atisayen farkon ayoyi da ƙarshensu. Gwada ɓoye kalmar farko ta kowace aya.",
+      "practice-masked": "Taɓa kalmomin da aka ɓoye don fito da su da gwada haddarka. Zaɓi «Nuna Duka» don dawo da cikakken rubutu.",
+      "audio-entry": "Maɓallin kunnawa yana buɗe na’urar sauraron karatun Alƙur’ani. Za ka iya ganin maɓallanta kafin ka fara sauraro.",
+      "audio": "Zaɓi makaranci daga jerin sunaye, sannan ka saita zangon ayoyi daga alamar saiti. Maɓallan maimaitawa da sauri suna bayyana yayin kunnawa.",
+      "more-entry": "Buɗe «Ƙari» don samun kayan karatu da saituna.",
+      "zoom": "Ƙara girman rubutu da wannan maɓallin, ko ka buɗe yatsu biyu a kan shafin Mus’hafi.",
+      "prayer": "Kunna «Yanayin Addu’a» domin ka iya fito da rubutun da aka ɓoye da hannu ɗaya yayin salla.",
+      "download": "Zazzage karatun makarancin da ka zaɓa da sautin kalmomi a nan don saurara ba tare da intanet ba.",
+      "downloadWeb": "Shigar da Mus’hafi ko zazzage shafukansa don karantawa ba tare da intanet ba.",
+      "notifications": "Duba saƙonnin da suka iso a «Sanarwa». Ƙirƙiri tunatarwa a «Tunatarwa» don samun sanarwa a lokacin da ka tsara.",
+      "help": "Za ka sami jagorar hotuna, bidiyo da wannan zagaye a ɓangaren «Taimako & Koyawa» na saituna.",
+      "ayah": "Taɓa lambar aya don ganin zaɓuɓɓukanta. Launin lambar yana nuna ƙimar haddarka, layin da ke ƙasanta kuma yana nuna ayoyi masu kama.",
+      "ayah-menu": "Karanta tafsiri, ƙara rubutacciyar sanarwa ko alamar littafi, kimanta haddarka, ko duba ayoyi masu kama idan suna nan.",
+      "surah": "Taɓa sunan sura don buɗe zaɓuɓɓukan kimanta haddar surar.",
+      "surah-menu": "Kimanta haddar surar gaba ɗaya, ko zaɓi wasu ayoyi don kimanta su tare.",
+      "word": "Latsa kalma ka riƙe na kusan rabin daƙiƙa. Bisa saitunanka, za ka iya ganin ma’anarta da jin yadda ake furta ta.",
+      "word-meaning": "Karanta ma’anar kalmar a nan, ko buɗe zaɓuɓɓukan bita don nuna cewa kalmar ta yi maka wuya ko ƙara rubutacciyar sanarwa.",
+      "word-notes": "A tagar ma’anar kalma, nuna cewa ka manta da kalmar ko kana wahalar furta ta, ko ƙara rubutacciyar sanarwa. Za ka sami kalmomin da ka adana a ɗakin karatu na kalmomi.",
+      "settings": "Buɗe alamar saiti a «Ƙari» don daidaita yadda kake karatu, kamannin allo da kayan aikin da ake nunawa."
+    },
+    "actions": {
+      "index": "Buɗe fihirisa",
+      "practice-entry": "Buɗe gwajin haddacewa",
+      "practice": "Ɓoye kalmomin farko",
+      "audio-entry": "Buɗe na’urar sauraron karatu",
+      "more-entry": "Buɗe «Ƙari»",
+      "ayah": "Nuna zaɓuɓɓukan aya",
+      "surah": "Nuna zaɓuɓɓukan sura",
+      "word": "Nuna ma’anar kalma",
+      "word-meaning": "Nuna bayanan kalma",
+      "settings": "Kammala zagaye"
+    },
+    "labels": {
+      "reveal": "Nuna kayan karatu",
+      "ayahMenu": "Zaɓuɓɓukan aya",
+      "surahMenu": "Kimanta haddar sura",
+      "wordMeaning": "Ma’anar kalma",
+      "progress": "Mataki na {current} cikin {total}",
+      "sampleMeaning": "Yabo"
+    },
+    "guide": {
+      "title": "Yadda ake amfani da Mus’hafi a waya",
+      "introduction": "Taɓa shafin Mus’hafi don nuna ko ɓoye sandar kayan aiki da ke ƙasa.",
+      "olderScreenshots": "Hotunan allo daga sigar baya",
+      "olderScreenshotsDescription": "Waɗannan hotuna suna nuna kayan aiki na sigar baya. Wasu maɓallai na iya kasancewa a wasu wurare a sigar yanzu.",
+      "topics": {
+        "navigation": {
+          "title": "Fihirisa, alamomin littafi da manyan haruffa",
+          "paragraphs": [
+            "Buɗe «Fihirisa» daga sandar kayan aiki don zuwa sura ko juz’i, ko yi amfani da «Alamomin Aya» don komawa shafi ko ayar da ka ajiye. Don ajiye shafin da kake kai, buɗe «Ƙari» sannan ka zaɓi «Alamar Littafi».",
+            "Zaɓi «Ƙari», sannan «Karatu da manyan haruffa». Yi amfani da maɓallan girman rubutu ko zaɓi «Nuna mushafi» don komawa yadda shafin yake da farko."
+          ]
+        },
+        "hifz": {
+          "title": "Gwada haddarka",
+          "paragraphs": [
+            "Buɗe «Gwajin haddacewa» sannan ka zaɓi abin da za ka ɓoye. Za ka iya ɓoye duk ayoyi ko rubutu har zuwa alamun tsayawa. Haka kuma za ka iya ɓoye ayoyin da aka zaɓa ba tare da tsari ba, ayoyi bisa ƙimar hadda, ko waɗanda ba ka kimanta ba tukuna. A «Boye Kalmomi», zaɓi kalmomi ba tare da tsari ba, duk kalmomi, ko kalmomi masu wahala.",
+            "Buɗe «Kalmar Farko» ko «Kalmar Karshe» don ɓoye wannan kalma ko nuna ta ita kaɗai. Yayin gwaji, zaɓi «Canja gwaji» don gwada wata hanya ko «Nuna Duka» don dawo da cikakken rubutu."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Kayan aikin sura, aya da kalma",
+          "paragraphs": [
+            "Taɓa sunan sura don kimanta haddar surar ko wasu ayoyinta. Taɓa lambar aya don kimanta haddar ayar. Ja yana nufin rauni, rawaya matsakaici, kore kuma yana nufin kyau.",
+            "A jerin zaɓuɓɓukan lambar aya, duba ayoyi masu kama, ƙara alamar littafi ko rubutacciyar sanarwa, ko karanta tafsiri ko fassara idan akwai.",
+            "Latsa kalmar da ake gani ka riƙe don jin furucinta ko karanta ma’anarta, gwargwadon saitunanka da bayanan da ke akwai."
+          ]
+        },
+        "recitation": {
+          "title": "Sauraron karatu, saita shi da sauke shi",
+          "paragraphs": [
+            "Buɗe «Karatu na Aya», zaɓi makaranci sannan ka taɓa alamar kunnawa mai kusurwa uku. Sunan makarancin yana bayyana yayin sauraro. Taɓa shafin don nuna ko ɓoye na’urar sauraron karatu, ko rufe ta don dakatar da sauraro da komawa kayan karatu.",
+            "Buɗe alamar «Saitin Karatu» don zaɓar ayar farko da ta ƙarshe, saita sauri da maimaita aya ko sashe. Don tsayawa a ƙarshen sashen, zaɓi «Kunna zaɓaɓɓen sashe kawai» sannan «Aiwatar».",
+            "A manhajar wayar hannu, buɗe «Ƙari», ka zaɓi «Shigar & Zazzage Musaf» don zazzage karatu da sautin kalmomi don sauraro ba tare da intanet ba."
+          ]
+        }
+      }
+    }
   }
 }

@@ -884,5 +884,90 @@
     "exportNotes": "Ruaj ose ndaj të gjitha shënimet",
     "saveText": "Ruaj skedar teksti",
     "shareText": "Ndaj tekstin"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Prekni faqen e Kuranit për të shfaqur mjetet e leximit në fund të ekranit.",
+      "index": "Përdorni indeksin për të kaluar te një sure ose xhuz dhe për të gjetur faqeshënuesit.",
+      "index-open": "Shfletoni skedat e sureve, të xhuzeve dhe të faqeshënuesve. Pastaj mund të ktheheni te faqja që po lexonit.",
+      "practice-entry": "Hapni „Provo memorizimin“ për të parë mënyrat e përsëritjes së asaj që keni mësuar nga faqja.",
+      "practice": "Fshihni ajetet ose fjalët, ose ushtroni fillimet dhe fundet e ajeteve. Provoni të fshihni fjalën e parë të çdo ajeti.",
+      "practice-masked": "Prekni fjalët e fshehura për t’i zbuluar dhe për të kontrolluar sa mbani mend. Zgjidhni „Shfaq të gjitha“ për të rikthyer tekstin e plotë.",
+      "audio-entry": "Butoni i luajtjes hap luajtësin e recitimit. Mund t’i shihni kontrollet edhe para se të dëgjoni.",
+      "audio": "Zgjidhni recituesin nga lista dhe caktoni intervalin e ajeteve nga ikona e cilësimeve. Gjatë luajtjes shfaqen kontrollet e përsëritjes dhe të shpejtësisë.",
+      "more-entry": "Hapni „Më shumë“ për të gjetur mjetet dhe cilësimet e leximit.",
+      "zoom": "Zmadhoni tekstin me këtë buton ose duke larguar dy gishta mbi faqen e mus’hafit.",
+      "prayer": "Aktivizoni „Mënyra e lutjes“ për ta zbuluar me një dorë tekstin e fshehur gjatë namazit.",
+      "download": "Shkarkoni këtu recitimet e recituesit dhe audion e fjalëve për t’i dëgjuar pa internet.",
+      "downloadWeb": "Instaloni mus’hafin ose shkarkoni faqet për t’i lexuar pa internet.",
+      "notifications": "Mesazhet e marra shfaqen te „Njoftimet“. Krijoni një kujtues te „Kujtuesit“ për të marrë njoftim në orarin e caktuar.",
+      "help": "Udhëzuesin me figura, videon dhe këtë prezantim mund t’i gjeni te „Ndihmë dhe udhëzime“ në cilësime.",
+      "ayah": "Prekni numrin e ajetit për të parë mundësitë e tij. Ngjyra e numrit tregon vlerësimin e memorizimit, ndërsa vija poshtë numrit tregon ajetet e ngjashme.",
+      "ayah-menu": "Lexoni shpjegimin, shtoni një shënim ose faqeshënues, vlerësoni memorizimin ose shikoni ajetet e ngjashme kur janë të disponueshme.",
+      "surah": "Prekni emrin e sures për të hapur mundësitë e vlerësimit të memorizimit.",
+      "surah-menu": "Vlerësoni memorizimin e të gjithë sures ose zgjidhni disa ajete për t’i vlerësuar së bashku.",
+      "word": "Shtypni dhe mbani një fjalë për rreth gjysmë sekonde. Sipas cilësimeve tuaja, mund të shihni kuptimin dhe të dëgjoni shqiptimin.",
+      "word-meaning": "Lexoni këtu kuptimin ose hapni mundësitë e përsëritjes së fjalës për të shënuar një vështirësi ose për të shtuar një shënim.",
+      "word-notes": "Nga dritarja e kuptimit, shënoni se keni harruar fjalën, se keni vështirësi në shqiptim ose shtoni një shënim. Fjalët e ruajtura i gjeni te biblioteka e fjalëve.",
+      "settings": "Hapni ikonën e cilësimeve te „Më shumë“ për të përshtatur pamjen, mënyrën e leximit dhe mjetet që shfaqen."
+    },
+    "actions": {
+      "index": "Hap indeksin",
+      "practice-entry": "Hap provën e memorizimit",
+      "practice": "Fshih fjalët e para",
+      "audio-entry": "Hap luajtësin e recitimit",
+      "more-entry": "Hap „Më shumë“",
+      "ayah": "Shfaq mundësitë e ajetit",
+      "surah": "Shfaq mundësitë e sures",
+      "word": "Shfaq kuptimin e fjalës",
+      "word-meaning": "Shfaq shënimet e fjalës",
+      "settings": "Përfundo prezantimin"
+    },
+    "labels": {
+      "reveal": "Shfaq mjetet e leximit",
+      "ayahMenu": "Mundësitë e ajetit",
+      "surahMenu": "Vlerësimi i memorizimit të sures",
+      "wordMeaning": "Kuptimi i fjalës",
+      "progress": "Hapi {current} nga {total}",
+      "sampleMeaning": "Lavdërimi"
+    },
+    "guide": {
+      "title": "Përdorimi i mus’hafit në telefon",
+      "introduction": "Prekni faqen e mus’hafit për të shfaqur ose fshehur shiritin e mjeteve në fund.",
+      "olderScreenshots": "Pamje të ekranit nga një version i mëparshëm",
+      "olderScreenshotsDescription": "Këto figura tregojnë mjetet në një version të mëparshëm. Disa butona mund të jenë në vende të tjera në ndërfaqen e tanishme.",
+      "topics": {
+        "navigation": {
+          "title": "Indeksi, faqeshënuesit dhe leximi me shkronja të mëdha",
+          "paragraphs": [
+            "Hapni „Indeksi“ nga shiriti i mjeteve për të kaluar te një sure ose xhuz. Përdorni „Faqeshënuesit e vargjeve“ për t’u kthyer te një faqe ose ajet i ruajtur. Për ta ruajtur faqen e tanishme, hapni „Më shumë“ dhe zgjidhni mundësinë e faqeshënuesit.",
+            "Zgjidhni „Më shumë“ dhe pastaj „Lexim me shkronja të mëdha“. Përdorni butonat e madhësisë për të rregulluar tekstin ose zgjidhni „Pamja e mus’hafit“ për t’u kthyer te faqja origjinale."
+          ]
+        },
+        "hifz": {
+          "title": "Prova e memorizimit",
+          "paragraphs": [
+            "Hapni „Provo memorizimin“ dhe zgjidhni çfarë të fshihni. Mund të fshihni të gjitha ajetet ose tekstin deri te shenjat e ndalimit. Gjithashtu mund të fshihni ajete rastësore, ajete sipas vlerësimit të memorizimit ose ajete ende të pavlerësuara. Te „Fshih fjalët“ zgjidhni fjalë rastësore, të gjitha fjalët ose fjalët e vështira.",
+            "Hapni „Fjala e Parë“ ose „Fjala e fundit“ për ta fshehur atë fjalë ose për të shfaqur vetëm atë. Gjatë ushtrimit, zgjidhni „Ndrysho ushtrimin“ për të provuar një mënyrë tjetër ose „Shfaq të gjitha“ për të rikthyer tekstin e plotë."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Mjetet për suren, ajetin dhe fjalën",
+          "paragraphs": [
+            "Prekni emrin e sures për të vlerësuar memorizimin e saj ose të disa prej ajeteve të saj. Prekni numrin e ajetit për të vlerësuar atë ajet. E kuqja tregon memorizim të dobët, e verdha mesatar dhe e gjelbra të mirë.",
+            "Në menynë e numrit të ajetit mund të shikoni ajetet e ngjashme, të shtoni një faqeshënues ose shënim, ose të lexoni shpjegimin ose përkthimin kur është i disponueshëm.",
+            "Shtypni dhe mbani një fjalë të dukshme për të dëgjuar shqiptimin ose lexuar kuptimin, sipas cilësimeve dhe përmbajtjes në dispozicion."
+          ]
+        },
+        "recitation": {
+          "title": "Luajtja, rregullimi dhe shkarkimi i recitimit",
+          "paragraphs": [
+            "Hapni „Recitimi i Ajeteve“, zgjidhni recituesin dhe prekni trekëndëshin e luajtjes. Gjatë luajtjes shfaqet emri i recituesit. Prekni faqen për të shfaqur ose fshehur luajtësin, ose mbylleni për ta ndalur luajtjen dhe për t’u kthyer te mjetet e leximit.",
+            "Hapni ikonën „Cilësimet e Recitimit“ për të zgjedhur ajetin e parë dhe të fundit, për të caktuar shpejtësinë dhe për të përsëritur një ajet ose interval. Që luajtja të ndalet në fund të intervalit, zgjidhni „Luaj vetëm pjesën e zgjedhur“ dhe pastaj „Zbato“.",
+            "Në aplikacionin për telefon, hapni „Më shumë“ dhe zgjidhni „Instaloni dhe shkarkoni Mushaf“ për të shkarkuar recitimet dhe audion e fjalëve për dëgjim pa internet."
+          ]
+        }
+      }
+    }
   }
 }

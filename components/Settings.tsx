@@ -46,6 +46,7 @@ interface SettingsProps {
     memorizationRatings?: any[]; // Avoiding circular dependency for now, or use MemorizationRating[] if imported
     onStartInteractiveTour?: () => void;
     highlightHelp?: boolean;
+    startAtTopRequest?: number;
     highlightOffline?: boolean;
     onOpenShare?: () => void;
     onOpenAudioDownload?: () => void;
@@ -62,6 +63,7 @@ export default function Settings({
     memorizationRatings = [],
     onStartInteractiveTour,
     highlightHelp = false,
+    startAtTopRequest = 0,
     highlightOffline = false,
     onOpenShare,
     onOpenAudioDownload,
@@ -111,6 +113,8 @@ export default function Settings({
         handleDownloadAllData
     } = useOfflineManager(currentLanguage);
 
+    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const lastTopRequest = React.useRef(startAtTopRequest);
     const helpSectionRef = React.useRef<HTMLDivElement>(null);
     const offlineSectionRef = React.useRef<HTMLDivElement>(null);
 
@@ -132,7 +136,7 @@ export default function Settings({
     React.useEffect(() => {
         if (isOpen && highlightHelp) {
             setOpenHelp(true);
-            setTimeout(() => {
+            const scrollTimer = setTimeout(() => {
                 if (helpSectionRef.current) {
                     helpSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     helpSectionRef.current.classList.add('ring-4', 'ring-amber-500', 'ring-opacity-50', 'transition-all', 'duration-500', 'rounded-xl');
@@ -141,8 +145,15 @@ export default function Settings({
                     }, 2000);
                 }
             }, 350);
+            return () => clearTimeout(scrollTimer);
         }
     }, [isOpen, highlightHelp]);
+
+    React.useLayoutEffect(() => {
+        if (!isOpen || covered || feedbackOpen || !scrollRef.current || lastTopRequest.current === startAtTopRequest) return;
+        lastTopRequest.current = startAtTopRequest;
+        scrollRef.current.scrollTop = 0;
+    }, [isOpen, covered, feedbackOpen, startAtTopRequest]);
 
     // مزامنة الإعدادات المحلية عند فتح القائمة أو تغيير الإعدادات الخارجية
     // مزامنة الإعدادات المحلية عند تغيير الإعدادات الخارجية
@@ -346,7 +357,7 @@ export default function Settings({
 
 
                 {/* Scrollable Content wrapper */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8 min-h-0">
+                <div ref={scrollRef} data-settings-scroll className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8 min-h-0">
                     {/* Quick Access Buttons */}
                     <section>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -917,9 +928,8 @@ export default function Settings({
                                 {openHelp && (
                                     <div className="p-4 space-y-3">
                                         <button
-                                            onClick={() => {
-                                                onStartInteractiveTour?.();
-                                            }}
+                                            type="button"
+                                            onClick={onStartInteractiveTour}
                                             className="w-full flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-900 dark:text-indigo-100 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/30 transition-colors border border-indigo-100 dark:border-indigo-800 mb-3"
                                         >
                                             <span className="font-medium text-indigo-800 dark:text-indigo-200">
@@ -928,8 +938,8 @@ export default function Settings({
                                             <PlayCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
                                         </button>
 
-                                        {currentLanguage === 'ar' && (
                                         <button
+                                            type="button"
                                             id="tour-tutorials-btn"
                                             onClick={() => setShowHelpModal(true)}
                                             className="w-full flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-100 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors border border-emerald-100 dark:border-emerald-800"
@@ -939,7 +949,6 @@ export default function Settings({
                                             </span>
                                             <HelpCircle size={20} className="text-emerald-600 dark:text-emerald-400" />
                                         </button>
-                                        )}
                                         <a
                                             href="https://youtu.be/t-oQKcEHSpA?si=eZEPZOHSJ8UL1OA4"
                                             target="_blank"

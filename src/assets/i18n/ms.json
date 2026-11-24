@@ -884,5 +884,90 @@
     "exportNotes": "Simpan atau kongsi semua nota",
     "saveText": "Simpan fail teks",
     "shareText": "Kongsi teks"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Ketik halaman al-Quran untuk memaparkan alat bacaan di bahagian bawah skrin.",
+      "index": "Gunakan Indeks untuk terus ke surah atau juzuk dan mencari tanda buku anda.",
+      "index-open": "Lihat tab surah, juzuk dan tanda buku. Anda boleh kembali ke halaman yang sedang dibaca.",
+      "practice-entry": "Buka Uji hafalan untuk melihat cara berlatih menghafal halaman ini.",
+      "practice": "Sembunyikan ayat atau perkataan, atau latih bahagian awal dan akhir ayat. Cuba sembunyikan perkataan pertama setiap ayat.",
+      "practice-masked": "Semasa membaca, ketik perkataan tersembunyi untuk melihatnya dan menyemak hafalan. Pilih Tunjuk Semua untuk memaparkan teks penuh semula.",
+      "audio-entry": "Butang main membuka pemain tilawah. Anda boleh melihat alat kawalan sebelum mula mendengar.",
+      "audio": "Pilih qari daripada senarai dan tetapkan julat ayat melalui ikon gear. Kawalan ulangan dan kelajuan muncul semasa tilawah dimainkan.",
+      "more-entry": "Buka Lagi untuk melihat alat bacaan dan tetapan.",
+      "zoom": "Besarkan teks dengan butang ini atau renggangkan dua jari pada halaman Mushaf.",
+      "prayer": "Hidupkan Mod Solat untuk menampakkan teks tersembunyi dengan sebelah tangan semasa solat.",
+      "download": "Muat turun tilawah qari dan audio setiap perkataan di sini untuk didengar tanpa internet.",
+      "downloadWeb": "Pasang Mushaf atau muat turun halaman untuk membaca tanpa internet.",
+      "notifications": "Lihat makluman dalam Pemberitahuan. Tetapkan masa dalam Peringatan untuk menerima makluman apabila tiba waktunya.",
+      "help": "Panduan bergambar, video dan lawatan ini boleh didapati di bahagian Bantuan dalam Tetapan.",
+      "ayah": "Ketik nombor ayat untuk melihat pilihannya. Warna nombor menunjukkan penilaian hafalan dan garis di bawah menandakan ayat yang serupa.",
+      "ayah-menu": "Baca tafsir, tambah nota atau tanda buku, nilai hafalan, atau lihat ayat serupa jika tersedia.",
+      "surah": "Ketik nama surah untuk membuka pilihan penilaian hafalannya.",
+      "surah-menu": "Nilai hafalan seluruh surah atau pilih beberapa ayat untuk dinilai serentak.",
+      "word": "Tekan dan tahan perkataan selama kira-kira setengah saat. Anda boleh melihat makna atau mendengar sebutannya mengikut tetapan.",
+      "word-meaning": "Baca makna perkataan di sini atau buka pilihan latihan untuk menandakan kesukaran atau menambah nota.",
+      "word-notes": "Pada tetingkap makna perkataan, tandakan perkataan yang terlupa atau sukar disebut, atau tambah nota. Perkataan yang disimpan ada di pustaka Perkataan.",
+      "settings": "Buka ikon gear dalam Lagi untuk mengubah paparan bacaan, rupa dan alat yang dipaparkan."
+    },
+    "actions": {
+      "index": "Buka Indeks",
+      "practice-entry": "Buka Uji hafalan",
+      "practice": "Sembunyikan perkataan pertama",
+      "audio-entry": "Buka pemain tilawah",
+      "more-entry": "Buka Lagi",
+      "ayah": "Tunjukkan pilihan ayat",
+      "surah": "Tunjukkan pilihan surah",
+      "word": "Tunjukkan makna perkataan",
+      "word-meaning": "Tunjukkan nota perkataan",
+      "settings": "Tamatkan lawatan"
+    },
+    "labels": {
+      "reveal": "Paparkan alat bacaan",
+      "ayahMenu": "Pilihan ayat",
+      "surahMenu": "Penilaian hafalan surah",
+      "wordMeaning": "Makna perkataan",
+      "progress": "Langkah {current} daripada {total}",
+      "sampleMeaning": "Pujian"
+    },
+    "guide": {
+      "title": "Menggunakan Mushaf pada telefon",
+      "introduction": "Ketik halaman Mushaf untuk menunjukkan atau menyembunyikan bar alat di bawah.",
+      "olderScreenshots": "Tangkapan skrin daripada versi terdahulu",
+      "olderScreenshotsDescription": "Gambar ini menunjukkan alat dalam versi terdahulu. Kedudukan butang mungkin berbeza dalam antara muka sekarang.",
+      "topics": {
+        "navigation": {
+          "title": "Indeks, tanda buku dan bacaan yang dibesarkan",
+          "paragraphs": [
+            "Buka Indeks pada bar alat untuk pergi ke surah atau juzuk. Gunakan Tanda Buku Ayat untuk kembali ke halaman atau ayat yang disimpan. Untuk menyimpan halaman ini, buka Lagi dan pilih Tanda Buku.",
+            "Pilih Lagi, kemudian bacaan yang dibesarkan. Laraskan teks dengan butang saiz, atau pilih paparan Mushaf untuk kembali ke halaman asal."
+          ]
+        },
+        "hifz": {
+          "title": "Uji hafalan",
+          "paragraphs": [
+            "Buka Uji hafalan dan pilih kandungan yang hendak disembunyikan. Sembunyikan semua ayat atau sembunyikan sehingga tanda waqaf. Anda juga boleh menyembunyikan ayat rawak, mengikut penilaian hafalan, atau yang belum dinilai. Dalam Sembunyikan Perkataan, pilih perkataan rawak, semua perkataan atau perkataan yang sukar.",
+            "Buka Perkataan Pertama atau Perkataan Terakhir untuk menyembunyikan perkataan itu atau memaparkannya sahaja. Semasa latihan, ketik Tukar latihan untuk mencuba cara lain atau Tunjuk Semua untuk memaparkan teks penuh semula."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Alat surah, ayat dan perkataan",
+          "paragraphs": [
+            "Ketik nama surah untuk menilai surah atau beberapa ayatnya. Ketik nombor ayat untuk menilai ayat itu. Merah bermakna lemah, kuning sederhana dan hijau baik.",
+            "Dalam menu nombor ayat, lihat ayat serupa, tambah tanda buku atau nota, atau baca tafsir atau terjemahan jika tersedia.",
+            "Tekan dan tahan perkataan yang kelihatan untuk mendengar sebutan atau membaca maknanya, mengikut tetapan dan kandungan yang tersedia."
+          ]
+        },
+        "recitation": {
+          "title": "Memainkan, melaras dan memuat turun tilawah",
+          "paragraphs": [
+            "Buka Tilawah Ayat, pilih qari dan ketik butang main berbentuk segi tiga. Nama qari muncul semasa tilawah dimainkan. Ketik halaman untuk memaparkan atau menyembunyikan pemain, atau pilih Tutup untuk menghentikan tilawah dan kembali kepada alat bacaan.",
+            "Buka ikon gear Tetapan Bacaan untuk memilih ayat mula dan akhir, melaras kelajuan dan mengulang ayat atau julat. Untuk berhenti pada akhir julat, pilih mainkan julat yang dipilih sahaja dan kemudian Guna.",
+            "Dalam aplikasi telefon, buka Lagi dan pilih Pasang & Muat Turun Mushaf untuk memuat turun tilawah dan audio setiap perkataan bagi mendengar tanpa internet."
+          ]
+        }
+      }
+    }
   }
 }

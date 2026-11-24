@@ -883,5 +883,90 @@
     "exportNotes": "Bika cyangwa usangize ibyitonderwa byose",
     "saveText": "Bika dosiye y’inyandiko",
     "shareText": "Sangiza inyandiko"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Kanda ku rupapuro rwa Korowani kugira ngo ibikoresho byo gusoma bigaragare hasi kuri ekara.",
+      "index": "Koresha urutonde kugira ngo ujye kuri surat cyangwa juz, cyangwa ubone utumenyetso wabitse.",
+      "index-open": "Reba ibice by’urutonde rwa surat, juz n’utumenyetso. Hanyuma ushobora gusubira kuri paji wasomaga.",
+      "practice-entry": "Fungura «Isuzuma ryo gufata mu mutwe» urebe uko wakwitoza ibyo wafashe mu mutwe kuri iyo paji.",
+      "practice": "Hisha aya cyangwa amagambo, cyangwa witoze intangiriro n’impera bya aya. Gerageza guhisha ijambo rya mbere rya buri aya.",
+      "practice-masked": "Kanda ku magambo ahishwe kugira ngo uyagaragaze, maze urebe niba uyibuka. Hitamo «Erekana Byose» kugira ngo inyandiko yose yongere kugaragara.",
+      "audio-entry": "Buto yo gukina ifungura igikoresho cyo kumva isomwa rya Korowani. Ushobora kureba buto zacyo mbere yo gutega amatwi.",
+      "audio": "Hitamo umusomyi ku rutonde, uhitemo n’imbibi za aya mu igenamiterere. Buto zo gusubiramo no guhindura umuvuduko zigaragara mu gihe isomwa ricurangwa.",
+      "more-entry": "Fungura «Ibindi» kugira ngo ubone ibikoresho byo gusoma n’igenamiterere.",
+      "zoom": "Koresha iyi buto kugira ngo wongere ingano y’inyandiko, cyangwa tandukanya intoki ebyiri ku rupapuro rwa Mushaf.",
+      "prayer": "Fungura «Uburyo bwo gusenga» kugira ngo ugaragaze inyandiko ihishwe ukoresheje ukuboko kumwe igihe usenga.",
+      "download": "Kuramo hano amajwi y’isomwa ry’umusomyi wahisemo n’amajwi y’amagambo kugira ngo ubyumve nta interineti.",
+      "downloadWeb": "Shyira Mushaf ku gikoresho cyangwa ukuremo amapaji kugira ngo usome nta interineti.",
+      "notifications": "Jya mu «Amenyesha» kureba ubutumwa wakiriye. Teganya icyibutsa mu byibutsa kugira ngo ubone imenyesha ku gihe wateganyije.",
+      "help": "Amabwiriza arimo amashusho, videwo n’uru rugendo ubisanga mu gice «Ubufasha & Inyigisho» cy’igenamiterere.",
+      "ayah": "Kanda ku mubare wa aya kugira ngo urebe amahitamo yayo. Ibara ry’umubare ryerekana urwego wayifashemo mu mutwe, naho umurongo uri munsi werekana aya zisa.",
+      "ayah-menu": "Soma ibisobanuro, andika akandiko cyangwa shyiraho akamenyetso, suzuma uko wafashe mu mutwe cyangwa urebe aya zisa iyo zihari.",
+      "surah": "Kanda ku izina rya surat kugira ngo ufungure amahitamo yo gusuzuma uko wayifashe mu mutwe.",
+      "surah-menu": "Suzuma uko wafashe surat yose mu mutwe cyangwa uhitemo aya nyinshi uzisuzumire hamwe.",
+      "word": "Kanda ku ijambo urifate hafi igice cy’isegonda. Ukurikije igenamiterere ryawe, ushobora kubona igisobanuro cyaryo no kumva uko rivugwa.",
+      "word-meaning": "Soma igisobanuro cy’ijambo hano cyangwa ufungure amahitamo yo kurisubiramo kugira ngo ugaragaze ko rikugora cyangwa wongereho akandiko.",
+      "word-notes": "Mu idirishya ry’igisobanuro, shyira akamenyetso ku ijambo wibagiwe cyangwa rinaniza kuvuga, cyangwa uhandike akandiko. Amagambo wabitse uyasanga mu isomero ry’amagambo.",
+      "settings": "Fungura ikimenyetso cy’igenamiterere muri «Ibindi» kugira ngo uhindure uko usoma, isura n’ibikoresho bigaragara."
+    },
+    "actions": {
+      "index": "Fungura urutonde",
+      "practice-entry": "Fungura isuzuma ryo gufata mu mutwe",
+      "practice": "Hisha amagambo ya mbere",
+      "audio-entry": "Fungura igikoresho cyo kumva isomwa",
+      "more-entry": "Fungura «Ibindi»",
+      "ayah": "Erekana amahitamo ya aya",
+      "surah": "Erekana amahitamo ya surat",
+      "word": "Erekana igisobanuro cy’ijambo",
+      "word-meaning": "Erekana utwandiko tw’ijambo",
+      "settings": "Soza urugendo"
+    },
+    "labels": {
+      "reveal": "Erekana ibikoresho byo gusoma",
+      "ayahMenu": "Amahitamo ya aya",
+      "surahMenu": "Isuzuma ryo gufata surat mu mutwe",
+      "wordMeaning": "Igisobanuro cy’ijambo",
+      "progress": "Intambwe ya {current} kuri {total}",
+      "sampleMeaning": "Ishimwe"
+    },
+    "guide": {
+      "title": "Gukoresha Mushaf kuri telefoni",
+      "introduction": "Kanda ku rupapuro rwa Mushaf kugira ngo werekane cyangwa uhishe umurongo w’ibikoresho wo hasi.",
+      "olderScreenshots": "Amafoto ya ekara yo muri verisiyo yabanje",
+      "olderScreenshotsDescription": "Aya mafoto yerekana ibikoresho nk’uko byari bimeze muri verisiyo yabanje. Buto zimwe zishobora kuba ziri ahandi muri verisiyo y’ubu.",
+      "topics": {
+        "navigation": {
+          "title": "Urutonde, utumenyetso no gusoma inyuguti nini",
+          "paragraphs": [
+            "Fungura «Urutonde» mu bikoresho kugira ngo ujye kuri surat cyangwa juz. Koresha «Utumenyetso twa Ayat» kugira ngo usubire kuri paji cyangwa aya wabitse. Kugira ngo ubike paji uriho, fungura «Ibindi», uhitemo «Akamenyetso».",
+            "Hitamo «Ibindi», ukurikizeho «Gusoma inyuguti nini». Koresha buto z’ingano kugira ngo uhindure ingano y’inyandiko cyangwa uhitemo «Ishusho ya mushaf» kugira ngo usubire ku rupapuro nk’uko rwari rumeze."
+          ]
+        },
+        "hifz": {
+          "title": "Isuzuma ryo gufata mu mutwe",
+          "paragraphs": [
+            "Fungura «Isuzuma ryo gufata mu mutwe» uhitemo icyo ushaka guhisha. Ushobora guhisha aya zose cyangwa inyandiko kugeza ku bimenyetso byo guhagarara. Ushobora no guhisha aya zatoranyijwe uko zibonetse, hakurikijwe urwego wazifashemo mu mutwe, cyangwa izitarasuzumwa. Muri «Hisha Amagambo», hitamo amagambo uko abonetse, amagambo yose cyangwa amagambo akugora.",
+            "Fungura «Ijambo rya Mbere» cyangwa «Ijambo rya Nyuma» kugira ngo uhishe iryo jambo cyangwa uryerekane ryonyine. Igihe urimo kwitoza, hitamo «Hindura imyitozo» kugira ngo ugerageze ubundi buryo cyangwa «Erekana Byose» kugira ngo usubizeho inyandiko yose."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Ibikoresho bya surat, aya n’ijambo",
+          "paragraphs": [
+            "Kanda ku izina rya surat kugira ngo usuzume uko wayifashe mu mutwe cyangwa uko wafashe zimwe muri aya zayo. Kanda ku mubare wa aya kugira ngo usuzume iyo aya. Ibara ritukura ryerekana urwego rudakomeye, umuhondo urwego ruciriritse, icyatsi urwego rwiza.",
+            "Mu mahitamo y’umubare wa aya, reba aya zisa na yo, shyiraho akamenyetso cyangwa wongereho akandiko, cyangwa usome ibisobanuro cyangwa ubuhinduzi iyo bihari.",
+            "Kanda ku ijambo rigaragara urifate kugira ngo wumve uko rivugwa cyangwa usome igisobanuro cyaryo, bitewe n’igenamiterere n’ibirimo bihari."
+          ]
+        },
+        "recitation": {
+          "title": "Kumva isomwa, kurihindurira igenamiterere no kurikuramo",
+          "paragraphs": [
+            "Fungura «Gusoma Aya», hitamo umusomyi maze ukande kuri buto yo gukina ifite ishusho ya mpandeshatu. Izina ry’umusomyi rigaragara igihe wumva isomwa. Kanda kuri paji kugira ngo werekane cyangwa uhishe igikoresho cyo kumva isomwa, cyangwa ugifunge kugira ngo uhagarike isomwa maze usubire ku bikoresho byo gusoma.",
+            "Fungura ikimenyetso «Igenamiterere ryo Gusoma» kugira ngo uhitemo aya ibanza n’iheruka, uhindure umuvuduko cyangwa usubiremo aya cyangwa igice. Kugira ngo isomwa rihagarare ku mpera z’igice, hitamo «Kina intera yahiswemo gusa» ukurikizeho «Emeza».",
+            "Muri porogaramu ya telefoni, fungura «Ibindi» uhitemo «Shyira & Gukuramo Mushaf». Kuramo amajwi y’isomwa n’amajwi y’amagambo kugira ngo ubyumve nta interineti."
+          ]
+        }
+      }
+    }
   }
 }

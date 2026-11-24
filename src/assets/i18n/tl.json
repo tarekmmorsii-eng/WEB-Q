@@ -884,5 +884,90 @@
     "exportNotes": "I-save o ibahagi ang lahat ng tala",
     "saveText": "I-save bilang text file",
     "shareText": "Ibahagi ang teksto"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "I-tap ang pahina ng Mushaf para lumitaw ang mga gamit sa pagbasa sa ibaba ng screen.",
+      "index": "Gamitin ang Index para pumunta sa isang Surah o Juz at hanapin ang iyong mga bookmark.",
+      "index-open": "Tingnan ang mga tab ng Surah, Juz at mga bookmark. Makakabalik ka sa pahinang binabasa mo.",
+      "practice-entry": "Buksan ang «Subok ng saulo» para pumili ng paraan ng pagrepaso sa mga kabisado mo sa pahinang ito.",
+      "practice": "Maaari mong itago ang mga talata o salita, o sanayin ang unang salita at huling salita ng bawat talata. Subukang itago muna ang unang salita.",
+      "practice-masked": "Habang nagbabasa, i-tap ang nakatagong salita para makita ito at masubok ang iyong pagkakasaulo. Piliin ang «Ipakita ang Lahat» para maibalik ang buong teksto.",
+      "audio-entry": "Binubuksan ng play button ang player ng pagbigkas. Makikita mo muna ang mga kontrol bago makinig.",
+      "audio": "Pumili ng mambabasa sa listahan at itakda ang saklaw ng mga talata gamit ang icon na gear. Habang nagpapatugtog, lalabas ang mga kontrol sa pag-uulit at bilis.",
+      "more-entry": "Buksan ang «Higit pa» para makita ang mga gamit sa pagbasa at mga setting.",
+      "zoom": "I-tap ang button na ito o ibuka ang dalawang daliri sa pahina ng Mushaf para palakihin ang teksto.",
+      "prayer": "I-on ang «Mode ng Panalangin» para maipakita ang nakatagong teksto gamit ang isang kamay habang nananalangin.",
+      "download": "I-download dito ang pagbigkas ng napiling mambabasa at ang audio ng mga salita para mapakinggan kahit walang internet.",
+      "downloadWeb": "I-install ang Mushaf o i-download ang mga pahina nito para makabasa nang walang internet.",
+      "notifications": "Tingnan ang mga abiso sa «Mga abiso». Magtakda ng paalala sa «Mga Paalala» para makatanggap ng abiso sa takdang oras.",
+      "help": "Nasa «Tulong at Mga Tutorial» sa Mga setting ang gabay na may mga larawan, video at ang paglilibot na ito.",
+      "ayah": "I-tap ang numero ng talata para makita ang mga opsyon nito. Ipinapakita ng kulay ng numero ang antas ng pagkakasaulo at ng salungguhit kung may mga katulad na talata.",
+      "ayah-menu": "Maaari mong basahin ang paliwanag, magdagdag ng tala o bookmark, suriin ang pagkakasaulo, o tingnan ang mga katulad na talata kung mayroon.",
+      "surah": "I-tap ang pangalan ng Surah para makita ang mga opsyon sa pagsusuri ng pagkakasaulo.",
+      "surah-menu": "Suriin ang pagkakasaulo mo sa buong Surah o pumili ng ilang talata para suriin nang sabay-sabay.",
+      "word": "Pindutin nang halos kalahating segundo ang isang salita. Depende sa mga setting, makikita mo ang kahulugan at maririnig ang pagbigkas nito.",
+      "word-meaning": "Basahin dito ang kahulugan ng salita. Buksan ang mga opsyon sa pagrepaso para markahan ang mahirap o magdagdag ng tala.",
+      "word-notes": "Sa window ng kahulugan, maaari mong markahan ang nakalimutang salita, itala kung mahirap itong bigkasin, o magdagdag ng tala. Makikita ang mga naka-save na salita sa library ng mga salita.",
+      "settings": "I-tap ang gear sa «Higit pa» para baguhin ang view sa pagbasa, hitsura at mga tool na ipinapakita."
+    },
+    "actions": {
+      "index": "Buksan ang Index",
+      "practice-entry": "Buksan ang Subok ng saulo",
+      "practice": "Itago ang unang salita",
+      "audio-entry": "Buksan ang player ng pagbigkas",
+      "more-entry": "Buksan ang Higit pa",
+      "ayah": "Ipakita ang mga opsyon ng talata",
+      "surah": "Ipakita ang mga opsyon ng Surah",
+      "word": "Ipakita ang kahulugan ng salita",
+      "word-meaning": "Ipakita ang mga tala ng salita",
+      "settings": "Tapusin ang paglilibot"
+    },
+    "labels": {
+      "reveal": "Ipakita ang mga gamit sa pagbasa",
+      "ayahMenu": "Mga opsyon ng talata",
+      "surahMenu": "Pagsusuri ng pagkakasaulo sa Surah",
+      "wordMeaning": "Kahulugan ng salita",
+      "progress": "Hakbang {current} sa {total}",
+      "sampleMeaning": "Pagpupuri"
+    },
+    "guide": {
+      "title": "Paggamit ng Mushaf sa iyong telepono",
+      "introduction": "I-tap ang pahina ng Mushaf para ipakita o itago ang toolbar sa ibaba.",
+      "olderScreenshots": "Mga screenshot mula sa naunang bersyon",
+      "olderScreenshotsDescription": "Ipinapakita ng mga larawang ito ang mga tool sa naunang bersyon. Maaaring iba ang kinalalagyan ng mga button sa kasalukuyang interface.",
+      "topics": {
+        "navigation": {
+          "title": "Index, mga bookmark at pagbasa sa malaking teksto",
+          "paragraphs": [
+            "Buksan ang Index mula sa toolbar para pumunta sa isang Surah o Juz. Gamitin ang «Mga Bookmark ng Talata» para makabalik sa isang naka-save na pahina o talata. Para i-save ang kasalukuyang pahina, buksan ang «Higit pa» at piliin ang «Bookmark».",
+            "Piliin ang «Higit pa», pagkatapos ay «Pagbasa sa malaking teksto». Gamitin ang mga button ng laki ng teksto para mag-adjust, o piliin ang «Tingnan ang mushaf» para makabalik sa orihinal na pahina."
+          ]
+        },
+        "hifz": {
+          "title": "Pagrepaso sa mga kabisado mo",
+          "paragraphs": [
+            "Buksan ang «Subok ng saulo» at piliin ang itatago. Maaari mong itago ang buong talata o hanggang sa mga tanda ng paghinto. Maaari ring itago ang mga sapalarang talata, mga talata ayon sa antas ng pagkakasaulo, o mga talatang hindi pa nasusuri. Sa «Itago ang mga Salita», piliin ang mga sapalarang salita, lahat ng salita, o mahihirap na salita.",
+            "Buksan ang «Itago ang Unang Salita» o «Itago ang Huling Salita». Maaari mong itago ang salitang iyon o ipakita lamang iyon. Habang nagsasanay, piliin ang «Palitan ang pagsasanay» para sumubok ng ibang mode o «Ipakita ang Lahat» para maibalik ang buong teksto."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Mga tool para sa Surah, talata at salita",
+          "paragraphs": [
+            "I-tap ang pangalan ng Surah para suriin ang pagkakasaulo sa buong Surah o sa ilang talata. I-tap ang numero ng talata para suriin ang talatang iyon. Pula ang mahina, dilaw ang katamtaman at berde ang mahusay.",
+            "Sa menu ng numero ng talata, maaari mong tingnan ang mga katulad na talata, magdagdag ng bookmark o tala, o basahin ang paliwanag o salin kung mayroon.",
+            "Pindutin nang matagal ang nakikitang salita para marinig ang pagbigkas nito o basahin ang kahulugan, depende sa mga setting at magagamit na nilalaman."
+          ]
+        },
+        "recitation": {
+          "title": "Pag-play, pag-aayos at pag-download ng pagbigkas",
+          "paragraphs": [
+            "Buksan ang «Pagbasah ng Ayah», pumili ng mambabasa at i-tap ang tatsulok na play button. Lalabas ang pangalan ng mambabasa habang nagpapatugtog. I-tap ang pahina para ipakita o itago ang player. Pindutin ang button na pagsara para ihinto ang pag-play at bumalik sa mga gamit sa pagbasa.",
+            "I-tap ang gear ng «Mga Setting ng Pagbabasa» para piliin ang una at huling talata, itakda ang bilis, at ulitin ang isang talata o saklaw. Para huminto sa dulo ng saklaw, piliin ang «I-play lamang ang piniling saklaw» at pagkatapos ay «Ilapat».",
+            "Sa mobile app, buksan ang «Higit pa» at piliin ang «I-install at I-download ang Mushaf». I-download ang pagbigkas ng napiling mambabasa at ang audio ng mga salita para makinig kahit walang internet."
+          ]
+        }
+      }
+    }
   }
 }

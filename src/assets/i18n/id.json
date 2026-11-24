@@ -884,5 +884,90 @@
     "exportNotes": "Simpan atau bagikan semua catatan",
     "saveText": "Simpan berkas teks",
     "shareText": "Bagikan teks"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Ketuk halaman Al-Qur’an untuk menampilkan alat baca di bagian bawah layar.",
+      "index": "Gunakan Indeks untuk membuka surah atau juz dan menemukan penanda Anda.",
+      "index-open": "Jelajahi tab surah, juz, dan penanda. Setelah itu, Anda bisa kembali ke halaman yang sedang dibaca.",
+      "practice-entry": "Buka Uji hafalan untuk melihat cara berlatih menghafal halaman ini.",
+      "practice": "Sembunyikan ayat atau kata, atau latih awal dan akhir ayat. Coba sembunyikan kata pertama setiap ayat.",
+      "practice-masked": "Saat membaca, ketuk kata yang tersembunyi untuk menampilkannya dan memeriksa hafalan Anda. Pilih Tampilkan Semua untuk memulihkan teks lengkap.",
+      "audio-entry": "Tombol putar membuka pemutar tilawah. Anda bisa melihat kontrolnya sebelum mulai mendengarkan.",
+      "audio": "Pilih qari dari daftar dan atur rentang ayat melalui ikon roda gigi. Tombol pengulangan dan kecepatan muncul saat tilawah diputar.",
+      "more-entry": "Buka Lainnya untuk menemukan alat baca dan pengaturan.",
+      "zoom": "Perbesar teks dengan tombol ini atau renggangkan dua jari pada halaman Mushaf.",
+      "prayer": "Aktifkan Mode Shalat untuk menampilkan teks yang tersembunyi dengan satu tangan saat salat.",
+      "download": "Unduh tilawah qari dan audio kata per kata dari sini untuk didengarkan tanpa internet.",
+      "downloadWeb": "Instal Mushaf atau unduh halamannya untuk membaca tanpa internet.",
+      "notifications": "Lihat pemberitahuan di Notifikasi. Buat jadwal di Pengingat agar pemberitahuan muncul pada waktunya.",
+      "help": "Panduan bergambar, video, dan tur ini tersedia di bagian Bantuan pada Pengaturan.",
+      "ayah": "Ketuk nomor ayat untuk melihat pilihannya. Warna nomor menunjukkan penilaian hafalan, sedangkan garis bawah menandai ayat serupa.",
+      "ayah-menu": "Baca tafsir, tambahkan catatan atau penanda, nilai hafalan Anda, atau lihat ayat serupa jika tersedia.",
+      "surah": "Ketuk nama surah untuk membuka pilihan penilaian hafalan surah itu.",
+      "surah-menu": "Nilai hafalan seluruh surah atau pilih beberapa ayat untuk dinilai sekaligus.",
+      "word": "Tekan dan tahan kata sekitar setengah detik. Makna dan pelafalannya tersedia sesuai pengaturan Anda.",
+      "word-meaning": "Baca makna kata di sini, atau buka opsi latihan untuk menandai kesulitan atau menambahkan catatan.",
+      "word-notes": "Dari jendela makna kata, tandai kata yang terlupa atau sulit dilafalkan, atau tambahkan catatan. Kata yang disimpan tersedia di pustaka Kata.",
+      "settings": "Buka ikon roda gigi di Lainnya untuk menyesuaikan tampilan bacaan, tema, dan alat yang ditampilkan."
+    },
+    "actions": {
+      "index": "Buka Indeks",
+      "practice-entry": "Buka Uji hafalan",
+      "practice": "Sembunyikan kata pertama",
+      "audio-entry": "Buka pemutar tilawah",
+      "more-entry": "Buka Lainnya",
+      "ayah": "Tampilkan opsi ayat",
+      "surah": "Tampilkan opsi surah",
+      "word": "Tampilkan makna kata",
+      "word-meaning": "Tampilkan catatan kata",
+      "settings": "Akhiri tur"
+    },
+    "labels": {
+      "reveal": "Tampilkan alat baca",
+      "ayahMenu": "Opsi ayat",
+      "surahMenu": "Penilaian hafalan surah",
+      "wordMeaning": "Makna kata",
+      "progress": "Langkah {current} dari {total}",
+      "sampleMeaning": "Pujian"
+    },
+    "guide": {
+      "title": "Menggunakan Mushaf di ponsel",
+      "introduction": "Ketuk halaman Mushaf untuk menampilkan atau menyembunyikan bilah alat bawah.",
+      "olderScreenshots": "Tangkapan layar dari versi sebelumnya",
+      "olderScreenshotsDescription": "Gambar ini memperlihatkan alat pada versi sebelumnya. Letak tombol mungkin berbeda pada antarmuka sekarang.",
+      "topics": {
+        "navigation": {
+          "title": "Indeks, penanda, dan bacaan diperbesar",
+          "paragraphs": [
+            "Buka Indeks dari bilah alat untuk menuju surah atau juz. Gunakan Penanda Ayat untuk kembali ke halaman atau ayat yang tersimpan. Untuk menyimpan halaman ini, buka Lainnya lalu pilih Tandai.",
+            "Pilih Lainnya, lalu bacaan diperbesar. Gunakan tombol ukuran untuk menyesuaikan teks, atau pilih tampilan Mushaf untuk kembali ke halaman asli."
+          ]
+        },
+        "hifz": {
+          "title": "Uji hafalan",
+          "paragraphs": [
+            "Buka Uji hafalan dan pilih yang ingin disembunyikan. Sembunyikan semua ayat atau sembunyikan sampai tanda waqaf. Anda juga bisa menyembunyikan ayat secara acak, menurut penilaian hafalan, atau yang belum dinilai. Pada Sembunyikan Kata, pilih kata acak, semua kata, atau kata sulit.",
+            "Buka Kata Pertama atau Kata Terakhir untuk menyembunyikan kata tersebut atau menampilkannya saja. Saat ujian aktif, ketuk Ganti latihan untuk mencoba mode lain atau Tampilkan Semua untuk memulihkan teks lengkap."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Alat surah, ayat, dan kata",
+          "paragraphs": [
+            "Ketuk nama surah untuk menilai seluruh surah atau sekelompok ayatnya. Ketuk nomor ayat untuk menilai hafalan ayat itu. Merah berarti lemah, kuning sedang, dan hijau baik.",
+            "Dari menu nomor ayat, lihat ayat serupa, tambahkan penanda atau catatan, atau baca tafsir dan terjemahan jika tersedia.",
+            "Tekan dan tahan kata yang terlihat untuk mendengarkan pelafalan atau membaca maknanya, sesuai pengaturan dan ketersediaan konten."
+          ]
+        },
+        "recitation": {
+          "title": "Memutar, mengatur, dan mengunduh tilawah",
+          "paragraphs": [
+            "Buka Recitation Ayat, pilih qari, lalu ketuk tombol segitiga. Nama qari tampil saat tilawah diputar. Ketuk halaman untuk menampilkan atau menyembunyikan pemutar, atau pilih Tutup untuk menghentikan tilawah dan kembali ke alat baca.",
+            "Buka ikon roda gigi Pengaturan Tilawah untuk memilih ayat awal dan akhir, mengatur kecepatan, atau mengulang ayat atau rentang. Agar berhenti di akhir rentang, pilih putar hanya rentang terpilih, lalu Terapkan.",
+            "Di aplikasi ponsel, buka Lainnya dan pilih Instal & Unduh Mushaf untuk mengunduh tilawah dan audio kata per kata agar bisa didengarkan tanpa internet."
+          ]
+        }
+      }
+    }
   }
 }

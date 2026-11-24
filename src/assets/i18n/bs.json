@@ -884,5 +884,90 @@
     "exportNotes": "Sačuvaj ili podijeli sve bilješke",
     "saveText": "Sačuvaj tekstualnu datoteku",
     "shareText": "Podijeli tekst"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Dodirnite stranicu Kur’ana da prikažete alate za čitanje na dnu ekrana.",
+      "index": "Pomoću indeksa prijeđite na suru ili džuz i pronađite svoje zabilješke.",
+      "index-open": "Pregledajte kartice za sure, džuzeve i zabilješke. Zatim se možete vratiti na stranicu koju ste čitali.",
+      "practice-entry": "Otvorite „Provjera hifza“ i pogledajte kako možete ponoviti naučeno s ove stranice.",
+      "practice": "Sakrijte ajete ili riječi ili vježbajte početke i završetke ajeta. Pokušajte sakriti prvu riječ svakog ajeta.",
+      "practice-masked": "Dodirnite skrivene riječi da ih otkrijete i provjerite svoje pamćenje. Odaberite „Prikaži sve“ da vratite cijeli tekst.",
+      "audio-entry": "Dugme za reprodukciju otvara plejer za učenje Kur’ana. Kontrole su vidljive i prije slušanja.",
+      "audio": "Odaberite učača s popisa i podesite raspon ajeta preko zupčanika. Kontrole za ponavljanje i brzinu prikazuju se tokom reprodukcije.",
+      "more-entry": "Otvorite „Više“ da pronađete alate za čitanje i postavke.",
+      "zoom": "Povećajte tekst ovim dugmetom ili razmaknite dva prsta na stranici mushafa.",
+      "prayer": "Uključite „Režim molitve“ da biste tokom namaza mogli jednom rukom otkrivati skriveni tekst.",
+      "download": "Ovdje preuzmite učenje odabranog učača i zvučne snimke pojedinačnih riječi za slušanje bez interneta.",
+      "downloadWeb": "Instalirajte Mushaf ili preuzmite stranice za čitanje bez interneta.",
+      "notifications": "Primljene poruke vidite u „Obavještenjima“. Dodajte podsjetnik u „Podsjetnicima“ da primite obavještenje u zakazano vrijeme.",
+      "help": "Ilustrovani vodič, video i ovu turu pronaći ćete pod „Pomoć i uputstva“ u postavkama.",
+      "ayah": "Dodirnite broj ajeta da vidite njegove opcije. Boja broja označava ocjenu hifza, a crta ispod broja upućuje na slične ajete.",
+      "ayah-menu": "Pročitajte tumačenje, dodajte bilješku ili zabilješku, ocijenite hifz ili pogledajte slične ajete kada su dostupni.",
+      "surah": "Dodirnite naziv sure da otvorite opcije za ocjenjivanje hifza te sure.",
+      "surah-menu": "Ocijenite hifz cijele sure ili odaberite više ajeta i ocijenite ih zajedno.",
+      "word": "Pritisnite i držite riječ oko pola sekunde. Ovisno o postavkama, možete pročitati značenje i čuti izgovor.",
+      "word-meaning": "Ovdje pročitajte značenje riječi ili otvorite opcije za ponavljanje da zabilježite poteškoću ili dodate bilješku.",
+      "word-notes": "U prozoru sa značenjem označite zaboravljenu riječ ili poteškoću s izgovorom ili dodajte bilješku. Sačuvane riječi nalaze se u biblioteci riječi.",
+      "settings": "Otvorite zupčanik u meniju „Više“ da prilagodite prikaz čitanja, izgled i dostupne alate."
+    },
+    "actions": {
+      "index": "Otvori indeks",
+      "practice-entry": "Otvori provjeru hifza",
+      "practice": "Sakrij prve riječi",
+      "audio-entry": "Otvori plejer za učenje",
+      "more-entry": "Otvori „Više“",
+      "ayah": "Prikaži opcije ajeta",
+      "surah": "Prikaži opcije sure",
+      "word": "Prikaži značenje riječi",
+      "word-meaning": "Prikaži bilješke o riječi",
+      "settings": "Završi obilazak"
+    },
+    "labels": {
+      "reveal": "Prikažite alate za čitanje",
+      "ayahMenu": "Opcije ajeta",
+      "surahMenu": "Ocjena hifza sure",
+      "wordMeaning": "Značenje riječi",
+      "progress": "Korak {current} od {total}",
+      "sampleMeaning": "Hvala"
+    },
+    "guide": {
+      "title": "Korištenje mushafa na telefonu",
+      "introduction": "Dodirnite stranicu mushafa da prikažete ili sakrijete donju traku s alatima.",
+      "olderScreenshots": "Snimci ekrana iz prethodne verzije",
+      "olderScreenshotsDescription": "Ove slike prikazuju alate iz prethodne verzije. Neka dugmad u novoj verziji mogu biti na drugom mjestu.",
+      "topics": {
+        "navigation": {
+          "title": "Indeks, zabilješke i uvećano čitanje",
+          "paragraphs": [
+            "Otvorite „Indeks“ na traci s alatima da prijeđete na suru ili džuz ili odaberite „Zabilješke ajeta“ da se vratite na sačuvanu stranicu ili ajet. Za spremanje trenutne stranice otvorite „Više“ i odaberite „Zabilješka“.",
+            "Odaberite „Više“, zatim „Čitanje uvećanim tekstom“. Prilagodite veličinu teksta odgovarajućim dugmadima ili odaberite „Prikaz mushafa“ da vratite izvorni prikaz stranice."
+          ]
+        },
+        "hifz": {
+          "title": "Provjera hifza",
+          "paragraphs": [
+            "Otvorite „Provjera hifza“ i odaberite šta želite sakriti. Sakrijte sve ajete ili tekst do znakova zaustavljanja. Možete sakriti i nasumične ajete, ajete prema ocjeni hifza ili još neocijenjene ajete. Pod „Sakrij riječi“ odaberite nasumične, sve ili teške riječi.",
+            "Otvorite „Prva riječ“ ili „Zadnja riječ“ da sakrijete tu riječ ili prikažete samo nju. Dok vježbate, odaberite „Promijeni vježbu“ da probate drugi način ili „Prikaži sve“ da vratite cijeli tekst."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Alati za sure, ajete i riječi",
+          "paragraphs": [
+            "Dodirnite naziv sure da ocijenite hifz sure ili više njenih ajeta. Dodirnite broj ajeta da ocijenite taj ajet. Crveno označava slabo, žuto srednje, a zeleno dobro pamćenje.",
+            "U opcijama ajeta pogledajte slične ajete, dodajte zabilješku ili bilješku ili pročitajte tumačenje ili prijevod kada su dostupni.",
+            "Pritisnite i držite vidljivu riječ da čujete izgovor ili pročitate značenje, ovisno o postavkama i dostupnom sadržaju."
+          ]
+        },
+        "recitation": {
+          "title": "Slušanje, podešavanje i preuzimanje učenja",
+          "paragraphs": [
+            "Otvorite „Učenje Ajeta“, odaberite učača i dodirnite trokut za pokretanje. Ime učača prikazuje se tokom učenja. Dodirnite stranicu da prikažete ili sakrijete plejer ili ga zatvorite da zaustavite reprodukciju i vratite se alatima za čitanje.",
+            "Otvorite zupčanik „Postavke Učenja“. Odaberite početni i završni ajet, prilagodite brzinu i odaberite ponavljanje jednog ajeta ili cijelog raspona. Za zaustavljanje na kraju raspona odaberite „Reprodukuj samo odabrani raspon“, a zatim „Primijeni“.",
+            "U mobilnoj aplikaciji otvorite „Više“ i odaberite „Instaliraj i preuzmi Mushaf“ da preuzmete učenja i zvučne snimke pojedinačnih riječi za slušanje bez interneta."
+          ]
+        }
+      }
+    }
   }
 }

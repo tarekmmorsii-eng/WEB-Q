@@ -884,5 +884,90 @@
     "exportNotes": "Enregistrer ou partager toutes les notes",
     "saveText": "Enregistrer un fichier texte",
     "shareText": "Partager le texte"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Touchez la page du Coran pour afficher les outils de lecture en bas de l’écran.",
+      "index": "L’index vous permet d’accéder à une sourate ou à un juz et de retrouver vos signets.",
+      "index-open": "Parcourez les onglets des sourates, des juz et des signets. Vous pourrez revenir à la page que vous lisiez.",
+      "practice-entry": "Ouvrez la révision de la mémorisation pour découvrir comment réviser cette page.",
+      "practice": "Masquez des versets ou des mots, ou choisissez de masquer le premier ou le dernier mot. Essayez de masquer le premier mot de chaque verset.",
+      "practice-masked": "Touchez les mots masqués pour les révéler et vérifier votre mémoire. Choisissez « Tout afficher » pour rétablir le texte complet.",
+      "audio-entry": "Le bouton de lecture ouvre le lecteur de récitation. Vous pouvez consulter ses commandes avant de lancer l’écoute.",
+      "audio": "Sélectionnez le récitateur dans la liste et définissez la plage de versets dans les réglages. La répétition et la vitesse sont accessibles pendant la lecture.",
+      "more-entry": "Ouvrez « Plus » pour trouver les outils de lecture et les réglages.",
+      "zoom": "Agrandissez le texte avec ce bouton ou écartez deux doigts sur la page du Coran.",
+      "prayer": "Activez le mode Prière pour afficher le texte masqué d’une seule main pendant la prière.",
+      "download": "Téléchargez ici les récitations du récitateur choisi ainsi que l’audio des mots pour les écouter hors connexion.",
+      "downloadWeb": "Installez le Coran ou téléchargez ses pages ici pour les lire hors connexion.",
+      "notifications": "Programmez un rappel de révision dans les réglages. La notification apparaîtra ici à l’heure prévue.",
+      "help": "Ouvrez l’aide pour refaire cette visite ou regarder la vidéo explicative.",
+      "ayah": "Touchez un numéro de verset pour ouvrir ses options. Sa couleur indique votre niveau de mémorisation et le trait en dessous signale les versets similaires.",
+      "ayah-menu": "Lisez le commentaire, ajoutez une note ou un signet, évaluez votre mémorisation ou consultez les versets similaires s’ils sont disponibles.",
+      "surah": "Touchez le nom de la sourate pour ouvrir les options d’évaluation de sa mémorisation.",
+      "surah-menu": "Évaluez votre mémorisation de la sourate entière ou choisissez un groupe de versets à évaluer ensemble.",
+      "word": "Appuyez sur un mot pendant environ une demi-seconde. Selon vos réglages, vous pourrez voir son sens et entendre sa prononciation.",
+      "word-meaning": "Lisez ici le sens du mot ou ouvrez les options de révision pour signaler une difficulté ou ajouter une note.",
+      "word-notes": "Depuis la fenêtre du sens du mot, signalez un oubli ou une difficulté de prononciation, ou ajoutez une note. Retrouvez les mots enregistrés dans la bibliothèque de mots.",
+      "settings": "Ouvrez les réglages depuis « Plus » pour personnaliser l’apparence, les gestes et les outils affichés."
+    },
+    "actions": {
+      "index": "Ouvrir l’index",
+      "practice-entry": "Ouvrir la révision",
+      "practice": "Masquer les premiers mots",
+      "audio-entry": "Ouvrir le lecteur de récitation",
+      "more-entry": "Ouvrir Plus",
+      "ayah": "Afficher les options du verset",
+      "surah": "Afficher les options de la sourate",
+      "word": "Afficher le sens du mot",
+      "word-meaning": "Afficher les notes du mot",
+      "settings": "Terminer la visite"
+    },
+    "labels": {
+      "reveal": "Afficher les outils de lecture",
+      "ayahMenu": "Options du verset",
+      "surahMenu": "Évaluation de la mémorisation de la sourate",
+      "wordMeaning": "Sens du mot",
+      "progress": "Étape {current} sur {total}",
+      "sampleMeaning": "Louange"
+    },
+    "guide": {
+      "title": "Utiliser le Coran sur votre téléphone",
+      "introduction": "Touchez la page du Coran pour afficher ou masquer la barre d’outils du bas.",
+      "olderScreenshots": "Captures d’écran d’une version précédente",
+      "olderScreenshotsDescription": "Ces images montrent les outils d’une version précédente. Les boutons peuvent se trouver ailleurs dans la version actuelle.",
+      "topics": {
+        "navigation": {
+          "title": "Index, signets et lecture agrandie",
+          "paragraphs": [
+            "Ouvrez l’index dans la barre d’outils pour accéder à une sourate ou à un juz, ou utilisez les signets pour retrouver une page ou un verset enregistré. Pour enregistrer la page actuelle, ouvrez « Plus » et sélectionnez « Signet ».",
+            "Dans « Plus », choisissez la lecture agrandie. Ajustez le texte à l’aide des boutons de taille ou revenez à l’affichage du Coran pour retrouver la page d’origine."
+          ]
+        },
+        "hifz": {
+          "title": "Réviser sa mémorisation",
+          "paragraphs": [
+            "Ouvrez la révision et choisissez quoi masquer. Vous pouvez masquer tous les versets ou le texte jusqu’aux signes de pause, ou choisir les versets au hasard, selon votre évaluation ou parmi ceux que vous n’avez pas évalués. Pour les mots, choisissez les mots au hasard, tous les mots ou les mots difficiles.",
+            "Utilisez les options du premier ou du dernier mot pour masquer ou révéler uniquement ce mot. Pendant la révision, choisissez de changer de mode ou d’afficher tout le texte."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Outils pour les sourates, les versets et les mots",
+          "paragraphs": [
+            "Touchez le nom d’une sourate pour évaluer sa mémorisation ou celle d’un groupe de versets. Touchez un numéro de verset pour évaluer ce verset. Le rouge indique une mémorisation faible, le jaune moyenne et le vert bonne.",
+            "Depuis le menu du numéro de verset, consultez les versets similaires, ajoutez un signet ou une note, ou lisez le commentaire ou la traduction si disponible.",
+            "Appuyez longuement sur un mot visible pour entendre sa prononciation ou lire son sens, selon les réglages et le contenu disponible."
+          ]
+        },
+        "recitation": {
+          "title": "Écouter, régler et télécharger les récitations",
+          "paragraphs": [
+            "Ouvrez la récitation des versets, choisissez un récitateur, puis touchez le triangle de lecture. Son nom apparaît pendant la lecture. Touchez la page pour afficher ou masquer le lecteur, ou fermez-le pour arrêter la récitation et retrouver les outils.",
+            "Ouvrez les réglages de récitation pour choisir les versets de début et de fin, régler la vitesse et répéter un verset ou un passage. Pour vous arrêter à la fin du passage, sélectionnez la lecture de la plage uniquement, puis appliquez.",
+            "Dans l’application mobile, ouvrez « Plus », puis l’option d’installation et de téléchargement du Coran pour télécharger les récitations du récitateur choisi et l’audio des mots à écouter hors connexion."
+          ]
+        }
+      }
+    }
   }
 }

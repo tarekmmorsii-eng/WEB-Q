@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
+import { translations, type Language } from '../i18n/translations';
 import { wordReviewKey, type WordReview } from '../services/wordReview';
 import WordMeaningTooltip from './WordMeaningTooltip';
 
@@ -24,7 +25,6 @@ const sample: WordReview = {
     note: '',
 };
 
-const arabicSampleMeaning = 'الْحَمْدُ لِلّهِ: الثَّناءُ عليه بِتَحميدِهِ وتَعْظيمِهِ';
 const ignoreOutsideDismiss = () => {};
 
 export default function ReadingOnboardingWordPreview({ language, mode }: Props) {
@@ -74,11 +74,12 @@ export default function ReadingOnboardingWordPreview({ language, mode }: Props) 
     }, []);
 
     if (!position) return null;
+    const t = translations[language as Language] ?? translations.en;
 
     return <WordMeaningTooltip
         language={language}
         word={sample.word}
-        meaning={language === 'ar' ? arabicSampleMeaning : 'Praise'}
+        meaning={t.readingTutorial.labels.sampleMeaning}
         review={sample}
         position={position}
         onClose={ignoreOutsideDismiss}

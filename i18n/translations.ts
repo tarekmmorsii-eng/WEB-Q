@@ -8,6 +8,7 @@ export type Language =
 export interface Translations {
     libraryActions: typeof import('../src/assets/i18n/en.json')['libraryActions'];
     wordReview: typeof import('../src/assets/i18n/en.json')['wordReview'];
+    readingTutorial: typeof import('../src/assets/i18n/en.json')['readingTutorial'];
     initialLanguageDownload: typeof import('../src/assets/i18n/en.json')['initialLanguageDownload'];
     privacyContribution: typeof import('../src/assets/i18n/en.json')['privacyContribution'];
     feedbackForm: typeof import('../src/assets/i18n/en.json')['feedbackForm'];

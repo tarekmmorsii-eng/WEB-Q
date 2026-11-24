@@ -884,5 +884,90 @@
     "exportNotes": "Alle Notizen speichern oder teilen",
     "saveText": "Textdatei speichern",
     "shareText": "Text teilen"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Tippe auf die Koranseite, um die Lesewerkzeuge am unteren Bildschirmrand einzublenden.",
+      "index": "Über das Inhaltsverzeichnis gelangst du zu einer Sure oder einem Dschuz und findest deine Lesezeichen.",
+      "index-open": "Durchsuche die Registerkarten für Suren, Dschuz und Lesezeichen. Danach kannst du zu deiner bisherigen Seite zurückkehren.",
+      "practice-entry": "Öffne die Lernkontrolle, um die Möglichkeiten zum Wiederholen dieser Seite zu sehen.",
+      "practice": "Blende Verse oder Wörter aus, oder wähle das erste oder letzte Wort. Probiere es mit dem ersten Wort jedes Verses aus.",
+      "practice-masked": "Tippe beim Lesen auf ausgeblendete Wörter, um sie einzublenden und dein Gedächtnis zu prüfen. Mit „Alles anzeigen“ stellst du den vollständigen Text wieder her.",
+      "audio-entry": "Die Wiedergabetaste öffnet den Rezitationsplayer. Du kannst seine Bedienelemente vor dem Anhören ansehen.",
+      "audio": "Wähle einen Rezitator aus der Liste und stelle den Versbereich über das Zahnrad ein. Wiederholung und Geschwindigkeit lassen sich während der Wiedergabe anpassen.",
+      "more-entry": "Unter „Mehr“ findest du Lesewerkzeuge und Einstellungen.",
+      "zoom": "Vergrößere den Text mit dieser Taste oder ziehe zwei Finger auf der Koranseite auseinander.",
+      "prayer": "Aktiviere den Gebetsmodus, damit du den verdeckten Text beim Gebet mit einer Hand einblenden kannst.",
+      "download": "Lade hier die Rezitationen des gewählten Rezitators und die Aussprache einzelner Wörter herunter, um sie offline anzuhören.",
+      "downloadWeb": "Installiere den Koran oder lade hier seine Seiten herunter, um offline zu lesen.",
+      "notifications": "Stelle in den Einstellungen eine Erinnerung zum Wiederholen ein. Die Benachrichtigung erscheint hier zur gewählten Zeit.",
+      "help": "Öffne die Hilfe, um diese Tour erneut zu starten oder das Anleitungsvideo anzusehen.",
+      "ayah": "Tippe auf eine Versnummer, um ihre Optionen zu öffnen. Die Farbe zeigt deine Bewertung an. Der Strich darunter weist auf ähnliche Verse hin.",
+      "ayah-menu": "Lies die Erläuterung, füge eine Notiz oder ein Lesezeichen hinzu, bewerte dein Auswendiglernen oder sieh dir ähnliche Verse an, falls vorhanden.",
+      "surah": "Tippe auf den Namen einer Sure, um die Optionen für die Bewertung aufzurufen.",
+      "surah-menu": "Bewerte, wie gut du die ganze Sure auswendig kannst, oder wähle mehrere Verse aus und bewerte sie gemeinsam.",
+      "word": "Halte ein Wort etwa eine halbe Sekunde gedrückt. Je nach Einstellungen kannst du seine Bedeutung lesen und seine Aussprache hören.",
+      "word-meaning": "Lies hier die Bedeutung des Wortes oder öffne die Wiederholungsoptionen, um eine Schwierigkeit zu markieren oder eine Notiz hinzuzufügen.",
+      "word-notes": "Markiere im Fenster zur Wortbedeutung, dass du ein Wort vergessen hast oder es schwierig auszusprechen ist, oder füge eine Notiz hinzu. Gespeicherte Wörter findest du in der Wortsammlung.",
+      "settings": "Öffne das Zahnrad unter „Mehr“, um Darstellung, Gesten und sichtbare Werkzeuge anzupassen."
+    },
+    "actions": {
+      "index": "Inhaltsverzeichnis öffnen",
+      "practice-entry": "Lernkontrolle öffnen",
+      "practice": "Erste Wörter ausblenden",
+      "audio-entry": "Rezitationsplayer öffnen",
+      "more-entry": "Mehr öffnen",
+      "ayah": "Versoptionen anzeigen",
+      "surah": "Surenoptionen anzeigen",
+      "word": "Wortbedeutung anzeigen",
+      "word-meaning": "Wortnotizen anzeigen",
+      "settings": "Tour beenden"
+    },
+    "labels": {
+      "reveal": "Lesewerkzeuge einblenden",
+      "ayahMenu": "Versoptionen",
+      "surahMenu": "Bewertung der auswendig gelernten Sure",
+      "wordMeaning": "Wortbedeutung",
+      "progress": "Schritt {current} von {total}",
+      "sampleMeaning": "Lob"
+    },
+    "guide": {
+      "title": "Den Koran auf dem Handy verwenden",
+      "introduction": "Tippe auf die Koranseite, um die untere Werkzeugleiste ein- oder auszublenden.",
+      "olderScreenshots": "Screenshots einer früheren Version",
+      "olderScreenshotsDescription": "Diese Bilder zeigen die Werkzeuge einer früheren Version. In der aktuellen Oberfläche können die Tasten an anderen Stellen liegen.",
+      "topics": {
+        "navigation": {
+          "title": "Inhaltsverzeichnis, Lesezeichen und vergrößerte Leseansicht",
+          "paragraphs": [
+            "Öffne das Inhaltsverzeichnis in der Werkzeugleiste, um zu einer Sure oder einem Dschuz zu springen. Über Lesezeichen gelangst du zu einer gespeicherten Seite oder einem gespeicherten Vers zurück. Zum Speichern der aktuellen Seite öffne „Mehr“ und wähle „Lesezeichen“.",
+            "Öffne „Mehr“ und wähle die vergrößerte Leseansicht. Passe die Schriftgröße mit den dafür vorgesehenen Tasten an, oder wähle die Koranansicht, um zur ursprünglichen Seite zurückzukehren."
+          ]
+        },
+        "hifz": {
+          "title": "Auswendig Gelerntes wiederholen",
+          "paragraphs": [
+            "Öffne die Lernkontrolle und wähle aus, was ausgeblendet wird. Blende alle Verse oder den Text bis zu Pausenzeichen aus. Du kannst Verse zufällig, nach deiner Bewertung oder aus den noch unbewerteten Versen auswählen. Bei Wörtern kannst du zufällige, alle oder schwierige Wörter ausblenden.",
+            "Öffne die Optionen für das erste oder letzte Wort, um es einzeln ein- oder auszublenden. Während der Lernkontrolle kannst du die Methode ändern oder mit „Alles anzeigen“ zum vollständigen Text zurückkehren."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Werkzeuge für Suren, Verse und Wörter",
+          "paragraphs": [
+            "Tippe auf einen Surennamen, um die Sure oder eine Gruppe ihrer Verse zu bewerten. Tippe auf die Versnummer, um einen einzelnen Vers zu bewerten. Rot bedeutet schwach, Gelb mittel und Grün gut.",
+            "Im Menü der Versnummer kannst du ähnliche Verse anzeigen, ein Lesezeichen oder eine Notiz hinzufügen und die Erläuterung oder Übersetzung lesen, falls verfügbar.",
+            "Halte ein sichtbares Wort gedrückt, um je nach Einstellungen und verfügbaren Inhalten seine Aussprache zu hören oder seine Bedeutung zu lesen."
+          ]
+        },
+        "recitation": {
+          "title": "Rezitation abspielen, einstellen und herunterladen",
+          "paragraphs": [
+            "Öffne die Versrezitation, wähle einen Rezitator und tippe auf das Wiedergabedreieck. Der Name des Rezitators erscheint während der Wiedergabe. Tippe auf die Seite, um den Player ein- oder auszublenden. Schließe ihn, um die Wiedergabe zu stoppen und zu den Lesewerkzeugen zurückzukehren.",
+            "Öffne die Rezitationseinstellungen über das Zahnrad. Wähle Anfangs- und Endvers, stelle die Geschwindigkeit ein und wiederhole einen Vers oder Abschnitt. Zum Anhalten am Ende des Abschnitts wähle die Wiedergabe nur des gewählten Bereichs und übernimm die Einstellungen.",
+            "Öffne in der mobilen App „Mehr“ und dann die Option zum Installieren und Herunterladen des Korans. Lade die Rezitationen des gewählten Rezitators und die Wortaussprache herunter, um beides offline anzuhören."
+          ]
+        }
+      }
+    }
   }
 }

@@ -884,5 +884,90 @@
     "exportNotes": "Save or share all notes",
     "saveText": "Save text file",
     "shareText": "Share text"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Tap the Quran page to reveal the reading controls at the bottom of the screen.",
+      "index": "Use the index to jump to a surah or juz and find your bookmarks.",
+      "index-open": "Browse the surah, juz, and bookmark tabs. You can then return to the page you were reading.",
+      "practice-entry": "Open Review to see ways to practice the page you have memorized.",
+      "practice": "Hide verses or words, or choose to hide the first or last word. Try hiding the first word of each verse.",
+      "practice-masked": "As you read, tap hidden words to reveal them and check your recall. Select Show All now to restore the full text.",
+      "audio-entry": "The play button opens the recitation player. You can see its controls before listening.",
+      "audio": "Choose the reciter from the list and set the verse range from the gear. Repeat and speed controls appear during playback.",
+      "more-entry": "Open More to find reading tools and settings.",
+      "zoom": "Enlarge the text with this button or spread two fingers apart on the Mushaf page.",
+      "prayer": "Turn on Prayer Mode to reveal hidden text with one hand while praying.",
+      "download": "Download the reciter’s recitations and word audio here for offline listening.",
+      "downloadWeb": "Install the Mushaf or download its pages here to read offline.",
+      "notifications": "Set a review reminder in Settings. When it’s due, the alert appears here.",
+      "help": "Open Help to replay this tour or watch the tutorial video.",
+      "ayah": "Tap a verse number to see its options. The number color reflects your memorization rating, and the underline marks similar verses.",
+      "ayah-menu": "Read the explanation, add a note or bookmark, rate your memorization, or view similar verses when available.",
+      "surah": "Tap the surah name to open its memorization rating options.",
+      "surah-menu": "Rate your memorization of the entire surah or select a group of verses to rate together.",
+      "word": "Press and hold a word for about half a second. You can see its meaning and hear its pronunciation, depending on your settings.",
+      "word-meaning": "Read the word’s meaning here, or open its review options to mark a difficulty or add a note.",
+      "word-notes": "From the word meaning window, mark a forgotten word or a pronunciation difficulty, or add a note. Find saved words in the Words library.",
+      "settings": "Open the gear in More to customize appearance, gestures, and which tools you see."
+    },
+    "actions": {
+      "index": "Open the index",
+      "practice-entry": "Open Review",
+      "practice": "Hide first words",
+      "audio-entry": "Open the recitation player",
+      "more-entry": "Open More",
+      "ayah": "Show verse options",
+      "surah": "Show surah options",
+      "word": "Show word meaning",
+      "word-meaning": "Show word notes",
+      "settings": "Finish tour"
+    },
+    "labels": {
+      "reveal": "Show reading controls",
+      "ayahMenu": "Verse options",
+      "surahMenu": "Surah memorization rating",
+      "wordMeaning": "Word meaning",
+      "progress": "Step {current} of {total}",
+      "sampleMeaning": "Praise"
+    },
+    "guide": {
+      "title": "Using the Mushaf on your phone",
+      "introduction": "Tap the Mushaf page to show or hide the bottom toolbar.",
+      "olderScreenshots": "Screenshots from a previous version",
+      "olderScreenshotsDescription": "These images show the tools in a previous version. Buttons may be in different places in the current interface.",
+      "topics": {
+        "navigation": {
+          "title": "Index, bookmarks, and enlarged reading",
+          "paragraphs": [
+            "Open Index from the toolbar to jump to a surah or juz, or use Verse Bookmarks to return to a saved page or ayah. To save the current page, open More and choose Bookmark.",
+            "Choose More, then Enlarged reading. Use the size buttons to adjust the text, or choose Mushaf view to return to the original page."
+          ]
+        },
+        "hifz": {
+          "title": "Review your memorization",
+          "paragraphs": [
+            "Open Review and choose what to hide. Hide all ayahs or hide up to stop signs. You can also hide random ayahs, ayahs by memorization rating, or ayahs you haven’t rated yet. Under Hide Words, choose random words, all words, or difficult words.",
+            "Open the first- or last-word options to hide that word or show it on its own. While a review is active, tap Change review to try another mode, or Show All to restore the full text."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Surah, ayah, and word tools",
+          "paragraphs": [
+            "Tap a surah name to rate the surah or a group of its ayahs. Tap an ayah number to rate that ayah. Red means weak, yellow means medium, and green means good.",
+            "From the ayah number menu, view similar ayahs, add a bookmark or note, or read the explanation or translation when available.",
+            "Press and hold a visible word to hear its pronunciation or read its meaning, depending on your settings and available content."
+          ]
+        },
+        "recitation": {
+          "title": "Playing, adjusting, and downloading recitation",
+          "paragraphs": [
+            "Open Ayah Recitation, choose a reciter, and tap the play triangle. The reciter’s name appears during playback. Tap the page to show or hide the player, or use Close to stop playback and return to the reading tools.",
+            "Open the Recitation Settings gear to choose the starting and ending ayahs, set the speed, and repeat an ayah or a range. To stop at the end of the range, select Play only selected range and then Apply.",
+            "In the mobile app, open More, then Install & Download Mushaf to download the reciter’s recitations and word audio for offline listening."
+          ]
+        }
+      }
+    }
   }
 }

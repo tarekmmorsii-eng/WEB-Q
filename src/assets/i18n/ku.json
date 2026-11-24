@@ -884,5 +884,90 @@
     "exportNotes": "Hemû nîşeyan tomar bike an parve bike",
     "saveText": "Pelê nivîsê tomar bike",
     "shareText": "Nivîsê parve bike"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Li rûpela Mushafê bitikîne da ku amûrên xwendinê li jêrê ekranê xuya bibin.",
+      "index": "Naverokê veke da ku biçî sûre an cûzekê û nîşanên xwe bibînî.",
+      "index-open": "Li hilbijarkên sûre, cûz û nîşanan binêre. Paşê dikarî vegerî rûpela ku dixwendî.",
+      "practice-entry": "«Ceribandina ezberê» veke da ku awayekî dubarekirina tiştên ku ji vê rûpelê ezber kirine bibînî.",
+      "practice": "Dikarî ayet an peyvan veşêrî, an destpêk û dawiya ayetan biceribînî. Biceribîne peyva pêşîn a her ayetê veşêrî.",
+      "practice-masked": "Dema dixwînî, li peyveke veşartî bitikîne ku wê bibînî û ezberê xwe biceribînî. Bi «Hemî nîşan bide» tevahiya nivîsê vegerîne.",
+      "audio-entry": "Bi bişkoka lêdanê lêdera xwendina Qur'anê vedibe. Berî guhdarîkirinê dikarî kontrolên wê bibînî.",
+      "audio": "Xwendevanekî ji lîsteyê hilbijêre û bi nîşana çerxê sînorê ayetan diyar bike. Kontrolên dubarekirin û lezê dema lêdanê xuya dibin.",
+      "more-entry": "«Zêdetir» veke da ku amûrên xwendinê û mîhengan bibînî.",
+      "zoom": "Ji bo mezin kirina nivîsê, li vê bişkokê bitikîne an li rûpela Mushafê du tiliyên xwe ji hev veke.",
+      "prayer": "«Moda Nimêjê» çalak bike da ku di dema nimêjê de bi destekê nivîsa veşartî bibînî.",
+      "download": "Xwendinên xwendevanê hilbijartî û dengê peyvan ji vir dakêşe da ku bê înternet guhdarî bikî.",
+      "downloadWeb": "Mushafê saz bike an rûpelên wê dakêşe da ku bê înternet bixwînî.",
+      "notifications": "Agahdariyên xwe li beşa agahdariyan bibîne. Li «Bîrxatbir» demekê diyar bike da ku wê demê agahdariyek werbigirî.",
+      "help": "Rêbera bi wêne, vîdyo û vê gerê li beşa alîkariyê ya mîhengan bibîne.",
+      "ayah": "Li hejmara ayetê bitikîne da ku hilbijarkên wê bibînî. Rengê hejmarê asta ezberê dide nîşan, xêza binê wê jî hebûna ayetên mîna hev.",
+      "ayah-menu": "Dikarî ravekirinê bixwînî, nîşe an nîşaneke rûpelê lê zêde bikî, ezberê xwe binirxînî, an li ayetên mîna hev binêrî heke hebin.",
+      "surah": "Li navê sûreyê bitikîne da ku hilbijarkên nirxandina ezberê vebibin.",
+      "surah-menu": "Ezberê xwe yê tevahiya sûreyê binirxîne an komeke ayetan hilbijêre da ku bi hev re binirxînî.",
+      "word": "Nêzîkî nîv saniyeyê li ser peyvekê bitikîne û bigire. Li gorî mîhengên xwe dikarî wateyê bibînî û bilêvkirina peyvê bibihîzî.",
+      "word-meaning": "Wateya peyvê li vir bixwîne. Hilbijarkên dubarekirinê veke da ku zehmetiyekê nîşan bikî an nîşeyekê lê zêde bikî.",
+      "word-notes": "Di pencereya wateyê de peyva jibîrbûyî an zehmetiya bilêvkirinê nîşan bike, an nîşeyekê lê zêde bike. Peyvên tomarkirî li pirtûkxaneya peyvan dibînî.",
+      "settings": "Li nîşana çerxê ya «Zêdetir» bitikîne da ku awayê xwendinê, xuyang û amûrên ku xuya dibin biguherînî."
+    },
+    "actions": {
+      "index": "Naverokê veke",
+      "practice-entry": "Ceribandina ezberê veke",
+      "practice": "Peyva pêşîn veşêre",
+      "audio-entry": "Lêdera xwendinê veke",
+      "more-entry": "Zêdetir veke",
+      "ayah": "Hilbijarkên ayetê nîşan bide",
+      "surah": "Hilbijarkên sûreyê nîşan bide",
+      "word": "Wateya peyvê nîşan bide",
+      "word-meaning": "Nîşeyên peyvê nîşan bide",
+      "settings": "Gerê biqedîne"
+    },
+    "labels": {
+      "reveal": "Amûrên xwendinê nîşan bide",
+      "ayahMenu": "Hilbijarkên ayetê",
+      "surahMenu": "Nirxandina ezberê ya sûreyê",
+      "wordMeaning": "Wateya peyvê",
+      "progress": "Gava {current} ji {total}",
+      "sampleMeaning": "Pesn"
+    },
+    "guide": {
+      "title": "Bikaranîna Mushafê li ser telefonê",
+      "introduction": "Li rûpela Mushafê bitikîne da ku tu şerîta amûran a jêrê nîşan bidî an veşêrî.",
+      "olderScreenshots": "Wêneyên ekranê ji guhertoyeke berê",
+      "olderScreenshotsDescription": "Ev wêne amûrên guhertoyeke berê nîşan didin. Dibe ku cihê bişkokan di navrûya niha de cuda be.",
+      "topics": {
+        "navigation": {
+          "title": "Naverok, nîşanên rûpelê û xwendina bi nivîsa mezin",
+          "paragraphs": [
+            "Ji şerîta amûran «Naverok»ê veke da ku biçî sûre an cûzekê. Bi nîşanan dikarî vegerî rûpel an ayeteke tomarkirî. Ji bo tomarkirina rûpela niha, «Zêdetir» veke û nîşana rûpelê hilbijêre.",
+            "Ji «Zêdetir» xwendina bi nivîsa mezin hilbijêre. Bi bişkokan mezinahiya nivîsê biguherîne an dîmena Mushafê hilbijêre da ku vegerî rûpela eslî."
+          ]
+        },
+        "hifz": {
+          "title": "Dubarekirina tiştên ku ezber kirine",
+          "paragraphs": [
+            "«Ceribandina ezberê» veke û hilbijêre ku tu çi veşêrî. Dikarî ayetan bi tevahî an heta nîşanên rawestandinê veşêrî. Dikarî ayetên tesadufî, ayetên li gorî nirxandina ezberê an ayetên ku hê nehatine nirxandin jî veşêrî. Li «Peyvên Veşêre» peyvên tesadufî, hemû peyv an peyvên dijwar hilbijêre.",
+            "Beşa veşartina peyva pêşîn an dawî veke da ku wê peyvê veşêrî an tenê wê nîşan bidî. Di dema ceribandinê de «Ceribandinê biguherîne» ji bo awayekî din hilbijêre an bi «Hemî nîşan bide» tevahiya nivîsê vegerîne."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Amûrên sûre, ayet û peyvan",
+          "paragraphs": [
+            "Li navê sûreyê bitikîne da ku tevahiya sûre an komeke ayetan binirxînî. Ji bo nirxandina ayetekê li hejmara wê bitikîne. Sor ezberê qels, zer ezberê navîn û kesk ezberê baş nîşan dide.",
+            "Ji menuya hejmara ayetê dikarî ayetên mîna hev bibînî, nîşana rûpelê an nîşeyekê lê zêde bikî. Heke ravekirin an werger hebe, dikarî wê jî bixwînî.",
+            "Li gorî mîhengên xwe û naveroka heyî, li ser peyveke xuya bitikîne û bigire da ku bilêvkirina wê bibihîzî an wateya wê bixwînî."
+          ]
+        },
+        "recitation": {
+          "title": "Guhdarîkirin, mîheng û dakêşana xwendinê",
+          "paragraphs": [
+            "Beşa xwendina ayetan veke, xwendevanekî hilbijêre û li bişkoka sêgoşe ya lêdanê bitikîne. Dema lêdanê navê xwendevan xuya dibe. Li rûpelê bitikîne da ku lêderê nîşan bidî an veşêrî. Ji bo sekinandina lêdanê û vegerandina amûrên xwendinê, bişkoka girtinê bi kar bîne.",
+            "Nîşana çerxê ya «Sazên Xwendinê» veke da ku ayeta pêşîn û dawî hilbijêrî, lezê diyar bikî, û ayetekê an beşekê dubare bikî. Ji bo sekinandinê li dawiya beşê «Tenê beşa hilbijartî lêde» hilbijêre û paşê «Bikar bîne» bitikîne.",
+            "Di sepana telefonê de «Zêdetir» veke û «Mushaf saz bikin û dakêşin» hilbijêre. Xwendinên xwendevanê hilbijartî û dengê peyvan dakêşe da ku bê înternet guhdarî bikî."
+          ]
+        }
+      }
+    }
   }
 }

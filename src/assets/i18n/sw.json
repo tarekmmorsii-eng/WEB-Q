@@ -884,5 +884,90 @@
     "exportNotes": "Hifadhi au shiriki madokezo yote",
     "saveText": "Hifadhi faili la maandishi",
     "shareText": "Shiriki maandishi"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Gusa ukurasa wa Kurani ili kuonyesha vidhibiti vya kusoma chini ya skrini.",
+      "index": "Tumia kielezo kwenda kwenye sura au juzu na kupata alamisho zako.",
+      "index-open": "Vinjari vichupo vya sura, juzu na alamisho. Kisha unaweza kurudi kwenye ukurasa uliokuwa ukisoma.",
+      "practice-entry": "Fungua «Jaribio la hifadhi» ili kuona njia za kujipima kwa ukurasa uliouhifadhi.",
+      "practice": "Ficha aya au maneno, au jizoeze mwanzo na mwisho wa aya. Jaribu kuficha neno la kwanza la kila aya.",
+      "practice-masked": "Gusa maneno yaliyofichwa ili kuyafunua na kujipima. Chagua «Onyesha Yote» ili kurejesha matini nzima.",
+      "audio-entry": "Kitufe cha kucheza hufungua kichezaji cha usomaji wa Kurani. Unaweza kuona vidhibiti vyake kabla ya kusikiliza.",
+      "audio": "Chagua msomaji kutoka kwenye orodha na weka sehemu ya aya kupitia ikoni ya mipangilio. Vidhibiti vya kurudia na kasi huonekana wakati wa kusikiliza.",
+      "more-entry": "Fungua «Zaidi» ili kupata zana na mipangilio ya kusoma.",
+      "zoom": "Tumia kitufe hiki kukuza maandishi au panua vidole viwili juu ya ukurasa wa msahafu.",
+      "prayer": "Washa «Njia ya Maombi» ili kufunua maandishi yaliyofichwa kwa mkono mmoja unaposwali.",
+      "download": "Pakua hapa usomaji wa msomaji na sauti za maneno ili kuzisikiliza bila intaneti.",
+      "downloadWeb": "Sakinisha Msahafu au pakua kurasa zake ili kusoma bila intaneti.",
+      "notifications": "Tazama arifa zilizopokelewa kwenye «Arifa». Weka kikumbusho kwenye «Vikumbusho» ili upate arifa wakati uliopanga.",
+      "help": "Pata mwongozo wa picha, video na ziara hii katika sehemu ya «Msaada na Mafunzo» kwenye mipangilio.",
+      "ayah": "Gusa nambari ya aya kuona chaguo zake. Rangi ya nambari inaonyesha kiwango chako cha kuhifadhi aya, na mstari chini yake unaonyesha aya zinazofanana.",
+      "ayah-menu": "Soma ufafanuzi, ongeza dokezo au alamisho, pima kiwango chako cha kuhifadhi aya au tazama aya zinazofanana zinapopatikana.",
+      "surah": "Gusa jina la sura ili kufungua chaguo za kutathmini jinsi ulivyoihifadhi.",
+      "surah-menu": "Tathmini jinsi ulivyohifadhi sura nzima au chagua kundi la aya za kutathmini pamoja.",
+      "word": "Bonyeza neno kwa muda wa takriban nusu sekunde. Kulingana na mipangilio yako, unaweza kuona maana yake na kusikia matamshi yake.",
+      "word-meaning": "Soma maana ya neno hapa, au fungua chaguo za kulipitia tena ili kuweka alama ya ugumu au kuandika dokezo.",
+      "word-notes": "Kwenye dirisha la maana ya neno, weka alama ikiwa umelisahau au unapata ugumu kulitamka, au ongeza dokezo. Utapata maneno uliyohifadhi katika maktaba ya maneno.",
+      "settings": "Fungua ikoni ya mipangilio katika «Zaidi» ili kubinafsisha mwonekano wa kusoma na kuchagua zana zinazoonekana."
+    },
+    "actions": {
+      "index": "Fungua kielezo",
+      "practice-entry": "Fungua jaribio la hifadhi",
+      "practice": "Ficha maneno ya kwanza",
+      "audio-entry": "Fungua kichezaji cha usomaji",
+      "more-entry": "Fungua «Zaidi»",
+      "ayah": "Onyesha chaguo za aya",
+      "surah": "Onyesha chaguo za sura",
+      "word": "Onyesha maana ya neno",
+      "word-meaning": "Onyesha madokezo ya neno",
+      "settings": "Maliza ziara"
+    },
+    "labels": {
+      "reveal": "Onyesha vidhibiti vya kusoma",
+      "ayahMenu": "Chaguo za aya",
+      "surahMenu": "Tathmini ya kuhifadhi sura",
+      "wordMeaning": "Maana ya neno",
+      "progress": "Hatua ya {current} kati ya {total}",
+      "sampleMeaning": "Sifa"
+    },
+    "guide": {
+      "title": "Kutumia Msahafu kwenye simu",
+      "introduction": "Gusa ukurasa wa msahafu ili kuonyesha au kuficha upau wa zana wa chini.",
+      "olderScreenshots": "Picha za skrini za toleo la awali",
+      "olderScreenshotsDescription": "Picha hizi zinaonyesha zana zilivyokuwa katika toleo la awali. Vitufe vinaweza kuwa katika sehemu tofauti kwenye toleo la sasa.",
+      "topics": {
+        "navigation": {
+          "title": "Kielezo, alamisho na maandishi makubwa",
+          "paragraphs": [
+            "Fungua «Kielezo» kwenye upau wa zana ili uende kwenye sura au juzu, au tumia «Alamisho za Aya» ili urudi kwenye ukurasa au aya uliyohifadhi. Ili uhifadhi ukurasa wa sasa, fungua «Zaidi» na uchague «Alamisho».",
+            "Chagua «Zaidi», kisha «Kusoma kwa maandishi makubwa». Tumia vitufe kubadilisha ukubwa wa maandishi au chagua «Mwonekano wa msahafu» kurudi kwenye ukurasa wa awali."
+          ]
+        },
+        "hifz": {
+          "title": "Kujipima kwa aya ulizohifadhi",
+          "paragraphs": [
+            "Fungua «Jaribio la hifadhi» na uchague unachotaka kuficha. Unaweza kuficha aya zote au maandishi hadi alama za kusimama. Pia unaweza kuficha aya kwa nasibu, kwa kiwango cha kuzihifadhi, au aya ambazo bado hujazitathmini. Katika «Ficha Maneno», chagua maneno ya nasibu, maneno yote au maneno magumu.",
+            "Fungua «Neno la Kwanza» au «Neno la Mwisho» ili kuficha neno hilo au kulionyesha peke yake. Ukiwa kwenye jaribio, chagua «Badili jaribio» kujaribu njia nyingine au «Onyesha Yote» kurejesha matini nzima."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Zana za sura, aya na neno",
+          "paragraphs": [
+            "Gusa jina la sura ili utathmini jinsi ulivyohifadhi sura hiyo au baadhi ya aya zake. Gusa nambari ya aya ili utathmini aya hiyo. Nyekundu inaonyesha kiwango dhaifu, njano cha kati na kijani kizuri.",
+            "Katika menyu ya nambari ya aya, angalia aya zinazofanana, ongeza alamisho au dokezo, au soma ufafanuzi au tafsiri inapopatikana.",
+            "Bonyeza kwa muda mrefu neno linaloonekana ili usikie matamshi au usome maana yake, kulingana na mipangilio na maudhui yanayopatikana."
+          ]
+        },
+        "recitation": {
+          "title": "Kusikiliza, kurekebisha na kupakua usomaji",
+          "paragraphs": [
+            "Fungua «Kusoma Aya», chagua msomaji na uguse pembetatu ya kucheza. Jina la msomaji linaonekana usomaji unapochezwa. Gusa ukurasa ili uonyeshe au ufiche kichezaji, au kifunge ili usimamishe usomaji na urudi kwenye zana za kusoma.",
+            "Fungua ikoni ya «Mipangilio ya Usomaji» ili uchague aya ya kuanzia na ya mwisho, uweke kasi na urudie aya au sehemu. Ili kusimama mwishoni mwa sehemu, chagua «Cheza tu sehemu iliyochaguliwa», kisha «Weka».",
+            "Katika programu ya simu, fungua «Zaidi», kisha chagua «Sakinisha na Upakue Mushaf» ili kupakua usomaji na sauti za maneno kwa ajili ya kusikiliza bila intaneti."
+          ]
+        }
+      }
+    }
   }
 }

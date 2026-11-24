@@ -884,5 +884,90 @@
     "exportNotes": "Barcha izohlarni saqlash yoki ulashish",
     "saveText": "Matn faylini saqlash",
     "shareText": "Matnni ulashish"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Ekranning pastidagi o‘qish vositalarini ko‘rsatish uchun Mushaf sahifasiga teging.",
+      "index": "Indeks orqali kerakli sura yoki juzga o‘tishingiz va xatcho‘plaringizni topishingiz mumkin.",
+      "index-open": "Suralar, juzlar va xatcho‘plar varaqlarini ko‘rib chiqing. So‘ng o‘qiyotgan sahifangizga qaytishingiz mumkin.",
+      "practice-entry": "Ushbu sahifadagi yodlaganlaringizni takrorlash usulini tanlash uchun «Yodni sinash»ni oching.",
+      "practice": "Oyat yoki so‘zlarni yashirishingiz, oyat boshi va oxirini mashq qilishingiz mumkin. Har bir oyatning birinchi so‘zini yashirib ko‘ring.",
+      "practice-masked": "O‘qiyotganda yashirilgan so‘zga tegib, uni oching va yodingizni tekshiring. To‘liq matnni qaytarish uchun «Hammasini ko‘rsatish»ni tanlang.",
+      "audio-entry": "Ijro tugmasi tilovat pleyerini ochadi. Tinglashni boshlashdan oldin uning boshqaruvlarini ko‘rishingiz mumkin.",
+      "audio": "Ro‘yxatdan qorini tanlang va tishli g‘ildirak belgisi orqali oyatlar oralig‘ini belgilang. Takrorlash va tezlik sozlamalari ijro paytida ko‘rinadi.",
+      "more-entry": "O‘qish vositalari va sozlamalarni topish uchun «Ko‘proq»ni oching.",
+      "zoom": "Matnni kattalashtirish uchun shu tugmani bosing yoki Mushaf sahifasida ikki barmoqni yoying.",
+      "prayer": "Namoz paytida yashirilgan matnni bir qo‘l bilan ochish uchun «Namoz rejimi»ni yoqing.",
+      "download": "Internetsiz tinglash uchun qori tilovatlari va so‘zlarning audio yozuvlarini shu yerdan yuklab oling.",
+      "downloadWeb": "Internetsiz o‘qish uchun Mushafni o‘rnating yoki uning sahifalarini yuklab oling.",
+      "notifications": "Xabarlarni «Bildirishnomalar»da ko‘ring. Belgilangan vaqtda xabar olish uchun «Eslatmalar»da eslatma yarating.",
+      "help": "Rasmli qo‘llanma, video va ushbu interaktiv qo‘llanmani Sozlamalardagi «Yordam va darsliklar» bo‘limidan topasiz.",
+      "ayah": "Oyat variantlarini ko‘rish uchun uning raqamiga teging. Raqam rangi yodlash bahosini, ostidagi chiziq esa o‘xshash oyatlar borligini bildiradi.",
+      "ayah-menu": "Oyat tafsirini o‘qing, izoh yoki xatcho‘p qo‘shing, yodingizni baholang yoki mavjud bo‘lsa, o‘xshash oyatlarni ko‘ring.",
+      "surah": "Yodlashni baholash variantlarini ochish uchun sura nomiga teging.",
+      "surah-menu": "Butun surani qanchalik yod olganingizni baholang yoki bir guruh oyatni tanlab, birgalikda baholang.",
+      "word": "So‘zni taxminan yarim soniya bosib turing. Sozlamalaringizga qarab, uning ma’nosini ko‘rishingiz va talaffuzini eshitishingiz mumkin.",
+      "word-meaning": "So‘zning ma’nosini shu yerdan o‘qing. Qiyinchilikni belgilash yoki izoh qo‘shish uchun takrorlash variantlarini oching.",
+      "word-notes": "So‘z ma’nosi oynasida unutilgan so‘zni yoki talaffuzdagi qiyinchilikni belgilashingiz, yoxud izoh qo‘shishingiz mumkin. Saqlangan so‘zlarni So‘zlar kutubxonasidan topasiz.",
+      "settings": "O‘qish ko‘rinishi, tashqi ko‘rinish va ko‘rsatiladigan vositalarni moslash uchun «Ko‘proq»dagi tishli g‘ildirakni bosing."
+    },
+    "actions": {
+      "index": "Indeksni ochish",
+      "practice-entry": "Yodni sinashni ochish",
+      "practice": "Birinchi so‘zni yashirish",
+      "audio-entry": "Tilovat pleyerini ochish",
+      "more-entry": "Ko‘proq bo‘limini ochish",
+      "ayah": "Oyat variantlarini ko‘rsatish",
+      "surah": "Sura variantlarini ko‘rsatish",
+      "word": "So‘z ma’nosini ko‘rsatish",
+      "word-meaning": "So‘z izohlarini ko‘rsatish",
+      "settings": "Qo‘llanmani tugatish"
+    },
+    "labels": {
+      "reveal": "O‘qish vositalarini ko‘rsatish",
+      "ayahMenu": "Oyat variantlari",
+      "surahMenu": "Sura yodini baholash",
+      "wordMeaning": "So‘z ma’nosi",
+      "progress": "{total} qadamdan {current}-qadam",
+      "sampleMeaning": "Hamd"
+    },
+    "guide": {
+      "title": "Telefonda Mushafdan foydalanish",
+      "introduction": "Pastdagi asboblar panelini ko‘rsatish yoki yashirish uchun Mushaf sahifasiga teging.",
+      "olderScreenshots": "Oldingi versiya skrinshotlari",
+      "olderScreenshotsDescription": "Bu rasmlarda oldingi versiyadagi vositalar ko‘rsatilgan. Joriy interfeysda tugmalar boshqa joyda bo‘lishi mumkin.",
+      "topics": {
+        "navigation": {
+          "title": "Indeks, xatcho‘plar va katta yozuvda o‘qish",
+          "paragraphs": [
+            "Kerakli sura yoki juzga o‘tish uchun paneldagi «Indeks»ni oching. Saqlangan sahifa yoki oyatga xatcho‘plar orqali qayting. Joriy sahifani saqlash uchun «Ko‘proq»dan «Xatcho‘p»ni tanlang.",
+            "«Ko‘proq»dan «Katta yozuvda o‘qish»ni tanlang. Tugmalar yordamida yozuv hajmini o‘zgartiring yoki asl sahifaga qaytish uchun «Mushaf ko‘rinishi»ni tanlang."
+          ]
+        },
+        "hifz": {
+          "title": "Yodlaganingizni takrorlash",
+          "paragraphs": [
+            "«Yodni sinash»ni ochib, nimani yashirishni tanlang. Oyatlarni to‘liq yoki to‘xtash belgilarigacha yashirishingiz mumkin. Tasodifiy oyatlarni, yodlash bahosiga qarab tanlangan oyatlarni yoki hali baholanmagan oyatlarni ham yashirsa bo‘ladi. «So‘zlarni yashirish»da tasodifiy so‘zlar, barcha so‘zlar yoki qiyin so‘zlarni tanlang.",
+            "Birinchi yoki oxirgi so‘zni yashirish bo‘limini ochib, o‘sha so‘zni yashirish yoki faqat uni ko‘rsatishni tanlang. Mashq paytida boshqa rejimni sinash uchun «Mashqni almashtirish»ni, to‘liq matnni qaytarish uchun esa «Hammasini ko‘rsatish»ni bosing."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Sura, oyat va so‘z vositalari",
+          "paragraphs": [
+            "Butun sura yoki uning bir guruh oyatini baholash uchun sura nomiga teging. Alohida oyatni baholash uchun uning raqamiga teging. Qizil rang yodlash sustligini, sariq o‘rtacha ekanini, yashil esa yaxshi yodlanganini bildiradi.",
+            "Oyat raqami menyusidan o‘xshash oyatlarni ko‘rish, xatcho‘p yoki izoh qo‘shish, shuningdek, mavjud tafsir yoki tarjimani o‘qish mumkin.",
+            "Sozlamalar va mavjud ma’lumotlarga qarab, ko‘rinib turgan so‘zni bosib turib talaffuzini tinglashingiz yoki ma’nosini o‘qishingiz mumkin."
+          ]
+        },
+        "recitation": {
+          "title": "Tilovatni tinglash, sozlash va yuklab olish",
+          "paragraphs": [
+            "«Oyat tilovati»ni oching, qorini tanlang va uchburchak ijro tugmasini bosing. Tinglash paytida qorining ismi ko‘rinadi. Pleyerni ko‘rsatish yoki yashirish uchun sahifaga teging. Tilovatni to‘xtatib, o‘qish vositalariga qaytish uchun yopish tugmasini bosing.",
+            "Boshlanish va tugash oyatlarini belgilash, tezlikni sozlash, oyat yoki parchani takrorlash uchun «Tilovat sozlamalari» tishli g‘ildiragini bosing. Tanlangan parcha oxirida to‘xtash uchun «Faqat tanlangan qismni o‘qish»ni tanlang va «Qo‘llash»ni bosing.",
+            "Telefon ilovasida «Ko‘proq»ni oching va Mushafni o‘rnatish hamda yuklab olish bo‘limini tanlang. Qori tilovatlari va so‘zlarning audio yozuvlarini yuklab olsangiz, ularni internetsiz tinglashingiz mumkin."
+          ]
+        }
+      }
+    }
   }
 }

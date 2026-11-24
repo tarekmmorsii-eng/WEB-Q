@@ -884,5 +884,90 @@
     "exportNotes": "Guardar o compartir todas las notas",
     "saveText": "Guardar archivo de texto",
     "shareText": "Compartir texto"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Toca la página del Corán para mostrar las herramientas de lectura en la parte inferior.",
+      "index": "Usa el índice para ir a una sura o un juz y para encontrar tus marcadores.",
+      "index-open": "Explora las pestañas de suras, juz y marcadores. Después puedes volver a la página que estabas leyendo.",
+      "practice-entry": "Abre la prueba de memorización para ver cómo puedes repasar esta página.",
+      "practice": "Oculta aleyas o palabras, o elige ocultar la primera o la última palabra. Prueba a ocultar la primera palabra de cada aleya.",
+      "practice-masked": "Mientras lees, toca las palabras ocultas para revelarlas y comprobar tu memoria. Pulsa «Mostrar todo» para recuperar el texto completo.",
+      "audio-entry": "El botón de reproducción abre el reproductor de recitación. Puedes ver sus controles antes de escuchar.",
+      "audio": "Elige un recitador en la lista y selecciona el intervalo de aleyas en los ajustes. Durante la reproducción aparecen las opciones de repetición y velocidad.",
+      "more-entry": "Abre «Más» para encontrar las herramientas de lectura y los ajustes.",
+      "zoom": "Amplía el texto con este botón o separa dos dedos sobre la página del Corán.",
+      "prayer": "Activa el modo de oración para revelar el texto oculto con una sola mano mientras rezas.",
+      "download": "Descarga aquí las recitaciones del recitador que elijas y el audio de las palabras para escucharlos sin conexión.",
+      "downloadWeb": "Instala el Corán o descarga sus páginas desde aquí para leer sin conexión.",
+      "notifications": "Configura un recordatorio de repaso en los ajustes. El aviso aparecerá aquí a la hora programada.",
+      "help": "Abre la ayuda para repetir este recorrido o ver el vídeo explicativo.",
+      "ayah": "Toca el número de una aleya para ver sus opciones. El color indica tu nivel de memorización y la línea inferior señala las aleyas similares.",
+      "ayah-menu": "Lee el comentario, añade una nota o un marcador, evalúa lo que has memorizado o consulta las aleyas similares disponibles.",
+      "surah": "Toca el nombre de la sura para abrir las opciones de evaluación de la memorización.",
+      "surah-menu": "Evalúa cuánto recuerdas de la sura completa o elige un grupo de aleyas para evaluarlas juntas.",
+      "word": "Mantén pulsada una palabra durante medio segundo aproximadamente. Según tus ajustes, podrás ver su significado y escuchar su pronunciación.",
+      "word-meaning": "Lee aquí el significado de la palabra o abre las opciones de repaso para marcar una dificultad o añadir una nota.",
+      "word-notes": "Desde la ventana del significado, marca una palabra que has olvidado o que te cuesta pronunciar, o añade una nota. Encuentra tus palabras guardadas en la biblioteca de palabras.",
+      "settings": "Abre los ajustes con el engranaje de «Más» para personalizar la apariencia, los gestos y las herramientas que se muestran."
+    },
+    "actions": {
+      "index": "Abrir el índice",
+      "practice-entry": "Abrir el repaso",
+      "practice": "Ocultar las primeras palabras",
+      "audio-entry": "Abrir el reproductor de recitación",
+      "more-entry": "Abrir Más",
+      "ayah": "Ver las opciones de la aleya",
+      "surah": "Ver las opciones de la sura",
+      "word": "Ver el significado de la palabra",
+      "word-meaning": "Ver las notas de la palabra",
+      "settings": "Finalizar el recorrido"
+    },
+    "labels": {
+      "reveal": "Mostrar las herramientas de lectura",
+      "ayahMenu": "Opciones de la aleya",
+      "surahMenu": "Evaluación de la memorización de la sura",
+      "wordMeaning": "Significado de la palabra",
+      "progress": "Paso {current} de {total}",
+      "sampleMeaning": "Alabanza"
+    },
+    "guide": {
+      "title": "Cómo usar el Corán en tu teléfono",
+      "introduction": "Toca la página del Corán para mostrar u ocultar la barra inferior.",
+      "olderScreenshots": "Capturas de una versión anterior",
+      "olderScreenshotsDescription": "Estas imágenes muestran las herramientas de una versión anterior. Es posible que los botones estén en otros lugares en la interfaz actual.",
+      "topics": {
+        "navigation": {
+          "title": "Índice, marcadores y lectura ampliada",
+          "paragraphs": [
+            "Abre el índice desde la barra para ir a una sura o un juz. Usa los marcadores para volver a una página o una aleya guardada. Para guardar la página actual, abre «Más» y selecciona «Marcador».",
+            "Abre «Más» y selecciona la lectura ampliada. Ajusta el texto con los botones de tamaño o vuelve a la vista del Corán para recuperar la página original."
+          ]
+        },
+        "hifz": {
+          "title": "Repasar la memorización",
+          "paragraphs": [
+            "Abre el repaso y elige qué ocultar. Puedes ocultar todas las aleyas, el texto hasta las señales de pausa, o aleyas al azar, según tu nivel de memorización o todavía sin evaluar. En la opción de ocultar palabras, elige palabras al azar, todas las palabras o las más difíciles.",
+            "Abre las opciones de la primera o la última palabra para ocultarla o mostrarla sola. Durante el repaso, cambia de modo para probar otra opción o muestra todo el texto."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Herramientas de suras, aleyas y palabras",
+          "paragraphs": [
+            "Toca el nombre de una sura para evaluar tu memorización de toda la sura o de un grupo de aleyas, o toca el número de una aleya para evaluarla. El rojo indica un nivel bajo, el amarillo uno intermedio y el verde uno bueno.",
+            "En el menú del número de la aleya puedes ver aleyas similares, añadir marcadores o notas, o leer el comentario o la traducción si están disponibles.",
+            "Mantén pulsada una palabra visible para oír su pronunciación o leer su significado, según tus ajustes y el contenido disponible."
+          ]
+        },
+        "recitation": {
+          "title": "Reproducir, ajustar y descargar recitaciones",
+          "paragraphs": [
+            "Abre la recitación de aleyas, selecciona un recitador y pulsa el triángulo de reproducción. El nombre del recitador aparece durante la recitación. Toca la página para mostrar u ocultar el reproductor, o ciérralo para detener el audio y volver a las herramientas.",
+            "Abre los ajustes de recitación para elegir las aleyas de inicio y fin, ajustar la velocidad y repetir una aleya o un intervalo. Para detenerte al final del intervalo, elige reproducir solo la selección y aplica los cambios.",
+            "En la aplicación móvil, abre «Más» y elige la opción para instalar y descargar el Corán. Descarga las recitaciones del recitador que elijas y el audio de las palabras para escucharlos sin conexión."
+          ]
+        }
+      }
+    }
   }
 }

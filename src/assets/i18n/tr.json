@@ -884,5 +884,90 @@
     "exportNotes": "Tüm notları kaydet veya paylaş",
     "saveText": "Metin dosyası kaydet",
     "shareText": "Metni paylaş"
+  },
+  "readingTutorial": {
+    "descriptions": {
+      "reveal": "Okuma araçlarını ekranın altında göstermek için Kur’an sayfasına dokunun.",
+      "index": "Fihristten bir sureye veya cüze gidebilir ve yer imlerinizi bulabilirsiniz.",
+      "index-open": "Sureler, cüzler ve yer imleri sekmelerine göz atın. Ardından okuduğunuz sayfaya dönebilirsiniz.",
+      "practice-entry": "Bu sayfayı nasıl tekrar edebileceğinizi görmek için ezber testini açın.",
+      "practice": "Ayetleri veya kelimeleri gizleyin ya da ilk veya son kelimeyi gizlemeyi seçin. Her ayetin ilk kelimesini gizlemeyi deneyin.",
+      "practice-masked": "Okurken gizli kelimelere dokunarak onları açın ve ezberinizi kontrol edin. Metnin tamamını geri getirmek için «Tümünü göster» seçeneğine dokunun.",
+      "audio-entry": "Oynat düğmesi tilavet oynatıcısını açar. Dinlemeye başlamadan önce oynatıcının düğmelerini görebilirsiniz.",
+      "audio": "Listeden kıraati okuyacak kişiyi seçin ve ayet aralığını ayarlardan belirleyin. Tekrar ve hız seçenekleri oynatma sırasında görünür.",
+      "more-entry": "Okuma araçlarına ve ayarlara ulaşmak için «Daha fazla» menüsünü açın.",
+      "zoom": "Bu düğmeye dokunarak veya Mushaf sayfasında iki parmağınızı birbirinden ayırarak yazıyı büyütün.",
+      "prayer": "Namazda gizli metni tek elle açabilmek için namaz modunu etkinleştirin.",
+      "download": "Seçtiğiniz okuyucunun tilavetini ve kelimelerin ses kayıtlarını internetsiz dinlemek için buradan indirin.",
+      "downloadWeb": "İnternetsiz okumak için Mushaf’ı yükleyin veya sayfalarını buradan indirin.",
+      "notifications": "Ayarlardan bir tekrar hatırlatıcısı oluşturun. Zamanı geldiğinde bildirim burada görünür.",
+      "help": "Turu yeniden başlatmak veya anlatım videosunu izlemek için Yardım bölümünü açın.",
+      "ayah": "Seçenekleri görmek için ayet numarasına dokunun. Numaranın rengi ezber değerlendirmenizi, altındaki çizgi ise benzer ayetleri gösterir.",
+      "ayah-menu": "Tefsiri okuyun, not veya yer imi ekleyin, ezberinizi değerlendirin ya da varsa benzer ayetlere bakın.",
+      "surah": "Ezber değerlendirme seçeneklerini açmak için surenin adına dokunun.",
+      "surah-menu": "Surenin tamamını veya bir grup ayeti birlikte değerlendirin.",
+      "word": "Bir kelimeye yaklaşık yarım saniye basılı tutun. Ayarlarınıza bağlı olarak anlamını görebilir ve okunuşunu dinleyebilirsiniz.",
+      "word-meaning": "Kelimenin anlamını burada okuyun. Bir zorluğu işaretlemek veya not eklemek için tekrar seçeneklerini açın.",
+      "word-notes": "Kelimenin anlam penceresinde kelimeyi unuttuğunuzu veya okunuşunda zorlandığınızı işaretleyin ya da not ekleyin. Kaydedilen kelimeleri kelime kütüphanesinde bulabilirsiniz.",
+      "settings": "Görünümü, dokunma hareketlerini ve gösterilen araçları özelleştirmek için «Daha fazla» menüsündeki dişli simgesine dokunun."
+    },
+    "actions": {
+      "index": "Fihristi aç",
+      "practice-entry": "Ezber testini aç",
+      "practice": "İlk kelimeleri gizle",
+      "audio-entry": "Tilavet oynatıcısını aç",
+      "more-entry": "Daha fazla menüsünü aç",
+      "ayah": "Ayet seçeneklerini göster",
+      "surah": "Sure seçeneklerini göster",
+      "word": "Kelimenin anlamını göster",
+      "word-meaning": "Kelime notlarını göster",
+      "settings": "Turu bitir"
+    },
+    "labels": {
+      "reveal": "Okuma araçlarını göster",
+      "ayahMenu": "Ayet seçenekleri",
+      "surahMenu": "Sure ezber değerlendirmesi",
+      "wordMeaning": "Kelimenin anlamı",
+      "progress": "{total} adımdan {current}. adım",
+      "sampleMeaning": "Hamd"
+    },
+    "guide": {
+      "title": "Telefonda Mushaf kullanımı",
+      "introduction": "Alt araç çubuğunu göstermek veya gizlemek için Mushaf sayfasına dokunun.",
+      "olderScreenshots": "Önceki sürümden ekran görüntüleri",
+      "olderScreenshotsDescription": "Bu görüntüler araçların önceki sürümdeki hâlini gösterir. Geçerli arayüzde düğmelerin yeri farklı olabilir.",
+      "topics": {
+        "navigation": {
+          "title": "Fihrist, yer imleri ve büyütülmüş okuma",
+          "paragraphs": [
+            "Araç çubuğundan fihristi açarak bir sureye veya cüze geçin. Kayıtlı bir sayfaya ya da ayete dönmek için yer imlerini kullanın. Geçerli sayfayı kaydetmek için «Daha fazla» menüsünden yer imi seçeneğine dokunun.",
+            "«Daha fazla» menüsünden büyütülmüş okuma seçeneğini açın. Boyut düğmeleriyle yazıyı ayarlayın veya asıl sayfaya dönmek için Mushaf görünümünü seçin."
+          ]
+        },
+        "hifz": {
+          "title": "Ezberinizi tekrar edin",
+          "paragraphs": [
+            "Ezber testini açın ve neyi gizleyeceğinizi seçin. Tüm ayetleri veya durak işaretlerine kadar olan metni gizleyebilir, rastgele ayetleri, belirli bir ezber değerlendirmesine sahip ayetleri veya henüz değerlendirilmemiş ayetleri seçebilirsiniz. Kelimeleri gizlerken rastgele, tüm veya zor kelimeleri seçebilirsiniz.",
+            "Yalnızca ilk ya da son kelimeyi göstermek veya gizlemek için ilgili seçeneği açın. Test sırasında farklı bir yöntem deneyebilir veya metnin tamamını gösterebilirsiniz."
+          ]
+        },
+        "verse-and-word": {
+          "title": "Sure, ayet ve kelime araçları",
+          "paragraphs": [
+            "Bir surenin tamamını veya bir grup ayetini değerlendirmek için sure adına, tek bir ayeti değerlendirmek için ayet numarasına dokunun. Kırmızı zayıf, sarı orta, yeşil iyi ezberi gösterir.",
+            "Ayet numarasının menüsünden benzer ayetlere bakabilir, yer imi veya not ekleyebilir, varsa tefsir ya da meali okuyabilirsiniz.",
+            "Ayarlarınıza ve mevcut içeriğe göre bir kelimenin okunuşunu dinlemek veya anlamını okumak için görünen bir kelimeye basılı tutun."
+          ]
+        },
+        "recitation": {
+          "title": "Tilaveti oynatma, ayarlama ve indirme",
+          "paragraphs": [
+            "Ayet tilavetini açın, okuyucuyu seçin ve oynat üçgenine dokunun. Oynatma sırasında okuyucunun adı görünür. Oynatıcıyı göstermek veya gizlemek için sayfaya dokunun. Tilaveti durdurup araçlara dönmek için oynatıcıyı kapatın.",
+            "Tilavet ayarlarını dişli simgesiyle açın. Başlangıç ve bitiş ayetlerini seçebilir, hızı ayarlayabilir ve bir ayeti veya bölümü tekrarlayabilirsiniz. Bölümün sonunda durmak için yalnızca seçili ayetleri oynatma seçeneğini işaretleyip uygulayın.",
+            "Telefon uygulamasında «Daha fazla» menüsünü açıp Mushaf’ı yükleme ve indirme seçeneğine dokunun. Seçtiğiniz okuyucunun tilavetini ve kelimelerin ses kayıtlarını internetsiz dinlemek için indirin."
+          ]
+        }
+      }
+    }
   }
 }

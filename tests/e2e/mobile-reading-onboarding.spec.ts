@@ -18,7 +18,7 @@ const index = (page: Page) => page.locator('[data-reading-index]');
 const mainActions = ['index', 'practice', 'audio', 'more'];
 const sample = '[data-reading-onboarding-sample]';
 const moreTopics = [
-    ['zoom', 6], ['prayer', 7], ['download', 8], ['notifications', 9], ['help', 10],
+    ['zoom', 6], ['help', 7], ['prayer', 8], ['notifications', 9], ['download', 10],
 ] as const;
 const pageTopics = [
     ['ayah', 11, `${sample} #tour-ayah-number`],
@@ -180,6 +180,9 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     await tourNext(page).tap();
 
     await expect(tour(page)).toHaveCount(0);
+    const settingsScroll = page.locator('[data-settings-scroll]');
+    await expect(settingsScroll).toBeVisible();
+    await expect.poll(() => settingsScroll.evaluate(element => element.scrollTop)).toBe(0);
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-reveal-key]')).toHaveCount(0);
     await expect.poll(() => savedReadingState(page)).toEqual(initial);
@@ -187,8 +190,8 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     expect(recitationRequests).toEqual([]);
 });
 
-test('replaying the tour from Help and skipping restores notes, the settings draft and the enlarged page', async ({ page, baseURL }) => {
-    test.setTimeout(120000);
+test('the Help tour preserves reading and settings drafts, and finishing returns to the top of Settings', async ({ page, baseURL }) => {
+    test.setTimeout(180000);
     await page.addInitScript(() => {
         localStorage.setItem('hasSeenTour', 'true');
         localStorage.setItem('quran_language_selected', 'true');
@@ -262,4 +265,22 @@ test('replaying the tour from Help and skipping restores notes, the settings dra
     await expect(page.locator('.reading-page-qpc [data-reveal-key]')).toHaveCount(0);
     await expect.poll(() => savedReadingState(page)).toEqual(initial);
     expect(await ayahNotes(page)).toEqual(initialAyahNotes);
+
+    const settingsScroll = settings.locator('[data-settings-scroll]');
+    await replay.scrollIntoViewIfNeeded();
+    expect(await settingsScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await replay.tap();
+    await expectStage(page, 'reveal', 1);
+    for (const [stage, step] of [
+        ['index', 2], ['index-open', 2], ['practice-entry', 3], ['practice', 3], ['practice-masked', 3],
+        ['audio-entry', 4], ['audio', 4], ['more-entry', 5], ...moreTopics, ...pageTopics, ['settings', 14],
+    ] as const) {
+        await nextStage(page, stage, step);
+    }
+    await tourNext(page).tap();
+    await expect(tour(page)).toHaveCount(0);
+    await expect(settingsScroll).toBeVisible();
+    await expect.poll(() => settingsScroll.evaluate(element => element.scrollTop)).toBe(0);
+    await expect(gesture).toBeChecked();
+    await expect.poll(() => savedReadingState(page)).toEqual(initial);
 });
