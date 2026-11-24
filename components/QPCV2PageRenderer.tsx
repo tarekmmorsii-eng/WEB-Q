@@ -315,6 +315,7 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 
 interface QPCV2PageRendererProps {
     pageNumber: number;
+    isPageBookmarked?: boolean;
     fontSize?: 'small' | 'medium' | 'large';
     isDarkMode?: boolean;
     className?: string;
@@ -349,6 +350,7 @@ interface QPCV2PageRendererProps {
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     pageNumber,
+    isPageBookmarked = false,
     fontSize = 'medium',
     isDarkMode = false,
     className,
@@ -2087,12 +2089,30 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                     const sIndex = currentSurahNum - 1;
                     const surahName = t.surahNames[sIndex] || '...';
                     const surahDisplay = language === 'ar' ? `${t.surahPrefix} ${surahName}` : `${surahName} ${t.surah}`;
-                    const pageNumDisplay = formatNumber(pageNumber, language);
+                    const pageNumberOnRight = pageNumber % 2 !== 0;
+                    const pageNumDisplay = (
+                        <span className="relative">
+                            {formatNumber(pageNumber, language)}
+                            {isPageBookmarked && (
+                                <Bookmark
+                                    size={12}
+                                    fill="currentColor"
+                                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-red-700 dark:text-red-400"
+                                    style={pageNumberOnRight
+                                        ? { insetInlineStart: 'calc(100% + 3px)' }
+                                        : { insetInlineEnd: 'calc(100% + 3px)' }}
+                                    data-page-bookmark={pageNumber}
+                                    role="img"
+                                    aria-label={t.bookmark}
+                                />
+                            )}
+                        </span>
+                    );
 
                     return (
                         <>
                             <span className="text-right whitespace-nowrap overflow-hidden text-ellipsis">
-                                {pageNumber % 2 !== 0 ? pageNumDisplay : surahDisplay}
+                                {pageNumberOnRight ? pageNumDisplay : surahDisplay}
                             </span>
 
                             <div className="flex flex-col items-center justify-center gap-0 px-2 opacity-90">
@@ -2117,7 +2137,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             </div>
 
                             <span className="text-left whitespace-nowrap overflow-hidden text-ellipsis">
-                                {pageNumber % 2 === 0 ? pageNumDisplay : surahDisplay}
+                                {pageNumberOnRight ? surahDisplay : pageNumDisplay}
                             </span>
                         </>
                     );

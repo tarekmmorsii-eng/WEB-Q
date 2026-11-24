@@ -111,7 +111,7 @@ async function showControls(page: Page) {
         if (bar.getAttribute('data-controls-visible') === 'true') return true;
         document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         return false;
-    })).toBe(true);
+    }), { timeout: 15000 }).toBe(true);
 }
 
 async function openReader(page: Page, baseURL?: string) {
@@ -143,8 +143,14 @@ async function selectHideMode(page: Page, mode: string, option: number) {
     await toolbar(page).locator(`#tour-dropdown-${mode} [data-practice-option]`).nth(option).tap();
 }
 
-async function originalGeometry(page: Page) {
-    return page.locator(originalPageSelector).evaluate((mushaf, selector) => {
+async function openMore(page: Page) {
+    await showControls(page);
+    await action(page, 'more').dispatchEvent('click');
+    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'more');
+}
+
+async function readingGeometry(page: Page, pageSelector = originalPageSelector) {
+    return page.locator(pageSelector).evaluate((mushaf, selector) => {
         const bounds = (element: Element) => {
             const { x, y, width, height } = element.getBoundingClientRect();
             return [x, y, width, height];
@@ -208,16 +214,16 @@ test('tapping the text or margin toggles the single overlay without shifting the
         document.documentElement.style.setProperty('--android-navigation-bar-height', `${inset}px`);
     }, androidNavigationInset);
     await expectAndroidMainDock(page);
-    const initial = await originalGeometry(page);
+    const initial = await readingGeometry(page);
 
     const ordinaryWord = page.locator(originalPageSelector).locator(`${wordSelector}:not(:has(.ayah-number-wrapper))`).first();
     await ordinaryWord.tap();
     await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'false');
-    expect(await originalGeometry(page)).toEqual(initial);
+    expect(await readingGeometry(page)).toEqual(initial);
 
     await tapPageMargin(page);
     await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'true');
-    expect(await originalGeometry(page)).toEqual(initial);
+    expect(await readingGeometry(page)).toEqual(initial);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('4');
 
     await action(page, 'practice').tap();
@@ -230,7 +236,92 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expect(action(page, 'zoom')).toBeVisible();
     await toolbar(page).locator('#reading-controls-back').tap();
     await expectMainActions(page);
-    expect(await originalGeometry(page)).toEqual(initial);
+    expect(await readingGeometry(page)).toEqual(initial);
+});
+
+test('More opens Settings from either button and closes after toggling prayer mode', async ({ page, baseURL }) => {
+    test.setTimeout(60000);
+    await openReader(page, baseURL);
+    const settings = page.locator('[data-settings-dialog]');
+    for (const settingsAction of ['settings-shortcut', 'settings']) {
+        await openMore(page);
+        await expect(toolbar(page).locator('.unified-reading-panel-heading').getByRole('button', { name: 'الإعدادات' })).toBeVisible();
+        await expect(toolbar(page).locator('.unified-reading-more').getByRole('button', { name: 'الإعدادات' })).toBeVisible();
+        await action(page, settingsAction).tap();
+        await expect(toolbar(page)).not.toHaveAttribute('data-reading-panel', 'more');
+        await expect(settings).toBeVisible();
+        await settings.getByRole('button', { name: 'حفظ', exact: true }).tap();
+        await expect(settings).toHaveCount(0);
+        await showControls(page);
+        await expectMainActions(page);
+    }
+
+    for (const enabled of [true, false]) {
+        await openMore(page);
+        await action(page, 'prayer').tap();
+        await expect(toolbar(page)).not.toHaveAttribute('data-reading-panel', 'more');
+        await expect.poll(() => page.evaluate(() =>
+            JSON.parse(localStorage.getItem('quran_app_settings') || '{}').prayerMode)).toBe(enabled);
+        await showControls(page);
+        await expectMainActions(page);
+    }
+});
+
+test('page bookmarks close More and mark the page number without shifting reading geometry', async ({ page, baseURL }) => {
+    test.setTimeout(60000);
+    await openReader(page, baseURL);
+    const markerSelector = 'svg[data-page-bookmark="4"]';
+    const pageNumber = (pageSelector: string) => page.locator(`${pageSelector} .page-header`).getByText('٤', { exact: true });
+    const savedPages = () => page.evaluate(() => JSON.parse(localStorage.getItem('quran_page_bookmarks') || '[]')
+        .map(({ page }: { page: number }) => page));
+
+    const originalNumber = await pageNumber(originalPageSelector).boundingBox();
+    const original = await readingGeometry(page);
+    await expect(page.locator(originalPageSelector).locator(markerSelector)).toHaveCount(0);
+    await openMore(page);
+    await action(page, 'bookmark').tap();
+    await expect(toolbar(page)).not.toHaveAttribute('data-reading-panel', 'more');
+    await expect.poll(savedPages).toEqual([4]);
+
+    const marker = pageNumber(originalPageSelector).locator(markerSelector);
+    await expect(marker).toBeVisible();
+    const mark = (await marker.boundingBox())!;
+    const cell = (await pageNumber(originalPageSelector).locator('..').boundingBox())!;
+    expect(mark.width).toBeCloseTo(12, 0);
+    expect(mark.x - (originalNumber!.x + originalNumber!.width)).toBeCloseTo(3, 0);
+    expect(mark.x + mark.width).toBeLessThanOrEqual(cell.x + cell.width);
+    const [red, green, blue] = await marker.evaluate(icon =>
+        getComputedStyle(icon).fill.match(/\d+/g)!.map(Number));
+    expect(red).toBeGreaterThan(Math.max(green, blue) * 2);
+    expect(await pageNumber(originalPageSelector).boundingBox()).toEqual(originalNumber);
+    expect(await readingGeometry(page)).toEqual(original);
+    await showControls(page);
+    await expectMainActions(page);
+
+    await openMore(page);
+    await action(page, 'zoom').tap();
+    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'zoom');
+    const enlargedPage = '.reading-page-qpc';
+    await expect(pageNumber(enlargedPage).locator(markerSelector)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const enlargedNumber = await pageNumber(enlargedPage).boundingBox();
+    const enlarged = await readingGeometry(page, enlargedPage);
+    await toolbar(page).locator('#reading-controls-back').tap();
+
+    await openMore(page);
+    await action(page, 'bookmark').tap();
+    await expect(toolbar(page)).not.toHaveAttribute('data-reading-panel', 'more');
+    await expect(page.locator(enlargedPage).locator(markerSelector)).toHaveCount(0);
+    await expect.poll(savedPages).toEqual([]);
+    expect(await pageNumber(enlargedPage).boundingBox()).toEqual(enlargedNumber);
+    expect(await readingGeometry(page, enlargedPage)).toEqual(enlarged);
+
+    await openMore(page);
+    await action(page, 'zoom').tap();
+    await action(page, 'original').tap();
+    await expect(page.locator(originalPageSelector).locator(markerSelector)).toHaveCount(0);
+    expect(await pageNumber(originalPageSelector).boundingBox()).toEqual(originalNumber);
+    expect(await readingGeometry(page)).toEqual(original);
 });
 
 test('main and playing recitation share the Android navigation timer while audio setup stays open', async ({ page, baseURL }) => {

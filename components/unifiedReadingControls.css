@@ -177,7 +177,8 @@ html[data-android-system-bars] .unified-reading-controls[data-reading-panel="mai
     font-weight: 700;
 }
 
-.reading-controls-back {
+.reading-controls-back,
+.unified-reading-panel-shortcut {
     --reading-back-accent: var(--accent-color, #9b562b);
     --reading-back-surface: var(--bg-card, #fffaf2);
     flex: 0 0 44px;
@@ -190,13 +191,19 @@ html[data-android-system-bars] .unified-reading-controls[data-reading-panel="mai
     color: color-mix(in srgb, var(--reading-back-accent) 72%, var(--text-primary, #302014));
 }
 
-.reading-controls-back:active {
+.reading-controls-back:active,
+.unified-reading-panel-shortcut:active {
     background: color-mix(in srgb, var(--reading-back-accent) 15%, var(--reading-back-surface));
 }
 
-.reading-controls-back:focus-visible {
+.reading-controls-back:focus-visible,
+.unified-reading-panel-shortcut:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -2px;
+}
+
+.unified-reading-panel-shortcut {
+    margin-inline-start: auto;
 }
 
 .unified-reading-more {

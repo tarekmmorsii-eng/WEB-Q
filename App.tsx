@@ -2869,6 +2869,7 @@ export default function App() {
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
+      isPageBookmarked={pageBookmarks.some(bookmark => bookmark.page === p)}
       isActive={p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
@@ -2912,6 +2913,8 @@ export default function App() {
     ? (hasHiddenText ? 'active' : 'main') : readingControlsPanel;
   const isReadingShortcutPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active';
   const returnToReadingControls = () => setReadingControlsPanel('default');
+  const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
+  const openReadingSettings = () => setIsSettingsOpen(true);
   const showAllText = () => {
     handleSetMode(ViewMode.SHOW_ALL, 0, false);
     returnToReadingControls();
@@ -3132,7 +3135,14 @@ export default function App() {
                 </div>
               </div>
             ) : currentReadingPanel === 'more' ? (
-              <ReadingControlsPanel label={controlLabels.more} backLabel={t.previous} isRTL={isRTL} onBack={returnToReadingControls}>
+              <ReadingControlsPanel label={controlLabels.more} backLabel={t.previous} isRTL={isRTL}
+                onBack={returnToReadingControls} onAction={closeMorePanel}
+                headerAction={
+                  <button type="button" className="unified-reading-panel-shortcut"
+                    data-reading-action="settings-shortcut" aria-label={t.settings} title={t.settings} onClick={openReadingSettings}>
+                    <SettingsIcon size={20} aria-hidden="true" />
+                  </button>
+                }>
                 <div className="unified-reading-more">
                   {showAllControl}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
@@ -3141,7 +3151,7 @@ export default function App() {
                   <BottomBarFeedbackButton t={t} />
                   {sideActionsEnabled && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
                   <ReadingControlAction action="settings" id="tour-settings-btn" label={t.settings} icon={<SettingsIcon />}
-                    badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={() => setIsSettingsOpen(true)} />
+                    badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={openReadingSettings} />
                   {settings.bottomBar.showBookmark && <ReadingControlAction action="bookmark" label={t.bookmark}
                     icon={<Bookmark fill={isPageBookmarked ? 'currentColor' : 'none'} />} active={isPageBookmarked} onClick={togglePageBookmark} />}
                   {settings.bottomBar.showPrayerMode && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}

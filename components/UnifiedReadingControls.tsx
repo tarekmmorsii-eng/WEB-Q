@@ -78,6 +78,8 @@ interface PanelProps {
     backLabel: string;
     isRTL: boolean;
     onBack: () => void;
+    onAction?: () => void;
+    headerAction?: ReactNode;
     children: ReactNode;
 }
 
@@ -95,12 +97,17 @@ export function ReadingControlsBackButton({ label, isRTL, onBack }: {
     );
 }
 
-export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, children }: PanelProps) {
+export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, onAction, headerAction, children }: PanelProps) {
     return (
-        <section aria-label={label}>
+        <section aria-label={label} onClick={onAction && (event => {
+            if (event.target instanceof Element && event.target.closest('button:enabled:not(#reading-controls-back)')) {
+                onAction();
+            }
+        })}>
             <div className="unified-reading-panel-heading">
                 <ReadingControlsBackButton label={backLabel} isRTL={isRTL} onBack={onBack} />
                 <span>{label}</span>
+                {headerAction}
             </div>
             {children}
         </section>
