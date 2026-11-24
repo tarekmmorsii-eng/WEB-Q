@@ -249,6 +249,7 @@ This section documents the explicit instructions that govern the maintenance and
 * **Screen Name:** Main Reading Canvas
 * **Owner File:** [App.tsx](file:///c:/antigravity/X3%208app%20Q/App.tsx) & [QPCV2PageRenderer.tsx](file:///c:/antigravity/X3%208app%20Q/components/QPCV2PageRenderer.tsx)
 * **Purpose:** The primary Mushaf view for reading, navigation, and rating.
+* في واجهة الهاتف والشاشات الضيقة تظهر أدوات القراءة في شريط سفلي واحد باستخدام سلوك اللمس الحالي. يبقى «إظهار الكل» متاحًا في كل وضع إخفاء، ويحلّ مشغّل التلاوة محل شريط الأدوات عند فتحه. ترتيب صفحة المصحف وأوضاع الإخفاء والتلاوة والقراءة المكبّرة تستخدم مساراتها الحالية. تبقى الأشرطة الأصلية في العرض المكتبي والجولة التعريفية.
 * **Sections:**
   * **Top Header Navbar:** Displays the sliding side menu drawer toggle, active page details, active Surah title banner, and toggles for full screen/settings indicators.
   * **Central Mushaf Layout:** Swiper container locking a 15-line grid view. Displays decorative frames, Surah titles headers, Basmalah banners, and ayah separator circles with rating status highlights.

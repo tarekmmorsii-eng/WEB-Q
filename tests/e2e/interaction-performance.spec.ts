@@ -156,9 +156,17 @@ test('production pager keeps page identity and hiding across forward/back naviga
     });
     await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     await page.goto(url);await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(6000);
+    const bar=page.locator('#navigation-bar[data-unified-controls="true"]');
     for(const mode of ['HIDE_ALL_AYAHS','HIDE_RANDOM_AYAHS','HIDE_RANDOM_WORDS','TOGGLE_FIRST_WORD','TOGGLE_LAST_WORD','SHOW_ALL']){
-        await page.locator('#tour-btn-'+mode).evaluate((el:HTMLElement)=>el.click());
-        if(mode!=='SHOW_ALL')await page.locator('#tour-dropdown-'+mode+' button').first().evaluate((el:HTMLElement)=>el.click());
+        if(await bar.getAttribute('data-controls-visible')!=='true')await page.locator('main').dispatchEvent('click');
+        await expect(bar).toHaveAttribute('data-controls-visible','true');
+        if(mode==='SHOW_ALL'){
+            await bar.locator('[data-reading-action="show-all"]').tap();
+        }else{
+            await bar.locator('[data-reading-action="practice"]').tap();
+            await bar.locator(`#tour-btn-${mode}`).tap();
+            await bar.locator(`#tour-dropdown-${mode} button`).first().tap();
+        }
         await page.waitForTimeout(400);
         const before=await page.locator('.swiper-slide-active [data-word-surah]').evaluateAll(es=>es.map(e=>({text:e.textContent,hidden:e.getAttribute('data-reveal-key')})));
         for(const expected of [101,102,101,100]){
@@ -174,7 +182,7 @@ test('production pager keeps page identity and hiding across forward/back naviga
     }
     // Exercise the actual touch path as well as slideTo (including a cancelled drag).
     const session=await page.context().newCDPSession(page);
-    // Start inside the page: x=60 can hit the visible floating sidebar.
+    // Start inside the page and above the bottom controls.
     for(const [to,expected,cancel]of [[350,101,false],[160,101,true],[350,102,false]] as const){
         expect(await page.evaluate(()=>!!document.elementFromPoint(100,400)?.closest('.swiper'))).toBe(true);
         await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:400,id:1}]});

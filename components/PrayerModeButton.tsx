@@ -6,10 +6,12 @@ import clsx from 'clsx';
 interface PrayerModeButtonProps {
     onDismiss: () => void;
     onNextPage?: () => void;
+    hidden?: boolean;
+    behindReadingControls?: boolean;
     t: any;
 }
 
-export default function PrayerModeButton({ onDismiss, onNextPage, t }: PrayerModeButtonProps) {
+export default function PrayerModeButton({ onDismiss, onNextPage, hidden, behindReadingControls, t }: PrayerModeButtonProps) {
     const [position, setPosition] = useState({
         x: window.innerWidth - 80, // Bottom Right X
         y: window.innerHeight - 130 // Bottom Right Y (Between lines approx)
@@ -148,6 +150,8 @@ export default function PrayerModeButton({ onDismiss, onNextPage, t }: PrayerMod
         }
     };
 
+    if (hidden) return null;
+
     return (
         <>
             {showDeleteZone && (
@@ -180,7 +184,8 @@ export default function PrayerModeButton({ onDismiss, onNextPage, t }: PrayerMod
                     touchAction: 'none'
                 }}
                 className={clsx(
-                    "fixed z-[9999] w-[70px] h-[70px] rounded-full shadow-2xl flex items-center justify-center transition-all",
+                    "fixed w-[70px] h-[70px] rounded-full shadow-2xl flex items-center justify-center transition-all",
+                    behindReadingControls && !isDragging ? "z-[59]" : "z-[9999]",
                     "bg-transparent border-[3px] border-yellow-500/60 hover:bg-yellow-500/10", 
                     isDragging ? "cursor-grabbing scale-95" : "cursor-grab",
                     isFlashing && "opacity-100 shadow-[0_0_25px_rgba(234,179,8,0.6)] border-yellow-400 ring-4 ring-yellow-400/50 animate-pulse bg-transparent",

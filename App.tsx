@@ -11,7 +11,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
+import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, CircleDot, Ellipsis, Eye, EyeOff, Headphones, HelpCircle, Minus, Plus, Share2, ZoomIn } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -20,8 +20,9 @@ import 'swiper/css';
 
 import clsx from 'clsx';
 import Header from './components/Header';
+import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
-import EnlargedReadingView, { clampReadingSize } from './components/EnlargedReadingView';
+import EnlargedReadingView, { clampReadingSize, MAX_READING_SIZE, MIN_READING_SIZE } from './components/EnlargedReadingView';
 import { ReadingUiScaleProvider, ReadingDialogScale } from './components/ReadingUiScale';
 import SurahIndex from './components/SurahIndex';
 const SearchModal = lazy(() => import('./components/SearchModal'));
@@ -60,6 +61,8 @@ import { TOTAL_PAGES } from './constants';
 import { SURAHS } from './constants/surahData';
 import ColorPickerModal from './components/ColorPickerModal';
 import { translations, Language } from './i18n/translations';
+import { readingControlsText } from './i18n/readingControlsText';
+import { readingViewText } from './i18n/readingViewText';
 import { THEMES, getThemeById } from './constants/themes';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
@@ -236,6 +239,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 export default function App() {
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [isLandscapeMode, setIsLandscapeMode] = useState(false);
+  const [isNarrowScreen, setIsNarrowScreen] = useState(() => window.innerWidth < 1024);
   const ayahAudio = useAyahAudio({
     onAudioError: (msg: string) => {
       setToastMessage(msg);
@@ -260,6 +264,7 @@ export default function App() {
       const landscape = window.matchMedia('(orientation: landscape)').matches;
       const isMobileOrTablet = window.innerWidth <= 1440;
       setIsLandscapeMode(landscape && isMobileOrTablet);
+      setIsNarrowScreen(window.innerWidth < 1024);
     };
 
     checkOrientation();
@@ -868,6 +873,7 @@ export default function App() {
   }, [ayahAudio, startPagePlayback, selectedReciterId, audioSettings]);
 
   const [showUi, setShowUi] = useState(true);
+  const [readingControlsPanel, setReadingControlsPanel] = useState<'main' | 'practice' | 'more' | 'zoom'>('main');
   const [isEnlargedReading, setIsEnlargedReading] = useState(false);
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
@@ -2875,6 +2881,42 @@ export default function App() {
     />
   );
 
+  const useUnifiedReadingControls = (isNative || isTouchDevice || isNarrowScreen) && !isTourActive && !preparingSettingsTour;
+  const showUnifiedReadingControls = showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
+    !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
+    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
+  const readingLabels = readingViewText(settings.language);
+  const controlLabels = readingControlsText(settings.language as Language);
+  const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
+  const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
+  const showMainReadingControls = () => setReadingControlsPanel('main');
+  const showAllText = () => {
+    handleSetMode(ViewMode.SHOW_ALL, 0);
+    showMainReadingControls();
+  };
+  const showAllControl = hasHiddenText && (
+    <ReadingControlAction action="show-all" label={t.showAll} icon={<Eye />} onClick={showAllText} prominent />
+  );
+  const themeControl = settings.bottomBar.showDarkMode && (
+    <ReadingControlAction action="theme" label={currentTheme.isDark ? t.lightMode : t.darkMode}
+      icon={currentTheme.isDark ? <Sun /> : <Moon />} onClick={toggleDarkMode} />
+  );
+
+  const handleUnifiedControlsInteraction = () => {
+    if (readingControlsPanel === 'main') handleUiInteraction();
+    else if (timerRef.current) clearTimeout(timerRef.current);
+  };
+
+  useEffect(() => {
+    if (!showUnifiedReadingControls || audioModeActive || !useUnifiedReadingControls) {
+      setReadingControlsPanel('main');
+    } else if (readingControlsPanel === 'main') {
+      handleUiInteraction();
+    } else if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, readingControlsPanel, handleUiInteraction]);
+
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
     <FeedbackProvider language={settings.language}>
@@ -2951,7 +2993,7 @@ export default function App() {
         {/* Main Content hidden while splash is showing to prevent flash? Optional. 
           For now we overlay it. */}
 
-        <Header
+        {!useUnifiedReadingControls && <Header
           currentMode={viewMode}
           setMode={handleSetMode}
           toggleState={toggleState}
@@ -2961,7 +3003,7 @@ export default function App() {
           onMouseLeave={handleMouseLeaveUi}
           t={t}
           isRTL={isRTL}
-        />
+        />}
 
         <main
           ref={mainRef}
@@ -2998,6 +3040,7 @@ export default function App() {
                   <EnlargedReadingView pageNumber={currentPage} totalPages={TOTAL_PAGES}
                     pinchZoomEnabled={settings.gesturePinchZoom !== false}
                     controlsVisible={showUi}
+                    showToolbar={!useUnifiedReadingControls}
                     fontSize={readingFontSize} onFontSizeChange={setReadingFontSize}
                     language={settings.language} onNavigate={navigateReadingPage}
                     onExit={() => { setIsEnlargedReading(false); handleUiInteraction(); }}>
@@ -3047,7 +3090,83 @@ export default function App() {
         </main>
 
 
-        <div
+        {useUnifiedReadingControls ? !audioModeActive && (
+          <UnifiedReadingControls visible={showUnifiedReadingControls} isRTL={isRTL} onInteraction={handleUnifiedControlsInteraction}>
+            {readingControlsPanel === 'practice' ? (
+              <Header currentMode={viewMode} toggleState={toggleState} isVisible={showUnifiedReadingControls}
+                placement="bottom" onBack={showMainReadingControls} onInteraction={handleUnifiedControlsInteraction}
+                setMode={(mode, state) => {
+                  handleSetMode(mode, state ?? (mode === ViewMode.SHOW_ALL ? 0 : undefined));
+                  showMainReadingControls();
+                }} t={t} isRTL={isRTL} />
+            ) : readingControlsPanel === 'more' ? (
+              <ReadingControlsPanel label={controlLabels.more} backLabel={t.close} isRTL={isRTL} onBack={showMainReadingControls}>
+                <div className="unified-reading-more">
+                  {showAllControl}
+                  <BottomBarFeedbackButton t={t} />
+                  {sideActionsEnabled && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
+                  <ReadingControlAction action="settings" id="tour-settings-btn" label={t.settings} icon={<SettingsIcon />}
+                    badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={() => setIsSettingsOpen(true)} />
+                  {settings.bottomBar.showBookmark && <ReadingControlAction action="bookmark" label={t.bookmark}
+                    icon={<Bookmark fill={isPageBookmarked ? 'currentColor' : 'none'} />} active={isPageBookmarked} onClick={togglePageBookmark} />}
+                  {settings.bottomBar.showPrayerMode && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}
+                    icon={<CircleDot />} active={settings.prayerMode} onClick={() => setSettings(prev => ({ ...prev, prayerMode: !prev.prayerMode }))} />}
+                  {hasHiddenText && themeControl}
+                  {(settings.bottomBar.showSearch || sideActionsEnabled) && <ReadingControlAction action="search" label={t.search} icon={<Search />} onClick={() => setIsSearchOpen(true)} />}
+                  {sideActionsEnabled && <ReadingControlAction action="notifications" label={t.notifications}
+                    icon={<Bell />} badge={totalUnread > 0 && <span className="unified-reading-count">{totalUnread > 99 ? '99+' : totalUnread}</span>}
+                    onClick={handleOpenNotifications} />}
+                  {settings.bottomBar.showNotifications && <ReadingControlAction action="reminders" label={t.reminders}
+                    icon={<AlarmClock />} onClick={() => setIsNotificationOpen(true)} />}
+                  {settings.bottomBar.showMemorization && <ReadingControlAction action="stats" label={t.memorizationStats} icon={<BarChart3 />} onClick={() => setIsMemorizationStatsOpen(true)} />}
+                  {sideActionsEnabled && <>
+                    <ReadingDownloadAction language={settings.language as Language} label={t.installAndDownload} native={isNative}
+                      onClick={isNative ? () => setIsAudioDownloadOpen(true) : handleOpenOfflineSettings} />
+                    <ReadingControlAction action="share" label={t.shareApp} icon={<Share2 />} onClick={handleOpenShare} />
+                  </>}
+                  {settings.bottomBar.showFullscreen && !isNative && !(/iPad|iPhone|iPod/.test(navigator.userAgent)) && (
+                    <ReadingControlAction action="fullscreen" label={isFullscreen ? t.minimize : t.fullscreen}
+                      icon={isFullscreen ? <Minimize /> : <Maximize />} onClick={toggleFullScreen} />
+                  )}
+                  {settings.bottomBar.showPageNavigation && <>
+                    <ReadingControlAction action="previous-page" label={readingLabels.previous} icon={<ChevronRight />}
+                      disabled={currentPage <= 1} onClick={handlePrevPage} />
+                    <ReadingControlAction action="next-page" label={readingLabels.next} icon={<ChevronLeft />}
+                      disabled={currentPage >= TOTAL_PAGES} onClick={handleNextPage} />
+                  </>}
+                </div>
+              </ReadingControlsPanel>
+            ) : readingControlsPanel === 'zoom' && isEnlargedReading ? (
+              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / 32 * 100)}%`}
+                backLabel={t.close} isRTL={isRTL} onBack={showMainReadingControls}>
+                <div className="unified-reading-row">
+                  <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
+                    disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size + 2))} />
+                  <ReadingControlAction action="zoom-out" label={readingLabels.decrease} icon={<Minus />}
+                    disabled={readingFontSize <= MIN_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size - 2))} />
+                  <ReadingControlAction action="original" label={readingLabels.original} icon={<BookOpen />}
+                    onClick={() => { setIsEnlargedReading(false); showMainReadingControls(); }} />
+                  {showAllControl}
+                </div>
+              </ReadingControlsPanel>
+            ) : (
+              <div className="unified-reading-row">
+                {settings.bottomBar.showIndex && <ReadingControlAction action="index" label={t.index} icon={<Menu />} onClick={() => setIsIndexOpen(true)} />}
+                <ReadingControlAction action="practice" label={controlLabels.practice} icon={<EyeOff />}
+                  prominent={!hasHiddenText} onClick={() => setReadingControlsPanel('practice')} />
+                {showAllControl}
+                {sideActionsEnabled && <ReadingControlAction action="audio" id="tour-audio-btn-floating" label={t.ayahRecitation} icon={<Headphones />} onClick={openAudioPlayer} />}
+                {(sideActionsEnabled || isEnlargedReading) && (
+                  <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
+                    onClick={() => { setIsEnlargedReading(true); setReadingControlsPanel('zoom'); }} />
+                )}
+                {!hasHiddenText && themeControl}
+                <ReadingControlAction action="more" label={controlLabels.more} icon={<Ellipsis />}
+                  badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={() => setReadingControlsPanel('more')} />
+              </div>
+            )}
+          </UnifiedReadingControls>
+        ) : <div
           id="navigation-bar"
           className={clsx(
             "fixed bottom-0 left-0 right-0 z-[60] border-t p-3 flex items-center shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] transition-all duration-500 ease-in-out",
@@ -3208,7 +3327,7 @@ export default function App() {
               <ChevronLeft size={24} />
             </button>
           )}
-        </div>
+        </div>}
 
         {
           !isTouchDevice && (
@@ -3376,7 +3495,7 @@ export default function App() {
           </Suspense>
         )}
 
-        <FloatingSideMenu
+        {!useUnifiedReadingControls && <FloatingSideMenu
           currentLanguage={settings.language as Language}
           currentTheme={currentTheme}
           onOpenHelp={handleOpenHelpFromSideMenu}
@@ -3392,7 +3511,7 @@ export default function App() {
           notificationUnreadCount={totalUnread}
           isEnlargedReading={isEnlargedReading}
           onToggleEnlargedReading={() => { setIsEnlargedReading(value => !value); handleUiInteraction(); }}
-        />
+        />}
 
         <InAppNotificationsModal
           isOpen={isNotificationsModalOpen}
@@ -3599,10 +3718,10 @@ export default function App() {
         <FloatingAudioPlayer
             isOpen={audioModeActive}
             isUiVisible={showUi}
+            consolidatedControls={useUnifiedReadingControls}
             onClose={() => {
-                setAudioModeActive(false);
-                ayahAudio.stopAudio();
-                setPlayingAyahId(null);
+                closeAudioPlayer();
+                if (useUnifiedReadingControls) handleUiInteraction();
             }}
             currentLanguage={settings.language as Language}
             selectedReciterId={selectedReciterId}
@@ -3931,6 +4050,8 @@ export default function App() {
           settings.prayerMode && !isIndexOpen && !isSettingsOpen && !isSearchOpen && !isMemorizationStatsOpen && !isNotificationOpen && (
             <PrayerModeButton
               t={t}
+              hidden={useUnifiedReadingControls && audioModeActive}
+              behindReadingControls={useUnifiedReadingControls}
               onNextPage={handleNextPage}
               onDismiss={() => {
                 setSettings(prev => ({ ...prev, prayerMode: false }));

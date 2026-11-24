@@ -5,6 +5,8 @@ import { Translations } from '../i18n/translations';
 import clsx from 'clsx';
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Type,
   Octagon,
   Shuffle,
@@ -34,9 +36,12 @@ interface HeaderProps {
   onMouseLeave?: () => void;
   t: Translations;
   isRTL?: boolean;
+  placement?: 'top' | 'bottom';
+  onBack?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVisible, onInteraction, onMouseEnter, onMouseLeave, t, isRTL = false }) => {
+const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVisible, onInteraction, onMouseEnter, onMouseLeave, t, isRTL = false, placement = 'top', onBack }) => {
+  const isBottom = placement === 'bottom';
   const [showDifficultHint, setShowDifficultHint] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<ViewMode | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -101,9 +106,9 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
       case ViewMode.HIDE_RANDOM_AYAHS:
         return [
           { label: t.hideRandomAyahs, state: 0, icon: Shuffle },
-          { label: '', state: 1, color: 'bg-red-500' },
-          { label: '', state: 2, color: 'bg-yellow-500' },
-          { label: '', state: 3, color: 'bg-green-500' },
+          { label: t.weak, state: 1, color: 'bg-red-500' },
+          { label: t.medium, state: 2, color: 'bg-yellow-500' },
+          { label: t.good, state: 3, color: 'bg-green-500' },
           { label: t.notMemorizedAyahsHidden, state: 4, icon: HelpCircle },
         ];
       case ViewMode.HIDE_ALL_AYAHS:
@@ -119,7 +124,8 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
   const handleButtonClick = (mode: ViewMode) => {
     onInteraction(); // Trigger audio close via App-level interaction handler
     if (mode === ViewMode.SHOW_ALL) {
-      setMode(mode);
+      if (isBottom) setMode(mode, 0);
+      else setMode(mode);
       setOpenDropdown(null);
       return;
     }
@@ -132,33 +138,112 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
     setOpenDropdown(null);
   };
 
+  const handleBack = () => {
+    setOpenDropdown(null);
+    onBack?.();
+  };
+
+  const renderDropdown = (mode: ViewMode) => {
+    const options = getSubOptions(mode);
+    if (!options.length) return null;
+
+    return (
+      <div
+        id={`tour-dropdown-${mode}`}
+        className={clsx(
+          'gap-1.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-1.5 shadow-2xl duration-200',
+          isBottom
+            ? 'mx-auto mb-1 grid max-w-4xl grid-cols-2 sm:grid-cols-3'
+            : 'absolute inset-x-0 top-16 z-[100000005] mt-1 flex flex-col animate-in fade-in slide-in-from-top-2 bg-opacity-95 backdrop-blur-sm'
+        )}
+      >
+        {options.map((opt) => (
+          <div key={opt.state} className="relative min-w-0">
+            <button
+              type="button"
+              onClick={() => handleOptionClick(mode, opt.state)}
+              aria-label={opt.label}
+              className={clsx(
+                'flex w-full flex-col items-center justify-center rounded-lg transition-all duration-200',
+                isBottom ? 'min-h-11 p-1.5' : 'h-16 p-1',
+                currentMode === mode && toggleState === opt.state
+                  ? clsx('text-amber-600 dark:text-amber-500', !isBottom && 'scale-105')
+                  : 'text-amber-800 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400'
+              )}
+            >
+              {opt.color ? (
+                <>
+                  <div className={clsx('rounded-full shadow-sm ring-2 ring-white/20', isBottom ? 'mb-1 h-3 w-3' : 'h-6 w-6', opt.color)} />
+                  {isBottom && <span className="text-xs font-bold">{opt.label}</span>}
+                </>
+              ) : (
+                <>
+                  {opt.icon && <opt.icon size={16} className="mb-1 opacity-80" />}
+                  <span className={clsx('text-center font-bold leading-tight', isBottom ? 'max-w-full break-words text-xs' : 'text-[8px]')}>
+                    {opt.label}
+                  </span>
+                </>
+              )}
+            </button>
+            {mode === ViewMode.HIDE_RANDOM_WORDS && opt.state === 2 && (
+              <>
+                <button type="button" aria-label={t.wordReview.difficultWordsHelpLabel} aria-expanded={showDifficultHint} onClick={() => setShowDifficultHint(value => !value)} className="absolute end-0 top-0 p-1 text-amber-700 dark:text-amber-400"><HelpCircle size={12} /></button>
+                {showDifficultHint && (
+                  <p role="status" className={clsx('rounded-lg border border-[var(--border-primary)] bg-[var(--bg-card)] p-2 text-xs', !isBottom && 'w-44 max-w-[70vw]')} dir={t.dir}>
+                    {t.wordReview.difficultWordsHelp}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div
       ref={containerRef}
-      id="mushaf-controls-header"
-      className={clsx(
+      id={isBottom ? 'mushaf-controls-bottom' : 'mushaf-controls-header'}
+      className={isBottom ? 'w-full' : clsx(
         "fixed top-0 left-0 right-0 z-50 bg-[var(--bg-card)] shadow-md border-b border-[var(--border-primary)] transition-all duration-500 ease-in-out",
         isRTL ? "lg:left-20" : "lg:right-20",
         isVisible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       )}
+      hidden={isBottom && !isVisible}
       onTouchStart={onInteraction}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="grid grid-cols-6 gap-1 p-2 max-w-4xl mx-auto">
-        {/* Beta Badge - Absolute Left on Desktop (RTL: right), Relative on Mobile */}
-        <div className={clsx("absolute top-1/2 -translate-y-1/2 hidden lg:block", isRTL ? "right-4" : "left-4")}>
-          <BetaBadge onClick={() => openFeedback('bug_tech')} />
-        </div>
+      {isBottom && openDropdown && renderDropdown(openDropdown)}
+      <div className={clsx('mx-auto max-w-4xl', isBottom ? 'flex items-stretch gap-0.5' : 'grid grid-cols-6 gap-1 p-2')}>
+        {!isBottom && (
+          <>
+            <div className={clsx("absolute top-1/2 -translate-y-1/2 hidden lg:block", isRTL ? "right-4" : "left-4")}>
+              <BetaBadge onClick={() => openFeedback('bug_tech')} />
+            </div>
+            <div className={clsx("lg:hidden absolute top-2 z-50", isRTL ? "right-2" : "left-2")}>
+              <BetaBadge className="scale-75 origin-top-left" onClick={() => openFeedback('bug_tech')} />
+            </div>
+          </>
+        )}
 
-        {/* Mobile Beta Badge (Small) */}
-        <div className={clsx("lg:hidden absolute top-2 z-50", isRTL ? "right-2" : "left-2")}>
-          <BetaBadge className="scale-75 origin-top-left" onClick={() => openFeedback('bug_tech')} />
-        </div>
+        {isBottom && onBack && (
+          <button
+            id="reading-controls-back"
+            type="button"
+            aria-label={t.previous}
+            onClick={handleBack}
+            className="flex w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-primary)]"
+          >
+            {isRTL ? <ChevronRight size={19} aria-hidden="true" /> : <ChevronLeft size={19} aria-hidden="true" />}
+          </button>
+        )}
 
         {BUTTON_CONFIGS.map((config) => {
           const isActive = currentMode === config.mode;
           const isOpen = openDropdown === config.mode;
+          const canRestore = isBottom && config.mode === ViewMode.SHOW_ALL && currentMode !== ViewMode.SHOW_ALL;
           const Icon = config.icon;
           const options = getSubOptions(config.mode);
 
@@ -166,21 +251,25 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
             <div
               key={config.mode}
               id={`tour-wrapper-${config.mode}`}
-              className="relative flex flex-col"
+              className={isBottom ? 'flex min-w-0 flex-1 flex-col' : 'relative flex flex-col'}
             >
               <button
                 id={`tour-btn-${config.mode}`}
+                type="button"
                 onClick={() => handleButtonClick(config.mode)}
+                aria-expanded={isBottom && options.length > 0 ? isOpen : undefined}
+                aria-controls={isBottom && isOpen && options.length > 0 ? `tour-dropdown-${config.mode}` : undefined}
                 className={clsx(
-                  "relative flex flex-col items-center justify-center p-2 rounded-lg transition-all duration-300 w-full",
-                  "h-16",
+                  "relative flex flex-col items-center justify-center rounded-lg transition-all duration-300 w-full",
+                  isBottom ? 'min-h-12 px-0.5 py-1' : 'h-16 p-2',
+                  canRestore && 'bg-[var(--bg-secondary)]',
                   isActive
-                    ? "text-amber-600 dark:text-amber-500 scale-105"
+                    ? clsx("text-amber-600 dark:text-amber-500", !isBottom && 'scale-105')
                     : "text-amber-800 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 group"
                 )}
               >
                 <Icon size={18} className={clsx("mb-1 transition-transform", !isActive && "group-hover:scale-110")} />
-                <span className="text-[10px] font-bold leading-tight text-center">
+                <span className={clsx('text-[10px] font-bold leading-tight text-center', isBottom && 'max-w-full break-words')}>
                   {config.mode === ViewMode.SHOW_ALL ? t.showAll :
                     config.mode === ViewMode.HIDE_ALL_AYAHS ? t.hideAll :
                       config.mode === ViewMode.HIDE_RANDOM_AYAHS ? t.hideAyahs :
@@ -191,44 +280,7 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
                 {options.length > 0 && <ChevronDown size={10} className={clsx("transition-transform", isOpen && "rotate-180")} />}
               </button>
 
-              {/* Dropdown Menu (Stack) */}
-              {isOpen && options.length > 0 && (
-                <div
-                  id={`tour-dropdown-${config.mode}`}
-                  className="absolute top-16 left-0 right-0 z-[100000005] mt-1 flex flex-col gap-1.5 bg-[var(--bg-card)] bg-opacity-95 backdrop-blur-sm p-1.5 rounded-xl shadow-2xl border border-[var(--border-primary)] animate-in fade-in slide-in-from-top-2 duration-200"
-                >
-                  {options.map((opt) => (
-                    <div key={opt.state} className="relative">
-                    <button
-                      key={opt.state}
-                      onClick={() => handleOptionClick(config.mode, opt.state)}
-                      className={clsx(
-                        "w-full flex flex-col items-center justify-center rounded-lg transition-all duration-200",
-                        "h-16 p-1",
-                        isActive && toggleState === opt.state
-                          ? "text-amber-600 dark:text-amber-500 scale-105"
-                          : "text-amber-800 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400"
-                      )}
-                    >
-                      {opt.color ? (
-                        <div className={clsx("w-6 h-6 rounded-full shadow-sm ring-2 ring-white/20", opt.color)} />
-                      ) : (
-                        <>
-                          {opt.icon && <opt.icon size={16} className="mb-1 opacity-80" />}
-                          <span className="text-[8px] font-bold leading-tight text-center">
-                            {opt.label}
-                          </span>
-                        </>
-                      )}
-                    </button>
-                    {config.mode===ViewMode.HIDE_RANDOM_WORDS && opt.state===2 && <>
-                      <button type="button" aria-label={t.wordReview.difficultWordsHelpLabel} aria-expanded={showDifficultHint} onClick={()=>setShowDifficultHint(v=>!v)} className="absolute top-0 end-0 p-1 text-amber-700 dark:text-amber-400"><HelpCircle size={12}/></button>
-                      {showDifficultHint&&<p role="status" className="p-2 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-card)] w-44 max-w-[70vw]" dir={t.dir}>{t.wordReview.difficultWordsHelp}</p>}
-                    </>}
-                    </div>
-                  ))}
-                </div>
-              )}
+              {!isBottom && isOpen && renderDropdown(config.mode)}
             </div>
           );
         })}

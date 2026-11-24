@@ -95,10 +95,23 @@ async function openApplication(page: Page) {
         localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}));
     });
     await page.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-    await page.goto('http://127.0.0.1:5180',{waitUntil:'domcontentloaded'});
+    await page.goto(process.env.READING_CONTROLS_APP_URL || 'http://127.0.0.1:5180',{waitUntil:'domcontentloaded'});
     await expect(page.locator('main .mushaf-page-qpc').first()).toBeVisible({timeout:30000});
     await page.waitForTimeout(4200);
     await expect(page.locator('[data-mushaf-viewport]')).toBeVisible();
+}
+
+const appControls = (page: Page) => page.locator('#navigation-bar[data-unified-controls="true"]');
+const appControl = (page: Page, action: string) => appControls(page).locator(`[data-reading-action="${action}"]`);
+
+async function showAppControls(page: Page) {
+    const controls = appControls(page);
+    await expect.poll(async () => {
+        if (await controls.getAttribute('data-controls-visible') !== 'true') {
+            await page.locator('main').tap({ position: { x: 5, y: 160 } });
+        }
+        return controls.getAttribute('data-controls-visible');
+    }).toBe('true');
 }
 const wordSelector = '[data-word-surah="2"][data-word-ayah="17"][data-word-position="1"]';
 async function enlargeByPinch(page: Page) {
@@ -240,10 +253,12 @@ test('outward pinch in original view opens enlarged reading and suppresses word 
     await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(95,265)});
     await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
-    await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('163%');
     await expect(page.locator('.reading-page-qpc [data-word-surah]').first()).toBeVisible();
     await page.waitForTimeout(800);
-    await page.locator('.enlarged-reading-exit').click();
+    await showAppControls(page);
+    await appControl(page, 'zoom').tap();
+    await expect(appControls(page).getByText('حجم الخط · 163%')).toBeVisible();
+    await appControl(page, 'original').tap();
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc')).toBeVisible();
     await s.detach();
 });
@@ -271,43 +286,34 @@ test('original pager advances by touch and remains usable after a cancelled drag
     await session.detach();
 });
 
-test('full application: sidebar switch, header, menus, page navigation and saved text size', async ({page})=>{
+test('full application: unified menus, page navigation and saved text size', async ({page})=>{
     test.setTimeout(120000);
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
     await openApplication(page);
-    await page.locator('main').click({position:{x:200,y:120}});
-    const toggle=page.locator('#enlarged-reading-toggle');
-    if(await toggle.isDisabled())await page.locator('main').click({position:{x:200,y:120}});
-    await toggle.click();
+    await showAppControls(page);
+    await appControl(page, 'zoom').tap();
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
-    const toolbar=page.locator('.enlarged-reading-toolbar');
-    await expect(toolbar.locator('button')).toHaveCount(3);
-    const bounds=await toolbar.boundingBox();
-    const header=await page.locator('#mushaf-controls-header').boundingBox();
-    expect(bounds!.y).toBeGreaterThanOrEqual(header!.y+header!.height-1);
+    const toolbar=appControls(page);
+    await expect(toolbar.locator('[data-reading-action]')).toHaveCount(3);
+    await expect(page.locator('.enlarged-reading-toolbar, #mushaf-controls-header')).toHaveCount(0);
     await enlargeByPinch(page);
-    await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('106%');
+    await expect(toolbar.getByText('حجم الخط · 106%')).toBeVisible();
     expect(await page.evaluate(()=>localStorage.getItem('quran_reading_font_size'))).toBe('34');
     // Global search opens over the new view, not a separate set of menus.
-    if(await toggle.isDisabled())await page.locator('.reading-page-qpc [data-word-surah]').first().click();
-    await page.locator('[title="بحث"]').tap({timeout:10000});
-    await expect(page.locator('input').first()).toBeVisible();
-    await page.keyboard.press('Escape');
-    // Close through the real search close control when Escape is not implemented.
-    const searchClose=page.locator('button[title="إغلاق"]');
-    if(await searchClose.count())await searchClose.first().click();
-    if(await page.locator('input').count()) {
-        const close=page.locator('button').filter({has:page.locator('svg.lucide-x')});
-        await close.first().click();
-    }
-    if(await toggle.isDisabled())await page.locator('main').click({position:{x:200,y:220}});
-    await page.getByRole('button',{name:'عرض المصحف',exact:true}).first().click();
-    await expect(page.locator('main .mushaf-page-qpc').first()).toBeVisible();
-    // Use a touch tap, matching the phone: mouse hover expands the floating
-    // sidebar while click waits for stability, and the idle timer can hide it.
-    if(await toggle.isDisabled())await page.locator('main').dispatchEvent('click');
-    await toggle.tap();
-    await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('106%');
+    await toolbar.locator('#reading-controls-back').tap();
+    await appControl(page, 'more').tap();
+    await appControl(page, 'search').tap();
+    const search = page.locator('[data-search-dialog]');
+    await expect(search.locator('input').first()).toBeVisible();
+    await search.locator('button:has(svg.lucide-x)').tap();
+    await expect(search).toHaveCount(0);
+    await showAppControls(page);
+    await appControl(page, 'zoom').tap();
+    await appControl(page, 'original').tap();
+    await expect(page.locator('.swiper-slide-active .mushaf-page-qpc')).toBeVisible();
+    await appControl(page, 'zoom').tap();
+    await expect(toolbar.getByText('حجم الخط · 106%')).toBeVisible();
+    await toolbar.locator('#reading-controls-back').tap();
     await page.locator('.enlarged-reading-scroll').evaluate(e=>e.scrollTo(0,e.scrollHeight));
     await page.locator('.enlarged-reading-pages').getByRole('button',{name:'الصفحة التالية',exact:true}).click();
     await expect(page.locator('.reading-page-qpc [data-word-ayah="25"]').first()).toBeVisible();
@@ -329,28 +335,27 @@ test('Android and application bars overlay both views without moving or squeezin
         const rect=(el:Element)=>{const r=el.getBoundingClientRect();return[r.x,r.y,r.width,r.height].map(n=>Math.round(n*1000)/1000)};
         return {page:rect(root),words:[...root.querySelectorAll('[data-word-surah]')].map(el=>[el.textContent,...rect(el),getComputedStyle(el).fontSize])};
     });
-    const toggle=page.locator('#enlarged-reading-toggle');
+    const bar=appControls(page);
+    const tapMargin=()=>page.locator('main').tap({position:{x:5,y:400}});
     for(const mode of ['original','reading']){
         if(mode==='reading'){
-            if(await toggle.isDisabled())await page.locator('main').tap({position:{x:200,y:400}});
-            await toggle.tap();
+            await showAppControls(page);
+            await appControl(page, 'zoom').tap();
         }
-        if(!await toggle.isDisabled())await page.locator('main').tap({position:{x:200,y:400}});
-        await expect(toggle).toBeDisabled();await page.waitForTimeout(650);
+        if(await bar.getAttribute('data-controls-visible') === 'true')await tapMargin();
+        await expect(bar).toHaveAttribute('data-controls-visible', 'false');await page.waitForTimeout(650);
         const hidden=await geometry();
-        await page.locator('main').tap({position:{x:200,y:400}});
+        await tapMargin();
         await page.evaluate(()=>{document.documentElement.dataset.androidSystemBars='true'});
-        await expect(toggle).toBeEnabled();await page.waitForTimeout(650);
+        await expect(bar).toHaveAttribute('data-controls-visible', 'true');await page.waitForTimeout(650);
         expect(await geometry()).toEqual(hidden);
-        if(mode==='reading'){
-            await expect(page.locator('.enlarged-reading-toolbar')).toHaveCSS('position','absolute');
-            await expect(page.locator('.enlarged-reading-toolbar')).toBeVisible();
-        }
-        await page.locator('main').tap({position:{x:200,y:400}});
+        await expect(bar).toHaveCSS('position', 'fixed');
+        await expect(bar).toHaveCSS('bottom', '48px');
+        await expect(page.locator('.enlarged-reading-toolbar, #mushaf-controls-header')).toHaveCount(0);
+        await tapMargin();
         await page.evaluate(()=>{document.documentElement.dataset.androidSystemBars='false'});
-        await expect(toggle).toBeDisabled();await page.waitForTimeout(650);
+        await expect(bar).toHaveAttribute('data-controls-visible', 'false');await page.waitForTimeout(650);
         expect(await geometry()).toEqual(hidden);
-        if(mode==='reading')await expect(page.locator('.enlarged-reading-toolbar')).not.toBeVisible();
     }
 });
 

@@ -16,6 +16,7 @@ interface Props {
     onNavigate: (page: number) => void;
     language: string;
     controlsVisible?: boolean;
+    showToolbar?: boolean;
     pinchZoomEnabled?: boolean;
     children: (gestureBlocked: React.MutableRefObject<boolean>) => React.ReactNode;
 }
@@ -34,10 +35,12 @@ export default function EnlargedReadingView(props: Props) {
     const labels = readingViewText(language);
     const [headerSpace, setHeaderSpace] = useState(0);
     const controlsVisible = props.controlsVisible !== false;
+    const showToolbar = props.showToolbar !== false;
     const pinchZoomEnabledRef = useRef(props.pinchZoomEnabled !== false);
     pinchZoomEnabledRef.current = props.pinchZoomEnabled !== false;
 
     useEffect(() => {
+        if (!showToolbar) return;
         const header = document.getElementById('mushaf-controls-header');
         if (!header) return;
         const measure = () => setHeaderSpace(Math.max(0, header.offsetHeight - (rootRef.current?.getBoundingClientRect().top || 0)));
@@ -46,7 +49,7 @@ export default function EnlargedReadingView(props: Props) {
         observer.observe(header);
         window.addEventListener('resize', measure);
         return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-    }, []);
+    }, [showToolbar]);
 
     useEffect(() => {
         const root = rootRef.current;
@@ -140,11 +143,11 @@ export default function EnlargedReadingView(props: Props) {
     }, [pageNumber]);
 
     return <section ref={rootRef} data-enlarged-reading className="enlarged-reading-view"
-        style={{ '--reading-font-size': `${fontSize}px`, '--reading-toolbar-top': controlsVisible ? `calc(${headerSpace}px + var(--android-status-bar-height, 0px))` : '0px' } as React.CSSProperties}
+        style={{ '--reading-font-size': `${fontSize}px`, '--reading-toolbar-top': showToolbar && controlsVisible ? `calc(${headerSpace}px + var(--android-status-bar-height, 0px))` : '0px' } as React.CSSProperties}
         onClickCapture={event => {
             if (gestureBlocked.current) { event.preventDefault(); event.stopPropagation(); }
         }}>
-        <div className="enlarged-reading-toolbar" data-reading-controls={String(controlsVisible)} aria-hidden={!controlsVisible} inert={!controlsVisible}
+        {showToolbar && <div className="enlarged-reading-toolbar" data-reading-controls={String(controlsVisible)} aria-hidden={!controlsVisible} inert={!controlsVisible}
             onClick={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
             <button type="button" className="enlarged-reading-exit" onClick={onExit}><X size={20} className="reading-close-icon" aria-hidden="true" />{labels.original}</button>
             <div className="enlarged-reading-center" role="group" aria-label={labels.size} dir="rtl">
@@ -152,7 +155,7 @@ export default function EnlargedReadingView(props: Props) {
                 <output aria-label={labels.size} aria-live="polite">{Math.round(fontSize / 32 * 100)}%</output>
                 <button type="button" aria-label={labels.increase} disabled={fontSize >= MAX_READING_SIZE} onClick={() => onFontSizeChange(clampReadingSize(fontSize + 2))}><Plus size={18} /></button>
             </div>
-        </div>
+        </div>}
         <div className="enlarged-reading-scroll">{children(gestureBlocked)}
             <nav className="enlarged-reading-pages" dir="rtl" aria-label={labels.open} onClick={e => e.stopPropagation()}>
                 <button type="button" disabled={pageNumber <= 1} onClick={() => onNavigate(pageNumber - 1)}><ChevronRight size={18} />{labels.previous}</button>

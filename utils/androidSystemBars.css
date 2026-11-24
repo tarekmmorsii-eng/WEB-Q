@@ -25,11 +25,11 @@ html[data-android-system-bars="true"] [data-mushaf-viewport]::after {
 html[data-android-system-bars="true"] #mushaf-controls-header {
     top: var(--android-status-bar-height, 0px);
 }
-html[data-android-system-bars="true"] #navigation-bar {
+html[data-android-system-bars="true"] #navigation-bar:not([data-unified-controls]) {
     bottom: var(--android-navigation-bar-height, 0px);
 }
 @media (min-width: 1024px) {
-    html[data-android-system-bars="true"] #navigation-bar {
+    html[data-android-system-bars="true"] #navigation-bar:not([data-unified-controls]) {
         top: var(--android-status-bar-height, 0px);
     }
 }

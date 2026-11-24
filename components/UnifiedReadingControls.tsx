@@ -1,0 +1,93 @@
+import type { ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Download, Headphones } from 'lucide-react';
+import { useOfflineManager } from '../hooks/useOfflineManager';
+import type { Language } from '../i18n/translations';
+import './unifiedReadingControls.css';
+
+interface ControlsProps {
+    visible: boolean;
+    isRTL: boolean;
+    onInteraction: () => void;
+    children: ReactNode;
+}
+
+export default function UnifiedReadingControls({ visible, isRTL, onInteraction, children }: ControlsProps) {
+    return (
+        <div
+            id="navigation-bar"
+            className="unified-reading-controls"
+            data-unified-controls="true"
+            data-controls-visible={visible}
+            aria-hidden={!visible}
+            inert={!visible}
+            dir={isRTL ? 'rtl' : 'ltr'}
+            onTouchStart={onInteraction}
+            onClick={onInteraction}
+        >
+            {children}
+        </div>
+    );
+}
+
+interface ActionProps {
+    action: string;
+    label: string;
+    icon: ReactNode;
+    onClick: () => void;
+    id?: string;
+    active?: boolean;
+    prominent?: boolean;
+    disabled?: boolean;
+    badge?: ReactNode;
+}
+
+export function ReadingControlAction({ action, label, icon, onClick, id, active, prominent, disabled, badge }: ActionProps) {
+    return (
+        <button
+            type="button"
+            id={id}
+            className="unified-reading-action"
+            data-reading-action={action}
+            data-prominent={prominent || undefined}
+            aria-pressed={active}
+            disabled={disabled}
+            onClick={onClick}
+        >
+            <span className="unified-reading-icon" aria-hidden="true">{icon}{badge}</span>
+            <span>{label}</span>
+        </button>
+    );
+}
+
+export function ReadingDownloadAction({ language, label, native, onClick }: {
+    language: Language;
+    label: string;
+    native: boolean;
+    onClick: () => void;
+}) {
+    const { isDownloading, isStandalone, hasOfflineData } = useOfflineManager(language);
+    return <ReadingControlAction action="download" id="tour-download-btn-floating" label={label}
+        icon={native ? <Headphones /> : <Download />} onClick={onClick}
+        disabled={!native && (isDownloading || (isStandalone && hasOfflineData))} />;
+}
+
+interface PanelProps {
+    label: string;
+    backLabel: string;
+    isRTL: boolean;
+    onBack: () => void;
+    children: ReactNode;
+}
+
+export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, children }: PanelProps) {
+    const BackIcon = isRTL ? ChevronRight : ChevronLeft;
+    return (
+        <section aria-label={label}>
+            <div className="unified-reading-panel-heading">
+                <button type="button" id="reading-controls-back" aria-label={backLabel} title={backLabel} onClick={onBack}><BackIcon size={19} aria-hidden="true" /></button>
+                <span>{label}</span>
+            </div>
+            {children}
+        </section>
+    );
+}
