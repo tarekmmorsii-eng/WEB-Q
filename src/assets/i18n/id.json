@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "Tampilan dan bahasa",
+    "highContrast": "Kontras tinggi",
     "reading": "Bacaan dan alat bantu",
     "audioDownloads": "Audio dan unduhan",
     "notifications": "Pengingat dan notifikasi",

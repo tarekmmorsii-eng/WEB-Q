@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { useFeedback } from '../contexts/FeedbackContext';
 import { useOfflineManager } from '../hooks/useOfflineManager';
 import { usePushNotifications } from '../hooks/usePushNotifications';
-import { DAY_THEME_ID, NIGHT_THEME_ID, THEMES } from '../constants/themes';
+import { DAY_THEME_ID, HIGH_CONTRAST_THEME_ID, NIGHT_THEME_ID, getThemeById, getThemeDisplayName } from '../constants/themes';
 import { translations, LANGUAGE_NAMES, type Language } from '../i18n/translations';
 import { ayahToolsText } from '../i18n/ayahToolsText';
 import { readingViewText } from '../i18n/readingViewText';
@@ -125,9 +125,8 @@ export default function Settings({
     const labels = t.settingsSections;
     const Disclosure = t.dir === 'rtl' ? ChevronLeft : ChevronRight;
     const hasChanges = JSON.stringify(localSettings) !== JSON.stringify(settings);
-    const currentTheme = THEMES.find(theme => theme.id === localSettings.theme) ?? THEMES[0];
-    const themeKey = `themeName_${currentTheme.id.replace(/-/g, '_')}` as keyof typeof t;
-    const themeName = typeof t[themeKey] === 'string' ? t[themeKey] : currentTheme.name;
+    const currentTheme = getThemeById(localSettings.theme);
+    const themeName = getThemeDisplayName(currentTheme, t);
 
     const { openFeedback, closeFeedback, isOpen: feedbackOpen } = useFeedback();
     const {
@@ -276,6 +275,9 @@ export default function Settings({
                                     onClick={() => setDraft('theme', DAY_THEME_ID)}>{t.lightMode}</button>
                                 <button type="button" aria-pressed={localSettings.theme === NIGHT_THEME_ID}
                                     onClick={() => setDraft('theme', NIGHT_THEME_ID)}>{t.darkMode}</button>
+                                <button type="button" data-reading-high-contrast
+                                    aria-pressed={localSettings.theme === HIGH_CONTRAST_THEME_ID}
+                                    onClick={() => setDraft('theme', HIGH_CONTRAST_THEME_ID)}>{labels.highContrast}</button>
                             </div>
                             <button type="button" className="settings-action-row"
                                 onClick={() => onOpenColorPicker(localSettings.theme, themeId => setDraft('theme', themeId))}>

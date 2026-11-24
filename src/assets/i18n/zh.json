@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "外观和语言",
+    "highContrast": "高对比度",
     "reading": "阅读和工具",
     "audioDownloads": "音频与下载",
     "notifications": "提醒和通知",

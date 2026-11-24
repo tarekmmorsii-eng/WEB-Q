@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "පෙනුම සහ භාෂාව",
+    "highContrast": "ඉහළ වර්ණ වෙනස",
     "reading": "කියවීම සහ මෙවලම්",
     "audioDownloads": "ශ්‍රව්‍ය සහ බාගැනීම්",
     "notifications": "සිහිකැඳවීම් සහ දැනුම්දීම්",

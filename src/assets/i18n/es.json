@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "Apariencia e idioma",
+    "highContrast": "Contraste alto",
     "reading": "Lectura y herramientas",
     "audioDownloads": "Audio y descargas",
     "notifications": "Recordatorios y notificaciones",

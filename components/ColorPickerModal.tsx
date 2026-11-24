@@ -1,21 +1,27 @@
 import ModalLogo from './ModalLogo';
 import React from 'react';
-import { X, Check, Sun, Moon } from 'lucide-react';
+import { X, Check, Sun, Moon, Contrast } from 'lucide-react';
 import clsx from 'clsx';
-import { THEMES, Theme, DAY_THEME_ID, NIGHT_THEME_ID } from '../constants/themes';
+import { DAY_THEME_ID, HIGH_CONTRAST_THEME_ID, NIGHT_THEME_ID, THEMES, getThemeDisplayName } from '../constants/themes';
+import type { Translations } from '../i18n/translations';
 
 interface ColorPickerModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentThemeId: string;
     onSelectTheme: (themeId: string) => void;
-    t: any;
+    t: Translations;
 }
 
 export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSelectTheme, t }: ColorPickerModalProps) {
     if (!isOpen) return null;
 
-    const currentTheme = THEMES.find(t => t.id === currentThemeId);
+    const currentTheme = THEMES.find(theme => theme.id === currentThemeId);
+    const shortcuts = [
+        { id: DAY_THEME_ID, label: t.lightMode, icon: Sun },
+        { id: NIGHT_THEME_ID, label: t.darkMode, icon: Moon },
+        { id: HIGH_CONTRAST_THEME_ID, label: t.settingsSections.highContrast, icon: Contrast },
+    ];
 
     return (
         <div className="app-modal fixed inset-0 z-[60] flex items-end justify-center pointer-events-none">
@@ -43,42 +49,34 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                     <span className="text-[var(--text-primary)] font-medium text-lg">
                         {t.chooseColor}
                     </span>
-                    <div className="text-[var(--text-primary)] opacity-50 text-xs mt-1">
-                        {currentTheme ? (t as any)[`themeName_${currentTheme.id.replace(/-/g, '_')}`] || currentTheme.name : ''}
+                    <div className="text-[var(--text-primary)] text-xs mt-1">
+                        {currentTheme && getThemeDisplayName(currentTheme, t)}
                     </div>
                 </div>
 
-                {/* Day/Night Quick Buttons */}
-                <div className="flex gap-3 mx-6 mb-4">
-                    <button
-                        onClick={() => onSelectTheme(DAY_THEME_ID)}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-all",
-                            currentThemeId === DAY_THEME_ID
-                                ? "border-amber-500 bg-amber-500/20"
-                                : "border-[var(--border-primary)] hover:border-amber-400"
-                        )}
-                    >
-                        <Sun size={20} className="text-amber-400" />
-                        <span className="font-medium text-[var(--text-primary)]">{t.lightMode}</span>
-                    </button>
-                    <button
-                        onClick={() => onSelectTheme(NIGHT_THEME_ID)}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-all",
-                            currentThemeId === NIGHT_THEME_ID
-                                ? "border-blue-500 bg-blue-500/20"
-                                : "border-[var(--border-primary)] hover:border-blue-400"
-                        )}
-                    >
-                        <Moon size={20} className="text-blue-400" />
-                        <span className="font-medium text-[var(--text-primary)]">{t.darkMode}</span>
-                    </button>
+                <div className="flex flex-wrap gap-2 mx-6 mb-4">
+                    {shortcuts.map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => onSelectTheme(id)}
+                            aria-pressed={currentThemeId === id}
+                            className={clsx(
+                                "flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 py-3 px-2 rounded-lg border-2 transition-colors",
+                                currentThemeId === id
+                                    ? "border-[var(--text-primary)] bg-[var(--bg-secondary)]"
+                                    : "border-[var(--border-primary)] hover:border-[var(--text-primary)]"
+                            )}
+                        >
+                            <Icon size={18} aria-hidden="true" />
+                            <span className="font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">{label}</span>
+                        </button>
+                    ))}
                 </div>
 
                 {/* Color Grid - 4x4 */}
                 <div className="p-6 grid grid-cols-4 gap-4 justify-items-center">
-                    {THEMES.map((theme) => {
+                    {THEMES.filter(theme => theme.id !== HIGH_CONTRAST_THEME_ID).map(theme => {
                         const isSelected = currentThemeId === theme.id;
                         return (
                             <button
@@ -91,12 +89,14 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                                         : "border-[var(--border-primary)] hover:border-gray-400 hover:scale-105"
                                 )}
                                 style={{ backgroundColor: theme.colors.background }}
-                                title={(t as any)[`themeName_${theme.id.replace(/-/g, '_')}`] || theme.name}
+                                type="button"
+                                aria-pressed={isSelected}
+                                title={getThemeDisplayName(theme, t)}
                             >
                                 {/* Center Dot / Checkmark */}
                                 <div className="flex items-center justify-center w-full h-full">
                                     {isSelected ? (
-                                        <div className="bg-amber-500 text-white rounded-full p-1 shadow-md">
+                                        <div className="bg-[#252525] text-white border border-white rounded-full p-1 shadow-md">
                                             <Check size={14} strokeWidth={3} />
                                         </div>
                                     ) : (

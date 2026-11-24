@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "Izgled i jezik",
+    "highContrast": "Visok kontrast",
     "reading": "Čitanje i alati",
     "audioDownloads": "Zvuk i preuzimanja",
     "notifications": "Podsjetnici i obavijesti",

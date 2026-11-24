@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "모양 및 언어",
+    "highContrast": "고대비",
     "reading": "읽기 및 도구",
     "audioDownloads": "오디오 및 다운로드",
     "notifications": "알림 일정 및 알림",

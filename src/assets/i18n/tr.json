@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "Görünüm ve dil",
+    "highContrast": "Yüksek kontrast",
     "reading": "Okuma ve araçları",
     "audioDownloads": "Ses ve indirmeler",
     "notifications": "Hatırlatıcılar ve bildirimler",

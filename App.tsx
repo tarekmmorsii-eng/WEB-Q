@@ -70,7 +70,7 @@ import ColorPickerModal from './components/ColorPickerModal';
 import { translations, Language } from './i18n/translations';
 import { readingControlsText } from './i18n/readingControlsText';
 import { readingViewText } from './i18n/readingViewText';
-import { THEMES, getThemeById } from './constants/themes';
+import { HIGH_CONTRAST_THEME_ID, THEMES, getThemeById } from './constants/themes';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
 
@@ -2988,6 +2988,7 @@ export default function App() {
       isActive={onboardingSample || p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
+      highContrast={currentTheme.id === HIGH_CONTRAST_THEME_ID}
       className="!pb-0 w-full"
       mode={viewMode}
       toggleState={toggleState}

@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "Ko‘rinish va til",
+    "highContrast": "Yuqori kontrast",
     "reading": "O‘qish va vositalar",
     "audioDownloads": "Audio va yuklamalar",
     "notifications": "Eslatmalar va bildirishnomalar",

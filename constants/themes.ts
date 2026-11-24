@@ -1,4 +1,4 @@
-// Theme definitions - 16 professional color themes
+import type { Translations } from '../i18n/translations';
 export interface Theme {
     id: string;
     name: string;
@@ -14,6 +14,8 @@ export interface Theme {
         accent: string; // لون فواصل الآيات (Ayah separators)
     };
 }
+
+export const HIGH_CONTRAST_THEME_ID = 'high-contrast';
 
 export const THEMES: Theme[] = [
     // 1. المصحف الكلاسيكي (Day default)
@@ -62,7 +64,7 @@ export const THEMES: Theme[] = [
         name: 'Wheat Paper',
         nameAr: 'ورق القمح',
         isDark: false,
-        colors: { background: '#F5DEB3', text: '#4A3C2C', primary: '#a1887f', secondary: '#e8d4a3', border: '#d8c493', cardBg: '#fff0d8', accent: '#D2691E' }
+        colors: { background: '#F5DEB3', text: '#4A3C2C', primary: '#a1887f', secondary: '#e8d4a3', border: '#d8c493', cardBg: '#fff0d8', accent: '#77340C' }
     },
     // 7. البردي
     {
@@ -118,7 +120,7 @@ export const THEMES: Theme[] = [
         name: 'Slate Gray',
         nameAr: 'الرمادي الصخري',
         isDark: true,
-        colors: { background: '#708090', text: '#FFFFFF', primary: '#b0c4de', secondary: '#607080', border: '#506070', cardBg: '#5a6a7a', accent: '#FDE047' }
+        colors: { background: '#354454', text: '#FFFFFF', primary: '#b0c4de', secondary: '#607080', border: '#506070', cardBg: '#5a6a7a', accent: '#FDE047' }
     },
     // 14. اللافندر
     {
@@ -134,7 +136,7 @@ export const THEMES: Theme[] = [
         name: 'Calm Peach',
         nameAr: 'الخوخ الهادئ',
         isDark: false,
-        colors: { background: '#FFF3E0', text: '#5D4037', primary: '#ff9800', secondary: '#ffe0b2', border: '#ffcc80', cardBg: '#fff8f0', accent: '#EA580C' }
+        colors: { background: '#FFF3E0', text: '#5D4037', primary: '#ff9800', secondary: '#ffe0b2', border: '#ffcc80', cardBg: '#fff8f0', accent: '#8B300E' }
     },
     // 16. شمس الصباح
     {
@@ -142,7 +144,14 @@ export const THEMES: Theme[] = [
         name: 'Morning Sun',
         nameAr: 'شمس الصباح',
         isDark: false,
-        colors: { background: '#FDF6E3', text: '#657B83', primary: '#b58900', secondary: '#eee8d5', border: '#ddd6c5', cardBg: '#fefcf5', accent: '#0891B2' }
+        colors: { background: '#FDF6E3', text: '#344950', primary: '#b58900', secondary: '#eee8d5', border: '#ddd6c5', cardBg: '#fefcf5', accent: '#0A5870' }
+    },
+    {
+        id: HIGH_CONTRAST_THEME_ID,
+        name: 'High Contrast',
+        nameAr: 'وضوح أعلى',
+        isDark: false,
+        colors: { background: '#FFFFFF', text: '#1A1A1A', primary: '#252525', secondary: '#F2F2F2', border: '#707070', cardBg: '#FFFFFF', accent: '#252525' }
     }
 ];
 
@@ -155,3 +164,10 @@ export const NIGHT_THEME_ID = 'calm-night';
 export const getThemeById = (id: string): Theme => {
     return THEMES.find(t => t.id === id) || THEMES[0];
 };
+
+export function getThemeDisplayName(theme: Theme, t: Translations): string {
+    if (theme.id === HIGH_CONTRAST_THEME_ID) return t.settingsSections.highContrast;
+    const key = `themeName_${theme.id.replace(/-/g, '_')}` as keyof Translations;
+    const label = t[key];
+    return typeof label === 'string' ? label : theme.name;
+}

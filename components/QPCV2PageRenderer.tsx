@@ -211,6 +211,7 @@ interface AyahSeparatorProps {
     surahNumber?: number;
     ayahNumber: number;
     accentColor: string;
+    highContrast?: boolean;
     rating?: 'weak' | 'medium' | 'good' | null;
     deviceType?: 'mobile' | 'tablet' | 'desktop';
     orientation?: 'portrait' | 'landscape';
@@ -220,8 +221,14 @@ interface AyahSeparatorProps {
     id?: string;
 }
 
+const highContrastRatingPatterns = {
+    good: undefined,
+    medium: '12 8',
+    weak: '2 7'
+};
+
 const AyahSeparator: React.FC<AyahSeparatorProps> = ({
-    surahNumber, ayahNumber, accentColor, rating, deviceType = 'desktop', orientation = 'portrait', language = 'ar',
+    surahNumber, ayahNumber, accentColor, highContrast = false, rating, deviceType = 'desktop', orientation = 'portrait', language = 'ar',
     mutashabihatType = 'none', onMutashabihatClick, id
 }) => {
     const arabicNumber = formatNumber(ayahNumber, language);
@@ -233,8 +240,13 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
         weak: '#ef4444'
     };
 
-    const activeColor = rating ? ratingColors[rating] : 'var(--accent-color, #B45309)';
-    const fillColor = rating ? ratingColors[rating] : 'none';
+    const activeColor = highContrast ? accentColor : rating ? ratingColors[rating] : 'var(--accent-color, #B45309)';
+    const insideStroke = highContrast ? accentColor : ratingColors.good;
+    const outsideStroke = highContrast ? accentColor : ratingColors.weak;
+    const outsideCap = highContrast ? 'butt' : 'round';
+    const outsideDash = highContrast ? '8 8' : undefined;
+    const t = highContrast ? translations[language as Language] || translations.ar : undefined;
+    const label = t ? `${t.ayahNumber} ${arabicNumber}${rating ? `. ${t[rating]}` : ''}` : undefined;
     const isTabletLandscape = deviceType === 'tablet' && orientation === 'landscape';
 
     return (
@@ -259,6 +271,8 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 100 100"
+                role={highContrast ? 'img' : undefined}
+                aria-label={label}
                 style={{
                     width: '100%',
                     height: '100%',
@@ -266,14 +280,19 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
                 }}
             >
                 {rating && (
-                    <circle className="ayah-rating-circle" cx="50" cy="50" r="42" fill={fillColor} fillOpacity="0.2" stroke={activeColor} strokeWidth="3" />
+                    <circle className="ayah-rating-circle" cx="50" cy="50" r="42"
+                        fill={highContrast ? 'none' : activeColor} fillOpacity={highContrast ? undefined : '0.2'}
+                        stroke={activeColor} strokeWidth="3" strokeLinecap={highContrast ? 'round' : undefined}
+                        strokeDasharray={highContrast ? highContrastRatingPatterns[rating] : undefined} />
                 )}
 
-                <g className="ayah-border-group" fill="none" stroke={activeColor} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M50,12 C65,12 85,22 88,48 C91,74 72,88 50,88 C28,88 10,72 12,48 C14,24 35,12 50,12 Z" strokeWidth="3" />
-                    <path d="M45,15 C60,13 82,25 85,50 C88,75 70,85 48,85 C26,85 15,75 14,52 C13,29 30,17 45,15" opacity="0.8" strokeWidth="2" />
-                    <path d="M55,18 C70,20 80,30 82,52 C84,74 75,82 55,82 C35,82 20,74 22,50 C24,26 40,16 55,18" opacity="0.6" strokeWidth="1.5" />
-                </g>
+                {(!highContrast || !rating) && (
+                    <g className="ayah-border-group" fill="none" stroke={activeColor} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M50,12 C65,12 85,22 88,48 C91,74 72,88 50,88 C28,88 10,72 12,48 C14,24 35,12 50,12 Z" strokeWidth="3" />
+                        <path d="M45,15 C60,13 82,25 85,50 C88,75 70,85 48,85 C26,85 15,75 14,52 C13,29 30,17 45,15" opacity="0.8" strokeWidth="2" />
+                        <path d="M55,18 C70,20 80,30 82,52 C84,74 75,82 55,82 C35,82 20,74 22,50 C24,26 40,16 55,18" opacity="0.6" strokeWidth="1.5" />
+                    </g>
+                )}
                 <text
                     className="ayah-text"
                     x="50"
@@ -293,15 +312,17 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
                 {mutashabihatType !== 'none' && (
                     <g className="mutashabihat-line-indicator">
                         {mutashabihatType === 'inside' && (
-                            <line x1="20" y1="96" x2="80" y2="96" stroke="#22c55e" strokeWidth="6" strokeLinecap="round" />
+                            <line x1="20" y1="96" x2="80" y2="96" stroke={insideStroke} strokeWidth="6" strokeLinecap="round" />
                         )}
                         {mutashabihatType === 'outside' && (
-                            <line x1="20" y1="96" x2="80" y2="96" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
+                            <line x1="20" y1="96" x2="80" y2="96" stroke={outsideStroke} strokeWidth="6"
+                                strokeLinecap={outsideCap} strokeDasharray={outsideDash} />
                         )}
                         {mutashabihatType === 'both' && (
                             <>
-                                <line x1="20" y1="96" x2="50" y2="96" stroke="#22c55e" strokeWidth="6" strokeLinecap="round" />
-                                <line x1="50" y1="96" x2="80" y2="96" stroke="#ef4444" strokeWidth="6" strokeLinecap="round" />
+                                <line x1="20" y1="96" x2="50" y2="96" stroke={insideStroke} strokeWidth="6" strokeLinecap="round" />
+                                <line x1="50" y1="96" x2="80" y2="96" stroke={outsideStroke} strokeWidth="6"
+                                    strokeLinecap={outsideCap} strokeDasharray={outsideDash} />
                             </>
                         )}
                     </g>
@@ -318,6 +339,7 @@ interface QPCV2PageRendererProps {
     isPageBookmarked?: boolean;
     fontSize?: 'small' | 'medium' | 'large';
     isDarkMode?: boolean;
+    highContrast?: boolean;
     className?: string;
     mode?: ViewMode;
     toggleState?: number;
@@ -353,6 +375,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     isPageBookmarked = false,
     fontSize = 'medium',
     isDarkMode = false,
+    highContrast = false,
     className,
     mode = ViewMode.SHOW_ALL,
     toggleState = 0,
@@ -2409,6 +2432,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                                         surahNumber={word.surah}
                                                                         ayahNumber={word.ayah}
                                                                         accentColor={accentColor}
+                                                                        highContrast={highContrast}
                                                                         deviceType={deviceType}
                                                                         orientation={orientation}
                                                                         rating={decoration?.rating ?? null}

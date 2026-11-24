@@ -972,6 +972,7 @@
   },
   "settingsSections": {
     "appearance": "المظهر واللغة",
+    "highContrast": "وضوح أعلى",
     "reading": "القراءة وأدواتها",
     "audioDownloads": "الصوت والتنزيل",
     "notifications": "التذكير والإشعارات",

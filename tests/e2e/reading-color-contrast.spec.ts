@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+    contextOptions: { reducedMotion: 'reduce' },
+    serviceWorkers: 'block',
+    actionTimeout: 15000,
+});
+
+interface Palette {
+    id: string;
+    background?: string;
+    text?: string;
+    accent?: string;
+}
+
+const revisedPalettes: Palette[] = [
+    { id: 'slate-gray', background: '#354454' },
+    { id: 'wheat-paper', accent: '#77340C' },
+    { id: 'calm-peach', accent: '#8B300E' },
+    { id: 'morning-sun', text: '#344950', accent: '#0A5870' },
+];
+const highContrast = { id: 'high-contrast', background: '#FFFFFF', text: '#1A1A1A', accent: '#252525' };
+const monochromeRatings = [
+    { ayah: 17, rating: 'weak', label: 'ضعيف', dash: '2 7' },
+    { ayah: 18, rating: 'medium', label: 'متوسط', dash: '12 8' },
+    { ayah: 19, rating: 'good', label: 'جيد', dash: null },
+] as const;
+const reader = (page: Page) => page.locator('.swiper-slide-active .mushaf-page-qpc');
+const readerWord = (page: Page) => reader(page).locator('[data-word-surah]').first();
+const savedTheme = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings') || '{}').theme);
+
+function rgb(hex: string) {
+    const channels = [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16));
+    return `rgb(${channels.join(', ')})`;
+}
+
+async function openReader(page: Page, baseURL: string | undefined, theme: string) {
+    await page.addInitScript(initialTheme => {
+        localStorage.setItem('hasSeenTour', 'true');
+        localStorage.setItem('quran_language_selected', 'true');
+        localStorage.setItem('quran_last_page', '4');
+        localStorage.setItem('prayer_mode_migrated', '1');
+        if (!localStorage.getItem('quran_app_settings')) {
+            localStorage.setItem('quran_app_settings', JSON.stringify({
+                language: 'ar', theme: initialTheme, prayerMode: false,
+            }));
+        }
+        localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
+    }, theme);
+    const appURL = process.env.READING_CONTROLS_APP_URL || baseURL || 'http://127.0.0.1:5180';
+    const origin = new URL(appURL).origin;
+    await page.route(/^https?:\/\//, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(appURL, { waitUntil: 'domcontentloaded' });
+    await expect(readerWord(page)).toBeVisible({ timeout: 30000 });
+}
+
+async function expectAppliedPalette(page: Page, { id, background, text, accent }: Palette) {
+    await expect(readerWord(page)).toBeVisible({ timeout: 30000 });
+    await expect.poll(() => savedTheme(page)).toBe(id);
+    if (background) {
+        await expect(page.locator('body')).toHaveCSS('background-color', rgb(background));
+        await expect(reader(page)).toHaveCSS('background-color', rgb(background));
+    }
+    if (text) await expect(reader(page)).toHaveCSS('color', rgb(text));
+    if (accent) await expect(reader(page).locator('.page-header')).toHaveCSS('color', rgb(accent));
+}
+
+test('saved reading themes retain their IDs and render the corrected palette colors', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    const [first, ...remaining] = revisedPalettes;
+    await openReader(page, baseURL, first.id);
+    await expectAppliedPalette(page, first);
+    for (const palette of remaining) {
+        await page.evaluate(theme => {
+            const settings = JSON.parse(localStorage.getItem('quran_app_settings') || '{}');
+            localStorage.setItem('quran_app_settings', JSON.stringify({ ...settings, theme }));
+        }, palette.id);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await expectAppliedPalette(page, palette);
+    }
+});
+
+test('Appearance previews high contrast and Save applies it to the reader across reloads', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    await page.addInitScript(ratings => {
+        localStorage.setItem('quran_memorization_ratings', JSON.stringify(ratings.map(({ ayah, rating }) =>
+            ({ ayahId: `2-${ayah}`, rating, timestamp: 1 }))));
+    }, monochromeRatings);
+    await openReader(page, baseURL, 'classic-mushaf');
+    const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
+    await expect.poll(() => dock.evaluate(element => {
+        if (element.getAttribute('data-reading-panel') === 'more') return true;
+        if (element.getAttribute('data-controls-visible') === 'true') {
+            element.querySelector<HTMLButtonElement>('[data-reading-action="more"]')?.click();
+        } else {
+            document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+        return false;
+    }), { timeout: 15000 }).toBe(true);
+    await dock.locator('[data-reading-action="settings-shortcut"]').tap();
+    const settings = page.locator('[data-settings-dialog]');
+    await expect(settings).toBeVisible({ timeout: 15000 });
+    await settings.locator('[data-settings-section-button="appearance"]').tap();
+    const appearance = settings.locator('[data-settings-section="appearance"]');
+    const choice = appearance.locator('[data-reading-high-contrast]');
+    await expect(choice).toHaveAccessibleName('وضوح أعلى');
+    await expect(choice).toHaveAttribute('aria-pressed', 'false');
+    await choice.tap();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await expect(appearance.locator('.settings-theme-sample')).toHaveCSS('background-color', rgb(highContrast.background));
+    expect(await savedTheme(page)).toBe('classic-mushaf');
+
+    await settings.locator('[data-settings-actions]').getByRole('button', { name: 'حفظ', exact: true }).tap();
+    await expect(settings).toHaveCount(0);
+    await expectAppliedPalette(page, highContrast);
+    await expect(readerWord(page)).toHaveCSS('color', rgb(highContrast.text));
+    for (const { ayah, label, dash } of monochromeRatings) {
+        const marker = reader(page).locator(`.ayah-separator-container[data-surah="2"][data-ayah="${ayah}"]`);
+        await expect(marker.getByRole('img')).toHaveAccessibleName(new RegExp(label));
+        await expect(marker.locator('.ayah-text')).toHaveAttribute('fill', highContrast.accent);
+        const ring = marker.locator('.ayah-rating-circle');
+        await expect(ring).toHaveAttribute('fill', 'none');
+        await expect(ring).toHaveAttribute('stroke', highContrast.accent);
+        if (dash) await expect(ring).toHaveAttribute('stroke-dasharray', dash);
+        else await expect(ring).not.toHaveAttribute('stroke-dasharray', /.+/);
+    }
+    await expect(reader(page).locator('.ayah-separator-container[data-surah="2"][data-ayah="20"] .ayah-text'))
+        .toHaveAttribute('fill', highContrast.accent);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expectAppliedPalette(page, highContrast);
+    await expect(readerWord(page)).toHaveCSS('color', rgb(highContrast.text));
+});
