@@ -24,7 +24,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
     ];
 
     return (
-        <div className="app-modal fixed inset-0 z-[60] flex items-end justify-center pointer-events-none">
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[60] flex items-end justify-center pointer-events-none">
             {/* Backdrop */}
             <div
                 className="modal-backdrop-hit-target absolute inset-0 bg-black/50 pointer-events-auto animate-in fade-in duration-300"
@@ -38,10 +38,12 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                 <div className="relative flex items-center justify-center py-3">
                     <ModalLogo />
                     <button
+                        type="button"
+                        aria-label={t.close}
                         onClick={onClose}
-                        className="absolute right-4 p-2 bg-[var(--bg-secondary)] rounded-full text-[var(--text-primary)] opacity-60 hover:bg-red-900/50 hover:text-red-400 transition-colors"
+                        className="dialog-action absolute right-4 p-2 rounded-full transition-colors"
                     >
-                        <X size={18} />
+                        <X size={18} aria-hidden="true" />
                     </button>
                 </div>
 
@@ -49,7 +51,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                     <span className="text-[var(--text-primary)] font-medium text-lg">
                         {t.chooseColor}
                     </span>
-                    <div className="text-[var(--text-primary)] text-xs mt-1">
+                    <div className="dialog-muted text-xs mt-1">
                         {currentTheme && getThemeDisplayName(currentTheme, t)}
                     </div>
                 </div>
@@ -61,12 +63,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                             type="button"
                             onClick={() => onSelectTheme(id)}
                             aria-pressed={currentThemeId === id}
-                            className={clsx(
-                                "flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 py-3 px-2 rounded-lg border-2 transition-colors",
-                                currentThemeId === id
-                                    ? "border-[var(--text-primary)] bg-[var(--bg-secondary)]"
-                                    : "border-[var(--border-primary)] hover:border-[var(--text-primary)]"
-                            )}
+                            className="dialog-action dialog-selection flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 py-3 px-2 rounded-lg transition-colors"
                         >
                             <Icon size={18} aria-hidden="true" />
                             <span className="font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">{label}</span>
@@ -83,10 +80,10 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                                 key={theme.id}
                                 onClick={() => onSelectTheme(theme.id)}
                                 className={clsx(
-                                    "w-full aspect-[4/3] rounded-2xl flex items-center justify-center shadow-sm transition-all active:scale-95 border-2 relative overflow-hidden group",
+                                    "w-full aspect-[4/3] rounded-2xl flex items-center justify-center shadow-sm transition-all active:scale-95 border-2 relative overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dialog-accent)]",
                                     isSelected
-                                        ? "border-amber-500 ring-2 ring-amber-400 ring-offset-2 ring-offset-[var(--bg-card)]"
-                                        : "border-[var(--border-primary)] hover:border-gray-400 hover:scale-105"
+                                        ? "border-[var(--dialog-edge)] ring-2 ring-[var(--dialog-accent)] ring-offset-2 ring-offset-[var(--bg-card)]"
+                                        : "border-[var(--dialog-edge)] hover:border-[var(--dialog-accent)] hover:scale-105"
                                 )}
                                 style={{ backgroundColor: theme.colors.background }}
                                 type="button"
@@ -96,7 +93,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
                                 {/* Center Dot / Checkmark */}
                                 <div className="flex items-center justify-center w-full h-full">
                                     {isSelected ? (
-                                        <div className="bg-[#252525] text-white border border-white rounded-full p-1 shadow-md">
+                                        <div className="bg-[var(--dialog-primary)] text-[var(--dialog-on-primary)] border border-[var(--dialog-on-primary)] rounded-full p-1 shadow-md">
                                             <Check size={14} strokeWidth={3} />
                                         </div>
                                     ) : (

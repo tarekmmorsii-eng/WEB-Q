@@ -27,29 +27,31 @@ function MutashabihatIcon({
     number?: string,
     language?: string
 }) {
-    const goldColor = "#d97706"; // Premium Gold
+    const markerColor = 'var(--dialog-accent)';
+    const insideColor = 'color-mix(in srgb, #22c55e 60%, var(--dialog-ink))';
+    const outsideColor = 'color-mix(in srgb, #ef4444 60%, var(--dialog-ink))';
 
     return (
         <div className={clsx("shrink-0", size)}>
-            <svg viewBox="0 0 100 110" className="w-full h-full overflow-visible">
-                <g fill="none" stroke={goldColor} strokeWidth="4">
+            <svg viewBox="0 0 100 110" className="w-full h-full overflow-visible" aria-hidden="true">
+                <g fill="none" stroke={markerColor} strokeWidth="4">
                     <path d="M50,12 C65,12 85,22 88,48 C91,74 72,88 50,88 C28,88 10,72 12,48 C14,24 35,12 50,12 Z" />
                 </g>
-                <text x="50" y="55" fill={goldColor} fontSize="40" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
+                <text x="50" y="55" fill={markerColor} fontSize="40" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
                     {formatNumber(number, language)}
                 </text>
 
                 {/* Underline Logic: Full width if single color, half each if dual */}
                 {showGreenLine && !showRedLine && (
-                    <line x1="20" y1="102" x2="80" y2="102" stroke="#22c55e" strokeWidth="12" strokeLinecap="round" />
+                    <line x1="20" y1="102" x2="80" y2="102" stroke={insideColor} strokeWidth="12" strokeLinecap="round" />
                 )}
                 {showRedLine && !showGreenLine && (
-                    <line x1="20" y1="102" x2="80" y2="102" stroke="#ef4444" strokeWidth="12" strokeLinecap="round" />
+                    <line x1="20" y1="102" x2="80" y2="102" stroke={outsideColor} strokeWidth="12" strokeLinecap="round" />
                 )}
                 {showGreenLine && showRedLine && (
                     <>
-                        <line x1="20" y1="102" x2="50" y2="102" stroke="#22c55e" strokeWidth="12" strokeLinecap="round" />
-                        <line x1="50" y1="102" x2="80" y2="102" stroke="#ef4444" strokeWidth="12" strokeLinecap="round" />
+                        <line x1="20" y1="102" x2="50" y2="102" stroke={insideColor} strokeWidth="12" strokeLinecap="round" />
+                        <line x1="50" y1="102" x2="80" y2="102" stroke={outsideColor} strokeWidth="12" strokeLinecap="round" />
                     </>
                 )}
             </svg>
@@ -219,6 +221,10 @@ const HighlightedText = React.memo(({ text, absoluteAyahNumber, manualRules, ref
                 if (!info.color) {
                     return <span key={i} className="transition-colors duration-300 rounded px-1 text-[var(--text-primary)]">{word}</span>;
                 }
+                const matchStyle = {
+                    color: `color-mix(in srgb, ${info.color} 42%, var(--dialog-ink))`,
+                    backgroundColor: `color-mix(in srgb, ${info.color} 12%, transparent)`,
+                };
 
                 if (info.prefixLen > 0) {
                     let splitIdx = info.prefixLen;
@@ -232,12 +238,8 @@ const HighlightedText = React.memo(({ text, absoluteAyahNumber, manualRules, ref
                         <span key={i} className="flex">
                             <span className="text-[var(--text-primary)]">{pPart}</span>
                             <span
-                                className={clsx("transition-colors duration-300 rounded px-1 font-bold")}
-                                style={{
-                                    color: info.color,
-                                    backgroundColor: `${info.color}15`,
-                                    textShadow: `0 0 10px ${info.color}25`
-                                }}
+                                className="transition-colors duration-300 rounded px-1 font-bold"
+                                style={matchStyle}
                             >
                                 {mPart}
                             </span>
@@ -248,12 +250,8 @@ const HighlightedText = React.memo(({ text, absoluteAyahNumber, manualRules, ref
                 return (
                     <span
                         key={i}
-                        className={clsx("transition-colors duration-300 rounded px-1 font-bold")}
-                        style={{
-                            color: info.color,
-                            backgroundColor: `${info.color}15`,
-                            textShadow: `0 0 10px ${info.color}25`
-                        }}
+                        className="transition-colors duration-300 rounded px-1 font-bold"
+                        style={matchStyle}
                     >
                         {word}
                     </span>
@@ -347,7 +345,8 @@ export default function MutashabihatModal({
 
     return (
         <div
-            className="app-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+            className="app-modal dialog-harmonized fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+            dir={t.dir}
             onClick={handleBackdropClick}
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
@@ -357,32 +356,34 @@ export default function MutashabihatModal({
                 <div className="mb-6 mt-2">
                     <div className="flex items-center justify-between gap-2 mb-2">
                         <AyahDialogButton kind="back" language={language || 'ar'} onClick={onBack || onClose}/>
-                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-amber-600 dark:text-amber-400 justify-center"><ModalLogo />{t.similarVersesAlert}</h2>
+                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)] justify-center"><ModalLogo />{t.similarVersesAlert}</h2>
                         <AyahDialogButton kind="close" language={language || 'ar'} label={t.close} onClick={onClose}/>
                     </div>
-                    <p className="text-center text-[var(--text-primary)] opacity-60 text-sm">{t.similarVersesDescription}</p>
+                    <p className="dialog-muted text-center text-sm">{t.similarVersesDescription}</p>
                 </div>
 
                 {/* Source Ayah */}
-                <div className="mb-6 p-5 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-2xl shadow-md">
+                <div className="dialog-surface-subtle mb-6 p-5 border border-[var(--border-primary)] rounded-2xl">
                     <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                        <span className="text-sm font-bold text-amber-600 dark:text-amber-400 bg-amber-600/10 px-3 py-1 rounded-full">
-                            📍 {t.sourceVerse}
+                        <span className="text-sm font-bold text-[var(--text-primary)] bg-[var(--bg-card)] px-3 py-1 rounded-full">
+                            {t.sourceVerse}
                         </span>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             <button
+                                type="button"
                                 onClick={() => onOpenInIndex?.(mutashabiha.sourceAyah.surahNumber, mutashabiha.sourceAyah.ayahNumber)}
-                                className="text-[10px] bg-[var(--bg-card)] hover:bg-[var(--bg-primary)] hover:bg-opacity-10 text-[var(--text-primary)] px-3 py-2 rounded-full transition-all border border-[var(--border-primary)] shadow-sm active:scale-95 flex items-center gap-1.5"
+                                className="dialog-action text-xs px-3 py-2 flex items-center gap-1.5"
                             >
                                 <MutashabihatIcon showGreenLine showRedLine size="w-4 h-4" language={language} />
                                 {t.openInIndex}
                             </button>
                             <button
+                                type="button"
                                 onClick={() => onNavigateToAyah?.(
                                     mutashabiha.sourceAyah.surahNumber,
                                     mutashabiha.sourceAyah.ayahNumber
                                 )}
-                                className="text-xs bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-full transition-all shadow-md hover:shadow-lg active:scale-95"
+                                className="dialog-action dialog-action--primary text-xs px-4 py-2"
                             >
                                 {t.goToVerse}
                             </button>
@@ -397,7 +398,7 @@ export default function MutashabihatModal({
 
                     {isLoading ? (
                         <div className="flex justify-center items-center py-6">
-                            <Loader2 className="animate-spin text-amber-600" size={32} />
+                            <Loader2 className="animate-spin text-[var(--dialog-accent)]" size={32} />
                         </div>
                     ) : (
                         <div className="p-5 text-right font-quran text-2xl leading-loose" style={{ direction: 'rtl' }}>
@@ -432,51 +433,41 @@ export default function MutashabihatModal({
                 {(() => {
                     const displayMutashabiha = activeMutashabiha || mutashabiha;
                     return (
-                        <div className="flex bg-[var(--bg-secondary)] p-1.5 rounded-2xl mb-6 shadow-inner overflow-hidden gap-1">
+                        <div className="dialog-surface-subtle flex p-1.5 rounded-2xl mb-6 gap-1">
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('all')}
-                                className={clsx(
-                                    "flex-1 min-w-0 py-2 px-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 overflow-hidden",
-                                    activeTab === 'all'
-                                        ? "bg-[var(--bg-card)] text-amber-600 dark:text-amber-400 shadow-sm"
-                                        : "text-[var(--text-primary)] opacity-50 hover:bg-[var(--bg-card)] hover:bg-opacity-50"
-                                )}
+                                aria-pressed={activeTab === 'all'}
+                                className="dialog-selection flex-1 min-w-0 py-2 px-1.5 text-xs font-bold flex items-center justify-center gap-1"
                             >
-                                <span className="shrink-0">🔗</span>
                                 <span className="flex-1 min-w-0 text-center leading-tight">{t.all}</span>
-                                <span className="shrink-0 text-[9px] bg-[var(--bg-primary)] opacity-20 px-1 py-0.5 rounded-full min-w-[16px] text-center">
+                                <span className="dialog-muted shrink-0 text-[10px] px-1 py-0.5 rounded-full min-w-[16px] text-center">
                                     {displayMutashabiha.similarAyahs.length}
                                 </span>
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('inside')}
-                                className={clsx(
-                                    "flex-1 min-w-0 py-1.5 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 overflow-hidden",
-                                    activeTab === 'inside'
-                                        ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm"
-                                        : "text-[var(--text-primary)] opacity-50 hover:bg-[var(--bg-card)] hover:bg-opacity-50"
-                                )}
+                                aria-pressed={activeTab === 'inside'}
+                                className="dialog-selection flex-1 min-w-0 py-1.5 px-1 text-xs font-bold flex flex-col items-center justify-center gap-1"
                             >
                                 <span className="flex-1 min-w-0 text-center leading-tight w-full">{t.insideSurah}</span>
                                 <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[9px] bg-[var(--bg-secondary)] px-1 py-0.5 rounded-full min-w-[14px] text-center">
+                                    <span className="dialog-muted text-[10px] px-1 py-0.5 rounded-full min-w-[14px] text-center">
                                         {displayMutashabiha.similarAyahs.filter(a => a.surahNumber === displayMutashabiha.sourceAyah.surahNumber).length}
                                     </span>
                                     <MutashabihatIcon showGreenLine size="w-5 h-5" language={language} />
                                 </div>
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setActiveTab('outside')}
-                                className={clsx(
-                                    "flex-1 min-w-0 py-1.5 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 overflow-hidden",
-                                    activeTab === 'outside'
-                                        ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm"
-                                        : "text-[var(--text-primary)] opacity-50 hover:bg-[var(--bg-card)] hover:bg-opacity-50"
-                                )}
+                                aria-pressed={activeTab === 'outside'}
+                                className="dialog-selection flex-1 min-w-0 py-1.5 px-1 text-xs font-bold flex flex-col items-center justify-center gap-1"
                             >
                                 <span className="flex-1 min-w-0 text-center leading-tight w-full">{t.outsideSurah}</span>
                                 <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[9px] bg-[var(--bg-secondary)] px-1 py-0.5 rounded-full min-w-[14px] text-center">
+                                    <span className="dialog-muted text-[10px] px-1 py-0.5 rounded-full min-w-[14px] text-center">
                                         {displayMutashabiha.similarAyahs.filter(a => a.surahNumber !== displayMutashabiha.sourceAyah.surahNumber).length}
                                     </span>
                                     <MutashabihatIcon showRedLine size="w-5 h-5" language={language} />
@@ -491,7 +482,7 @@ export default function MutashabihatModal({
                     <h3 className="text-lg font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
                         <MutashabihatIcon showGreenLine showRedLine size="w-7 h-7" language={language} />
                         {t.similarVersesLabel}
-                        <span className="text-sm text-[var(--text-primary)] opacity-50">({(activeMutashabiha || mutashabiha).similarAyahs.length})</span>
+                        <span className="dialog-muted text-sm">({(activeMutashabiha || mutashabiha).similarAyahs.length})</span>
                     </h3>
 
                     {(() => {
@@ -548,7 +539,7 @@ export default function MutashabihatModal({
                             });
 
                          if (filteredData.length === 0) return (
-                            <div className="text-center py-8 text-[var(--text-primary)] opacity-40 italic">
+                            <div className="dialog-muted text-center py-8 italic">
                                 {t.noMatchingVerses}
                             </div>
                         );
@@ -562,9 +553,9 @@ export default function MutashabihatModal({
                                     return (
                                         <div
                                             key={`${ayah.surahNumber}-${ayah.ayahNumber}-${globalIdx}`}
-                                            className="p-4 rounded-xl border-r-4 bg-[var(--bg-secondary)] shadow-sm border-l-0"
+                                            className="dialog-surface-subtle p-4 rounded-xl border-r-4 border-l-0"
                                             style={{
-                                                borderColor: ayah.surahNumber !== activeMutashabiha.sourceAyah.surahNumber ? '#ef4444' : '#10b981'
+                                                borderColor: `color-mix(in srgb, ${ayah.surahNumber !== activeMutashabiha.sourceAyah.surahNumber ? '#ef4444' : '#10b981'} 60%, var(--dialog-ink))`,
                                             }}
                                         >
                                             <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -578,15 +569,17 @@ export default function MutashabihatModal({
                                                     </p>
 
                                                     <button
+                                                        type="button"
                                                         onClick={() => onOpenInIndex?.(ayah.surahNumber, ayah.ayahNumber)}
-                                                        className="text-[10px] bg-[var(--bg-card)] hover:bg-[var(--bg-primary)] hover:bg-opacity-10 text-[var(--text-primary)] opacity-70 px-3 py-1 rounded-full transition-all border border-[var(--border-primary)] shadow-sm active:scale-95 flex items-center gap-1 shrink-0"
+                                                        className="dialog-action text-xs px-3 py-1 flex items-center gap-1 shrink-0"
                                                     >
                                                         <MutashabihatIcon showGreenLine showRedLine size="w-3 h-3" language={language} />
                                                         {t.openInIndex}
                                                     </button>
                                                     <button
+                                                        type="button"
                                                         onClick={() => onNavigateToAyah?.(ayah.surahNumber, ayah.ayahNumber)}
-                                                        className="text-xs bg-[var(--bg-card)] hover:bg-amber-100 dark:hover:bg-amber-900/40 text-[var(--text-primary)] px-3 py-1 rounded-full transition-all border border-[var(--border-primary)] shadow-sm active:scale-95 shrink-0"
+                                                        className="dialog-action text-xs px-3 py-1 shrink-0"
                                                     >
                                                         {t.goAction}
                                                     </button>
@@ -595,11 +588,13 @@ export default function MutashabihatModal({
                                                 <div className="flex items-center gap-2">
                                                     {onDeleteSimilarAyah && (
                                                         <button
+                                                            type="button"
+                                                            aria-label={t.delete}
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 onDeleteSimilarAyah(activeMutashabiha.id, ayah.surahNumber, ayah.ayahNumber);
                                                             }}
-                                                            className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
+                                                            className="dialog-action dialog-action--danger p-2"
                                                         >
                                                             <DeleteIcon size={16} />
                                                         </button>
@@ -628,10 +623,11 @@ export default function MutashabihatModal({
 
                 {onAddSimilarAyah && activeTab !== 'all' && (
                     <button
+                        type="button"
                         onClick={() => onAddSimilarAyah((activeMutashabiha || mutashabiha).id, activeTab === 'inside')}
-                        className="w-full mt-4 p-4 border-2 border-dashed border-[var(--border-primary)] rounded-xl flex items-center justify-center gap-2 text-[var(--text-primary)] opacity-50 hover:opacity-100 transition-all group"
+                        className="dialog-action w-full mt-4 px-4 py-3 flex items-center justify-center gap-2"
                     >
-                        <Plus size={20} className="group-hover:scale-110 transition-transform" />
+                        <Plus size={20} aria-hidden="true" />
                         <span className="font-bold">
                             {activeTab === 'inside' ? t.addInternalMutashabiha : t.addExternalMutashabiha}
                         </span>
@@ -639,16 +635,17 @@ export default function MutashabihatModal({
                 )}
 
                  {mutashabiha.showContext && (
-                    <div className="mt-5 p-4 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl">
-                        <p className="text-sm text-blue-600 dark:text-blue-400 text-center font-medium">
+                    <div className="dialog-surface-subtle mt-5 p-4 border border-[var(--border-primary)] rounded-xl">
+                        <p className="dialog-muted text-sm text-center font-medium">
                             💡 {t.mutashabihatContextTip}
                         </p>
                     </div>
                 )}
 
                 <button
+                    type="button"
                     onClick={onClose}
-                    className="w-full mt-6 py-3 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white rounded-xl transition-all font-bold shadow-lg hover:shadow-xl active:scale-98"
+                    className="dialog-action w-full mt-6 py-3 font-bold"
                 >
                     {t.close}
                 </button>

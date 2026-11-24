@@ -73,6 +73,7 @@ import { readingViewText } from './i18n/readingViewText';
 import { HIGH_CONTRAST_THEME_ID, THEMES, getThemeById } from './constants/themes';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
+import { applyDialogTheme } from './utils/dialogTheme';
 
 import { useAyahAudio } from './hooks/useAyahAudio';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -357,6 +358,7 @@ export default function App() {
       document.documentElement.style.setProperty('--border-primary', theme.colors.border);
       document.documentElement.style.setProperty('--accent-primary', theme.colors.primary);
       document.documentElement.style.setProperty('--accent-color', theme.colors.accent);
+      applyDialogTheme(document.documentElement, theme);
       
       if (theme.isDark) {
         document.documentElement.classList.add('dark');
@@ -400,6 +402,7 @@ export default function App() {
     root.style.setProperty('--border-primary', theme.colors.border);
     root.style.setProperty('--accent-primary', theme.colors.primary);
     root.style.setProperty('--accent-color', theme.colors.accent);
+    applyDialogTheme(root, theme);
 
     // Set direction and language metadata
     root.setAttribute('dir', t.dir);

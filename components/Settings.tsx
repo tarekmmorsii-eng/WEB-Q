@@ -240,7 +240,7 @@ export default function Settings({
         <div data-settings-dialog dir={t.dir} role="dialog" aria-modal="true" aria-labelledby="settings-title"
             style={covered || feedbackOpen ? { display: 'none' } : undefined}
             data-covered={covered || feedbackOpen ? 'true' : undefined}
-            className="settings-dialog app-modal fixed inset-0 z-[100] flex items-center justify-center bg-black/60"
+            className="settings-dialog app-modal dialog-harmonized fixed inset-0 z-[100] flex items-center justify-center bg-black/60"
             onKeyDown={event => {
                 if (event.key !== 'Escape' || covered) return;
                 event.stopPropagation();
@@ -456,7 +456,7 @@ export default function Settings({
                         <h3 id="settings-confirm-title">{labels.saveBeforeClosing}</h3>
                         <div className="settings-actions">
                             <button type="button" className="settings-cancel" autoFocus onClick={() => setConfirmClose(false)}>{labels.keepEditing}</button>
-                            <button type="button" className="settings-cancel" onClick={onClose}>{labels.discard}</button>
+                            <button type="button" className="settings-cancel dialog-action--danger" onClick={onClose}>{labels.discard}</button>
                             <button type="button" className="settings-save" onClick={handleSave}>{labels.saveAndClose}</button>
                         </div>
                     </section>
@@ -464,7 +464,7 @@ export default function Settings({
             </div>
 
             {showPushConsentModal && (
-                <div className="app-modal fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4"
+                <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4"
                     role="alertdialog" aria-modal="true" aria-labelledby="settings-push-title">
                     <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-[var(--border-primary)]">
                         <h3 id="settings-push-title" className="text-lg font-bold">{t.pushNotifConsentTitle}</h3>

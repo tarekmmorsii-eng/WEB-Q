@@ -69,42 +69,42 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
   if(result==='copied'){setStatus(t.copied);return}
   const next={...shared,[kind]:true};setShared(next);if(next.text&&next.audio)onClose();
  },t.shareError);
- const button='rounded-lg px-3 py-2 min-h-11 border border-[var(--border-primary)] font-bold disabled:opacity-40';
- return <div data-ayah-tools={mode} className="app-modal fixed inset-0 z-[1100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir={notesDirection(language)} style={mode==='notes'?{height:viewport.height/scale,top:viewport.top/scale,bottom:'auto',padding:8/scale,paddingTop:24/scale,alignItems:'flex-start'}:undefined}>
+ const button='dialog-action rounded-lg px-3 py-2 min-h-11 font-bold disabled:opacity-40';
+ return <div data-ayah-tools={mode} className="app-modal dialog-harmonized fixed inset-0 z-[1100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir={notesDirection(language)} style={mode==='notes'?{height:viewport.height/scale,top:viewport.top/scale,bottom:'auto',padding:8/scale,paddingTop:24/scale,alignItems:'flex-start'}:undefined}>
   <section style={mode==='notes'?{maxWidth:'28rem',maxHeight:Math.min(560,(viewport.height-40)/scale),overflow:'hidden'}:undefined} className="bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-primary)] rounded-xl shadow-xl w-full max-w-xl max-h-[90dvh] min-h-0 flex flex-col overflow-hidden">
    <header className="flex items-center justify-between gap-2 p-3 border-b border-[var(--border-primary)] shrink-0">
     <AyahDialogButton kind="back" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onBack)}/>
-    <h2 className="modal-branded-title font-bold text-center text-sm min-w-0"><ModalLogo />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
+    <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0"><ModalLogo />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
     <AyahDialogButton kind="close" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onClose)}/>
    </header>
    <div className="p-4 overflow-y-auto min-h-0 flex-1 space-y-3" style={{overscrollBehavior:'contain'}}>
-    {error&&<p role="alert" className="text-red-600 text-sm whitespace-pre-wrap">{error}</p>}
-    {status&&<p role="status" className="text-emerald-600 text-sm">{status}</p>}
+    {error&&<p role="alert" className="text-sm font-semibold whitespace-pre-wrap">{error}</p>}
+    {status&&<p role="status" className="text-sm">{status}</p>}
     {!loaded&&!error&&<p>{t.busy}</p>}
     {mode==='notes'&&<>
-     <p className="text-sm opacity-75">{t.local}</p>
-     {savedNote&&<button type="button" className={`${button} text-red-600`} disabled={busy} style={{display:"inline-flex",alignItems:"center",gap:4}} onClick={()=>setConfirmDelete(true)}><DeleteIcon size={16}/>{t.delete}</button>}
-     {confirmDelete&&<div className="p-2 border rounded-lg"><p>{t.deleteQuestion}</p><button type="button" className={`${button} text-red-600`} disabled={busy} onClick={()=>void run(async()=>{await writeNote('');setNote('');setConfirmDelete(false);setStatus(t.deleted)})}>{t.confirmDelete}</button><button type="button" className={button} disabled={busy} onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></div>}
+     <p className="dialog-muted text-sm">{t.local}</p>
+     {savedNote&&<button type="button" className={`${button} dialog-action--danger inline-flex items-center gap-1`} disabled={busy} onClick={()=>setConfirmDelete(true)}><DeleteIcon size={16}/>{t.delete}</button>}
+     {confirmDelete&&<div className="dialog-surface-subtle p-2 border border-[var(--border-primary)] rounded-lg"><p>{t.deleteQuestion}</p><button type="button" className={`${button} dialog-action--danger`} disabled={busy} onClick={()=>void run(async()=>{await writeNote('');setNote('');setConfirmDelete(false);setStatus(t.deleted)})}>{t.confirmDelete}</button><button type="button" className={button} disabled={busy} onClick={()=>setConfirmDelete(false)}>{t.cancel}</button></div>}
 
     </>}
     {mode==='share'&&content&&<>
-     <p className="text-sm opacity-75">{t.hint}</p>
+     <p className="dialog-muted text-sm">{t.hint}</p>
      {(['explanation','similar','words'] as const).map(key=>{const available=!!content[key];const label=key==='explanation'?(language==='ar'?t.tafsir:t.translation):t[key];return <label key={key} className="flex gap-2 items-start text-sm"><input type="checkbox" disabled={!available||busy} checked={available&&include[key]} onChange={e=>setInclude(v=>({...v,[key]:e.target.checked}))}/><span>{label}{!available&&` — ${t.missing}`}</span></label>})}
      <label className="flex gap-2 items-start text-sm"><input type="checkbox" checked={includeNote&&!!savedNote} disabled={!savedNote||busy} onChange={e=>setIncludeNote(e.target.checked)}/><span>{t.noteShare}{!savedNote&&` — ${t.emptyNote}`}</span></label>
-     <p className="font-bold text-sm">{t.preview}</p>
-     <pre data-share-preview className="whitespace-pre-wrap break-words rounded-lg p-3 border border-[var(--border-primary)] text-base leading-relaxed max-h-72 overflow-auto" style={{fontFamily:'inherit'}} dir="auto">{preview}</pre>
-     <button type="button" className={`${button} bg-blue-700 text-white w-full`} disabled={busy||!preview} onClick={()=>share('text')}><Share2 size={16} className="inline"/> {t.shareText}{shared.text?' ✓':''}</button>
+     <p className="dialog-heading font-bold text-sm">{t.preview}</p>
+     <pre data-share-preview className="dialog-surface-subtle whitespace-pre-wrap break-words rounded-lg p-3 border border-[var(--border-primary)] text-base leading-relaxed max-h-72 overflow-auto" style={{fontFamily:'inherit'}} dir="auto">{preview}</pre>
+     <button type="button" className={`${button} dialog-action--primary w-full`} disabled={busy||!preview} onClick={()=>share('text')}><Share2 size={16} className="inline"/> {t.shareText}{shared.text?' ✓':''}</button>
      <label className="flex gap-2 items-start text-sm"><input type="checkbox" checked={includeAudio} disabled={busy} onChange={e=>setIncludeAudio(e.target.checked)}/><span>{t.audioOption} · {reader}</span></label>
-     {includeAudio&&<p role="status" className="text-sm">{audioLoading?t.audioLoading:audio?t.ready:''}</p>}
-     {audioError&&<p role="alert" className="text-red-600 text-sm">{audioError}</p>}
+     {includeAudio&&<p role="status" className="dialog-muted text-sm">{audioLoading?t.audioLoading:audio?t.ready:''}</p>}
+     {audioError&&<p role="alert" className="text-sm font-semibold">{audioError}</p>}
      <button type="button" className={`${button} w-full`} disabled={busy||!audio||!includeAudio} onClick={()=>share('audio')}><Share2 size={16} className="inline"/> {t.shareAudio}{shared.audio?' ✓':''}</button>
     </>}
    </div>
    {mode==='notes'&&<footer data-note-composer className="shrink-0 border-t border-[var(--border-primary)] p-2 space-y-2">
     <span className="sr-only">{t.editNote}</span>
     <textarea aria-label={t.notes} placeholder={t.placeholder} value={note} onChange={e=>{const value=e.target.value;setNote(value);setStatus('');setError('')}} maxLength={NOTE_MAX_LENGTH} disabled={!loaded||busy} rows={3} className="w-full p-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-base" style={{resize:'none',maxHeight:viewport.height/(scale*4)}}/>
-    <button type="button" className={`${button} bg-emerald-700 text-white w-full`} disabled={!loaded||busy} onClick={()=>void run(async()=>{await persist();await closeAfterKeyboard(onClose)})}><StickyNote size={16} className="inline"/> {t.save}</button>
-    <p role="status" aria-live="polite" className="text-emerald-600 text-sm font-bold min-h-5">{status===t.saved?`✓ ${t.saved}`:busy?t.busy:''}</p>
+    <button type="button" className={`${button} dialog-action--primary w-full`} disabled={!loaded||busy} onClick={()=>void run(async()=>{await persist();await closeAfterKeyboard(onClose)})}><StickyNote size={16} className="inline"/> {t.save}</button>
+    <p role="status" aria-live="polite" className="text-sm font-bold min-h-5">{status===t.saved?`✓ ${t.saved}`:busy?t.busy:''}</p>
    </footer>}
   </section>
  </div>;
