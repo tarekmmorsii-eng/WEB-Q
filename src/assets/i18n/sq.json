@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Pamja dhe gjuha",
+    "reading": "Leximi dhe mjetet",
+    "audioDownloads": "Audioja dhe shkarkimet",
+    "notifications": "Kujtuesit dhe njoftimet",
+    "reviewTools": "Mjetet e përsëritjes",
+    "about": "Rreth aplikacionit dhe privatësisë",
+    "moreShortcuts": "Shkurtoret e menysë Më shumë",
+    "savedReadingTools": "Bibliotekat, ajetet e ngjashme dhe statistikat",
+    "appearanceSummary": "Gjuha e aplikacionit dhe pamja e Mus’hafit",
+    "readingSummary": "Shfaqja e ajeteve, gjestet dhe shkurtoret e menysë Më shumë",
+    "audioSummary": "Shqiptimi i fjalëve, recitimet dhe përkthimet",
+    "remindersSummary": "Oraret e përsëritjes dhe njoftimet e marra",
+    "helpSummary": "Përsëritni udhëzimin, lexoni udhëzuesit ose merrni ndihmë",
+    "aboutSummary": "Versioni, ndarja dhe të dhënat e përdorimit",
+    "offlineWordAudio": "Shkarkoni audion e fjalëve për ta dëgjuar pa internet.",
+    "savePending": "Ndryshime të paruajtura",
+    "saveAndClose": "Ruaj dhe mbyll",
+    "discard": "Hiqi ndryshimet",
+    "keepEditing": "Vazhdo redaktimin",
+    "saveBeforeClosing": "T’i ruani ndryshimet para mbylljes?"
   }
 }

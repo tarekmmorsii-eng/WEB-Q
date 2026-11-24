@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Xuyabûn û ziman",
+    "reading": "Xwendin û amûr",
+    "audioDownloads": "Deng û daxistin",
+    "notifications": "Bîrxistin û agahdarî",
+    "reviewTools": "Amûrên dubarekirinê",
+    "about": "Derbarê sepanê û nepenîtî",
+    "moreShortcuts": "Kurteriyên pêşeka Zêdetir",
+    "savedReadingTools": "Pirtûkxane, ayetên dişibin hev û amar",
+    "appearanceSummary": "Zimanê sepanê û xuyabûna Mushafê",
+    "readingSummary": "Dîtina ayetan, tevgerên destê û kurteriyên Zêdetir",
+    "audioSummary": "Bilêvkirina peyvan, xwendinên Qur’anê û werger",
+    "remindersSummary": "Bernameya dubarekirinê û agahdariyên hatine",
+    "helpSummary": "Gerê ji nû ve bibîne, rêbernameyan bixwîne an alîkariyê bistîne",
+    "aboutSummary": "Guherto, parvekirin û daneyên bikaranînê",
+    "offlineWordAudio": "Dengê peyvan daxîne da ku bê înternet guhdarî bikî.",
+    "savePending": "Guhertinên nehatine tomarkirin",
+    "saveAndClose": "Tomar bike û bigire",
+    "discard": "Guhertinan bavêje",
+    "keepEditing": "Destkariyê bidomîne",
+    "saveBeforeClosing": "Dixwazî berî girtinê guhertinan tomar bikî?"
   }
 }

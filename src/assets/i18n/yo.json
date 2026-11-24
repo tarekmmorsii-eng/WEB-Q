@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Ìrísí àti èdè",
+    "reading": "Kíkà àti àwọn irinṣẹ́",
+    "audioDownloads": "Ohùn àti àwọn ìgbàsílẹ̀",
+    "notifications": "Àwọn ìránnilétí àti ìfitónilétí",
+    "reviewTools": "Àwọn irinṣẹ́ àtúnyẹ̀wò",
+    "about": "Nípa áàpù àti àṣírí",
+    "moreShortcuts": "Àwọn ọ̀nà àbùjá inú àkójọ Sí i",
+    "savedReadingTools": "Àwọn ilé-ìkàwé, àwọn ẹsẹ̀ tó jọra àti ìṣirò",
+    "appearanceSummary": "Èdè áàpù àti ìrísí Mushaf",
+    "readingSummary": "Ìfihàn ẹsẹ̀, àwọn ìfọwọ́kàn àti ọ̀nà àbùjá Sí i",
+    "audioSummary": "Bí a ṣe ń pe àwọn ọ̀rọ̀, kíkà Kùránì àti àwọn ìtumọ̀",
+    "remindersSummary": "Ètò àtúnyẹ̀wò àti àwọn ìfitónilétí tí a rí gbà",
+    "helpSummary": "Wo ìtọ́nisọ́nà lẹ́ẹ̀kan sí i, ka àwọn ìlànà, tàbí rí ìrànlọ́wọ́",
+    "aboutSummary": "Ẹ̀yà, pípín àti dátà ìlò",
+    "offlineWordAudio": "Gba ohùn àwọn ọ̀rọ̀ sílẹ̀ kí o lè gbọ́ wọn láìsí íńtánẹ́ẹ̀tì.",
+    "savePending": "A kò tíì fi àwọn àyípadà pamọ́",
+    "saveAndClose": "Fi pamọ́ kí o sì pa á",
+    "discard": "Pa àwọn àyípadà rẹ́",
+    "keepEditing": "Tẹ̀síwájú láti ṣàtúnṣe",
+    "saveBeforeClosing": "Ṣé o fẹ́ fi àwọn àyípadà pamọ́ kí o tó pa á?"
   }
 }

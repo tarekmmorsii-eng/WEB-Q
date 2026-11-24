@@ -1,15 +1,22 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Locator} from '@playwright/test';
 import {build} from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 let script:string,css:string;
+async function openSection(settings: Locator, id: string) {
+ const trigger=settings.locator(`[data-settings-section-button="${id}"]`);
+ if(await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();
+ const content=settings.locator(`[data-settings-section="${id}"]`);
+ await expect(content).toBeVisible();
+ return content;
+}
 test.beforeAll(async()=>{
  const bundle=await build({stdin:{contents:`
  import React,{useState}from'react';import{createRoot}from'react-dom/client';
  import Stats from './components/MemorizationStats';import SimilarIndex from './components/MutashabihatIndex';import Settings from './components/Settings';import Color from './components/ColorPickerModal';import Calculator from './components/VerseCalculatorModal';import Guide from './components/HowToUseGuide';import Index from './components/SurahIndex';import Translations from './components/TranslationManagerModal';import Audio from './components/AudioSettingsModal';
  import{FeedbackProvider}from'./contexts/FeedbackContext';import{DEFAULT_SETTINGS}from'./utils/settings';import{translations}from'./i18n/translations';
  function App(){const[view,setView]=useState('settings'),[covered,setCovered]=useState(false),[locale,setLocale]=useState('ar');window.setLocale=setLocale;window.calls=[];window.setView=setView;const t=translations[locale];
- return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenIndex={()=>window.calls.push("index")} onOpenSearch={()=>window.calls.push("search")} onOpenMemorization={()=>window.calls.push("stats")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
+ return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen usesUnifiedControls covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenMemorization={()=>window.calls.push("stats")} onOpenReminders={()=>window.calls.push("reminders")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
  {covered?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
  {view==='stats'?<Stats isOpen ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
  {view==='similar'?<SimilarIndex isOpen language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
@@ -21,7 +28,7 @@ test.beforeAll(async()=>{
  {view==='audio'?<Audio isOpen onClose={()=>setView('none')} settings={DEFAULT_SETTINGS} onSave={()=>{}} t={t}/>:null}
  </FeedbackProvider>};createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env':'{}'}});
  script=bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
- const index=fs.readFileSync('dist/index.html','utf8');css=fs.readFileSync(path.join('dist',index.match(/href="([^"]+\.css)"/)![1]),'utf8') + fs.readFileSync('components/libraryDesign.css','utf8') + fs.readFileSync('components/wordsLibrary.css','utf8');
+ const index=fs.readFileSync('dist/index.html','utf8');css=fs.readFileSync(path.join('dist',index.match(/href="([^"]+\.css)"/)![1]),'utf8') + (bundle.outputFiles.find(f=>f.path.endsWith('.css'))?.text ?? '') + fs.readFileSync('components/libraryDesign.css','utf8') + fs.readFileSync('components/wordsLibrary.css','utf8');
 });
 for(const dark of [false,true])test(`dialogs retain margins and neutral palette ${dark?'dark':'light'}`,async({page})=>{
  await page.setViewportSize({width:390,height:844});
@@ -31,11 +38,13 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  const settings=page.locator('[data-settings-dialog]');
  await expect(settings.getByRole('button',{name:'المزيد من الإعدادات',exact:true})).toHaveCount(0);
  await expect(settings.getByText('القائمة الجانبية العائمة',{exact:true})).toHaveCount(0);
- await expect(settings.getByRole('combobox').first()).toBeAttached();
- await expect(settings.locator('[data-app-rating] a')).toHaveAttribute('href','https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app');
- await expect(settings.locator('[data-app-rating]')).toContainText('قيّم التطبيق');
- await settings.getByRole('button',{name:'خيارات عرض الآيات',exact:true}).click();
- const display=settings.locator('[data-verse-display-options]');
+ const about=await openSection(settings,'about');
+ await expect(about.locator('[data-app-rating] a')).toHaveAttribute('href','https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app');
+ await expect(about.locator('[data-app-rating]')).toContainText('قيّم التطبيق');
+ await expect(about.locator('[data-app-share]')).toBeVisible();
+ const reading=await openSection(settings,'reading');
+ const display=reading.locator('[data-verse-display-options]');
+ await expect(display).toBeVisible();
  await expect(display.getByRole('checkbox')).toHaveCount(3);
  await expect(display).toContainText('متوفرة لبعض اللغات فقط');
  await page.setViewportSize({width:320,height:740});
@@ -43,43 +52,51 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await page.screenshot({path:`artifacts/settings-display-options-${dark?'dark':'light'}-320.png`});
  await page.setViewportSize({width:390,height:844});
  await display.getByRole('checkbox').first().uncheck();
- await settings.getByRole('combobox').first().selectOption('en');
+ const appearance=await openSection(settings,'appearance');
+ const language=appearance.getByRole('combobox').first();
+ await language.selectOption('en');
  // Open the external color window through Settings without discarding the draft.
- await settings.locator('button.border-dashed').click();
+ await appearance.getByRole('button',{name:/اختر نمط الألوان/}).click();
  await expect(settings).toHaveAttribute('data-covered','true');
  await expect(settings).not.toBeVisible();
  await page.locator('.app-modal').last().getByRole('button').first().click();
  await expect(settings).toBeVisible();
- await expect(settings.getByRole('combobox').first()).toHaveValue('en');
+ await expect(language).toHaveValue('en');
+ await openSection(settings,'reading');
  await expect(display.getByRole('checkbox').first()).not.toBeChecked();
- const tile=settings.locator('.settings-tile').first();
- await expect(tile).toHaveCSS('border-top-width','1px');
- if(dark)await expect(tile).toHaveCSS('border-top-color','rgb(71, 85, 105)');
- for(const name of ['الفهرس','قوة الحفظ','التذكيرات','دليل المتشابهات','بحث']){
-   await settings.getByRole('button',{name,exact:true}).click();await expect(settings).toBeVisible();
+ const notifications=await openSection(settings,'notifications');
+ await notifications.getByRole('button',{name:'التذكيرات',exact:true}).click();
+ await notifications.getByRole('button',{name:'مركز الإشعارات',exact:true}).click();
+ const tools=await openSection(settings,'tools');
+ for(const name of ['قوة الحفظ','دليل المتشابهات']){
+   await tools.getByRole('button',{name,exact:true}).click();await expect(settings).toBeVisible();
  }
- await settings.getByRole('button',{name:'حاسبة الآيات',exact:true}).click();
+ await tools.getByRole('button',{name:'حاسبة الآيات',exact:true}).click();
  const calculator=page.locator('.app-modal').last();await expect(calculator.locator('.modal-title-logo')).toBeVisible();
  const logoBox=await calculator.locator('.modal-title-logo').boundingBox(),iconBox=await calculator.locator('.lucide-calculator').boundingBox(),closeBox=await calculator.locator('.lucide-x').first().boundingBox();
  expect(logoBox!.x).toBeGreaterThan(iconBox!.x);expect(iconBox!.x).toBeGreaterThan(closeBox!.x);
  await calculator.getByRole('button').first().click();await expect(settings).toBeVisible();
- await expect(settings.getByRole('combobox').first()).toHaveValue('en');
+ await openSection(settings,'appearance');
+ await expect(language).toHaveValue('en');
  for(const view of ['settings','color','calculator','guide','index','translations','audio','similar']){
   await page.evaluate(view=>(window as any).setView(view),view);
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
-  await expect(panel.locator('img[src*="logo"]').first()).toBeVisible();
+  const headerSymbol=panel.locator(view==='settings'?'.settings-heading-icon svg':'.modal-title-logo, img[src*="logo"]').first();
+  await expect(headerSymbol).toBeVisible();
   await expect(overlay).toHaveCSS('background-color','rgba(0, 0, 0, 0.5)');
   await expect(overlay).toHaveCSS('backdrop-filter','blur(4px)');
   const extra=overlay.locator(':scope > .modal-backdrop-hit-target');if(await extra.count())await expect(extra).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   if(view==='similar'){const x=await panel.locator('.lucide-x').first().boundingBox(),logo=await panel.locator('.modal-title-logo').first().boundingBox(),bounds=await panel.boundingBox();expect(x!.x).toBeLessThan(100);expect(logo!.width).toBe(40);expect(bounds!.x+bounds!.width-logo!.x-logo!.width).toBeCloseTo(17,0);}
-  await expect(panel).toHaveCSS('border-radius','16px');await expect(panel).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
+  await expect(panel).toHaveCSS('border-radius',view==='settings'?'22px':'16px');
+  if(view==='settings')await expect(panel).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  else await expect(panel).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
   const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(15);expect(box!.y).toBeGreaterThanOrEqual(15);expect(box!.x+box!.width).toBeLessThanOrEqual(375);expect(box!.y+box!.height).toBeLessThanOrEqual(829);
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   if(view==='settings')await page.screenshot({path:`artifacts/dialog-settings-${dark?'dark':'light'}.png`});
  }
  await page.evaluate(()=>(window as any).setView('settings'));
- await page.getByRole('button',{name:'الكلمات',exact:true}).dispatchEvent('click');
+ await (await openSection(settings,'tools')).getByRole('button',{name:'الكلمات',exact:true}).dispatchEvent('click');
  const words=page.locator('[data-words-library]');await expect(words).toBeVisible();
  const parent=page.locator('.app-modal').first();
  await expect(parent).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
@@ -89,15 +106,14 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await expect(glass).toHaveCSS('backdrop-filter','blur(4px)');
  await words.locator('.library-close').click();await expect(words).toHaveCount(0);
  await expect(parent.locator(':scope > div:not(.fixed)').first()).toBeVisible();
- const order=await settings.evaluate(el=>{
-   const rating=el.querySelector('[data-app-rating]'),share=el.querySelector('[data-app-share]'),push=el.querySelector('[data-push-notifications]');
-   return !!(rating.compareDocumentPosition(share)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(share.compareDocumentPosition(push)&Node.DOCUMENT_POSITION_FOLLOWING);
- });expect(order).toBe(true);
- await settings.getByRole('button',{name:'المساعدة والتعليمات',exact:true}).click();
- await expect(settings.locator('#tour-tutorials-btn')).toBeVisible();
- for(const locale of ['en','tr']){await page.evaluate(locale=>(window as any).setLocale(locale),locale);await expect(settings.locator('#tour-tutorials-btn')).toHaveCount(0);}
- await page.evaluate(()=>(window as any).setLocale('ar'));await expect(settings.locator('#tour-tutorials-btn')).toBeVisible();
- await settings.getByRole('button',{name:'العمل بدون إنترنت (Offline)',exact:true}).click();
+ for(const locale of ['ar','en','tr']){
+  await page.evaluate(locale=>(window as any).setLocale(locale),locale);
+  const help=await openSection(settings,'help');
+  const copy=JSON.parse(fs.readFileSync(`src/assets/i18n/${locale}.json`,'utf8'));
+  await expect(help.locator('#tour-tutorials-btn')).toHaveAccessibleName(copy.guideAction);
+ }
+ await page.evaluate(()=>(window as any).setLocale('ar'));
+ await expect((await openSection(settings,'audio')).getByRole('heading',{name:'العمل بدون إنترنت (Offline)',exact:true})).toBeVisible();
  await expect(settings).not.toContainText('ملحوظة: التثبيت يتم على خطوتين');
 });
 

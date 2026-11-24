@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "المظهر واللغة",
+    "reading": "القراءة وأدواتها",
+    "audioDownloads": "الصوت والتنزيلات",
+    "notifications": "التذكيرات والإشعارات",
+    "reviewTools": "أدوات المراجعة",
+    "about": "عن التطبيق والخصوصية",
+    "moreShortcuts": "اختصارات قائمة المزيد",
+    "savedReadingTools": "المكتبات والمتشابهات والإحصائيات",
+    "appearanceSummary": "لغة التطبيق ومظهر المصحف",
+    "readingSummary": "عرض الآيات والإيماءات واختصارات المزيد",
+    "audioSummary": "نطق الكلمات والتلاوات والترجمات",
+    "remindersSummary": "مواعيد المراجعة والإشعارات الواردة",
+    "helpSummary": "إعادة الجولة والشرح والدعم",
+    "aboutSummary": "الإصدار والمشاركة وبيانات الاستخدام",
+    "offlineWordAudio": "إذا نزّلت صوت الكلمات، يعمل دون إنترنت.",
+    "savePending": "تغييرات غير محفوظة",
+    "saveAndClose": "حفظ وإغلاق",
+    "discard": "تجاهل",
+    "keepEditing": "متابعة التعديل",
+    "saveBeforeClosing": "هل تريد حفظ التغييرات قبل الإغلاق؟"
   }
 }

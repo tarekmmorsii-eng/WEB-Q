@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "ظاهر و زبان",
+    "reading": "مطالعه و ابزارهای آن",
+    "audioDownloads": "صدا و دانلودها",
+    "notifications": "یادآورها و اعلان‌ها",
+    "reviewTools": "ابزارهای مرور",
+    "about": "درباره برنامه و حریم خصوصی",
+    "moreShortcuts": "میانبرهای منوی بیشتر",
+    "savedReadingTools": "کتابخانه‌ها، آیات مشابه و آمار",
+    "appearanceSummary": "زبان برنامه و ظاهر مصحف",
+    "readingSummary": "نمایش آیات، حرکت‌های لمسی و میانبرهای بیشتر",
+    "audioSummary": "تلفظ واژه‌ها، تلاوت‌ها و ترجمه‌ها",
+    "remindersSummary": "زمان‌بندی مرور و اعلان‌های دریافتی",
+    "helpSummary": "راهنمای تعاملی، دستورالعمل‌ها و پشتیبانی",
+    "aboutSummary": "نسخه، اشتراک‌گذاری و داده‌های استفاده",
+    "offlineWordAudio": "برای شنیدن آفلاین، صوت واژه‌ها را دانلود کنید.",
+    "savePending": "تغییرات ذخیره‌نشده",
+    "saveAndClose": "ذخیره و بستن",
+    "discard": "کنار گذاشتن تغییرات",
+    "keepEditing": "ادامه ویرایش",
+    "saveBeforeClosing": "پیش از بستن، تغییرات ذخیره شوند؟"
   }
 }

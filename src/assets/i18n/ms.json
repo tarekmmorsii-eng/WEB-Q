@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Rupa dan bahasa",
+    "reading": "Bacaan dan alat",
+    "audioDownloads": "Audio dan muat turun",
+    "notifications": "Peringatan dan pemberitahuan",
+    "reviewTools": "Alat ulang kaji",
+    "about": "Perihal aplikasi dan privasi",
+    "moreShortcuts": "Pintasan menu Lagi",
+    "savedReadingTools": "Pustaka, ayat serupa dan statistik",
+    "appearanceSummary": "Bahasa aplikasi dan rupa mushaf",
+    "readingSummary": "Paparan ayat, gerak isyarat dan pintasan Lagi",
+    "audioSummary": "Sebutan perkataan, tilawah dan terjemahan",
+    "remindersSummary": "Jadual ulang kaji dan pemberitahuan masuk",
+    "helpSummary": "Ulang lawatan, baca panduan atau dapatkan sokongan",
+    "aboutSummary": "Versi, perkongsian dan data penggunaan",
+    "offlineWordAudio": "Muat turun audio perkataan untuk memainkannya tanpa internet.",
+    "savePending": "Perubahan belum disimpan",
+    "saveAndClose": "Simpan dan tutup",
+    "discard": "Buang perubahan",
+    "keepEditing": "Teruskan penyuntingan",
+    "saveBeforeClosing": "Simpan perubahan sebelum menutup?"
   }
 }

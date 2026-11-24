@@ -321,7 +321,8 @@ test('More opens Settings from either button and closes after toggling prayer mo
         await action(page, settingsAction).tap();
         await expect(toolbar(page)).not.toHaveAttribute('data-reading-panel', 'more');
         await expect(settings).toBeVisible();
-        await settings.getByRole('button', { name: 'حفظ', exact: true }).tap();
+        await expect(settings.locator('[data-settings-actions]')).toBeHidden();
+        await settings.getByRole('button', { name: 'إغلاق', exact: true }).tap();
         await expect(settings).toHaveCount(0);
         await showControls(page);
         await expectMainActions(page);

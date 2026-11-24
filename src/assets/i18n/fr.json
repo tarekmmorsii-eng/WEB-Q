@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Apparence et langue",
+    "reading": "Lecture et outils",
+    "audioDownloads": "Audio et téléchargements",
+    "notifications": "Rappels et notifications",
+    "reviewTools": "Outils de révision",
+    "about": "À propos et confidentialité",
+    "moreShortcuts": "Raccourcis du menu Plus",
+    "savedReadingTools": "Bibliothèques, versets similaires et statistiques",
+    "appearanceSummary": "Langue de l’application et présentation du Mushaf",
+    "readingSummary": "Affichage des versets, gestes et raccourcis du menu Plus",
+    "audioSummary": "Prononciation, récitations et traductions",
+    "remindersSummary": "Horaires de révision et notifications reçues",
+    "helpSummary": "Relancer la visite, consulter les guides ou obtenir de l’aide",
+    "aboutSummary": "Version, partage et données d’utilisation",
+    "offlineWordAudio": "Téléchargez l’audio des mots pour l’écouter hors connexion.",
+    "savePending": "Modifications non enregistrées",
+    "saveAndClose": "Enregistrer et fermer",
+    "discard": "Ignorer les modifications",
+    "keepEditing": "Continuer la modification",
+    "saveBeforeClosing": "Enregistrer les modifications avant de fermer ?"
   }
 }

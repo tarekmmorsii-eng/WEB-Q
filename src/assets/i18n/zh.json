@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "外观和语言",
+    "reading": "阅读和工具",
+    "audioDownloads": "音频与下载",
+    "notifications": "提醒和通知",
+    "reviewTools": "复习工具",
+    "about": "关于应用和隐私",
+    "moreShortcuts": "“更多”菜单的快捷方式",
+    "savedReadingTools": "资料库、相似经文和统计",
+    "appearanceSummary": "应用语言与《古兰经》界面外观",
+    "readingSummary": "经文显示、手势及“更多”快捷方式",
+    "audioSummary": "单词发音、诵读与译文",
+    "remindersSummary": "复习计划和收到的通知",
+    "helpSummary": "重看导览、阅读指南或获取帮助",
+    "aboutSummary": "版本、分享及使用数据",
+    "offlineWordAudio": "下载单词音频后可离线收听。",
+    "savePending": "未保存的更改",
+    "saveAndClose": "保存并关闭",
+    "discard": "放弃更改",
+    "keepEditing": "继续编辑",
+    "saveBeforeClosing": "是否在关闭前保存更改？"
   }
 }

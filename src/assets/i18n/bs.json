@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Izgled i jezik",
+    "reading": "Čitanje i alati",
+    "audioDownloads": "Zvuk i preuzimanja",
+    "notifications": "Podsjetnici i obavijesti",
+    "reviewTools": "Alati za ponavljanje",
+    "about": "O aplikaciji i privatnosti",
+    "moreShortcuts": "Prečice u meniju Više",
+    "savedReadingTools": "Biblioteke, slični ajeti i statistika",
+    "appearanceSummary": "Jezik aplikacije i izgled Mushafa",
+    "readingSummary": "Prikaz ajeta, geste i prečice u meniju Više",
+    "audioSummary": "Izgovor riječi, učenja i prijevodi",
+    "remindersSummary": "Raspored ponavljanja i primljene obavijesti",
+    "helpSummary": "Ponovite obilazak, pročitajte vodiče ili zatražite pomoć",
+    "aboutSummary": "Verzija, dijeljenje i podaci o korištenju",
+    "offlineWordAudio": "Preuzmite zvuk riječi da biste ga slušali bez interneta.",
+    "savePending": "Nespremljene promjene",
+    "saveAndClose": "Spremi i zatvori",
+    "discard": "Odbaci promjene",
+    "keepEditing": "Nastavi uređivanje",
+    "saveBeforeClosing": "Želite li spremiti promjene prije zatvaranja?"
   }
 }

@@ -2,7 +2,10 @@ import { resizeMushafPager } from './utils/resizeMushafPager';
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, startTransition, lazy, Suspense } from 'react';
 import { flushSync } from 'react-dom';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-const nativeReadingLayout = registerPlugin<{ setOriginalLayout(options: { enabled: boolean }): Promise<void> }>('MushafSystemBars');
+const nativeSystemBars = registerPlugin<{
+  setOriginalLayout(options: { enabled: boolean }): Promise<void>;
+  setSettingsBackEnabled(options: { enabled: boolean }): Promise<void>;
+}>('MushafSystemBars');
 import MeasurementConsent from './components/MeasurementConsent';
 import { useSearchImmersiveRestore } from './hooks/useSearchImmersiveRestore';
 import './utils/androidSystemBars.css';
@@ -526,10 +529,18 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isMemorizationStatsOpen, setIsMemorizationStatsOpen] = useState(false);
-  const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
+  const [settingsThemePicker, setSettingsThemePicker] = useState<{
+    themeId: string;
+    onSelect: (themeId: string) => void;
+  } | null>(null);
+  const isColorPickerOpen = settingsThemePicker !== null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTopRequest, setSettingsTopRequest] = useState(0);
-  const [settingsAudioActive, setSettingsAudioActive] = useState(false);
+  useEffect(() => {
+    if (Capacitor.getPlatform() === 'android') {
+      void nativeSystemBars.setSettingsBackEnabled({ enabled: isSettingsOpen }).catch(() => {});
+    }
+  }, [isSettingsOpen]);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
   // ⭐ مركز إشعارات Push الخارجية
@@ -570,22 +581,6 @@ export default function App() {
       } catch (e) { }
     }
   }, [openInAppNotificationsModal, markAllAsRead, markAllPushAsRead, clearAllPush]);
-
-  // ⭐ فتح نافذة إدارة وإضافة المنبهات (NotificationManager)
-  // 🔔 يُستخدم من: زر الجرس في Settings
-  const handleOpenAlarmManager = useCallback(async () => {
-    setIsNotificationOpen(true);
-    // ✅ تصفير العدادات أيضاً عند فتح نافذة الإعدادات لكي لا يظل الرقم معلقاً (Global Sync)
-    markAllAsRead();
-    markAllPushAsRead();
-    clearAllPush();
-    if (isNative) {
-      try {
-        const { isSupported } = await Badge.isSupported();
-        if (isSupported) await Badge.set({ count: 0 });
-      } catch (e) { }
-    }
-  }, [markAllAsRead, markAllPushAsRead, clearAllPush]);
 
   // ⭐ الإظهار التلقائي للإشعارات - تم نقله بعد تعريف حالات الجولة والترحيب
 
@@ -778,10 +773,6 @@ export default function App() {
     setPlayingAyahId(null);
   }, [ayahAudio]);
 
-  useEffect(() => {
-    if (!audioModeActive) setSettingsAudioActive(false);
-  }, [audioModeActive]);
-
   const activateAudioMode = useCallback(() => {
     setAudioModeActive(true);
     // Mutual exclusivity: reset view mode when opening audio bar
@@ -907,7 +898,7 @@ export default function App() {
   const [readingControlsPanel, setReadingControlsPanel] = useState<'default' | 'main' | 'practice' | 'more' | 'zoom'>('default');
   const [isEnlargedReading, setIsEnlargedReading] = useState(false);
   useEffect(() => {
-    if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
+    if (isNative) void nativeSystemBars.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
   }, [isEnlargedReading]);
   const [readingFontSize, setReadingFontSize] = useState(() => {
     const saved = Number(localStorage.getItem('quran_reading_font_size'));
@@ -1441,13 +1432,13 @@ export default function App() {
 
   const closeSettingsChildRef = useRef<() => boolean>(() => false);
   closeSettingsChildRef.current = () => {
-    if (isMutashabihatIndexOpen) setIsMutashabihatIndexOpen(false);
+    if (isNotificationsModalOpen) setIsNotificationsModalOpen(false);
+    else if (isMutashabihatIndexOpen) setIsMutashabihatIndexOpen(false);
     else if (isAudioDownloadOpen) setIsAudioDownloadOpen(false);
     else if (isTranslationManagerOpen) setIsTranslationManagerOpen(false);
     else if (isShareModalOpen) setIsShareModalOpen(false);
     else if (isAudioSettingsOpen) setIsAudioSettingsOpen(false);
     else if (isHowToUseOpen) setIsHowToUseOpen(false);
-    else if (audioModeActive && settingsAudioActive) closeAudioPlayer();
     else return false;
     return true;
   };
@@ -1509,14 +1500,18 @@ export default function App() {
       if (modalType === 'index') setIsIndexOpen(false);
       else if (modalType === 'search') setIsSearchOpen(false);
       else if (modalType === 'settings') {
-        if (closeSettingsChildRef.current()) return;
+        if (closeSettingsChildRef.current()) {
+          e.preventDefault();
+          return;
+        }
         const detail = { handled: false };
         window.dispatchEvent(new CustomEvent('settings-close-top-child', { detail }));
-        if (!detail.handled) setIsSettingsOpen(false);
+        if (detail.handled) e.preventDefault();
+        else setIsSettingsOpen(false);
       }
       else if (modalType === 'stats') setIsMemorizationStatsOpen(false);
       else if (modalType === 'notifications') setIsNotificationOpen(false);
-      else if (modalType === 'colorPicker') setIsColorPickerOpen(false);
+      else if (modalType === 'colorPicker') setSettingsThemePicker(null);
       else if (modalType === 'rating') setRatingModalData(null);
     };
 
@@ -1547,14 +1542,11 @@ export default function App() {
     window.addEventListener('touchstart', initTrap);
     window.addEventListener('click', initTrap);
 
-    const handlePopState = (event: PopStateEvent) => {
-      // Prevent standard back action
-      // event.preventDefault(); // popstate is not cancellable, but good for intent
-
+    const handleBack = (fromHistory: boolean) => {
       const current = stateRef.current;
       if (current.isReadingOnboarding) {
         finishReadingOnboarding();
-        window.history.pushState({ indexOpen: false }, '');
+        if (fromHistory) window.history.pushState({ indexOpen: false }, '');
         return;
       }
       const anyModalOpen =
@@ -1573,14 +1565,19 @@ export default function App() {
         else if (current.isSearchOpen) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'search' } }));
         else if (current.isMemorizationStatsOpen) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'stats' } }));
         else if (current.isNotificationOpen) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'notifications' } }));
-        else if (current.isColorPickerOpen) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'colorPicker' } }));
+        else if (current.isColorPickerOpen) {
+          window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'colorPicker' } }));
+          if (fromHistory && current.isSettingsOpen) window.history.pushState({ indexOpen: false }, '');
+        }
         else if (current.ratingModalData) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'rating' } }));
-        else if (current.isSettingsOpen) window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'settings' } }));
+        else if (current.isSettingsOpen) {
+          const closed = window.dispatchEvent(new CustomEvent('backButtonCloseModal', {
+            cancelable: true, detail: { modalType: 'settings' },
+          }));
+          if (!closed && fromHistory) window.history.pushState({ indexOpen: false }, '');
+        }
 
-        // REMOVED: The setTimeout re-push was causing issues on Mobile.
-        // We rely on the natural history depth, or the Interaction Trap to re-engage if needed later.
-
-      } else {
+      } else if (fromHistory) {
         // No modals open -> "Back" means "Open Index"
         // We push state forward to negate the back action (Stay on page) AND open index
         // This is the "Trap Loop"
@@ -1589,10 +1586,16 @@ export default function App() {
       }
     };
 
+    const handlePopState = () => handleBack(true);
+    const handleNativeSettingsBack = () => {
+      if (stateRef.current.isSettingsOpen) handleBack(false);
+    };
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('mushaf-settings-back', handleNativeSettingsBack);
 
     return () => {
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('mushaf-settings-back', handleNativeSettingsBack);
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
     };
@@ -3069,7 +3072,7 @@ export default function App() {
       <ModalMonitor 
         modals={[
           isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
-          isColorPickerOpen, isSettingsOpen && !settingsAudioActive, isMutashabihatIndexOpen,
+          isColorPickerOpen, isSettingsOpen, isMutashabihatIndexOpen,
           isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
           isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
         ]} 
@@ -3597,7 +3600,8 @@ export default function App() {
           <Suspense fallback={null}>
             <Settings
               isOpen
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || isReadingOnboarding}
+              usesUnifiedControls={supportsUnifiedReadingControls}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || preparingSettingsTour || isTourActive || isReadingOnboarding}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -3614,7 +3618,8 @@ export default function App() {
               onOpenIndex={() => setIsIndexOpen(true)}
               onOpenSearch={() => setIsSearchOpen(true)}
               onOpenMemorization={() => setIsMemorizationStatsOpen(true)}
-              onOpenNotifications={handleOpenAlarmManager}
+              onOpenReminders={() => setIsNotificationOpen(true)}
+              onOpenNotifications={handleOpenNotifications}
               notificationUnreadCount={totalUnread}
               onOpenMutashabihat={() => {
                 const currentS = pageData?.ayahs?.[0]?.surah?.number || 1;
@@ -3622,10 +3627,8 @@ export default function App() {
                 setMutashabihatIndexAyah(undefined);
                 setIsMutashabihatIndexOpen(true);
               }}
-              onOpenColorPicker={() => setIsColorPickerOpen(true)}
-              onOpenReciterSelection={() => { setSettingsAudioActive(true); openAudioPlayer(); }}
+              onOpenColorPicker={(themeId, onSelect) => setSettingsThemePicker({ themeId, onSelect })}
               onTogglePageBookmark={togglePageBookmark}
-              isPageBookmarked={isPageBookmarked}
               hasUpdate={hasAppUpdate}
               onUpdateApp={handleUpdateApp}
               memorizationRatings={memorizationRatings}
@@ -3804,10 +3807,12 @@ export default function App() {
 
         <ColorPickerModal
           isOpen={isColorPickerOpen}
-          onClose={() => setIsColorPickerOpen(false)}
-          currentThemeId={settings.theme}
+          onClose={() => setSettingsThemePicker(null)}
+          currentThemeId={settingsThemePicker?.themeId ?? settings.theme}
           onSelectTheme={(themeId) => {
-            setSettings(prev => ({ ...prev, theme: themeId }));
+            if (!settingsThemePicker) return;
+            settingsThemePicker.onSelect(themeId);
+            setSettingsThemePicker({ ...settingsThemePicker, themeId });
           }}
           t={t}
         />

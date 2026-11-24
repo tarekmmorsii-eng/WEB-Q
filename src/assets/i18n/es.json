@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Apariencia e idioma",
+    "reading": "Lectura y herramientas",
+    "audioDownloads": "Audio y descargas",
+    "notifications": "Recordatorios y notificaciones",
+    "reviewTools": "Herramientas de repaso",
+    "about": "Acerca de la aplicación y privacidad",
+    "moreShortcuts": "Accesos directos del menú Más",
+    "savedReadingTools": "Bibliotecas, aleyas similares y estadísticas",
+    "appearanceSummary": "Idioma de la aplicación y apariencia del mushaf",
+    "readingSummary": "Vista de las aleyas, gestos y accesos directos de Más",
+    "audioSummary": "Pronunciación, recitaciones y traducciones",
+    "remindersSummary": "Horarios de repaso y notificaciones recibidas",
+    "helpSummary": "Repetir la visita, consultar las guías u obtener ayuda",
+    "aboutSummary": "Versión, opciones para compartir y datos de uso",
+    "offlineWordAudio": "Descarga el audio de las palabras para escucharlo sin conexión.",
+    "savePending": "Cambios sin guardar",
+    "saveAndClose": "Guardar y cerrar",
+    "discard": "Descartar cambios",
+    "keepEditing": "Seguir editando",
+    "saveBeforeClosing": "¿Quieres guardar los cambios antes de cerrar?"
   }
 }

@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "መልክ እና ቋንቋ",
+    "reading": "ንባብ እና መሣሪያዎች",
+    "audioDownloads": "ድምፅ እና ውርዶች",
+    "notifications": "አስታዋሾች እና ማሳወቂያዎች",
+    "reviewTools": "የክለሳ መሣሪያዎች",
+    "about": "ስለ መተግበሪያው እና ግላዊነት",
+    "moreShortcuts": "የተጨማሪ ምናሌ አቋራጮች",
+    "savedReadingTools": "ቤተ መጻሕፍት፣ ተመሳሳይ አንቀጾች እና ስታቲስቲክስ",
+    "appearanceSummary": "የመተግበሪያው ቋንቋ እና የሙስሐፉ መልክ",
+    "readingSummary": "የአንቀጽ ማሳያ፣ የንክኪ እንቅስቃሴዎች እና የተጨማሪ አቋራጮች",
+    "audioSummary": "የቃላት አነባበብ፣ የቁርአን ንባቦች እና ትርጉሞች",
+    "remindersSummary": "የክለሳ መርሐ ግብሮች እና የደረሱ ማሳወቂያዎች",
+    "helpSummary": "መግቢያውን እንደገና ይመልከቱ፣ መመሪያዎችን ያንብቡ ወይም እገዛ ያግኙ",
+    "aboutSummary": "ስሪት፣ ማጋራት እና የአጠቃቀም ውሂብ",
+    "offlineWordAudio": "ያለ ኢንተርኔት ለማዳመጥ የቃላት ድምፁን ያውርዱ።",
+    "savePending": "ያልተቀመጡ ለውጦች",
+    "saveAndClose": "አስቀምጥ እና ዝጋ",
+    "discard": "ለውጦቹን ተው",
+    "keepEditing": "ማርትዕ ቀጥል",
+    "saveBeforeClosing": "ከመዝጋትዎ በፊት ለውጦቹን ማስቀመጥ ይፈልጋሉ?"
   }
 }

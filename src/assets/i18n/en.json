@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Appearance and language",
+    "reading": "Reading and tools",
+    "audioDownloads": "Audio and downloads",
+    "notifications": "Reminders and notifications",
+    "reviewTools": "Review tools",
+    "about": "About and privacy",
+    "moreShortcuts": "More menu shortcuts",
+    "savedReadingTools": "Libraries, similar verses, and statistics",
+    "appearanceSummary": "App language and Quran appearance",
+    "readingSummary": "Verse display, gestures, and More shortcuts",
+    "audioSummary": "Word pronunciation, recitations, and translations",
+    "remindersSummary": "Review schedules and incoming notifications",
+    "helpSummary": "Tour replay, guides, and support",
+    "aboutSummary": "Version, sharing, and usage data",
+    "offlineWordAudio": "Download word audio to play it offline.",
+    "savePending": "Unsaved changes",
+    "saveAndClose": "Save and close",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "saveBeforeClosing": "Save your changes before closing?"
   }
 }

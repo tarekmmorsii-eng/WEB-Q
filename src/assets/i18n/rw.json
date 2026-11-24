@@ -968,5 +968,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Isura n’ururimi",
+    "reading": "Gusoma n’ibikoresho",
+    "audioDownloads": "Amajwi n’ibimanurwa",
+    "notifications": "Ibyibutsa n’imenyesha",
+    "reviewTools": "Ibikoresho byo gusubiramo",
+    "about": "Ibyerekeye porogaramu n’ubuzima bwite",
+    "moreShortcuts": "Inzira ngufi zo muri menyu ya Ibindi",
+    "savedReadingTools": "Amasomero, imirongo isa n’imibare",
+    "appearanceSummary": "Ururimi rwa porogaramu n’isura ya Mushafu",
+    "readingSummary": "Uko imirongo igaragara, ibimenyetso byo gukoraho n’inzira ngufi za Ibindi",
+    "audioSummary": "Imivugire y’amagambo, amajwi yo gusoma Korowani n’ubuhinduzi",
+    "remindersSummary": "Gahunda yo gusubiramo n’imenyesha wakiriye",
+    "helpSummary": "Ongera ukurikire urugendo, soma amabwiriza cyangwa ubone ubufasha",
+    "aboutSummary": "Verisiyo, gusangiza n’amakuru y’imikoreshereze",
+    "offlineWordAudio": "Manura amajwi y’amagambo kugira ngo uyumve nta interineti.",
+    "savePending": "Impinduka zitabitswe",
+    "saveAndClose": "Bika ufunge",
+    "discard": "Kureka impinduka",
+    "keepEditing": "Komeza guhindura",
+    "saveBeforeClosing": "Urashaka kubika impinduka mbere yo gufunga?"
   }
 }

@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Giao diện và ngôn ngữ",
+    "reading": "Đọc và công cụ",
+    "audioDownloads": "Âm thanh và nội dung tải về",
+    "notifications": "Lời nhắc và thông báo",
+    "reviewTools": "Công cụ ôn tập",
+    "about": "Giới thiệu và quyền riêng tư",
+    "moreShortcuts": "Lối tắt trong menu Thêm",
+    "savedReadingTools": "Thư viện, câu tương tự và thống kê",
+    "appearanceSummary": "Ngôn ngữ ứng dụng và giao diện Mushaf",
+    "readingSummary": "Hiển thị câu, cử chỉ và lối tắt trong menu Thêm",
+    "audioSummary": "Phát âm từ, bản đọc Quran và bản dịch",
+    "remindersSummary": "Lịch ôn tập và thông báo đã nhận",
+    "helpSummary": "Xem lại phần giới thiệu, đọc hướng dẫn hoặc nhận hỗ trợ",
+    "aboutSummary": "Phiên bản, chia sẻ và dữ liệu sử dụng",
+    "offlineWordAudio": "Tải âm thanh của từ về để nghe khi không có Internet.",
+    "savePending": "Thay đổi chưa lưu",
+    "saveAndClose": "Lưu và đóng",
+    "discard": "Hủy thay đổi",
+    "keepEditing": "Tiếp tục chỉnh sửa",
+    "saveBeforeClosing": "Bạn có muốn lưu thay đổi trước khi đóng không?"
   }
 }

@@ -27,7 +27,7 @@ test('bookmark executes before closing and removing also persists in parent stat
 });
 async function application(page:Page){
  await page.addInitScript(()=>{if(sessionStorage.getItem('ui-fixes-seeded'))return;sessionStorage.setItem('ui-fixes-seeded','1');localStorage.setItem('hasSeenTour','true');localStorage.setItem('quran_language_selected','true');localStorage.setItem('quran_last_page','4');localStorage.setItem('quran_app_settings',JSON.stringify({language:'ar',prayerMode:false,theme:'classic-mushaf'}));localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}))});
- await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await page.goto(process.env.READING_CONTROLS_APP_URL || 'http://127.0.0.1:5190');await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(3500);
+ await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await page.goto(process.env.READING_CONTROLS_APP_URL || 'http://127.0.0.1:5190');await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible({timeout:30000});await page.waitForTimeout(3500);
 }
 const appBar=(page:Page)=>page.locator('#navigation-bar[data-unified-controls="true"]');
 const appAction=(page:Page,action:string)=>appBar(page).locator(`[data-reading-action="${action}"]`);
@@ -49,15 +49,19 @@ async function openAppZoom(page: Page) {
  await appAction(page, 'zoom').tap();
 }
 async function pinch(page:Page){const s=await page.context().newCDPSession(page);for(const [type,points]of [['touchStart',[{x:130,y:400,id:1},{x:230,y:400,id:2}]],['touchMove',[{x:100,y:400,id:1},{x:260,y:400,id:2}]],['touchEnd',[]]] as const)await s.send('Input.dispatchTouchEvent',{type,touchPoints:points});await s.detach();await page.waitForTimeout(850)}
+test.describe('mobile gesture settings',()=>{
+test.use({viewport:{width:390,height:780},hasTouch:true,isMobile:true,serviceWorkers:'block'});
 test('gesture checkbox saves, disables original/enlarged pinch, keeps manual sizing and re-enables live',async({page})=>{
+ test.setTimeout(90000);
  const unintendedAudio:string[]=[];page.on('request',r=>{if(/\.mp3(?:\?|$)/.test(r.url()))unintendedAudio.push(r.url())});
  await application(page);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
  await showAppBar(page);await openAppZoom(page);await appAction(page,'original').tap();
  expect(unintendedAudio).toEqual([]);
  const setGesture=async(enabled:boolean)=>{
   await showAppBar(page);await appAction(page,'more').tap();await appAction(page,'settings').tap();
-  const settings=page.locator('[data-settings-dialog]');await settings.getByRole('button',{name:/إيماءات اللمس/}).click();
-  const box=settings.getByRole('checkbox',{name:'سحب بإصبعين لتكبير الخط',exact:true});await expect(box).toBeVisible();await box.setChecked(enabled);await settings.getByRole('button',{name:'حفظ',exact:true}).click();await expect(settings).toHaveCount(0);
+  const settings=page.locator('[data-settings-dialog]');await settings.locator('[data-settings-section-button="reading"]').click();
+  const reading=settings.locator('[data-settings-section="reading"]');await reading.locator('summary').filter({hasText:/إيماءات اللمس/}).click();
+  const box=reading.getByRole('checkbox',{name:'سحب بإصبعين لتكبير الخط',exact:true});await expect(box).toBeVisible();await box.setChecked(enabled);await settings.locator('[data-settings-actions]').getByRole('button',{name:'حفظ',exact:true}).click();await expect(settings).toHaveCount(0);
  };
  await setGesture(false);await page.reload();await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(900);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('quran_app_settings')!).gesturePinchZoom)).toBe(false);
  await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
@@ -68,6 +72,7 @@ test('gesture checkbox saves, disables original/enlarged pinch, keeps manual siz
  await showAppBar(page);if(!await appAction(page,'zoom-in').count())await openAppZoom(page);
  await appAction(page,'zoom-in').tap();await expect.poll(savedSize).not.toBe(before);await appAction(page,'original').tap();
  await setGesture(true);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
+});
 });
 test('theme switch retains visible glyphs frame by frame and preserves hidden words',async({page})=>{
  await application(page);

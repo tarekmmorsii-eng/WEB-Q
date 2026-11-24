@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Mwonekano na lugha",
+    "reading": "Usomaji na zana zake",
+    "audioDownloads": "Sauti na vipakuliwa",
+    "notifications": "Vikumbusho na arifa",
+    "reviewTools": "Zana za marudio",
+    "about": "Kuhusu programu na faragha",
+    "moreShortcuts": "Njia za mkato za menyu ya Zaidi",
+    "savedReadingTools": "Maktaba, aya zinazofanana na takwimu",
+    "appearanceSummary": "Lugha ya programu na mwonekano wa Msahafu",
+    "readingSummary": "Mwonekano wa aya, ishara za kugusa na njia za mkato za Zaidi",
+    "audioSummary": "Matamshi ya maneno, visomo vya Kurani na tafsiri",
+    "remindersSummary": "Ratiba za marudio na arifa zilizopokewa",
+    "helpSummary": "Rudia ziara, soma mwongozo au pata usaidizi",
+    "aboutSummary": "Toleo, kushiriki na data ya matumizi",
+    "offlineWordAudio": "Pakua sauti za maneno ili uzisikilize bila intaneti.",
+    "savePending": "Mabadiliko hayajahifadhiwa",
+    "saveAndClose": "Hifadhi na ufunge",
+    "discard": "Tupa mabadiliko",
+    "keepEditing": "Endelea kuhariri",
+    "saveBeforeClosing": "Je, ungependa kuhifadhi mabadiliko kabla ya kufunga?"
   }
 }

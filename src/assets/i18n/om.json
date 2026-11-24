@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Bifa fi afaan",
+    "reading": "Dubbisaa fi meeshaalee isaa",
+    "audioDownloads": "Sagalee fi buufata",
+    "notifications": "Yaadachiisa fi beeksisa",
+    "reviewTools": "Meeshaalee irra-deebii",
+    "about": "Waa’ee appii fi iccitii",
+    "moreShortcuts": "Karaalee gabaabaa sajoo «Dabalata»",
+    "savedReadingTools": "Mana kitaabaa, aayata wal fakkaatan fi istaatistiksii",
+    "appearanceSummary": "Afaan appii fi bifa Mus’hafaa",
+    "readingSummary": "Agarsiisa aayataa, sochii tuqaa fi karaalee gabaabaa sajoo «Dabalata»",
+    "audioSummary": "Akkaataa dubbii jechootaa, qaraatii fi hiikkaa",
+    "remindersSummary": "Sagantaa irra-deebii fi beeksisa dhufe",
+    "helpSummary": "Qajeelfama jalqabaa irra deebi’i, qajeelfamoota dubbisi yookaan gargaarsa argadhu",
+    "aboutSummary": "Gosa appii, qooduu fi daataa itti fayyadamaa",
+    "offlineWordAudio": "Intarneeta malee dhaggeeffachuuf sagalee jechootaa buufadhu.",
+    "savePending": "Jijjiirama hin kuufamne",
+    "saveAndClose": "Kuusiitii cufi",
+    "discard": "Jijjiirama dhiisi",
+    "keepEditing": "Gulaaluu itti fufi",
+    "saveBeforeClosing": "Osoo hin cufin jijjiirama kuusuu barbaaddaa?"
   }
 }

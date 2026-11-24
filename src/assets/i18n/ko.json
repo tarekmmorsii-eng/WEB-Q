@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "모양 및 언어",
+    "reading": "읽기 및 도구",
+    "audioDownloads": "오디오 및 다운로드",
+    "notifications": "알림 일정 및 알림",
+    "reviewTools": "복습 도구",
+    "about": "앱 정보 및 개인정보 보호",
+    "moreShortcuts": "더보기 메뉴 바로가기",
+    "savedReadingTools": "보관함, 유사 구절 및 통계",
+    "appearanceSummary": "앱 언어와 무스하프 모양",
+    "readingSummary": "구절 표시, 제스처 및 더보기 바로가기",
+    "audioSummary": "단어 발음, 낭송 및 번역",
+    "remindersSummary": "복습 일정 및 받은 알림",
+    "helpSummary": "둘러보기 다시 시작, 안내 읽기, 또는 지원받기",
+    "aboutSummary": "버전, 공유 및 사용 데이터",
+    "offlineWordAudio": "단어 음성을 다운로드하면 오프라인에서 들을 수 있습니다.",
+    "savePending": "저장하지 않은 변경사항",
+    "saveAndClose": "저장하고 닫기",
+    "discard": "변경사항 버리기",
+    "keepEditing": "계속 편집",
+    "saveBeforeClosing": "닫기 전에 변경사항을 저장할까요?"
   }
 }

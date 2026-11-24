@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Ko‘rinish va til",
+    "reading": "O‘qish va vositalar",
+    "audioDownloads": "Audio va yuklamalar",
+    "notifications": "Eslatmalar va bildirishnomalar",
+    "reviewTools": "Takrorlash vositalari",
+    "about": "Ilova haqida va maxfiylik",
+    "moreShortcuts": "Ko‘proq menyusi yorliqlari",
+    "savedReadingTools": "Kutubxonalar, o‘xshash oyatlar va statistika",
+    "appearanceSummary": "Ilova tili va Mushaf ko‘rinishi",
+    "readingSummary": "Oyatlar ko‘rinishi, imo-ishoralar va Ko‘proq menyusi yorliqlari",
+    "audioSummary": "So‘z talaffuzi, tilovatlar va tarjimalar",
+    "remindersSummary": "Takrorlash jadvali va olingan bildirishnomalar",
+    "helpSummary": "Tanishtiruvni qayta ko‘ring, qo‘llanmalarni o‘qing yoki yordam oling",
+    "aboutSummary": "Versiya, ulashish va foydalanish ma’lumotlari",
+    "offlineWordAudio": "Internetsiz tinglash uchun so‘z audiolarini yuklab oling.",
+    "savePending": "Saqlanmagan o‘zgarishlar",
+    "saveAndClose": "Saqlash va yopish",
+    "discard": "O‘zgarishlarni bekor qilish",
+    "keepEditing": "Tahrirlashda davom etish",
+    "saveBeforeClosing": "Yopishdan oldin o‘zgarishlar saqlansinmi?"
   }
 }

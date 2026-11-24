@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test.use({
     viewport: { width: 390, height: 780 },
@@ -63,6 +63,24 @@ async function openMore(page: Page) {
         return false;
     }), { timeout: 15000 }).toBe(true);
     await readingAction(page, 'more').dispatchEvent('click');
+}
+
+const settingsSection = (settings: Locator, id: 'reading' | 'help') =>
+    settings.locator(`[data-settings-section-button="${id}"]`);
+
+async function expandSettingsSection(settings: Locator, id: 'reading' | 'help') {
+    const button = settingsSection(settings, id);
+    if (await button.getAttribute('aria-expanded') !== 'true') await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+}
+
+async function showSettingsGesture(settings: Locator) {
+    await expandSettingsSection(settings, 'reading');
+    const section = settings.locator('[data-settings-section="reading"]');
+    const control = section.getByRole('checkbox', { name: 'سحب بإصبعين لتكبير الخط', exact: true });
+    const group = section.locator('summary').filter({ hasText: /إيماءات اللمس/ });
+    if (!await control.isVisible()) await group.tap();
+    return control;
 }
 
 function savedReadingState(page: Page) {
@@ -182,6 +200,7 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     await expect(tour(page)).toHaveCount(0);
     const settingsScroll = page.locator('[data-settings-scroll]');
     await expect(settingsScroll).toBeVisible();
+    await expect(page.locator('[data-settings-section-button][aria-expanded="true"]')).toHaveCount(0);
     await expect.poll(() => settingsScroll.evaluate(element => element.scrollTop)).toBe(0);
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-reveal-key]')).toHaveCount(0);
@@ -232,10 +251,11 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
     await openMore(page);
     await readingAction(page, 'help').tap();
     const settings = page.locator('[data-settings-dialog]');
-    const replay = settings.getByRole('button', { name: 'جولة افتراضية للشرح', exact: true });
+    const replay = settings.locator('[data-settings-section="help"]')
+        .getByRole('button', { name: 'جولة افتراضية للشرح', exact: true });
+    await expect(settingsSection(settings, 'help')).toHaveAttribute('aria-expanded', 'true');
     await expect(replay).toBeVisible();
-    await settings.getByRole('button', { name: /إيماءات اللمس/ }).tap();
-    const gesture = settings.getByRole('checkbox', { name: 'سحب بإصبعين لتكبير الخط', exact: true });
+    const gesture = await showSettingsGesture(settings);
     await expect(gesture).not.toBeChecked();
     await gesture.setChecked(true);
     const initial = await savedReadingState(page);
@@ -243,6 +263,7 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
         page: '4', size: '40', settings: { gesturePinchZoom: false },
         wordReviews: { '2:17:1': { note: 'ملاحظة للمراجعة' } },
     });
+    await expandSettingsSection(settings, 'help');
     await replay.tap();
     await expectStage(page, 'reveal', 1);
     await expect(settings).toHaveAttribute('data-covered', 'true');
@@ -261,7 +282,8 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
     await page.locator('[data-reading-onboarding-skip]').tap();
     await expect(tour(page)).toHaveCount(0);
     await expect(settings).toBeVisible();
-    await expect(gesture).toBeChecked();
+    await expect(settingsSection(settings, 'help')).toHaveAttribute('aria-expanded', 'true');
+    await expect(await showSettingsGesture(settings)).toBeChecked();
     await expect(pageNumber).toBeAttached({ timeout: 30000 });
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(initialScroll);
     await expect(page.locator('.reading-page-qpc [data-reveal-key]')).toHaveCount(0);
@@ -269,6 +291,8 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
     expect(await ayahNotes(page)).toEqual(initialAyahNotes);
 
     const settingsScroll = settings.locator('[data-settings-scroll]');
+    await page.setViewportSize({ width: 390, height: 490 });
+    await expandSettingsSection(settings, 'help');
     await replay.scrollIntoViewIfNeeded();
     expect(await settingsScroll.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     await replay.tap();
@@ -282,7 +306,8 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
     await tourNext(page).tap();
     await expect(tour(page)).toHaveCount(0);
     await expect(settingsScroll).toBeVisible();
+    await expect(settings.locator('[data-settings-section-button][aria-expanded="true"]')).toHaveCount(0);
     await expect.poll(() => settingsScroll.evaluate(element => element.scrollTop)).toBe(0);
-    await expect(gesture).toBeChecked();
+    await expect(await showSettingsGesture(settings)).toBeChecked();
     await expect.poll(() => savedReadingState(page)).toEqual(initial);
 });

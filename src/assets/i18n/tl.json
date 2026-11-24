@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Hitsura at wika",
+    "reading": "Pagbabasa at mga tool",
+    "audioDownloads": "Audio at mga download",
+    "notifications": "Mga paalala at notification",
+    "reviewTools": "Mga tool sa pagrepaso",
+    "about": "Tungkol sa app at privacy",
+    "moreShortcuts": "Mga shortcut sa menu na Higit pa",
+    "savedReadingTools": "Mga library, magkakatulad na talata, at istatistika",
+    "appearanceSummary": "Wika ng app at hitsura ng Mushaf",
+    "readingSummary": "Pagpapakita ng talata, mga gesture, at shortcut sa Higit pa",
+    "audioSummary": "Pagbigkas ng salita, mga pagbigkas ng Quran, at mga salin",
+    "remindersSummary": "Iskedyul ng pagrepaso at mga natanggap na notification",
+    "helpSummary": "Ulitin ang tour, basahin ang mga gabay, o humingi ng tulong",
+    "aboutSummary": "Bersyon, pagbabahagi, at data ng paggamit",
+    "offlineWordAudio": "I-download ang audio ng mga salita upang mapakinggan nang walang internet.",
+    "savePending": "May mga pagbabagong hindi nai-save",
+    "saveAndClose": "I-save at isara",
+    "discard": "Itapon ang mga pagbabago",
+    "keepEditing": "Magpatuloy sa pag-edit",
+    "saveBeforeClosing": "I-save ang mga pagbabago bago isara?"
   }
 }

@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "外観と言語",
+    "reading": "閲覧とツール",
+    "audioDownloads": "音声とダウンロード",
+    "notifications": "リマインダーと通知",
+    "reviewTools": "復習ツール",
+    "about": "アプリ情報とプライバシー",
+    "moreShortcuts": "「その他」メニューのショートカット",
+    "savedReadingTools": "ライブラリ、類似の節、統計",
+    "appearanceSummary": "アプリの言語とムスハフの外観",
+    "readingSummary": "節の表示、ジェスチャー、「その他」のショートカット",
+    "audioSummary": "単語の発音、朗誦、翻訳",
+    "remindersSummary": "復習の予定と受信した通知",
+    "helpSummary": "使い方ツアー、ガイド、サポート",
+    "aboutSummary": "バージョン、共有、利用データ",
+    "offlineWordAudio": "単語の音声をダウンロードすると、オフラインでも聞けます。",
+    "savePending": "未保存の変更",
+    "saveAndClose": "保存して閉じる",
+    "discard": "変更を破棄",
+    "keepEditing": "編集を続ける",
+    "saveBeforeClosing": "閉じる前に変更を保存しますか？"
   }
 }

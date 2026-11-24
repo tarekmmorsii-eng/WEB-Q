@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Görünüm ve dil",
+    "reading": "Okuma ve araçları",
+    "audioDownloads": "Ses ve indirmeler",
+    "notifications": "Hatırlatıcılar ve bildirimler",
+    "reviewTools": "Tekrar araçları",
+    "about": "Uygulama hakkında ve gizlilik",
+    "moreShortcuts": "Diğer menüsü kısayolları",
+    "savedReadingTools": "Kitaplıklar, benzer ayetler ve istatistikler",
+    "appearanceSummary": "Uygulama dili ve Mushaf görünümü",
+    "readingSummary": "Ayet görünümü, hareketler ve Diğer menüsü kısayolları",
+    "audioSummary": "Kelime telaffuzu, tilavetler ve çeviriler",
+    "remindersSummary": "Tekrar programları ve gelen bildirimler",
+    "helpSummary": "Turu yeniden başlatın, kılavuzları okuyun veya destek alın",
+    "aboutSummary": "Sürüm, paylaşım ve kullanım verileri",
+    "offlineWordAudio": "Çevrimdışı dinlemek için kelime seslerini indirin.",
+    "savePending": "Kaydedilmemiş değişiklikler",
+    "saveAndClose": "Kaydet ve kapat",
+    "discard": "Değişiklikleri at",
+    "keepEditing": "Düzenlemeye devam et",
+    "saveBeforeClosing": "Kapatmadan önce değişiklikler kaydedilsin mi?"
   }
 }

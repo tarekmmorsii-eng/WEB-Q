@@ -12,6 +12,15 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "MushafSystemBars")
 public class MushafSystemBarsPlugin extends Plugin {
     @PluginMethod
+    public void setSettingsBackEnabled(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getActivity().runOnUiThread(() -> {
+            ((MainActivity) getActivity()).setSettingsBackEnabled(enabled);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void setOriginalLayout(PluginCall call) {
         boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", true));
         getActivity().runOnUiThread(() -> {

@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Darstellung und Sprache",
+    "reading": "Lesen und Werkzeuge",
+    "audioDownloads": "Audio und Downloads",
+    "notifications": "Erinnerungen und Mitteilungen",
+    "reviewTools": "Werkzeuge zum Wiederholen",
+    "about": "Über die App und Datenschutz",
+    "moreShortcuts": "Kurzbefehle im Menü Mehr",
+    "savedReadingTools": "Bibliotheken, ähnliche Verse und Statistiken",
+    "appearanceSummary": "App-Sprache und Mushaf-Darstellung",
+    "readingSummary": "Versanzeige, Gesten und Kurzbefehle im Menü Mehr",
+    "audioSummary": "Wortaussprache, Rezitationen und Übersetzungen",
+    "remindersSummary": "Wiederholungszeiten und eingegangene Mitteilungen",
+    "helpSummary": "Einführung wiederholen, Anleitungen lesen oder Hilfe erhalten",
+    "aboutSummary": "Version, Teilen und Nutzungsdaten",
+    "offlineWordAudio": "Lade die Wortaudios herunter, um sie offline anzuhören.",
+    "savePending": "Ungespeicherte Änderungen",
+    "saveAndClose": "Speichern und schließen",
+    "discard": "Änderungen verwerfen",
+    "keepEditing": "Weiter bearbeiten",
+    "saveBeforeClosing": "Möchtest du die Änderungen vor dem Schließen speichern?"
   }
 }

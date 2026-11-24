@@ -13,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -30,6 +31,16 @@ public class MainActivity extends BridgeActivity {
     private int readingOrientation;
     private ImageView rotationCover;
     private long rotationGeneration = 0;
+    private final OnBackPressedCallback settingsBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            if (bridge != null) bridge.triggerWindowJSEvent("mushaf-settings-back");
+        }
+    };
+
+    public void setSettingsBackEnabled(boolean enabled) {
+        settingsBack.setEnabled(enabled);
+    }
 
     public void setOriginalReadingLayout(boolean enabled) {
         originalReadingLayout = enabled;
@@ -108,6 +119,7 @@ public class MainActivity extends BridgeActivity {
         // implementation replaces the default PushNotifications bridge.
         initialPlugins.add(SafePushNotificationsPlugin.class);
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, settingsBack);
         readingOrientation = getResources().getConfiguration().orientation;
         // DEFAULT cutout mode can letterbox the entire window when the status
         // bar is hidden (e.g. Android 14 Samsung notch), even with edge-to-edge

@@ -969,5 +969,27 @@
         }
       }
     }
+  },
+  "settingsSections": {
+    "appearance": "Kamanni da harshe",
+    "reading": "Karatu da kayan aikinsa",
+    "audioDownloads": "Sauti da zazzagewa",
+    "notifications": "Tunatarwa da sanarwa",
+    "reviewTools": "Kayan aikin maimaitawa",
+    "about": "Game da manhaja da keɓantawa",
+    "moreShortcuts": "Gajerun hanyoyi na menu na Ƙari",
+    "savedReadingTools": "Ɗakunan karatu, ayoyi masu kama da juna, da ƙididdiga",
+    "appearanceSummary": "Harshen manhaja da kamannin Mus’hafi",
+    "readingSummary": "Nuna ayoyi, motsin taɓawa, da gajerun hanyoyin Ƙari",
+    "audioSummary": "Furta kalmomi, karatun Alƙur’ani, da fassarori",
+    "remindersSummary": "Jadawalin maimaitawa da sanarwar da aka karɓa",
+    "helpSummary": "Sake zagayen koyarwa, karanta jagora, ko sami taimako",
+    "aboutSummary": "Sigar manhaja, rabawa, da bayanan amfani",
+    "offlineWordAudio": "Zazzage sautin kalmomi don saurare ba tare da intanet ba.",
+    "savePending": "Canje-canjen da ba a adana ba",
+    "saveAndClose": "Adana ka rufe",
+    "discard": "Yar da canje-canje",
+    "keepEditing": "Ci gaba da gyarawa",
+    "saveBeforeClosing": "Kana son adana canje-canje kafin rufewa?"
   }
 }
