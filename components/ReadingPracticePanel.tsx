@@ -34,6 +34,11 @@ export default function ReadingPracticePanel({
     const [showDifficultHelp, setShowDifficultHelp] = useState(false);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const NextIcon = isRTL ? ChevronLeft : ChevronRight;
+    const categoryLabel = (mode: ViewMode) => {
+        if (mode === ViewMode.TOGGLE_FIRST_WORD) return t.hideFirstWord;
+        if (mode === ViewMode.TOGGLE_LAST_WORD) return t.hideLastWord;
+        return readingPracticeModeLabel(mode, t);
+    };
 
     useEffect(() => {
         const heading = headingRef.current;
@@ -58,7 +63,7 @@ export default function ReadingPracticePanel({
                 <div className="reading-practice-heading-text">
                     {openMode !== null && <span className="reading-practice-context">{practiceLabel}</span>}
                     <h2 ref={headingRef} id="reading-practice-title" tabIndex={-1}>
-                        {openMode === null ? practiceLabel : readingPracticeModeLabel(openMode, t)}
+                        {openMode === null ? practiceLabel : categoryLabel(openMode)}
                     </h2>
                 </div>
                 {currentMode !== ViewMode.SHOW_ALL && (
@@ -79,7 +84,7 @@ export default function ReadingPracticePanel({
                             onClick={() => setOpenMode(mode)}>
                             <span className="reading-practice-card-icon"><Icon size={20} aria-hidden="true" /></span>
                             <span className="reading-practice-card-body">
-                                <span className="reading-practice-card-label">{readingPracticeModeLabel(mode, t)}</span>
+                                <span className="reading-practice-card-label">{categoryLabel(mode)}</span>
                                 {mode === ViewMode.HIDE_ALL_AYAHS && (
                                     <span className="reading-practice-context">{t.ayahs} · {t.stopSignsLabel}</span>
                                 )}

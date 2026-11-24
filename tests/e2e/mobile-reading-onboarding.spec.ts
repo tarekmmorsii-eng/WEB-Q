@@ -16,6 +16,19 @@ const dock = (page: Page) => page.locator('#navigation-bar[data-unified-controls
 const readingAction = (page: Page, action: string) => dock(page).locator(`[data-reading-action="${action}"]`);
 const index = (page: Page) => page.locator('[data-reading-index]');
 const mainActions = ['index', 'practice', 'audio', 'more'];
+const sample = '[data-reading-onboarding-sample]';
+const moreTopics = [
+    ['zoom', 6], ['prayer', 7], ['download', 8], ['notifications', 9], ['help', 10],
+] as const;
+const pageTopics = [
+    ['ayah', 11, `${sample} #tour-ayah-number`],
+    ['ayah-menu', 11, '[data-reading-onboarding-ayah-menu]'],
+    ['surah', 12, `${sample} #tour-surah-name`],
+    ['surah-menu', 12, '[data-reading-onboarding-surah-menu]'],
+    ['word', 13, `${sample} #tour-word-long-press`],
+    ['word-meaning', 13, '[data-reading-onboarding-word-meaning]'],
+    ['word-notes', 13, '[data-reading-onboarding-word-notes]'],
+] as const;
 
 async function openApp(page: Page, baseURL?: string) {
     const appURL = process.env.READING_CONTROLS_APP_URL || baseURL || 'http://127.0.0.1:5180';
@@ -29,6 +42,11 @@ async function expectStage(page: Page, stage: string, step: number) {
     await expect(tour(page)).toHaveAttribute('data-reading-onboarding', stage);
     await expect(tour(page)).toHaveAttribute('data-reading-onboarding-step', String(step));
     await expect(page.locator('#mushaf-controls-header, .driver-popover')).toHaveCount(0);
+}
+
+async function nextStage(page: Page, stage: string, step: number, control = tourNext(page)) {
+    await control.tap();
+    await expectStage(page, stage, step);
 }
 
 async function expectMainDock(page: Page) {
@@ -51,8 +69,32 @@ function savedReadingState(page: Page) {
     return page.evaluate(() => ({
         page: localStorage.getItem('quran_last_page'),
         size: localStorage.getItem('quran_reading_font_size'),
+        wordReviews: JSON.parse(localStorage.getItem('mushaf-word-review-v1') || '{}') as Record<string, unknown>,
         settings: JSON.parse(localStorage.getItem('quran_app_settings') || '{}') as Record<string, unknown>,
     }));
+}
+
+function ayahNotes(page: Page, seedText?: string) {
+    return page.evaluate(text => new Promise((resolve, reject) => {
+        const open = indexedDB.open('MushafPersonalNotes', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('notes', { keyPath: 'key' });
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+            const db = open.result;
+            const transaction = db.transaction('notes', text ? 'readwrite' : 'readonly');
+            const notes = transaction.objectStore('notes');
+            if (text) notes.put({ key: '2:17', surah: 2, ayah: 17, text, updatedAt: 1 });
+            const snapshot = notes.getAll();
+            transaction.oncomplete = () => {
+                db.close();
+                resolve(snapshot.result);
+            };
+            transaction.onerror = () => {
+                db.close();
+                reject(transaction.error);
+            };
+        };
+    }), seedText);
 }
 
 test('a fresh Arabic reader learns the actual mobile controls and tour completion leaves reading intact', async ({ page, baseURL }) => {
@@ -87,15 +129,16 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     await expectStage(page, 'index', 2);
     await expect(index(page)).toHaveCount(0);
     await expectMainDock(page);
-    await tourNext(page).tap();
-    await expectStage(page, 'index-open', 2);
+    await nextStage(page, 'index-open', 2);
 
-    await tourNext(page).tap();
-    await expectStage(page, 'practice', 3);
+    await nextStage(page, 'practice-entry', 3);
+    await expectMainDock(page);
+    await expect(readingAction(page, 'practice')).toHaveAccessibleName('اختبار الحفظ');
+    await nextStage(page, 'practice', 3, highlightedTarget);
     const catalogue = page.locator('[data-reading-practice-panel]');
-    await expect(catalogue.locator('#tour-btn-TOGGLE_FIRST_WORD')).toBeVisible();
-    await tourNext(page).tap();
-    await expectStage(page, 'practice-masked', 3);
+    await expect(catalogue.locator('#tour-btn-TOGGLE_FIRST_WORD')).toContainText('إخفاء أول كلمة');
+    await expect(catalogue.locator('#tour-btn-TOGGLE_LAST_WORD')).toContainText('إخفاء آخر كلمة');
+    await nextStage(page, 'practice-masked', 3);
     await expect(dock(page)).toHaveAttribute('data-reading-panel', 'active');
     await expect(readingAction(page, 'show-all')).toBeVisible();
     await expect(page.locator('.swiper-slide-active [data-reveal-key]').first()).toBeAttached();
@@ -111,22 +154,27 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     await expect(player).toBeVisible();
     await expect(player.locator('button:has([data-audio-play-disc])')).toHaveAttribute('aria-pressed', 'false');
     expect(recitationRequests).toEqual([]);
-    await tourNext(page).tap();
-    await expectStage(page, 'more', 5);
+    await nextStage(page, 'more-entry', 5);
     await expect(player).toHaveCount(0);
+    await expectMainDock(page);
+
+    for (const [topic, step] of moreTopics) {
+        await nextStage(page, topic, step, topic === 'zoom' ? highlightedTarget : tourNext(page));
+        await expect(dock(page)).toHaveAttribute('data-reading-panel', 'more');
+        await expect(readingAction(page, topic)).toBeVisible();
+        await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
+    }
+    for (const [topic, step, target] of pageTopics) {
+        const control = topic === 'ayah-menu' || topic === 'surah-menu' ? highlightedTarget : tourNext(page);
+        await nextStage(page, topic, step, control);
+        await expect(page.locator(target)).toBeVisible();
+    }
+    await expect(page.locator('[data-reading-onboarding-word-notes] textarea')).toBeDisabled();
+
+    await nextStage(page, 'settings', 14);
     await expect(dock(page)).toHaveAttribute('data-reading-panel', 'more');
     await expect(readingAction(page, 'settings-shortcut')).toBeVisible();
-
-    await tourNext(page).tap();
-    await expectStage(page, 'zoom', 6);
-    await expect(dock(page)).toHaveAttribute('data-reading-panel', 'zoom');
-    await expect(dock(page).getByText('حجم الخط · 100%', { exact: true })).toBeVisible();
-    await expect(readingAction(page, 'zoom-out')).toBeVisible();
-    await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
-    await expect(tourNext(page)).toHaveAccessibleName('جرّب التكبير');
-    await tourNext(page).tap();
-    await expectStage(page, 'zoom-larger', 6);
-    await expect(dock(page).getByText('حجم الخط · 113%', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-settings-dialog]')).toHaveCount(0);
     await expect.poll(() => savedReadingState(page)).toEqual(initial);
     await expect(tourNext(page)).toHaveAccessibleName('إنهاء الجولة');
     await tourNext(page).tap();
@@ -139,7 +187,7 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     expect(recitationRequests).toEqual([]);
 });
 
-test('replaying the tour from Help and skipping restores the settings draft and enlarged page', async ({ page, baseURL }) => {
+test('replaying the tour from Help and skipping restores notes, the settings draft and the enlarged page', async ({ page, baseURL }) => {
     test.setTimeout(120000);
     await page.addInitScript(() => {
         localStorage.setItem('hasSeenTour', 'true');
@@ -151,10 +199,17 @@ test('replaying the tour from Help and skipping restores the settings draft and 
             language: 'ar', theme: 'classic-mushaf', prayerMode: false, gesturePinchZoom: false,
         }));
         localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
+        localStorage.setItem('mushaf-word-review-v1', JSON.stringify({
+            '2:17:1': {
+                key: '2:17:1', surah: 2, ayah: 17, position: 1, page: 4, word: 'مَثَلُهُمْ', note: 'ملاحظة للمراجعة',
+                forgotten: false, pronunciation: false, updatedAt: 1,
+            },
+        }));
     });
     await openApp(page, baseURL);
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc [data-word-surah]').first()).toBeVisible({ timeout: 30000 });
     await expect(page.getByText('نسخة تجريبية', { exact: true })).toHaveCount(0, { timeout: 15000 });
+    const initialAyahNotes = await ayahNotes(page, 'ملاحظة محفوظة على الآية');
     await openMore(page);
     await readingAction(page, 'zoom').dispatchEvent('click');
     const pageNumber = page.locator('.reading-page-qpc .page-header').getByText('٤', { exact: true });
@@ -179,7 +234,10 @@ test('replaying the tour from Help and skipping restores the settings draft and 
     await expect(gesture).not.toBeChecked();
     await gesture.setChecked(true);
     const initial = await savedReadingState(page);
-    expect(initial).toMatchObject({ page: '4', size: '40', settings: { gesturePinchZoom: false } });
+    expect(initial).toMatchObject({
+        page: '4', size: '40', settings: { gesturePinchZoom: false },
+        wordReviews: { '2:17:1': { note: 'ملاحظة للمراجعة' } },
+    });
     await replay.tap();
     await expectStage(page, 'reveal', 1);
     await expect(settings).toHaveAttribute('data-covered', 'true');
@@ -187,12 +245,14 @@ test('replaying the tour from Help and skipping restores the settings draft and 
     await expect(pageNumber).toBeAttached();
 
     for (const [stage, step] of [
-        ['index', 2], ['index-open', 2], ['practice', 3], ['practice-masked', 3],
-        ['audio-entry', 4], ['audio', 4], ['more', 5], ['zoom', 6], ['zoom-larger', 6],
+        ['index', 2], ['index-open', 2], ['practice-entry', 3], ['practice', 3], ['practice-masked', 3],
+        ['audio-entry', 4], ['audio', 4], ['more-entry', 5], ...moreTopics, ...pageTopics,
     ] as const) {
-        await tourNext(page).tap();
-        await expectStage(page, stage, step);
+        await nextStage(page, stage, step);
+        if (stage === 'ayah') await expect(page.locator(`${sample} #tour-ayah-number`)).toBeVisible();
     }
+    await expect(page.locator('[data-reading-onboarding-word-notes]')).toBeVisible();
+    await expect.poll(() => savedReadingState(page)).toEqual(initial);
     await page.locator('[data-reading-onboarding-skip]').tap();
     await expect(tour(page)).toHaveCount(0);
     await expect(settings).toBeVisible();
@@ -201,4 +261,5 @@ test('replaying the tour from Help and skipping restores the settings draft and 
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(initialScroll);
     await expect(page.locator('.reading-page-qpc [data-reveal-key]')).toHaveCount(0);
     await expect.poll(() => savedReadingState(page)).toEqual(initial);
+    expect(await ayahNotes(page)).toEqual(initialAyahNotes);
 });

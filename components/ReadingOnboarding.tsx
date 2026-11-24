@@ -1,13 +1,18 @@
+import { Capacitor } from '@capacitor/core';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpenText, ChevronLeft, ChevronRight, Ellipsis, Eye, EyeOff, Hand, Play, ZoomIn } from 'lucide-react';
+import {
+    Bell, BookOpenText, ChevronLeft, ChevronRight, CircleDot, CircleHelp, Download,
+    Ellipsis, Eye, EyeOff, Hand, Hash, Play, Settings, StickyNote, WholeWord, ZoomIn,
+} from 'lucide-react';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { readingViewText } from '../i18n/readingViewText';
 import { localizeNumber, translations, type Language } from '../i18n/translations';
 import './readingOnboarding.css';
 
-export type ReadingOnboardingStage = 'reveal' | 'index' | 'index-open' | 'practice' | 'practice-masked'
-    | 'audio-entry' | 'audio' | 'more' | 'zoom' | 'zoom-larger';
+export type ReadingOnboardingStage = 'reveal' | 'index' | 'index-open' | 'practice-entry' | 'practice' | 'practice-masked'
+    | 'audio-entry' | 'audio' | 'more-entry' | 'zoom' | 'prayer' | 'download' | 'notifications' | 'help'
+    | 'ayah' | 'ayah-menu' | 'surah' | 'surah-menu' | 'word' | 'word-meaning' | 'word-notes' | 'settings';
 
 interface Props {
     stage: ReadingOnboardingStage;
@@ -19,62 +24,111 @@ interface Props {
 }
 
 const steps = {
-    reveal: { number: 1, icon: Hand, target: '' },
-    index: { number: 2, icon: BookOpenText, target: '[data-reading-action="index"]' },
-    'index-open': { number: 2, icon: BookOpenText, target: '[data-reading-index]' },
-    practice: { number: 3, icon: EyeOff, target: '[data-reading-practice-panel]' },
-    'practice-masked': { number: 3, icon: Eye, target: '[data-reading-action="show-all"]' },
-    'audio-entry': { number: 4, icon: Play, target: '[data-reading-action="audio"]' },
-    audio: { number: 4, icon: Play, target: '#tour-audio-player' },
-    more: { number: 5, icon: Ellipsis, target: '[data-reading-panel="more"] [data-reading-action="settings-shortcut"]' },
-    zoom: { number: 6, icon: ZoomIn, target: '[data-reading-panel="zoom"] [data-reading-action="zoom-out"]' },
-    'zoom-larger': { number: 6, icon: ZoomIn, target: '[data-reading-panel="zoom"] .unified-reading-panel-heading' },
+    reveal: { number: 1, icon: Hand, target: [] },
+    index: { number: 2, icon: BookOpenText, target: ['[data-reading-action="index"]'] },
+    'index-open': { number: 2, icon: BookOpenText, target: ['[data-reading-index]'] },
+    'practice-entry': { number: 3, icon: EyeOff, target: ['[data-reading-action="practice"]'] },
+    practice: { number: 3, icon: EyeOff, target: ['[data-reading-practice-panel]'] },
+    'practice-masked': { number: 3, icon: Eye, target: ['[data-reading-action="show-all"]'] },
+    'audio-entry': { number: 4, icon: Play, target: ['[data-reading-action="audio"]'] },
+    audio: { number: 4, icon: Play, target: ['#tour-audio-player'] },
+    'more-entry': { number: 5, icon: Ellipsis, target: ['[data-reading-action="more"]'] },
+    zoom: { number: 6, icon: ZoomIn, target: ['[data-reading-panel="more"] [data-reading-action="zoom"]'] },
+    prayer: { number: 7, icon: CircleDot, target: ['[data-reading-panel="more"] [data-reading-action="prayer"]'] },
+    download: { number: 8, icon: Download, target: ['[data-reading-panel="more"] [data-reading-action="download"]'] },
+    notifications: { number: 9, icon: Bell, target: ['[data-reading-panel="more"] [data-reading-action="notifications"]', '[data-reading-panel="more"] [data-reading-action="reminders"]'] },
+    help: { number: 10, icon: CircleHelp, target: ['[data-reading-panel="more"] [data-reading-action="help"]'] },
+    ayah: { number: 11, icon: Hash, target: ['[data-reading-onboarding-sample] #tour-ayah-number'] },
+    'ayah-menu': { number: 11, icon: Hash, target: ['[data-reading-onboarding-ayah-menu]'] },
+    surah: { number: 12, icon: BookOpenText, target: ['[data-reading-onboarding-sample] #tour-surah-name'] },
+    'surah-menu': { number: 12, icon: BookOpenText, target: ['[data-reading-onboarding-surah-menu]'] },
+    word: { number: 13, icon: WholeWord, target: ['[data-reading-onboarding-sample] #tour-word-long-press'] },
+    'word-meaning': { number: 13, icon: WholeWord, target: ['[data-reading-onboarding-word-meaning]'] },
+    'word-notes': { number: 13, icon: StickyNote, target: ['[data-reading-onboarding-word-notes]'] },
+    settings: { number: 14, icon: Settings, target: ['[data-reading-panel="more"] [data-reading-action="settings-shortcut"]', '[data-reading-panel="more"] [data-reading-action="settings"]'] },
 } as const;
-const stepCount = steps.zoom.number;
+const stepCount = steps.settings.number;
+const isNative = Capacitor.isNativePlatform();
 
 const descriptions: Record<'ar' | 'en', Record<ReadingOnboardingStage, string>> = {
     ar: {
         reveal: 'المس صفحة المصحف لتظهر أدوات القراءة أسفل الشاشة.',
         index: 'من الفهرس تنتقل إلى السورة أو الجزء المطلوب وتصل إلى مرجعياتك.',
         'index-open': 'تصفّح تبويبات السور والأجزاء والمرجعيات. يمكنك العودة إلى الصفحة التي كنت تقرؤها.',
-        practice: 'يمكنك إخفاء الآيات أو الكلمات أو اختبار بدايات الآيات ونهاياتها. جرّب إخفاء أول كلمة من كل آية.',
-        'practice-masked': 'أثناء القراءة يمكنك لمس الكلمات المخفية لكشفها والتحقق من حفظك. اضغط «إظهار الكل» الآن لاستعادة النص كاملًا.',
+        'practice-entry': 'افتح «اختبار الحفظ» لترى طرق مراجعة ما حفظته من الصفحة.',
+        practice: 'يمكنك إخفاء الآيات أو الكلمات، أو اختيار «إخفاء أول كلمة» و«إخفاء آخر كلمة». جرّب إخفاء أول كلمة من كل آية.',
+        'practice-masked': 'أثناء القراءة يمكنك لمس الكلمات المخفية لكشفها والتحقق من حفظك. اضغط «ظهور الكل» الآن لاستعادة النص كاملًا.',
         'audio-entry': 'يفتح زر التشغيل مشغل التلاوة. يمكنك رؤية أدواته قبل بدء الاستماع.',
-        audio: 'اسم القارئ ظاهر في المشغل. ومن إعداداته تختار القارئ ونطاق الآيات والتكرار والسرعة.',
-        more: 'تجد هنا الإعدادات والبحث ومرجعية الصفحة ووضع الصلاة. افتح أيقونة الترس للوصول سريعًا إلى الإعدادات.',
-        zoom: 'كبّر القراءة من «المزيد» أو بإبعاد إصبعين على الصفحة. جرّب تغيير الحجم لترى النسبة في شريط الأدوات.',
-        'zoom-larger': 'تظهر نسبة التكبير كلما غيّرت الحجم. للعودة إلى المصحف الأصلي، صغّر القراءة إلى أقل من ١٠٠٪.',
+        audio: 'يظهر اسم القارئ في المشغّل. غيّره من القائمة وحدّد نطاق الآيات من الإعدادات. يظهر التكرار والسرعة أثناء التشغيل.',
+        'more-entry': 'افتح «المزيد» للوصول إلى أدوات القراءة والإعدادات.',
+        zoom: 'كبّر القراءة بالضغط على هذا الزر أو بإبعاد إصبعين على صفحة المصحف.',
+        prayer: 'أثناء الصلاة، فعّل وضع الصلاة ليظهر زر يكشف النص المخفي بيد واحدة.',
+        download: isNative
+            ? 'نزّل تلاوات القارئ من هنا لسماعها دون إنترنت. ويمكنك أيضًا إعادة سماع الآيات التي حفظها التطبيق أثناء الاستماع.'
+            : 'ثبّت المصحف أو حمّل صفحاته للقراءة دون إنترنت. ويمكن الاستماع إلى التلاوات المحفوظة على جهازك.',
+        notifications: 'اضبط موعد المراجعة من «التذكيرات» في الإعدادات. تجد التنبيه هنا عند وصوله.',
+        help: 'افتح المساعدة لإعادة الجولة أو مشاهدة فيديو الشرح من قسم الشروحات.',
+        ayah: 'المس رقم الآية لفتح خياراتها. يبيّن لون الرقم تقييم حفظك، والخط أسفله يشير إلى المتشابهات.',
+        'ayah-menu': 'من خيارات الآية تقرأ التفسير، وتضيف ملاحظة أو مرجعية، وتقيّم الحفظ، وتطّلع على المتشابهات المتاحة.',
+        surah: 'المس اسم السورة لفتح خيارات تقييم الحفظ.',
+        'surah-menu': 'قيّم حفظ السورة كلها، أو اختر مجموعة من آياتها لتقييمها دفعة واحدة.',
+        word: 'اضغط مطوّلًا على كلمة لنحو نصف ثانية. يظهر معناها ويمكن سماع نطقها حسب إعداداتك.',
+        'word-meaning': 'تجد هنا معنى الكلمة. ويمكنك فتح خيارات المراجعة لتسجيل صعوبة أو ملاحظة تخصّ هذه الكلمة.',
+        'word-notes': 'من نافذة معنى الكلمة سجّل نسيانها أو صعوبة نطقها، أو أضف ملاحظة. تجد كلماتك المسجّلة في مكتبة الكلمات.',
+        settings: 'يفتح الترس شاشة الإعدادات، وفيها تخصيص المظهر والإيماءات والأدوات التي تظهر لك.',
     },
     en: {
         reveal: 'Tap the Quran page to reveal the reading controls at the bottom of the screen.',
         index: 'Use the index to jump to a surah or juz and find your bookmarks.',
         'index-open': 'Browse the surah, juz, and bookmark tabs. You can then return to the page you were reading.',
+        'practice-entry': 'Open Review to see ways to practice the page you have memorized.',
         practice: 'Hide verses or words, or practice the beginnings and endings of verses. Try hiding the first word of each verse.',
         'practice-masked': 'During reading, tap hidden words to reveal them and check your recall. Select Show All now to restore the full text.',
         'audio-entry': 'The play button opens the recitation player. You can see its controls before listening.',
-        audio: 'The player shows the reciter’s name. In its settings you can choose a reciter, verse range, repeat, and speed.',
-        more: 'Find settings, search, page bookmarks, and prayer mode here. The gear opens settings directly.',
-        zoom: 'Enlarge the text from More or spread two fingers apart on the page. Try zooming to see the percentage above the controls.',
-        'zoom-larger': 'The zoom percentage appears each time you change the size. To return to the original page, pinch inward below 100%.',
+        audio: 'Choose the reciter from the list and set the verse range from the gear. Repeat and speed controls appear in the player during playback.',
+        'more-entry': 'Open More to find reading tools and settings.',
+        zoom: 'Enlarge the text with this button or spread two fingers apart on the Mushaf page.',
+        prayer: 'Turn on Prayer Mode to reveal hidden text with one hand while praying.',
+        download: isNative
+            ? 'Download recitations from your chosen reciter to listen offline. Some recitations you have already heard may be available if the app kept a copy.'
+            : 'Install the Quran or download pages to read offline. You can also listen to recitations saved on your device.',
+        notifications: 'See alerts in Notifications. Create a reminder in Reminders to receive an alert when it is due.',
+        help: 'Find the illustrated guide, video, and this tour in the Help section of Settings.',
+        ayah: 'Tap a verse number to see its options. The number color reflects your memorization rating, and the underline marks similar verses.',
+        'ayah-menu': 'Read the explanation, add a note or bookmark, rate your memorization, or view similar verses when available.',
+        surah: 'Tap the surah name to open its memorization rating options.',
+        'surah-menu': 'Rate your memorization of the entire surah or select a group of verses to rate together.',
+        word: 'Press and hold a word for about half a second. You can see the meaning and hear its pronunciation, depending on your settings.',
+        'word-meaning': 'Read the word’s meaning here, or open its review options to mark a difficulty or add a note.',
+        'word-notes': 'From the word meaning window, mark a forgotten word or a pronunciation difficulty, or add a note. Find saved words in the Words library.',
+        settings: 'Open the gear in More to customize the reading view, appearance, and which tools you see.',
     },
 };
 
 const actionLabels: Record<'ar' | 'en', Partial<Record<ReadingOnboardingStage, string>>> = {
     ar: {
         index: 'افتح الفهرس',
+        'practice-entry': 'افتح اختبار الحفظ',
         practice: 'أخفِ أول كلمة',
         'audio-entry': 'افتح مشغل التلاوة',
-        more: 'افتح حجم الخط',
-        zoom: 'جرّب التكبير',
-        'zoom-larger': 'إنهاء الجولة',
+        'more-entry': 'افتح المزيد',
+        ayah: 'اعرض خيارات الآية',
+        surah: 'اعرض خيارات السورة',
+        word: 'اعرض معنى الكلمة',
+        'word-meaning': 'اعرض ملاحظات الكلمة',
+        settings: 'إنهاء الجولة',
     },
     en: {
         index: 'Open the index',
+        'practice-entry': 'Open Review',
         practice: 'Hide first words',
         'audio-entry': 'Open the recitation player',
-        more: 'Open text size',
-        zoom: 'Try zooming',
-        'zoom-larger': 'Finish tour',
+        'more-entry': 'Open More',
+        ayah: 'Show verse options',
+        surah: 'Show surah options',
+        word: 'Show word meaning',
+        'word-meaning': 'Show word notes',
+        settings: 'Finish tour',
     },
 };
 
@@ -94,6 +148,18 @@ interface Placement {
 
 const gap = 12;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+const tappableStages: ReadonlySet<ReadingOnboardingStage> = new Set([
+    'index', 'practice-entry', 'practice-masked', 'audio-entry', 'more-entry', 'ayah', 'surah',
+]);
+
+function findVisibleTarget(selectors: readonly string[]) {
+    for (const selector of selectors) {
+        const match = Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node =>
+            !node.closest('[hidden], [data-controls-visible="false"], [data-audio-visible="false"]'));
+        if (match) return match;
+    }
+    return null;
+}
 
 export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBack, onSkip }: Props) {
     const headingId = useId();
@@ -102,7 +168,7 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
     const cardRef = useRef<HTMLDivElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const [placement, setPlacement] = useState<Placement>();
-    const { number, icon: Icon, target: selector } = steps[stage];
+    const { number, icon: Icon, target: selectors } = steps[stage];
     const locale = language as Language;
     const t = translations[locale] || translations.en;
     const copyLocale = language === 'ar' ? 'ar' : 'en';
@@ -111,18 +177,30 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
         reveal: copyLocale === 'ar' ? 'أظهر أدوات القراءة' : 'Show reading controls',
         index: t.index,
         'index-open': t.index,
+        'practice-entry': controls.practice,
         practice: controls.practice,
         'practice-masked': t.showAll,
         'audio-entry': t.ayahRecitation,
         audio: t.ayahRecitation,
-        more: controls.more,
+        'more-entry': controls.more,
         zoom: readingViewText(language).open,
-        'zoom-larger': readingViewText(language).size,
+        prayer: t.prayerMode,
+        download: isNative ? t.tourDownloadRecitationsTitle : t.installAndDownload,
+        notifications: t.notifications,
+        help: t.help,
+        ayah: t.tourAyahNumberTitle,
+        'ayah-menu': copyLocale === 'ar' ? 'خيارات الآية' : 'Verse options',
+        surah: t.tourSurahNameTitle,
+        'surah-menu': copyLocale === 'ar' ? 'تقييم حفظ السورة' : 'Surah memorization rating',
+        word: t.tourLongPressTitle,
+        'word-meaning': copyLocale === 'ar' ? 'معنى الكلمة' : 'Word meaning',
+        'word-notes': t.wordReview.wordNoteLabel,
+        settings: t.settings,
     };
     const NextIcon = isRTL ? ChevronLeft : ChevronRight;
     const first = stage === 'reveal';
-    const last = stage === 'zoom-larger';
-    const allowsTargetTap = stage === 'index' || stage === 'practice-masked' || stage === 'audio-entry';
+    const last = stage === 'settings';
+    const allowsTargetTap = tappableStages.has(stage);
     const actionLabel = language === 'ar' || language === 'en' ? actionLabels[language][stage] : undefined;
     const nextLabel = stage === 'practice-masked' ? t.showAll : actionLabel || (last ? t.tourFinish : t.tourNext);
     const count = localizeNumber(number, locale);
@@ -159,10 +237,7 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
                 top: viewport.top + parseFloat(insets.paddingTop),
                 bottom: viewport.bottom - parseFloat(insets.paddingBottom),
             };
-            const nextTarget = selector
-                ? Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node =>
-                    !node.closest('[hidden], [data-controls-visible="false"], [data-audio-visible="false"]')) ?? null
-                : null;
+            const nextTarget = findVisibleTarget(selectors);
             if (target !== nextTarget) {
                 if (target) resize.unobserve(target);
                 target = nextTarget;
@@ -172,12 +247,22 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
 
             let spotlight: Spotlight | undefined;
             if (target) {
-                const origin = target.getBoundingClientRect();
+                const scroller = target.closest<HTMLElement>('.unified-reading-controls-content');
+                const panel = scroller?.getBoundingClientRect();
+                let origin = target.getBoundingClientRect();
+                if (scroller && panel && target.matches('button') && origin.height < panel.height) {
+                    const overlapTop = panel.top - origin.top;
+                    const overlapBottom = origin.bottom - panel.bottom;
+                    if (overlapTop > 1 || overlapBottom > 1) {
+                        scroller.scrollTop += overlapTop > 1 ? -overlapTop - 4 : overlapBottom + 4;
+                        origin = target.getBoundingClientRect();
+                    }
+                }
                 const left = Math.max(safe.left - 6, origin.left - 4);
                 const right = Math.min(safe.right + 6, origin.right + 4);
-                const top = Math.max(safe.top - 6, origin.top - 4);
+                const top = Math.max(safe.top - 6, origin.top - 4, panel?.top ?? Number.NEGATIVE_INFINITY);
                 // Keep the index tabs in view without highlighting the complete full-height drawer.
-                const bottom = Math.min(safe.bottom + 6, origin.bottom + 4,
+                const bottom = Math.min(safe.bottom + 6, origin.bottom + 4, panel?.bottom ?? Number.POSITIVE_INFINITY,
                     stage === 'index-open' ? origin.top + 125 : Number.POSITIVE_INFINITY);
                 if (right - left > 8 && bottom - top > 8) spotlight = { left, top, width: right - left, height: bottom - top };
             }
@@ -219,7 +304,7 @@ export default function ReadingOnboarding({ stage, language, isRTL, onNext, onBa
             window.removeEventListener('resize', schedule);
             window.removeEventListener('scroll', schedule, true);
         };
-    }, [stage, selector, first]);
+    }, [stage, selectors, first]);
 
     const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {

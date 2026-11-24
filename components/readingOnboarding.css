@@ -152,12 +152,12 @@
 }
 
 .reading-onboarding-progress {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
+    display: flex;
+    gap: 3px;
 }
 
 .reading-onboarding-progress span {
+    flex: 1;
     height: 3px;
     border-radius: 99px;
     background: var(--guide-line);

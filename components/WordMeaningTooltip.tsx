@@ -16,12 +16,15 @@ interface WordMeaningTooltipProps {
     isFallback?: boolean;
     fallbackMessage?: string;
     hideTooltipHint?: string;
+    onboardingPreview?: 'meaning' | 'notes';
 }
 
-const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review, word, meaning, onClose, position, isFallback = false, fallbackMessage, hideTooltipHint }) => {
+const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review, word, meaning, onClose, position, isFallback = false, fallbackMessage, hideTooltipHint, onboardingPreview }) => {
     const locale=translations[language as Language]||translations.en;
     const text=locale.wordReview;
     const [editing, setEditing] = useState(false);
+    const isPreview = onboardingPreview !== undefined;
+    const showEditor = review && (isPreview ? onboardingPreview === 'notes' : editing);
     const readingScale = useReadingUiScale();
     const enlarged = readingScale > 1;
     const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
@@ -33,7 +36,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
         if (tooltipRef.current) {
             setTooltipHeight(tooltipRef.current.offsetHeight);
         }
-    }, [word, meaning, isFallback, readingScale, viewport, editing, review, language]);
+    }, [word, meaning, isFallback, readingScale, viewport, showEditor, review, language]);
 
     useEffect(() => {
         const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -43,6 +46,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
 
     useEffect(() => {
         const entryTimeout = setTimeout(() => setIsVisible(true), 10);
+        if (isPreview) return () => clearTimeout(entryTimeout);
 
         const handleGlobalClick = (e: PointerEvent) => {
             if (tooltipRef.current?.contains(e.target as Node)) return;
@@ -58,7 +62,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
             clearTimeout(listenerTimeout);
             document.removeEventListener('pointerdown', handleGlobalClick);
         };
-    }, [onClose, enlarged]);
+    }, [onClose, enlarged, isPreview]);
 
     // Dimensions constraints
     const width = Math.min(260 * readingScale, (enlarged ? viewport.width : window.innerWidth) - 40);
@@ -83,6 +87,9 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
         <div
             className="app-dialog-colors word-meaning-tooltip fixed z-[99999] pointer-events-auto"
             data-reading-meaning-scale={enlarged ? readingScale : undefined}
+            data-reading-onboarding-word-meaning={onboardingPreview === 'meaning' || undefined}
+            aria-hidden={isPreview || undefined}
+            inert={isPreview || undefined}
             onPointerDown={e => e.stopPropagation()}
             style={{
                 color: 'var(--text-primary, #1e293b)',
@@ -112,9 +119,11 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                     </span>
                 </div>
 
-                {editing && review ? <div className="p-3 text-[var(--text-primary)]"><button type="button" dir={locale.dir} style={{color:'var(--text-primary, #1e293b)',backgroundColor:'var(--bg-card, #fff)',border:'1px solid var(--border-primary, #ddd)',borderRadius:6,padding:'6px 10px'}} className="text-xs mb-3" onClick={()=>setEditing(false)}><span aria-hidden="true">{locale.dir==='rtl'?'→':'←'}</span> {text.backToMeaning}</button><WordReviewEditor record={review} language={language}/></div> : <div className="p-3 px-4" style={enlarged ? { padding: `${12 * readingScale}px ${16 * readingScale}px` } : undefined}>
+                {showEditor && review ? <div className="p-3 text-[var(--text-primary)]"><button type="button" dir={locale.dir} style={{color:'var(--text-primary, #1e293b)',backgroundColor:'var(--bg-card, #fff)',border:'1px solid var(--border-primary, #ddd)',borderRadius:6,padding:'6px 10px'}} className="text-xs mb-3" onClick={()=>setEditing(false)}><span aria-hidden="true">{locale.dir==='rtl'?'→':'←'}</span> {text.backToMeaning}</button><WordReviewEditor record={review} language={language} readOnly={isPreview}/></div> : <div className="p-3 px-4" style={enlarged ? { padding: `${12 * readingScale}px ${16 * readingScale}px` } : undefined}>
                     <p
                         className="text-[var(--text-primary)] text-lg md:text-xl leading-relaxed text-center dir-rtl font-medium m-0"
+                        lang={isPreview ? (language === 'ar' ? 'ar' : 'en') : undefined}
+                        dir={isPreview ? 'auto' : undefined}
                         style={{ fontFamily: "'Amiri', serif", ...(enlarged ? { fontSize: 20 * readingScale } : {}) }}
                     >
                         {meaning}
@@ -144,7 +153,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                 </div>
 
                 }
-                {review && !editing && <button type="button" onClick={()=>setEditing(true)} className="w-full border-t border-[var(--border-primary)] bg-amber-500/5 px-3 py-2 text-xs text-[var(--text-primary)]" dir={locale.dir}>{review.forgotten||review.pronunciation ? text.reviewRecorded : review.note ? text.noteRecorded : '✎ '+text.openReview} ‹</button>}
+                {review && !showEditor && <button type="button" onClick={()=>setEditing(true)} className="w-full border-t border-[var(--border-primary)] bg-amber-500/5 px-3 py-2 text-xs text-[var(--text-primary)]" dir={locale.dir}>{review.forgotten||review.pronunciation ? text.reviewRecorded : review.note ? text.noteRecorded : '✎ '+text.openReview} ‹</button>}
 
                 {/* Tooltip Arrow */}
                 <div

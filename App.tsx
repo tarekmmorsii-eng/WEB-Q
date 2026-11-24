@@ -23,6 +23,7 @@ import Header from './components/Header';
 import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
 import ReadingPracticePanel from './components/ReadingPracticePanel';
 import ReadingOnboarding, { type ReadingOnboardingStage } from './components/ReadingOnboarding';
+import ReadingOnboardingWordPreview from './components/ReadingOnboardingWordPreview';
 import { readingPracticeModeLabel } from './components/readingPracticeOptions';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
 import EnlargedReadingView, { clampReadingSize, FIRST_ENLARGED_READING_SIZE, MAX_READING_SIZE } from './components/EnlargedReadingView';
@@ -210,9 +211,17 @@ const ModalMonitor: React.FC<{
 };
 
 const readingOnboardingStages: readonly ReadingOnboardingStage[] = [
-  'reveal', 'index', 'index-open', 'practice', 'practice-masked',
-  'audio-entry', 'audio', 'more', 'zoom', 'zoom-larger',
+  'reveal', 'index', 'index-open', 'practice-entry', 'practice', 'practice-masked',
+  'audio-entry', 'audio', 'more-entry', 'zoom', 'prayer', 'download', 'notifications', 'help',
+  'ayah', 'ayah-menu', 'surah', 'surah-menu', 'word', 'word-meaning', 'word-notes', 'settings',
 ];
+const onboardingMoreStages: ReadonlySet<ReadingOnboardingStage> = new Set([
+  'zoom', 'prayer', 'download', 'notifications', 'help', 'settings',
+]);
+const onboardingPageStages: ReadonlySet<ReadingOnboardingStage> = new Set([
+  'ayah', 'ayah-menu', 'surah', 'surah-menu', 'word', 'word-meaning', 'word-notes',
+]);
+const dismissOnboardingPreview = () => {};
 
 const DEFAULT_SETTINGS: AppSettings = {
   language: 'ar',
@@ -895,9 +904,7 @@ export default function App() {
 
   const [showUi, setShowUi] = useState(true);
   const [readingControlsPanel, setReadingControlsPanel] = useState<'default' | 'main' | 'practice' | 'more' | 'zoom'>('default');
-  const [savedEnlargedReading, setIsEnlargedReading] = useState(false);
-  const isOnboardingZoom = readingOnboardingStage === 'zoom' || readingOnboardingStage === 'zoom-larger';
-  const isEnlargedReading = savedEnlargedReading || isOnboardingZoom;
+  const [isEnlargedReading, setIsEnlargedReading] = useState(false);
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
   }, [isEnlargedReading]);
@@ -907,9 +914,6 @@ export default function App() {
       ? Math.max(FIRST_ENLARGED_READING_SIZE, clampReadingSize(saved))
       : FIRST_ENLARGED_READING_SIZE;
   });
-  const displayedReadingFontSize = isOnboardingZoom
-    ? FIRST_ENLARGED_READING_SIZE + (readingOnboardingStage === 'zoom-larger' ? 4 : 0)
-    : readingFontSize;
   const readingFontSizeRef = useRef(readingFontSize);
   readingFontSizeRef.current = readingFontSize;
   const originalPinchBlockedUntil = useRef(0);
@@ -2966,12 +2970,12 @@ export default function App() {
     }
   );
 
-  const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>) => (
+  const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>, onboardingSample = false) => (
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
       isPageBookmarked={pageBookmarks.some(bookmark => bookmark.page === p)}
-      isActive={p === currentPage}
+      isActive={onboardingSample || p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
       className="!pb-0 w-full"
@@ -2996,28 +3000,29 @@ export default function App() {
       onDeleteSimilarAyah={stableOnDeleteSimilarAyah}
       onAddSimilarAyah={stableOnAddSimilarAyah}
       resetCounter={resetCounter}
-      audioModeActive={audioModeActive}
-      playingAyahId={playingAyahId}
+      audioModeActive={!onboardingSample && audioModeActive}
+      playingAyahId={onboardingSample ? null : playingAyahId}
       onAyahClickForAudio={stableOnAyahClickForAudio}
       {...(enlargedFontSize !== undefined ? { readingFontSize: enlargedFontSize, readingGestureRef } : {})}
     />
   );
 
   const showOnboardingIndex = readingOnboardingStage === 'index-open';
+  const showOnboardingPage = readingOnboardingStage !== null && onboardingPageStages.has(readingOnboardingStage);
   const showReadingAudio = isReadingOnboarding ? readingOnboardingStage === 'audio' : audioModeActive;
-  const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex :
+  const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex && !showOnboardingPage :
     showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
     !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
   const readingLabels = readingViewText(settings.language);
   const controlLabels = readingControlsText(settings.language as Language);
   const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
+  const showOnboardingMore = readingOnboardingStage !== null && onboardingMoreStages.has(readingOnboardingStage);
   const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
   const regularReadingPanel = readingControlsPanel === 'default' || (readingControlsPanel === 'zoom' && !isEnlargedReading)
     ? (hasHiddenText ? 'active' : 'main') : readingControlsPanel;
   const currentReadingPanel = isReadingOnboarding
-    ? (readingOnboardingStage === 'practice' || readingOnboardingStage === 'more'
-      ? readingOnboardingStage : isOnboardingZoom ? 'zoom' : hasHiddenText ? 'active' : 'main')
+    ? (readingOnboardingStage === 'practice' ? 'practice' : showOnboardingMore ? 'more' : hasHiddenText ? 'active' : 'main')
     : regularReadingPanel;
   const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
   const returnToReadingControls = () => setReadingControlsPanel('default');
@@ -3052,7 +3057,7 @@ export default function App() {
   }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, isReadingOnboarding, handleUiInteraction]);
 
   return (
-    <ReadingUiScaleProvider active={isEnlargedReading} fontSize={displayedReadingFontSize}>
+    <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
@@ -3175,14 +3180,14 @@ export default function App() {
                     pinchZoomEnabled={settings.gesturePinchZoom !== false}
                     controlsVisible={showUi}
                     showToolbar={!useUnifiedReadingControls}
-                    fontSize={displayedReadingFontSize} onFontSizeChange={resizeEnlargedReading}
+                    fontSize={readingFontSize} onFontSizeChange={resizeEnlargedReading}
                     onPinchExit={() => {
                       originalPinchBlockedUntil.current = performance.now() + 750;
                       exitAtMinimumReadingSize();
                     }}
                     language={settings.language} onNavigate={navigateReadingPage}
                     onExit={returnToOriginalReading}>
-                    {gestureRef => renderPageSlide(currentPage, displayedReadingFontSize, gestureRef)}
+                    {gestureRef => renderPageSlide(currentPage, readingFontSize, gestureRef)}
                   </EnlargedReadingView>
                 </div>
               ) : (
@@ -3225,6 +3230,11 @@ export default function App() {
               )}
             </div>
           </div>
+          {showOnboardingPage && (
+            <div data-reading-onboarding-sample className="absolute inset-0 z-20 flex items-start justify-center overflow-hidden bg-[var(--bg-primary)]">
+              {renderPageSlide(1, undefined, undefined, true)}
+            </div>
+          )}
         </main>
 
 
@@ -3262,21 +3272,21 @@ export default function App() {
                     onClick={() => openEnlargedReading()} />
                   {themeControl}
                   <BottomBarFeedbackButton t={t} />
-                  {sideActionsEnabled && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
+                  {(sideActionsEnabled || showOnboardingMore) && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
                   <ReadingControlAction action="settings" id="tour-settings-btn" label={t.settings} icon={<SettingsIcon />}
                     badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={openReadingSettings} />
                   {settings.bottomBar.showBookmark && <ReadingControlAction action="bookmark" label={t.bookmark}
                     icon={<Bookmark fill={isPageBookmarked ? 'currentColor' : 'none'} />} active={isPageBookmarked} onClick={togglePageBookmark} />}
-                  {settings.bottomBar.showPrayerMode && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}
+                  {(settings.bottomBar.showPrayerMode || showOnboardingMore) && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}
                     icon={<CircleDot />} active={settings.prayerMode} onClick={() => setSettings(prev => ({ ...prev, prayerMode: !prev.prayerMode }))} />}
                   {(settings.bottomBar.showSearch || sideActionsEnabled) && <ReadingControlAction action="search" label={t.search} icon={<Search />} onClick={() => setIsSearchOpen(true)} />}
-                  {sideActionsEnabled && <ReadingControlAction action="notifications" label={t.notifications}
+                  {(sideActionsEnabled || showOnboardingMore) && <ReadingControlAction action="notifications" label={t.notifications}
                     icon={<Bell />} badge={totalUnread > 0 && <span className="unified-reading-count">{totalUnread > 99 ? '99+' : totalUnread}</span>}
                     onClick={handleOpenNotifications} />}
                   {settings.bottomBar.showNotifications && <ReadingControlAction action="reminders" label={t.reminders}
                     icon={<AlarmClock />} onClick={() => setIsNotificationOpen(true)} />}
                   {settings.bottomBar.showMemorization && <ReadingControlAction action="stats" label={t.memorizationStats} icon={<BarChart3 />} onClick={() => setIsMemorizationStatsOpen(true)} />}
-                  {sideActionsEnabled && <>
+                  {(sideActionsEnabled || showOnboardingMore) && <>
                     <ReadingDownloadAction language={settings.language as Language} label={t.installAndDownload} native={isNative}
                       onClick={isNative ? () => setIsAudioDownloadOpen(true) : handleOpenOfflineSettings} />
                     <ReadingControlAction action="share" label={t.shareApp} icon={<Share2 />} onClick={handleOpenShare} />
@@ -3294,11 +3304,11 @@ export default function App() {
                 </div>
               </ReadingControlsPanel>
             ) : currentReadingPanel === 'zoom' ? (
-              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(displayedReadingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
+              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
                 backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-row">
                   <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
-                    disabled={displayedReadingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />
+                    disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />
                   <ReadingControlAction action="zoom-out" label={readingLabels.decrease} icon={<Minus />}
                     onClick={() => resizeEnlargedReading(readingFontSize > FIRST_ENLARGED_READING_SIZE
                       ? Math.max(FIRST_ENLARGED_READING_SIZE, readingFontSize - 2)
@@ -4236,6 +4246,27 @@ export default function App() {
           onComplete={handleClickTutorialComplete}
           t={t}
         />
+        {readingOnboardingStage === 'ayah-menu' && (
+          <Suspense fallback={null}>
+            <AyahOptionsModal isOpen onClose={dismissOnboardingPreview} onboardingPreview
+              surahNumber={1} ayahNumber={1} currentRating={null}
+              onRate={dismissOnboardingPreview} onBookmark={dismissOnboardingPreview} isBookmarked={false}
+              language={settings.language} hasMutashabihat onOpenMutashabihat={dismissOnboardingPreview}
+              onPlay={dismissOnboardingPreview}
+              tafsir={((window as any).__ma3anyData || {})['1:1']?._tafsir} />
+          </Suspense>
+        )}
+        {readingOnboardingStage === 'surah-menu' && (
+          <Suspense fallback={null}>
+            <SurahRatingModal isOpen onboardingPreview onClose={dismissOnboardingPreview} surahNumber={1}
+              currentRating={null} onRate={dismissOnboardingPreview} onRateAyah={dismissOnboardingPreview}
+              ayahCount={SURAHS[0].ayahCount} language={settings.language} />
+          </Suspense>
+        )}
+        {(readingOnboardingStage === 'word-meaning' || readingOnboardingStage === 'word-notes') && (
+          <ReadingOnboardingWordPreview language={settings.language}
+            mode={readingOnboardingStage === 'word-notes' ? 'notes' : 'meaning'} />
+        )}
         {readingOnboardingStage && (
           <ReadingOnboarding stage={readingOnboardingStage} language={settings.language} isRTL={isRTL}
             onNext={() => moveReadingOnboarding(1)} onBack={() => moveReadingOnboarding(-1)}

@@ -7,6 +7,7 @@ import { SURAHS } from '../constants/surahData';
 
 interface SurahRatingModalProps {
     isOpen: boolean;
+    onboardingPreview?: boolean;
     onClose: () => void;
     surahNumber: number;
     currentRating: 'weak' | 'medium' | 'good' | null;
@@ -18,6 +19,7 @@ interface SurahRatingModalProps {
 
 export default function SurahRatingModal({
     isOpen,
+    onboardingPreview,
     onClose,
     surahNumber,
     currentRating,
@@ -96,6 +98,7 @@ export default function SurahRatingModal({
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
             <div
+                data-reading-onboarding-surah-menu={onboardingPreview || undefined}
                 className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)]"
             >
                 {/* Header */}

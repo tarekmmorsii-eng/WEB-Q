@@ -18,6 +18,7 @@ const EMPTY_SIMILAR:Mutashabiha[]=[];
 
 interface AyahOptionsModalProps {
     isOpen: boolean;
+    onboardingPreview?: boolean;
     onClose: () => void;
     surahNumber: number;
     ayahNumber: number;
@@ -107,6 +108,7 @@ function extractAyahText(data: any, surahNumber: number, ayahNumber: number): st
 
 export default function AyahOptionsModal({
     isOpen,
+    onboardingPreview,
     onClose,
     surahNumber,
     ayahNumber,
@@ -219,7 +221,8 @@ export default function AyahOptionsModal({
             onClick={handleBackdropClick}
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
+            <div data-reading-onboarding-ayah-menu={onboardingPreview || undefined}
+                className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
                 {/* Header */}
                 <div className="mb-3 flex items-start gap-2">
                     <div className="min-w-0 flex-1 text-center">
