@@ -218,9 +218,11 @@ test('the Help tour preserves reading and settings drafts, and finishing returns
     const pageNumber = page.locator('.reading-page-qpc .page-header').getByText('٤', { exact: true });
     await expect(pageNumber).toBeVisible({ timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
-    if (await dock(page).getAttribute('data-reading-panel') === 'zoom') {
-        await dock(page).locator('#reading-controls-back').dispatchEvent('click');
-    }
+    await dock(page).evaluate(element => {
+        if (element.getAttribute('data-reading-panel') === 'zoom') {
+            element.querySelector<HTMLButtonElement>('#reading-controls-back')?.click();
+        }
+    });
     const scroller = page.locator('.enlarged-reading-scroll');
     const initialScroll = await scroller.evaluate(element => {
         element.scrollTop = element.scrollHeight;
