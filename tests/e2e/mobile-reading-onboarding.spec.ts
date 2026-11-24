@@ -1,0 +1,204 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+    actionTimeout: 15000,
+});
+
+const tour = (page: Page) => page.locator('[data-reading-onboarding]');
+const tourNext = (page: Page) => page.locator('[data-reading-onboarding-next]');
+const tourBack = (page: Page) => page.locator('[data-reading-onboarding-back]');
+const dock = (page: Page) => page.locator('#navigation-bar[data-unified-controls="true"]');
+const readingAction = (page: Page, action: string) => dock(page).locator(`[data-reading-action="${action}"]`);
+const index = (page: Page) => page.locator('[data-reading-index]');
+const mainActions = ['index', 'practice', 'audio', 'more'];
+
+async function openApp(page: Page, baseURL?: string) {
+    const appURL = process.env.READING_CONTROLS_APP_URL || baseURL || 'http://127.0.0.1:5180';
+    const origin = new URL(appURL).origin;
+    await page.route(/^https?:\/\//, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(appURL, { waitUntil: 'domcontentloaded' });
+}
+
+async function expectStage(page: Page, stage: string, step: number) {
+    await expect(tour(page)).toBeVisible();
+    await expect(tour(page)).toHaveAttribute('data-reading-onboarding', stage);
+    await expect(tour(page)).toHaveAttribute('data-reading-onboarding-step', String(step));
+    await expect(page.locator('#mushaf-controls-header, .driver-popover')).toHaveCount(0);
+}
+
+async function expectMainDock(page: Page) {
+    await expect(dock(page)).toHaveAttribute('data-reading-panel', 'main');
+    await expect(dock(page)).toHaveAttribute('data-controls-visible', 'true');
+    await expect.poll(() => dock(page).locator('[data-reading-action]').evaluateAll(buttons =>
+        buttons.map(button => button.getAttribute('data-reading-action'))), { timeout: 15000 }).toEqual(mainActions);
+}
+
+async function openMore(page: Page) {
+    await expect.poll(() => dock(page).evaluate(element => {
+        if (element.getAttribute('data-controls-visible') === 'true') return true;
+        document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return false;
+    }), { timeout: 15000 }).toBe(true);
+    await readingAction(page, 'more').dispatchEvent('click');
+}
+
+function savedReadingState(page: Page) {
+    return page.evaluate(() => ({
+        page: localStorage.getItem('quran_last_page'),
+        size: localStorage.getItem('quran_reading_font_size'),
+        settings: JSON.parse(localStorage.getItem('quran_app_settings') || '{}') as Record<string, unknown>,
+    }));
+}
+
+test('a fresh Arabic reader learns the actual mobile controls and tour completion leaves reading intact', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    const recitationRequests: string[] = [];
+    page.on('request', request => {
+        if (/everyayah\.com|\.(?:mp3|m4a)(?:[?#]|$)/i.test(request.url())) recitationRequests.push(request.url());
+    });
+
+    await openApp(page, baseURL);
+    await expect(page.getByRole('heading', { name: 'Choose Your Language' })).toBeVisible({ timeout: 30000 });
+    expect(await page.evaluate(() => localStorage.getItem('hasSeenTour'))).toBeNull();
+    await page.getByRole('button', { name: /العربية/ }).tap();
+    await page.getByRole('button', { name: 'Start Now', exact: true }).tap();
+    await page.getByRole('button', { name: 'المتابعة دون موافقة', exact: true }).tap();
+    await expect(page.locator('.swiper-slide-active .mushaf-page-qpc [data-word-surah]').first()).toBeVisible({ timeout: 30000 });
+    const initial = await savedReadingState(page);
+    await page.getByRole('button', { name: 'ابدأ الجولة', exact: true }).tap();
+
+    await expectStage(page, 'reveal', 1);
+    await expect(dock(page)).toHaveAttribute('data-controls-visible', 'false');
+    await page.locator('[data-reading-onboarding-reveal]').tap({ position: { x: 18, y: 360 } });
+    await expectStage(page, 'index', 2);
+    await expectMainDock(page);
+    await expect(page.locator('[data-reading-onboarding-spotlight]')).toBeVisible();
+
+    const highlightedTarget = page.locator('[data-reading-onboarding-target-tap]');
+    await highlightedTarget.tap();
+    await expectStage(page, 'index-open', 2);
+    await expect(index(page).getByText('سورة الفاتحة', { exact: true })).toBeVisible();
+    await tourBack(page).tap();
+    await expectStage(page, 'index', 2);
+    await expect(index(page)).toHaveCount(0);
+    await expectMainDock(page);
+    await tourNext(page).tap();
+    await expectStage(page, 'index-open', 2);
+
+    await tourNext(page).tap();
+    await expectStage(page, 'practice', 3);
+    const catalogue = page.locator('[data-reading-practice-panel]');
+    await expect(catalogue.locator('#tour-btn-TOGGLE_FIRST_WORD')).toBeVisible();
+    await tourNext(page).tap();
+    await expectStage(page, 'practice-masked', 3);
+    await expect(dock(page)).toHaveAttribute('data-reading-panel', 'active');
+    await expect(readingAction(page, 'show-all')).toBeVisible();
+    await expect(page.locator('.swiper-slide-active [data-reveal-key]').first()).toBeAttached();
+
+    await highlightedTarget.tap();
+    await expectStage(page, 'audio-entry', 4);
+    await expectMainDock(page);
+    await expect(readingAction(page, 'audio').locator('svg.lucide-play')).toBeVisible();
+    await expect(page.locator('.swiper-slide-active [data-reveal-key]')).toHaveCount(0);
+    await highlightedTarget.tap();
+    await expectStage(page, 'audio', 4);
+    const player = page.locator('#tour-audio-player[data-consolidated-controls]');
+    await expect(player).toBeVisible();
+    await expect(player.locator('button:has([data-audio-play-disc])')).toHaveAttribute('aria-pressed', 'false');
+    expect(recitationRequests).toEqual([]);
+    await tourNext(page).tap();
+    await expectStage(page, 'more', 5);
+    await expect(player).toHaveCount(0);
+    await expect(dock(page)).toHaveAttribute('data-reading-panel', 'more');
+    await expect(readingAction(page, 'settings-shortcut')).toBeVisible();
+
+    await tourNext(page).tap();
+    await expectStage(page, 'zoom', 6);
+    await expect(dock(page)).toHaveAttribute('data-reading-panel', 'zoom');
+    await expect(dock(page).getByText('حجم الخط · 100%', { exact: true })).toBeVisible();
+    await expect(readingAction(page, 'zoom-out')).toBeVisible();
+    await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
+    await expect(tourNext(page)).toHaveAccessibleName('جرّب التكبير');
+    await tourNext(page).tap();
+    await expectStage(page, 'zoom-larger', 6);
+    await expect(dock(page).getByText('حجم الخط · 113%', { exact: true })).toBeVisible();
+    await expect.poll(() => savedReadingState(page)).toEqual(initial);
+    await expect(tourNext(page)).toHaveAccessibleName('إنهاء الجولة');
+    await tourNext(page).tap();
+
+    await expect(tour(page)).toHaveCount(0);
+    await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
+    await expect(page.locator('.swiper-slide-active [data-reveal-key]')).toHaveCount(0);
+    await expect.poll(() => savedReadingState(page)).toEqual(initial);
+    expect(await page.evaluate(() => localStorage.getItem('hasSeenTour'))).toBe('true');
+    expect(recitationRequests).toEqual([]);
+});
+
+test('replaying the tour from Help and skipping restores the settings draft and enlarged page', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    await page.addInitScript(() => {
+        localStorage.setItem('hasSeenTour', 'true');
+        localStorage.setItem('quran_language_selected', 'true');
+        localStorage.setItem('quran_last_page', '4');
+        localStorage.setItem('quran_reading_font_size', '40');
+        localStorage.setItem('prayer_mode_migrated', '1');
+        localStorage.setItem('quran_app_settings', JSON.stringify({
+            language: 'ar', theme: 'classic-mushaf', prayerMode: false, gesturePinchZoom: false,
+        }));
+        localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
+    });
+    await openApp(page, baseURL);
+    await expect(page.locator('.swiper-slide-active .mushaf-page-qpc [data-word-surah]').first()).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText('نسخة تجريبية', { exact: true })).toHaveCount(0, { timeout: 15000 });
+    await openMore(page);
+    await readingAction(page, 'zoom').dispatchEvent('click');
+    const pageNumber = page.locator('.reading-page-qpc .page-header').getByText('٤', { exact: true });
+    await expect(pageNumber).toBeVisible({ timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready);
+    if (await dock(page).getAttribute('data-reading-panel') === 'zoom') {
+        await dock(page).locator('#reading-controls-back').dispatchEvent('click');
+    }
+    const scroller = page.locator('.enlarged-reading-scroll');
+    const initialScroll = await scroller.evaluate(element => {
+        element.scrollTop = element.scrollHeight;
+        return element.scrollTop;
+    });
+    expect(initialScroll).toBeGreaterThan(0);
+    await openMore(page);
+    await readingAction(page, 'help').tap();
+    const settings = page.locator('[data-settings-dialog]');
+    const replay = settings.getByRole('button', { name: 'جولة افتراضية للشرح', exact: true });
+    await expect(replay).toBeVisible();
+    await settings.getByRole('button', { name: /إيماءات اللمس/ }).tap();
+    const gesture = settings.getByRole('checkbox', { name: 'سحب بإصبعين لتكبير الخط', exact: true });
+    await expect(gesture).not.toBeChecked();
+    await gesture.setChecked(true);
+    const initial = await savedReadingState(page);
+    expect(initial).toMatchObject({ page: '4', size: '40', settings: { gesturePinchZoom: false } });
+    await replay.tap();
+    await expectStage(page, 'reveal', 1);
+    await expect(settings).toHaveAttribute('data-covered', 'true');
+    await expect(settings).toBeHidden();
+    await expect(pageNumber).toBeAttached();
+
+    for (const [stage, step] of [
+        ['index', 2], ['index-open', 2], ['practice', 3], ['practice-masked', 3],
+        ['audio-entry', 4], ['audio', 4], ['more', 5], ['zoom', 6], ['zoom-larger', 6],
+    ] as const) {
+        await tourNext(page).tap();
+        await expectStage(page, stage, step);
+    }
+    await page.locator('[data-reading-onboarding-skip]').tap();
+    await expect(tour(page)).toHaveCount(0);
+    await expect(settings).toBeVisible();
+    await expect(gesture).toBeChecked();
+    await expect(pageNumber).toBeAttached({ timeout: 30000 });
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(initialScroll);
+    await expect(page.locator('.reading-page-qpc [data-reveal-key]')).toHaveCount(0);
+    await expect.poll(() => savedReadingState(page)).toEqual(initial);
+});

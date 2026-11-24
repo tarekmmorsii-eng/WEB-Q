@@ -1,0 +1,221 @@
+.reading-onboarding {
+    --guide-surface: var(--bg-card, #fffaf2);
+    --guide-ink: var(--text-primary, #352318);
+    --guide-tone: var(--accent-color, #a15d35);
+    --guide-accent: color-mix(in srgb, var(--guide-tone) 66%, var(--guide-ink));
+    --guide-muted: color-mix(in srgb, var(--guide-ink) 73%, var(--guide-surface));
+    --guide-line: color-mix(in srgb, var(--guide-tone) 29%, var(--guide-surface));
+    --guide-tint: color-mix(in srgb, var(--guide-tone) 11%, var(--guide-surface));
+    --guide-top: calc(12px + max(env(safe-area-inset-top, 0px), var(--android-status-bar-height, 0px)));
+    --guide-bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px)));
+    --guide-inline: calc(12px + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+    position: fixed;
+    inset: 0;
+    z-index: 100100;
+    box-sizing: border-box;
+    padding: var(--guide-top) var(--guide-inline) var(--guide-bottom);
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--guide-ink);
+    font-family: 'Almarai', system-ui, sans-serif;
+}
+
+.reading-onboarding-surface {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    background: rgb(30 21 15 / 52%);
+}
+
+.reading-onboarding-surface[data-reading-onboarding-reveal] {
+    cursor: pointer;
+    background: rgb(30 21 15 / 23%);
+}
+
+.reading-onboarding-surface[data-has-spotlight="true"] { background: transparent; }
+
+.reading-onboarding-spotlight {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid color-mix(in srgb, var(--guide-tone) 75%, #ffebc0);
+    border-radius: 13px;
+    box-shadow: 0 0 0 1px rgb(53 36 24 / 36%), 0 0 0 200vmax rgb(30 21 15 / 52%);
+    pointer-events: none;
+}
+
+.reading-onboarding-spotlight[data-reading-onboarding-target-tap] {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.reading-onboarding-coach {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: var(--guide-bottom);
+    width: min(368px, calc(100% - 2 * var(--guide-inline)));
+    transform: translateX(-50%);
+}
+
+.reading-onboarding-coach[data-positioned="true"] {
+    bottom: auto;
+    transform: none;
+}
+
+.reading-onboarding-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - var(--guide-top) - var(--guide-bottom));
+    max-height: calc(100dvh - var(--guide-top) - var(--guide-bottom));
+    padding: 15px 16px 13px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    border: 1px solid var(--guide-line);
+    border-radius: 21px;
+    background: linear-gradient(135deg, var(--guide-tint), var(--guide-surface) 63%);
+    box-shadow: 0 20px 52px rgb(29 17 9 / 28%), 0 4px 12px rgb(29 17 9 / 14%);
+}
+
+.reading-onboarding-pointer {
+    position: absolute;
+    z-index: 2;
+    width: 13px;
+    height: 13px;
+    background: var(--guide-surface);
+    border: solid var(--guide-line);
+    pointer-events: none;
+}
+
+.reading-onboarding-pointer[data-side="top"] {
+    top: 0;
+    border-width: 1px 1px 0 0;
+    transform: translate(-50%, -45%) rotate(-45deg);
+}
+
+.reading-onboarding-pointer[data-side="bottom"] {
+    bottom: 0;
+    border-width: 0 1px 1px 0;
+    transform: translate(-50%, 45%) rotate(45deg);
+}
+
+.reading-onboarding-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.reading-onboarding-icon {
+    display: grid;
+    flex: 0 0 39px;
+    height: 39px;
+    place-items: center;
+    border: 1px solid var(--guide-line);
+    border-radius: 12px;
+    background: var(--guide-tint);
+    color: var(--guide-accent);
+}
+
+.reading-onboarding-heading h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.reading-onboarding-heading h2:focus { outline: none; }
+
+.reading-onboarding-count {
+    flex: none;
+    padding: 5px 8px 4px;
+    border-radius: 8px;
+    background: var(--guide-tint);
+    color: var(--guide-accent);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.reading-onboarding-card p {
+    margin: 0;
+    color: var(--guide-muted);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.65;
+    text-align: start;
+}
+
+.reading-onboarding-progress {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.reading-onboarding-progress span {
+    height: 3px;
+    border-radius: 99px;
+    background: var(--guide-line);
+}
+
+.reading-onboarding-progress [data-complete="true"] {
+    background: color-mix(in srgb, var(--guide-accent) 55%, var(--guide-surface));
+}
+
+.reading-onboarding-progress [data-current="true"] { background: var(--guide-accent); }
+
+.reading-onboarding-actions,
+.reading-onboarding-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.reading-onboarding-actions { justify-content: space-between; }
+
+.reading-onboarding-navigation {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+}
+
+.reading-onboarding-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border-radius: 11px;
+    color: var(--guide-accent);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.reading-onboarding-actions [data-reading-onboarding-next] {
+    padding-inline: 13px;
+    background: var(--guide-accent);
+    color: var(--guide-surface);
+}
+
+.reading-onboarding-actions [data-reading-onboarding-skip] { color: var(--guide-muted); }
+
+.reading-onboarding-actions button:focus-visible {
+    outline: 2px solid var(--guide-accent);
+    outline-offset: 2px;
+}
+
+.reading-onboarding-actions button:active { opacity: 0.8; }
+
+@media (max-height: 420px) {
+    .reading-onboarding-card { gap: 8px; padding-block: 9px; }
+    .reading-onboarding-icon { height: 34px; flex-basis: 34px; }
+    .reading-onboarding-card p { line-height: 1.45; }
+}

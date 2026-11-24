@@ -399,6 +399,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
   return (
     <div className={clsx("app-modal fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex animate-fade-in", isRTL ? "justify-end" : "justify-start")} onClick={onClose}>
       <div
+        data-reading-index
         className={clsx("w-full sm:w-96 bg-[var(--bg-card)] h-full shadow-2xl flex flex-col transition-colors duration-300", isRTL ? "animate-slide-in" : "animate-slide-in-left")}
         onClick={(e) => e.stopPropagation()}
         dir={t.dir}

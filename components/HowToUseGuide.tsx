@@ -2,6 +2,7 @@ import ModalLogo from './ModalLogo';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
+import { mobileGuideText } from '../i18n/mobileGuideText';
 import { translations, Language } from '../i18n/translations';
 
 interface GuideImage {
@@ -59,6 +60,9 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
 
 export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGuideProps) {
     const t = translations[language as Language] || translations['ar'];
+    const guideLanguage = language === 'ar' ? 'ar' : 'en';
+    const guideDirection = guideLanguage === 'ar' ? 'rtl' : 'ltr';
+    const guide = mobileGuideText[guideLanguage];
     const [activeTab, setActiveTab] = useState<'interface' | 'settings'>('interface');
     const [selectedImage, setSelectedImage] = useState<GuideImage | null>(null);
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
@@ -234,7 +238,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal library-backdrop fixed inset-0 z-[200]"><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
+        <div className="app-modal library-backdrop fixed inset-0 z-[200]" dir={t.dir}><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
             {/* Header */}
             <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -276,7 +280,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     <button
                         onClick={onClose}
                         className="p-2 md:p-3 rounded-full hover:bg-[var(--bg-primary)] hover:bg-opacity-10 text-[var(--text-primary)] opacity-60 transition-colors"
-                        aria-label="Close"
+                        aria-label={t.close}
                     >
                         <X size={24} />
                     </button>
@@ -316,53 +320,84 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     </button>
                 </div>
 
-                {/* Grid of Images with Section Headers */}
-                <div className="max-w-screen-2xl mx-auto space-y-16">
+                <div className="max-w-screen-2xl mx-auto space-y-8">
                     {activeTab === 'interface' ? (
                         <>
-                            {/* Group 1: Start */}
-                            <section>
-                                <SectionHeader id="section-start" title={t.guideStart} />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                    {filteredImages.filter(img => img.id >= 1 && img.id <= 3).map((img) => (
-                                        <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
+                            <article data-mobile-guide lang={guideLanguage} dir={guideDirection} className="select-text">
+                                <h2 className="text-xl md:text-2xl font-bold text-[var(--text-primary)]">
+                                    {guide.title}
+                                </h2>
+                                <p className="mt-2 text-sm md:text-base leading-relaxed text-[var(--text-secondary)]">
+                                    {guide.introduction}
+                                </p>
+                                <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    {Object.entries(guide.topics).map(([id, topic]) => (
+                                        <section key={id} data-guide-topic={id}
+                                            className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] p-4 md:p-5">
+                                            <h3 className="font-bold text-[var(--text-primary)]">{topic.title}</h3>
+                                            <div className="mt-2 space-y-2 text-sm md:text-base leading-relaxed text-[var(--text-secondary)]">
+                                                {topic.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                                            </div>
+                                        </section>
                                     ))}
                                 </div>
-                            </section>
+                            </article>
 
-                            {/* Group 2: Verse Visibility */}
-                            <section>
-                                <SectionHeader id="section-verses" title={t.guideVerseVisibility} />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                    {filteredImages.filter(img => img.id >= 4 && img.id <= 14).map((img) => (
-                                        <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
-                                    ))}
+                            <details data-guide-legacy-gallery className="rounded-2xl border border-[var(--border-primary)]">
+                                <summary lang={guideLanguage} dir={guideDirection}
+                                    className="cursor-pointer p-4 font-semibold text-[var(--text-primary)]">
+                                    {guide.olderScreenshots}
+                                </summary>
+                                <p lang={guideLanguage} dir={guideDirection}
+                                    className="px-4 pb-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                                    {guide.olderScreenshotsDescription}
+                                </p>
+                                <div className="px-4 pb-5 space-y-10">
+                                    <section>
+                                        <SectionHeader id="section-start" title={t.guideStart} />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            {filteredImages.filter(img => img.id >= 1 && img.id <= 3).map((img) => (
+                                                <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
+                                            ))}
+                                        </div>
+                                    </section>
+                                    <section>
+                                        <SectionHeader id="section-verses" title={t.guideVerseVisibility} />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            {filteredImages.filter(img => img.id >= 4 && img.id <= 14).map((img) => (
+                                                <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
+                                            ))}
+                                        </div>
+                                    </section>
+                                    <section>
+                                        <SectionHeader id="section-words" title={t.guideWordVisibility} />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            {filteredImages.filter(img => img.id >= 15 && img.id <= 23).map((img) => (
+                                                <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
+                                            ))}
+                                        </div>
+                                    </section>
+                                    <section>
+                                        <SectionHeader id="section-quran" title={t.guideQuranUI} />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                                            {filteredImages.filter(img => img.id >= 24 && img.id <= 29.5).map((img) => (
+                                                <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
+                                            ))}
+                                        </div>
+                                    </section>
                                 </div>
-                            </section>
-
-                            {/* Group 3: Word Visibility */}
-                            <section>
-                                <SectionHeader id="section-words" title={t.guideWordVisibility} />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                    {filteredImages.filter(img => img.id >= 15 && img.id <= 23).map((img) => (
-                                        <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
-                                    ))}
-                                </div>
-                            </section>
-
-                            {/* Group 4: Quran Interface */}
-                            <section>
-                                <SectionHeader id="section-quran" title={t.guideQuranUI} />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-                                    {filteredImages.filter(img => img.id >= 24 && img.id <= 29.5).map((img) => (
-                                        <ImageCard key={img.id} img={img} onClick={setSelectedImage} t={t} />
-                                    ))}
-                                </div>
-                            </section>
+                            </details>
                         </>
                     ) : (
                         /* Settings Tab Organized into Sections */
                         <>
+                            <aside lang={guideLanguage} dir={guideDirection} className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] flex items-start gap-3 p-4">
+                                <Info size={20} aria-hidden="true" className="shrink-0 text-[var(--text-primary)]" />
+                                <div>
+                                    <h2 className="font-semibold text-[var(--text-primary)]">{guide.olderScreenshots}</h2>
+                                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{guide.olderScreenshotsDescription}</p>
+                                </div>
+                            </aside>
                             {/* Group 1: Tools & Settings Menu */}
                             <section>
                                 <SectionHeader id="section-tools" title={t.guideSettingsTools} />
@@ -477,8 +512,9 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         </div>
 
                         {/* Middle: Prominent Counter */}
-                        <div className="flex items-center gap-4 bg-amber-600 px-6 py-2 rounded-full shadow-2xl border border-amber-400/50">
-                            <span className="text-white font-black text-lg md:text-xl tracking-widest">
+                        <div className="flex flex-col items-center gap-1">
+                            <p lang={guideLanguage} dir={guideDirection} className="text-white text-xs text-center">{guide.olderScreenshots}</p>
+                            <span dir="ltr" className="rounded-full border border-amber-400/50 bg-amber-600 px-4 py-1 text-white font-bold text-sm">
                                 {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
                             </span>
                         </div>
@@ -486,6 +522,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         <div className="flex-1 flex justify-end">
                             <button
                                 onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }}
+                                aria-label={t.close}
                                 className="p-3 rounded-full bg-white/10 hover:bg-red-500/80 text-white transition-all transform hover:scale-110 shadow-lg"
                             >
                                 <X size={28} />

@@ -22,6 +22,7 @@ import clsx from 'clsx';
 import Header from './components/Header';
 import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
 import ReadingPracticePanel from './components/ReadingPracticePanel';
+import ReadingOnboarding, { type ReadingOnboardingStage } from './components/ReadingOnboarding';
 import { readingPracticeModeLabel } from './components/readingPracticeOptions';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
 import EnlargedReadingView, { clampReadingSize, FIRST_ENLARGED_READING_SIZE, MAX_READING_SIZE } from './components/EnlargedReadingView';
@@ -207,6 +208,11 @@ const ModalMonitor: React.FC<{
 
   return null;
 };
+
+const readingOnboardingStages: readonly ReadingOnboardingStage[] = [
+  'reveal', 'index', 'index-open', 'practice', 'practice-masked',
+  'audio-entry', 'audio', 'more', 'zoom', 'zoom-larger',
+];
 
 const DEFAULT_SETTINGS: AppSettings = {
   language: 'ar',
@@ -496,8 +502,15 @@ export default function App() {
     currentPageRef.current = currentPage;
   }, [currentPage]);
 
-  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.SHOW_ALL);
-  const [toggleState, setToggleState] = useState<number>(0);
+  const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
+  const isReadingOnboarding = readingOnboardingStage !== null;
+  const [savedViewMode, setViewMode] = useState<ViewMode>(ViewMode.SHOW_ALL);
+  const [savedToggleState, setToggleState] = useState<number>(0);
+  // The tour previews a mask without changing the reader's selected mode or settings.
+  const viewMode = isReadingOnboarding
+    ? (readingOnboardingStage === 'practice-masked' ? ViewMode.TOGGLE_FIRST_WORD : ViewMode.SHOW_ALL)
+    : savedViewMode;
+  const toggleState = isReadingOnboarding ? 0 : savedToggleState;
   const [resetCounter, setResetCounter] = useState<number>(0);
 
   const [isIndexOpen, setIsIndexOpen] = useState(false);
@@ -882,7 +895,9 @@ export default function App() {
 
   const [showUi, setShowUi] = useState(true);
   const [readingControlsPanel, setReadingControlsPanel] = useState<'default' | 'main' | 'practice' | 'more' | 'zoom'>('default');
-  const [isEnlargedReading, setIsEnlargedReading] = useState(false);
+  const [savedEnlargedReading, setIsEnlargedReading] = useState(false);
+  const isOnboardingZoom = readingOnboardingStage === 'zoom' || readingOnboardingStage === 'zoom-larger';
+  const isEnlargedReading = savedEnlargedReading || isOnboardingZoom;
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
   }, [isEnlargedReading]);
@@ -892,6 +907,9 @@ export default function App() {
       ? Math.max(FIRST_ENLARGED_READING_SIZE, clampReadingSize(saved))
       : FIRST_ENLARGED_READING_SIZE;
   });
+  const displayedReadingFontSize = isOnboardingZoom
+    ? FIRST_ENLARGED_READING_SIZE + (readingOnboardingStage === 'zoom-larger' ? 4 : 0)
+    : readingFontSize;
   const readingFontSizeRef = useRef(readingFontSize);
   readingFontSizeRef.current = readingFontSize;
   const originalPinchBlockedUntil = useRef(0);
@@ -903,6 +921,12 @@ export default function App() {
   // Removed old hardcoded StatusBar style to allow dynamic camouflage
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readingScrollBeforeOnboarding = useRef<number | null>(null);
+  const finishReadingOnboarding = useCallback(() => {
+    localStorage.setItem('hasSeenTour', 'true');
+    setReadingOnboardingStage(null);
+    setShowUi(true);
+  }, []);
   const lastToggleTime = useRef<number>(0);
   const swiperRef = useRef<SwiperClass | null>(null);
   const resizingPagerRef = useRef(false);
@@ -1425,6 +1449,7 @@ export default function App() {
 
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
+    isReadingOnboarding,
     isIndexOpen,
     isSearchOpen,
     isSettingsOpen,
@@ -1438,6 +1463,7 @@ export default function App() {
   // Keep Ref updated
   useEffect(() => {
     stateRef.current = {
+      isReadingOnboarding,
       isIndexOpen,
       isSearchOpen,
       isSettingsOpen,
@@ -1447,7 +1473,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isReadingOnboarding, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1521,6 +1547,11 @@ export default function App() {
       // event.preventDefault(); // popstate is not cancellable, but good for intent
 
       const current = stateRef.current;
+      if (current.isReadingOnboarding) {
+        finishReadingOnboarding();
+        window.history.pushState({ indexOpen: false }, '');
+        return;
+      }
       const anyModalOpen =
         current.isIndexOpen ||
         current.isSearchOpen ||
@@ -1560,7 +1591,7 @@ export default function App() {
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
     };
-  }, []);
+  }, [finishReadingOnboarding]);
 
   const toggleFullScreen = useCallback(() => {
     const doc = document as any;
@@ -1646,8 +1677,28 @@ export default function App() {
     }
   }, [showLanguageSelection]);
 
+  const showReadingOnboardingStage = (stage: ReadingOnboardingStage) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (!isReadingOnboarding) {
+      readingScrollBeforeOnboarding.current = mainRef.current?.querySelector('.enlarged-reading-scroll')?.scrollTop ?? null;
+    }
+    setReadingOnboardingStage(stage);
+    setShowUi(stage !== 'reveal');
+  };
+
+  const moveReadingOnboarding = (offset: number) => {
+    if (!readingOnboardingStage) return;
+    const next = readingOnboardingStages.indexOf(readingOnboardingStage) + offset;
+    if (next >= readingOnboardingStages.length) finishReadingOnboarding();
+    else if (next >= 0) showReadingOnboardingStage(readingOnboardingStages[next]);
+  };
+
   const handleStartTour = () => {
     setShowTourWelcome(false);
+    if (supportsUnifiedReadingControls) {
+      showReadingOnboardingStage('reveal');
+      return;
+    }
     localStorage.setItem('hasSeenTour', 'true');
     // Start Step 2: Click Tutorial
     setShowTourClickOverlay(true);
@@ -1715,6 +1766,10 @@ export default function App() {
   }, [t, isNative]);
 
   const handleStartInteractiveTour = () => {
+    if (supportsUnifiedReadingControls) {
+      showReadingOnboardingStage('reveal');
+      return;
+    }
     // Keep the settings session mounted while the interactive tour uses the reader.
     setPreparingSettingsTour(true);
 
@@ -1758,17 +1813,25 @@ export default function App() {
   };
 
   const mainRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (isReadingOnboarding || readingScrollBeforeOnboarding.current === null) return;
+    const scroller = mainRef.current?.querySelector('.enlarged-reading-scroll');
+    if (scroller) scroller.scrollTop = readingScrollBeforeOnboarding.current;
+    readingScrollBeforeOnboarding.current = null;
+  }, [isReadingOnboarding]);
   const flipAudioRef = useRef<HTMLAudioElement | null>(null);
-  const useUnifiedReadingControls = (isNative || isTouchDevice || isNarrowScreen) && !isTourActive && !preparingSettingsTour;
+  const supportsUnifiedReadingControls = isNative || isTouchDevice || isNarrowScreen;
+  const useUnifiedReadingControls = (supportsUnifiedReadingControls || isReadingOnboarding) &&
+    !isTourActive && !preparingSettingsTour;
 
   const handleUiInteraction = useCallback(() => {
     setShowUi(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (!isIndexOpen && !isSettingsOpen && !isTourActive &&
+    if (!isIndexOpen && !isSettingsOpen && !isTourActive && !isReadingOnboarding &&
         !(useUnifiedReadingControls && audioDockAwaitingPlayback.current)) {
       timerRef.current = setTimeout(() => setShowUi(false), useUnifiedReadingControls ? 4000 : 3000);
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive, useUnifiedReadingControls]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingOnboarding, useUnifiedReadingControls]);
 
   const showReadingSize = useCallback(() => {
     setReadingControlsPanel('zoom');
@@ -1841,13 +1904,14 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (isReadingOnboarding) return;
     if (isIndexOpen || isSettingsOpen || isTourActive) {
       setShowUi(true);
       if (timerRef.current) clearTimeout(timerRef.current);
     } else {
       handleUiInteraction();
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive, handleUiInteraction]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingOnboarding, handleUiInteraction]);
 
   const handleContentTap = () => {
     if (showUi) {
@@ -2540,6 +2604,7 @@ export default function App() {
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
+        isReadingOnboarding ||
         isSearchOpen ||
         isIndexOpen ||
         isSettingsOpen
@@ -2556,7 +2621,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isReadingOnboarding]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -2938,15 +3003,22 @@ export default function App() {
     />
   );
 
-  const showUnifiedReadingControls = showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
+  const showOnboardingIndex = readingOnboardingStage === 'index-open';
+  const showReadingAudio = isReadingOnboarding ? readingOnboardingStage === 'audio' : audioModeActive;
+  const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex :
+    showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
     !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
   const readingLabels = readingViewText(settings.language);
   const controlLabels = readingControlsText(settings.language as Language);
   const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
   const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
-  const currentReadingPanel = readingControlsPanel === 'default' || (readingControlsPanel === 'zoom' && !isEnlargedReading)
+  const regularReadingPanel = readingControlsPanel === 'default' || (readingControlsPanel === 'zoom' && !isEnlargedReading)
     ? (hasHiddenText ? 'active' : 'main') : readingControlsPanel;
+  const currentReadingPanel = isReadingOnboarding
+    ? (readingOnboardingStage === 'practice' || readingOnboardingStage === 'more'
+      ? readingOnboardingStage : isOnboardingZoom ? 'zoom' : hasHiddenText ? 'active' : 'main')
+    : regularReadingPanel;
   const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
   const returnToReadingControls = () => setReadingControlsPanel('default');
   const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
@@ -2969,6 +3041,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (isReadingOnboarding) return;
     if (!showUnifiedReadingControls || audioModeActive || !useUnifiedReadingControls) {
       setReadingControlsPanel('default');
     } else if (isTimedReadingPanel) {
@@ -2976,10 +3049,10 @@ export default function App() {
     } else if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, handleUiInteraction]);
+  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, isReadingOnboarding, handleUiInteraction]);
 
   return (
-    <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
+    <ReadingUiScaleProvider active={isEnlargedReading} fontSize={displayedReadingFontSize}>
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
@@ -3010,7 +3083,7 @@ export default function App() {
           requireConfirmation={confirmLanguageDownload}
           forceTranslationRefresh={!!import.meta.env.VITE_TEST_LANGUAGE_ONBOARDING && !confirmLanguageDownload}
           onDownloadStart={() => { if (initialDownloadLanguage) localStorage.setItem('quran_initial_download_language', initialDownloadLanguage); }}
-          ready={!showSplash && !showLanguageSelection && !measurementVisible && !!localStorage.getItem('hasSeenTour') && !showTourWelcome && !showTourClickOverlay && !isTourActive}
+          ready={!showSplash && !showLanguageSelection && !measurementVisible && !!localStorage.getItem('hasSeenTour') && !showTourWelcome && !showTourClickOverlay && !isTourActive && !isReadingOnboarding}
           onDismiss={() => { localStorage.removeItem('quran_initial_download_language'); setInitialDownloadLanguage(null); }} />
 
         {showSplash && (
@@ -3102,14 +3175,14 @@ export default function App() {
                     pinchZoomEnabled={settings.gesturePinchZoom !== false}
                     controlsVisible={showUi}
                     showToolbar={!useUnifiedReadingControls}
-                    fontSize={readingFontSize} onFontSizeChange={resizeEnlargedReading}
+                    fontSize={displayedReadingFontSize} onFontSizeChange={resizeEnlargedReading}
                     onPinchExit={() => {
                       originalPinchBlockedUntil.current = performance.now() + 750;
                       exitAtMinimumReadingSize();
                     }}
                     language={settings.language} onNavigate={navigateReadingPage}
                     onExit={returnToOriginalReading}>
-                    {gestureRef => renderPageSlide(currentPage, readingFontSize, gestureRef)}
+                    {gestureRef => renderPageSlide(currentPage, displayedReadingFontSize, gestureRef)}
                   </EnlargedReadingView>
                 </div>
               ) : (
@@ -3155,7 +3228,7 @@ export default function App() {
         </main>
 
 
-        {useUnifiedReadingControls ? !audioModeActive && (
+        {useUnifiedReadingControls ? !showReadingAudio && (
           <UnifiedReadingControls visible={showUnifiedReadingControls} isRTL={isRTL} panel={currentReadingPanel} onInteraction={handleUnifiedControlsInteraction}>
             {currentReadingPanel === 'practice' ? (
               <ReadingPracticePanel currentMode={viewMode} toggleState={toggleState} practiceLabel={controlLabels.practice}
@@ -3221,11 +3294,11 @@ export default function App() {
                 </div>
               </ReadingControlsPanel>
             ) : currentReadingPanel === 'zoom' ? (
-              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
+              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(displayedReadingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
                 backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-row">
                   <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
-                    disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />
+                    disabled={displayedReadingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />
                   <ReadingControlAction action="zoom-out" label={readingLabels.decrease} icon={<Minus />}
                     onClick={() => resizeEnlargedReading(readingFontSize > FIRST_ENLARGED_READING_SIZE
                       ? Math.max(FIRST_ENLARGED_READING_SIZE, readingFontSize - 2)
@@ -3440,7 +3513,7 @@ export default function App() {
         }
 
         <SurahIndex
-          isOpen={isIndexOpen}
+          isOpen={isIndexOpen || showOnboardingIndex}
           onClose={() => setIsIndexOpen(false)}
           onSelectPage={(p) => { setIsSettingsOpen(false); setCurrentPage(p); }}
           pageBookmarks={pageBookmarks}
@@ -3507,7 +3580,7 @@ export default function App() {
           <Suspense fallback={null}>
             <Settings
               isOpen
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || isReadingOnboarding}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -3796,7 +3869,7 @@ export default function App() {
         }
 
         <FloatingAudioPlayer
-            isOpen={audioModeActive}
+            isOpen={showReadingAudio}
             isUiVisible={showUi}
             consolidatedControls={useUnifiedReadingControls}
             onInteraction={handleUiInteraction}
@@ -4163,6 +4236,11 @@ export default function App() {
           onComplete={handleClickTutorialComplete}
           t={t}
         />
+        {readingOnboardingStage && (
+          <ReadingOnboarding stage={readingOnboardingStage} language={settings.language} isRTL={isRTL}
+            onNext={() => moveReadingOnboarding(1)} onBack={() => moveReadingOnboarding(-1)}
+            onSkip={finishReadingOnboarding} />
+        )}
 
         {isHowToUseOpen && (
           <Suspense fallback={null}>
