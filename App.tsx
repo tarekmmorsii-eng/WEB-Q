@@ -11,7 +11,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, CircleDot, Ellipsis, Eye, EyeOff, Headphones, HelpCircle, Minus, Plus, Share2, ZoomIn } from 'lucide-react';
+import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, LayoutGrid, Minus, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -21,6 +21,8 @@ import 'swiper/css';
 import clsx from 'clsx';
 import Header from './components/Header';
 import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
+import ReadingPracticePanel from './components/ReadingPracticePanel';
+import { readingPracticeModeLabel } from './components/readingPracticeOptions';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
 import EnlargedReadingView, { clampReadingSize, MAX_READING_SIZE, MIN_READING_SIZE } from './components/EnlargedReadingView';
 import { ReadingUiScaleProvider, ReadingDialogScale } from './components/ReadingUiScale';
@@ -873,7 +875,7 @@ export default function App() {
   }, [ayahAudio, startPagePlayback, selectedReciterId, audioSettings]);
 
   const [showUi, setShowUi] = useState(true);
-  const [readingControlsPanel, setReadingControlsPanel] = useState<'main' | 'practice' | 'more' | 'zoom'>('main');
+  const [readingControlsPanel, setReadingControlsPanel] = useState<'default' | 'main' | 'practice' | 'more' | 'zoom'>('default');
   const [isEnlargedReading, setIsEnlargedReading] = useState(false);
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
@@ -2317,7 +2319,7 @@ export default function App() {
     setLoading(false);
   }, [currentPage, t.page]);
 
-  const handleSetMode = (newMode: ViewMode, specificState?: number) => {
+  const handleSetMode = (newMode: ViewMode, specificState?: number, showModeToast = true) => {
     // Throttle toggles to prevent layout thrashing (fix for "strange screen" on rapid clicks)
     const now = Date.now();
     if (now - lastToggleTime.current < 400 && specificState === undefined) return;
@@ -2335,7 +2337,9 @@ export default function App() {
       setSettings(prev => ({ ...prev, prayerMode: true }));
     }
 
-    const showToast = (msg: string) => setToastMessage(msg);
+    const showToast = (msg: string) => {
+      if (showModeToast) setToastMessage(msg);
+    };
 
     if (newMode === viewMode) {
       if (specificState !== undefined) {
@@ -2889,10 +2893,13 @@ export default function App() {
   const controlLabels = readingControlsText(settings.language as Language);
   const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
   const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
-  const showMainReadingControls = () => setReadingControlsPanel('main');
+  const currentReadingPanel = readingControlsPanel === 'default' || (readingControlsPanel === 'zoom' && !isEnlargedReading)
+    ? (hasHiddenText ? 'active' : 'main') : readingControlsPanel;
+  const isReadingShortcutPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active';
+  const returnToReadingControls = () => setReadingControlsPanel('default');
   const showAllText = () => {
-    handleSetMode(ViewMode.SHOW_ALL, 0);
-    showMainReadingControls();
+    handleSetMode(ViewMode.SHOW_ALL, 0, false);
+    returnToReadingControls();
   };
   const showAllControl = hasHiddenText && (
     <ReadingControlAction action="show-all" label={t.showAll} icon={<Eye />} onClick={showAllText} prominent />
@@ -2903,19 +2910,19 @@ export default function App() {
   );
 
   const handleUnifiedControlsInteraction = () => {
-    if (readingControlsPanel === 'main') handleUiInteraction();
+    if (isReadingShortcutPanel) handleUiInteraction();
     else if (timerRef.current) clearTimeout(timerRef.current);
   };
 
   useEffect(() => {
     if (!showUnifiedReadingControls || audioModeActive || !useUnifiedReadingControls) {
-      setReadingControlsPanel('main');
-    } else if (readingControlsPanel === 'main') {
+      setReadingControlsPanel('default');
+    } else if (isReadingShortcutPanel) {
       handleUiInteraction();
     } else if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, readingControlsPanel, handleUiInteraction]);
+  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isReadingShortcutPanel, handleUiInteraction]);
 
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
@@ -3091,18 +3098,31 @@ export default function App() {
 
 
         {useUnifiedReadingControls ? !audioModeActive && (
-          <UnifiedReadingControls visible={showUnifiedReadingControls} isRTL={isRTL} onInteraction={handleUnifiedControlsInteraction}>
-            {readingControlsPanel === 'practice' ? (
-              <Header currentMode={viewMode} toggleState={toggleState} isVisible={showUnifiedReadingControls}
-                placement="bottom" onBack={showMainReadingControls} onInteraction={handleUnifiedControlsInteraction}
-                setMode={(mode, state) => {
-                  handleSetMode(mode, state ?? (mode === ViewMode.SHOW_ALL ? 0 : undefined));
-                  showMainReadingControls();
+          <UnifiedReadingControls visible={showUnifiedReadingControls} isRTL={isRTL} panel={currentReadingPanel} onInteraction={handleUnifiedControlsInteraction}>
+            {currentReadingPanel === 'practice' ? (
+              <ReadingPracticePanel currentMode={viewMode} toggleState={toggleState} practiceLabel={controlLabels.practice}
+                onBack={returnToReadingControls} onSelect={(mode, state) => {
+                  handleSetMode(mode, state ?? (mode === ViewMode.SHOW_ALL ? 0 : undefined), false);
+                  returnToReadingControls();
                 }} t={t} isRTL={isRTL} />
-            ) : readingControlsPanel === 'more' ? (
-              <ReadingControlsPanel label={controlLabels.more} backLabel={t.close} isRTL={isRTL} onBack={showMainReadingControls}>
+            ) : currentReadingPanel === 'active' ? (
+              <div className="unified-reading-active">
+                <div className="unified-reading-mode" role="status">{readingPracticeModeLabel(viewMode, t)}</div>
+                <div className="unified-reading-active-actions">
+                  {showAllControl}
+                  <ReadingControlAction action="change-practice" label={controlLabels.changePractice} icon={<SlidersHorizontal />}
+                    onClick={() => setReadingControlsPanel('practice')} />
+                  <ReadingControlAction action="reading-tools" label={controlLabels.tools} icon={<LayoutGrid />}
+                    onClick={() => setReadingControlsPanel('main')} />
+                </div>
+              </div>
+            ) : currentReadingPanel === 'more' ? (
+              <ReadingControlsPanel label={controlLabels.more} backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-more">
                   {showAllControl}
+                  <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
+                    onClick={() => { setIsEnlargedReading(true); setReadingControlsPanel('zoom'); }} />
+                  {themeControl}
                   <BottomBarFeedbackButton t={t} />
                   {sideActionsEnabled && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
                   <ReadingControlAction action="settings" id="tour-settings-btn" label={t.settings} icon={<SettingsIcon />}
@@ -3111,7 +3131,6 @@ export default function App() {
                     icon={<Bookmark fill={isPageBookmarked ? 'currentColor' : 'none'} />} active={isPageBookmarked} onClick={togglePageBookmark} />}
                   {settings.bottomBar.showPrayerMode && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}
                     icon={<CircleDot />} active={settings.prayerMode} onClick={() => setSettings(prev => ({ ...prev, prayerMode: !prev.prayerMode }))} />}
-                  {hasHiddenText && themeControl}
                   {(settings.bottomBar.showSearch || sideActionsEnabled) && <ReadingControlAction action="search" label={t.search} icon={<Search />} onClick={() => setIsSearchOpen(true)} />}
                   {sideActionsEnabled && <ReadingControlAction action="notifications" label={t.notifications}
                     icon={<Bell />} badge={totalUnread > 0 && <span className="unified-reading-count">{totalUnread > 99 ? '99+' : totalUnread}</span>}
@@ -3136,31 +3155,25 @@ export default function App() {
                   </>}
                 </div>
               </ReadingControlsPanel>
-            ) : readingControlsPanel === 'zoom' && isEnlargedReading ? (
+            ) : currentReadingPanel === 'zoom' ? (
               <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / 32 * 100)}%`}
-                backLabel={t.close} isRTL={isRTL} onBack={showMainReadingControls}>
+                backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-row">
                   <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
                     disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size + 2))} />
                   <ReadingControlAction action="zoom-out" label={readingLabels.decrease} icon={<Minus />}
                     disabled={readingFontSize <= MIN_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size - 2))} />
                   <ReadingControlAction action="original" label={readingLabels.original} icon={<BookOpen />}
-                    onClick={() => { setIsEnlargedReading(false); showMainReadingControls(); }} />
+                    onClick={() => { setIsEnlargedReading(false); returnToReadingControls(); }} />
                   {showAllControl}
                 </div>
               </ReadingControlsPanel>
             ) : (
-              <div className="unified-reading-row">
-                {settings.bottomBar.showIndex && <ReadingControlAction action="index" label={t.index} icon={<Menu />} onClick={() => setIsIndexOpen(true)} />}
+              <div className="unified-reading-primary">
+                <ReadingControlAction action="index" label={t.index} icon={<BookOpenText />} onClick={() => setIsIndexOpen(true)} />
                 <ReadingControlAction action="practice" label={controlLabels.practice} icon={<EyeOff />}
-                  prominent={!hasHiddenText} onClick={() => setReadingControlsPanel('practice')} />
-                {showAllControl}
-                {sideActionsEnabled && <ReadingControlAction action="audio" id="tour-audio-btn-floating" label={t.ayahRecitation} icon={<Headphones />} onClick={openAudioPlayer} />}
-                {(sideActionsEnabled || isEnlargedReading) && (
-                  <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
-                    onClick={() => { setIsEnlargedReading(true); setReadingControlsPanel('zoom'); }} />
-                )}
-                {!hasHiddenText && themeControl}
+                  prominent onClick={() => setReadingControlsPanel('practice')} />
+                <ReadingControlAction action="audio" id="tour-audio-btn-floating" label={t.ayahRecitation} icon={<Play fill="currentColor" />} onClick={openAudioPlayer} />
                 <ReadingControlAction action="more" label={controlLabels.more} icon={<Ellipsis />}
                   badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={() => setReadingControlsPanel('more')} />
               </div>
@@ -3719,6 +3732,7 @@ export default function App() {
             isOpen={audioModeActive}
             isUiVisible={showUi}
             consolidatedControls={useUnifiedReadingControls}
+            onInteraction={handleUiInteraction}
             onClose={() => {
                 closeAudioPlayer();
                 if (useUnifiedReadingControls) handleUiInteraction();

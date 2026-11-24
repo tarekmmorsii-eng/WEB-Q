@@ -155,7 +155,7 @@ test('production pager keeps page identity and hiding across forward/back naviga
         localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}));
     });
     await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
-    await page.goto(url);await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(6000);
+    await page.goto(url);await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible({timeout:30000});await page.waitForTimeout(6000);
     const bar=page.locator('#navigation-bar[data-unified-controls="true"]');
     for(const mode of ['HIDE_ALL_AYAHS','HIDE_RANDOM_AYAHS','HIDE_RANDOM_WORDS','TOGGLE_FIRST_WORD','TOGGLE_LAST_WORD','SHOW_ALL']){
         if(await bar.getAttribute('data-controls-visible')!=='true')await page.locator('main').dispatchEvent('click');
@@ -163,9 +163,9 @@ test('production pager keeps page identity and hiding across forward/back naviga
         if(mode==='SHOW_ALL'){
             await bar.locator('[data-reading-action="show-all"]').tap();
         }else{
-            await bar.locator('[data-reading-action="practice"]').tap();
+            await bar.locator('[data-reading-action="practice"], [data-reading-action="change-practice"]').tap();
             await bar.locator(`#tour-btn-${mode}`).tap();
-            await bar.locator(`#tour-dropdown-${mode} button`).first().tap();
+            await bar.locator(`#tour-dropdown-${mode} [data-practice-option]`).first().tap();
         }
         await page.waitForTimeout(400);
         const before=await page.locator('.swiper-slide-active [data-word-surah]').evaluateAll(es=>es.map(e=>({text:e.textContent,hidden:e.getAttribute('data-reveal-key')})));

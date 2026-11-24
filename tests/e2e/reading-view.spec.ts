@@ -104,6 +104,11 @@ async function openApplication(page: Page) {
 const appControls = (page: Page) => page.locator('#navigation-bar[data-unified-controls="true"]');
 const appControl = (page: Page, action: string) => appControls(page).locator(`[data-reading-action="${action}"]`);
 
+async function openAppZoom(page: Page) {
+    await appControl(page, 'more').tap();
+    await appControl(page, 'zoom').tap();
+}
+
 async function showAppControls(page: Page) {
     const controls = appControls(page);
     await expect.poll(async () => {
@@ -256,7 +261,7 @@ test('outward pinch in original view opens enlarged reading and suppresses word 
     await expect(page.locator('.reading-page-qpc [data-word-surah]').first()).toBeVisible();
     await page.waitForTimeout(800);
     await showAppControls(page);
-    await appControl(page, 'zoom').tap();
+    await openAppZoom(page);
     await expect(appControls(page).getByText('حجم الخط · 163%')).toBeVisible();
     await appControl(page, 'original').tap();
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc')).toBeVisible();
@@ -291,7 +296,7 @@ test('full application: unified menus, page navigation and saved text size', asy
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
     await openApplication(page);
     await showAppControls(page);
-    await appControl(page, 'zoom').tap();
+    await openAppZoom(page);
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
     const toolbar=appControls(page);
     await expect(toolbar.locator('[data-reading-action]')).toHaveCount(3);
@@ -308,10 +313,10 @@ test('full application: unified menus, page navigation and saved text size', asy
     await search.locator('button:has(svg.lucide-x)').tap();
     await expect(search).toHaveCount(0);
     await showAppControls(page);
-    await appControl(page, 'zoom').tap();
+    await openAppZoom(page);
     await appControl(page, 'original').tap();
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc')).toBeVisible();
-    await appControl(page, 'zoom').tap();
+    await openAppZoom(page);
     await expect(toolbar.getByText('حجم الخط · 106%')).toBeVisible();
     await toolbar.locator('#reading-controls-back').tap();
     await page.locator('.enlarged-reading-scroll').evaluate(e=>e.scrollTo(0,e.scrollHeight));
@@ -340,7 +345,7 @@ test('Android and application bars overlay both views without moving or squeezin
     for(const mode of ['original','reading']){
         if(mode==='reading'){
             await showAppControls(page);
-            await appControl(page, 'zoom').tap();
+            await openAppZoom(page);
         }
         if(await bar.getAttribute('data-controls-visible') === 'true')await tapMargin();
         await expect(bar).toHaveAttribute('data-controls-visible', 'false');await page.waitForTimeout(650);
@@ -361,12 +366,13 @@ test('Android and application bars overlay both views without moving or squeezin
 
 test('audio player clears Android and app bars, with a visible red close button',async({page})=>{
     test.setTimeout(90000);
-    const bundle=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import Player from './components/FloatingAudioPlayer';function App(){const[playing,set]=useState(false);window.setPlaying=set;return <Player isOpen currentLanguage="ar" selectedReciterId="test" isPlaying={playing} isPaused={false} isUiVisible playbackRate={1} groupRepetitions={1} ayahRepetitions={1} onClose={()=>window.playerCloseCount=(window.playerCloseCount||0)+1} onTogglePlay={()=>{}}/>}createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',plugins:[{name:'reciters',setup(b){b.onResolve({filter:/useReciters$/},()=>({path:'reciters',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export const useReciters=()=>({reciters:[{id:"test",name:"Test"}],loading:false});'}))}}]});
-    await page.goto('http://127.0.0.1:5180');
+    const bundle=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import Player from './components/FloatingAudioPlayer';function App(){const[playing,set]=useState(false);window.setPlaying=set;return <Player isOpen currentLanguage="ar" selectedReciterId="test" isPlaying={playing} isPaused={false} isUiVisible playbackRate={1} groupRepetitions={1} ayahRepetitions={1} onClose={()=>window.playerCloseCount=(window.playerCloseCount||0)+1} onTogglePlay={()=>{}}/>}createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',outdir:'out',plugins:[{name:'reciters',setup(b){b.onResolve({filter:/useReciters$/},()=>({path:'reciters',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export const useReciters=()=>({reciters:[{id:"test",name:"Test"}],loading:false});'}))}}]});
+    await page.goto(process.env.READING_CONTROLS_APP_URL || 'http://127.0.0.1:5180');
     await page.setContent('<div id="root"></div><div id="navigation-bar" style="position:fixed;bottom:48px;height:90px;width:100%"></div>');
     await page.addStyleTag({content:css});
     await page.evaluate(()=>document.documentElement.style.setProperty('--android-navigation-bar-height','48px'));
-    await page.addScriptTag({content:bundle.outputFiles[0].text});
+    await page.addStyleTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.css'))!.text});
+    await page.addScriptTag({content:bundle.outputFiles.find(file=>file.path.endsWith('.js'))!.text});
     for(const width of [390,768,1024]){
         await page.setViewportSize({width,height:900});
         const player=page.locator('#tour-audio-player');await expect(player).toBeVisible();

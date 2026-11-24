@@ -36,11 +36,22 @@ async function showAppBar(page:Page){
  if(await bar.getAttribute('data-controls-visible')!=='true')await page.locator('main').dispatchEvent('click');
  await expect(bar).toHaveAttribute('data-controls-visible','true');
 }
+async function openAppMore(page: Page) {
+ const more = appAction(page, 'more');
+ if (await more.count()) {
+  await showAppBar(page);
+  await more.dispatchEvent('click');
+ }
+}
+async function openAppZoom(page: Page) {
+ await openAppMore(page);
+ await appAction(page, 'zoom').tap();
+}
 async function pinch(page:Page){const s=await page.context().newCDPSession(page);for(const [type,points]of [['touchStart',[{x:130,y:400,id:1},{x:230,y:400,id:2}]],['touchMove',[{x:100,y:400,id:1},{x:260,y:400,id:2}]],['touchEnd',[]]] as const)await s.send('Input.dispatchTouchEvent',{type,touchPoints:points});await s.detach();await page.waitForTimeout(850)}
 test('gesture checkbox saves, disables original/enlarged pinch, keeps manual sizing and re-enables live',async({page})=>{
  const unintendedAudio:string[]=[];page.on('request',r=>{if(/\.mp3(?:\?|$)/.test(r.url()))unintendedAudio.push(r.url())});
  await application(page);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
- await showAppBar(page);await appAction(page,'zoom').tap();await appAction(page,'original').tap();
+ await showAppBar(page);await openAppZoom(page);await appAction(page,'original').tap();
  expect(unintendedAudio).toEqual([]);
  const setGesture=async(enabled:boolean)=>{
   await showAppBar(page);await appAction(page,'more').tap();await appAction(page,'settings').tap();
@@ -49,18 +60,18 @@ test('gesture checkbox saves, disables original/enlarged pinch, keeps manual siz
  };
  await setGesture(false);await page.reload();await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(900);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('quran_app_settings')!).gesturePinchZoom)).toBe(false);
  await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
- await showAppBar(page);await appAction(page,'zoom').tap();
+ await showAppBar(page);await openAppZoom(page);
  const savedSize=()=>page.evaluate(()=>localStorage.getItem('quran_reading_font_size'));
  const before=await savedSize();await pinch(page);expect(await savedSize()).toBe(before);
  expect(unintendedAudio).toEqual([]);
- await showAppBar(page);if(!await appAction(page,'zoom-in').count())await appAction(page,'zoom').tap();
+ await showAppBar(page);if(!await appAction(page,'zoom-in').count())await openAppZoom(page);
  await appAction(page,'zoom-in').tap();await expect.poll(savedSize).not.toBe(before);await appAction(page,'original').tap();
  await setGesture(true);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
 });
 test('theme switch retains visible glyphs frame by frame and preserves hidden words',async({page})=>{
  await application(page);
  for(let i=0;i<4;i++){
-  await showAppBar(page);await expect(appAction(page,'theme')).toBeVisible();
+  await showAppBar(page);await openAppMore(page);await expect(appAction(page,'theme')).toBeVisible();
   const frames=await page.evaluate(async()=>{
    const root=document.querySelector('.swiper-slide-active .mushaf-page-qpc')!,word=root.querySelector('[data-word-surah]')!,start=performance.now(),frames:any[]=[];
    const numbers=(v:string)=>v.match(/[\d.]+/g)!.slice(0,3).map(Number);const lum=(a:number[])=>a.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
@@ -69,11 +80,13 @@ test('theme switch retains visible glyphs frame by frame and preserves hidden wo
   });expect(frames.every(f=>f.connected&&f.ratio>7)).toBe(true);
  }
  await expect(page.locator('html')).not.toHaveClass(/mushaf-theme-switching/);
+ if (!await appAction(page, 'practice').count()) await appBar(page).locator('#reading-controls-back').tap();
  await showAppBar(page);await appAction(page,'practice').tap();
  await appBar(page).locator('#tour-btn-HIDE_ALL_AYAHS').tap();
- await appBar(page).locator('#tour-dropdown-HIDE_ALL_AYAHS button').first().tap();await page.waitForTimeout(500);
+ await appBar(page).locator('#tour-dropdown-HIDE_ALL_AYAHS [data-practice-option]').first().tap();await page.waitForTimeout(500);
  const hidden=await page.locator('.swiper-slide-active [data-reveal-key]').count();expect(hidden).toBeGreaterThan(0);
- await appAction(page,'more').tap();await appAction(page,'theme').tap();await page.waitForTimeout(150);
+ await appAction(page, 'reading-tools').tap();
+ await openAppMore(page);await appAction(page,'theme').tap();await page.waitForTimeout(150);
  await expect(page.locator('.swiper-slide-active [data-reveal-key]')).toHaveCount(hidden);await expect(page.locator('.swiper-slide-active [data-reveal-key]').first()).toHaveCSS('color','rgba(0, 0, 0, 0)');
 });
 test('all supported locales include a nonempty pinch setting label',async()=>{

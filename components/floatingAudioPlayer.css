@@ -1,0 +1,76 @@
+.recitation-dock {
+    --recitation-bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
+    --recitation-accent: var(--accent-color, #a16207);
+    inset-inline: 8px;
+    bottom: calc(8px + var(--recitation-bottom-inset));
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    padding: 4px 8px;
+    border: 1px solid var(--border-primary);
+    border-radius: 18px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 12%);
+    transition: transform .15s ease, opacity .15s ease, visibility .15s;
+}
+
+.recitation-dock[data-audio-visible="false"] {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.recitation-dock-content {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 31rem;
+    margin-inline: auto;
+}
+
+.recitation-dock-context {
+    padding-block: 3px 0;
+    padding-inline: 8px;
+    color: color-mix(in srgb, var(--text-primary) 73%, var(--bg-card));
+}
+
+.recitation-dock-context strong {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.recitation-dock .recitation-reciter-select {
+    padding-inline-end: 1.5rem;
+}
+
+.recitation-play-disc {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--recitation-accent) 16%, var(--bg-card));
+    color: color-mix(in srgb, var(--recitation-accent) 55%, var(--text-primary));
+}
+
+/* The Android bar is transparent. Extend the same surface behind it while
+   keeping the real navigation inset outside the playback controls. */
+html[data-android-system-bars] .recitation-dock {
+    inset-inline: 0;
+    bottom: 0;
+    max-inline-size: none;
+    padding-block-end: calc(4px + var(--recitation-bottom-inset));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    border-inline: 0;
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recitation-dock { transition: none; }
+}

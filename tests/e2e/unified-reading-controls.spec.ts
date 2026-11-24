@@ -17,6 +17,12 @@ const playerSelector = '#tour-audio-player';
 const toolbar = (page: Page) => page.locator(toolbarSelector);
 const action = (page: Page, name: string) => toolbar(page).locator(`[data-reading-action="${name}"]`);
 const hiddenWords = (page: Page, selector = originalPageSelector) => page.locator(`${selector} [data-reveal-key]`);
+const mainActions = ['index', 'practice', 'audio', 'more'];
+
+async function expectMainActions(page: Page) {
+    await expect.poll(() => toolbar(page).locator('[data-reading-action]').evaluateAll(buttons =>
+        buttons.map(button => button.getAttribute('data-reading-action')))).toEqual(mainActions);
+}
 
 async function tapPageMargin(page: Page, preferredY = 160) {
     const point = await page.locator('main').evaluate((main, preferredY) => {
@@ -40,10 +46,10 @@ async function tapPageMargin(page: Page, preferredY = 160) {
 
 async function showControls(page: Page) {
     const bar = toolbar(page);
-    await expect.poll(async () => {
-        if (await bar.getAttribute('data-controls-visible') !== 'true') await tapPageMargin(page);
-        return bar.getAttribute('data-controls-visible');
-    }).toBe('true');
+    if (await bar.getAttribute('data-controls-visible') !== 'true') {
+        await page.locator('main').dispatchEvent('click');
+    }
+    await expect(bar).toHaveAttribute('data-controls-visible', 'true');
 }
 
 async function openReader(page: Page, baseURL?: string) {
@@ -69,9 +75,10 @@ async function openReader(page: Page, baseURL?: string) {
 
 async function selectHideMode(page: Page, mode: string, option: number) {
     await showControls(page);
-    await action(page, 'practice').tap();
+    await action(page, 'practice').or(action(page, 'change-practice')).tap();
+    await expect(toolbar(page).locator('[data-reading-practice-panel]')).toBeVisible();
     await toolbar(page).locator(`#tour-btn-${mode}`).tap();
-    await toolbar(page).locator(`#tour-dropdown-${mode} > div > button`).nth(option).tap();
+    await toolbar(page).locator(`#tour-dropdown-${mode} [data-practice-option]`).nth(option).tap();
 }
 
 async function originalGeometry(page: Page) {
@@ -103,25 +110,28 @@ test('every hiding mode exposes Show All directly in the bottom bar and clears t
         await test.step(`${mode} ${option}`, async () => {
             await selectHideMode(page, mode, option);
             await expect(hiddenWords(page).first()).toBeAttached();
+            await expect(action(page, 'change-practice')).toBeVisible();
+            await expect(action(page, 'reading-tools')).toBeVisible();
             if (mode === 'HIDE_ALL_AYAHS') {
                 await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings') || '{}').prayerMode)).toBe(true);
+                await showControls(page);
                 await tapPageMargin(page, 80);
                 await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'false');
-                await page.waitForTimeout(380); // Distinguish this tap from the existing double-tap page gesture.
-                await showControls(page);
             }
+            await showControls(page);
             await expect(action(page, 'show-all')).toBeVisible();
             await action(page, 'show-all').tap();
             await expect(hiddenWords(page)).toHaveCount(0);
-            await expect(action(page, 'show-all')).toHaveCount(0);
+            await expectMainActions(page);
         });
     }
 
     await selectHideMode(page, 'HIDE_RANDOM_WORDS', 2);
     await expect(hiddenWords(page)).toHaveCount(0);
+    await showControls(page);
     await expect(action(page, 'show-all')).toBeVisible();
     await action(page, 'show-all').tap();
-    await expect(action(page, 'show-all')).toHaveCount(0);
+    await expectMainActions(page);
 });
 
 test('tapping the text or margin toggles the single overlay without shifting the original page', async ({ page, baseURL }) => {
@@ -129,7 +139,8 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await openReader(page, baseURL);
     await expect(page.locator('#mushaf-controls-header')).toHaveCount(0);
     await expect(toolbar(page)).toHaveCSS('position', 'fixed');
-    await expect(action(page, 'practice')).toBeVisible();
+    await expectMainActions(page);
+    await expect(action(page, 'audio').locator('svg.lucide-play')).toHaveCount(1);
     await page.evaluate(() => document.documentElement.style.setProperty('--android-navigation-bar-height', '48px'));
     await expect(toolbar(page)).toHaveCSS('bottom', '48px');
     const initial = await originalGeometry(page);
@@ -146,14 +157,17 @@ test('tapping the text or margin toggles the single overlay without shifting the
 
     await action(page, 'more').tap();
     await expect(action(page, 'settings')).toBeVisible();
+    await expect(action(page, 'theme')).toBeVisible();
+    await expect(action(page, 'zoom')).toBeVisible();
     await toolbar(page).locator('#reading-controls-back').tap();
-    await expect(action(page, 'practice')).toBeVisible();
+    await expectMainActions(page);
     expect(await originalGeometry(page)).toEqual(initial);
 });
 
 test('audio replaces the toolbar and clears hiding while keeping the enlarged view', async ({ page, baseURL }) => {
     test.setTimeout(60000);
     await openReader(page, baseURL);
+    await action(page, 'more').tap();
     await action(page, 'zoom').tap();
     const enlargedPage = '.reading-page-qpc';
     await expect(page.locator(enlargedPage).locator(wordSelector).first()).toBeVisible();
@@ -164,18 +178,40 @@ test('audio replaces the toolbar and clears hiding while keeping the enlarged vi
     await selectHideMode(page, 'TOGGLE_FIRST_WORD', 0);
     await expect(hiddenWords(page, enlargedPage).first()).toBeAttached();
     await expect(action(page, 'show-all')).toBeVisible();
+    await action(page, 'change-practice').tap();
+    await expect(toolbar(page).locator('[data-reading-practice-panel]')).toBeVisible();
+    await toolbar(page).locator('#reading-controls-back').tap();
+    await expect(action(page, 'show-all')).toBeVisible();
+    await action(page, 'reading-tools').tap();
+    await expectMainActions(page);
+    await expect(hiddenWords(page, enlargedPage).first()).toBeAttached();
+    await page.evaluate(() => {
+        document.documentElement.dataset.androidSystemBars = 'true';
+        document.documentElement.style.setProperty('--android-navigation-bar-height', '48px');
+    });
     await action(page, 'audio').tap();
     const player = page.locator(playerSelector);
     await expect(player).toBeVisible();
+    await expect(player).toHaveAttribute('data-audio-visible', 'true');
+    await expect(player).toHaveCSS('bottom', '0px');
+    const dock = (await player.boundingBox())!;
+    expect(dock.width).toBeCloseTo(page.viewportSize()!.width, 0);
+    expect(dock.y + dock.height).toBeCloseTo(page.viewportSize()!.height, 0);
     await expect(hiddenWords(page, enlargedPage)).toHaveCount(0);
     await expect(toolbar(page)).toHaveCount(0);
     await expect(player.locator('[data-reading-action]')).toHaveCount(0);
     await expect(page.locator(enlargedPage)).toBeVisible();
 
+    await page.locator('main').dispatchEvent('click');
+    await expect(player).toHaveAttribute('data-audio-visible', 'false');
+    await expect(player).toBeHidden();
+    await page.locator('main').dispatchEvent('click');
+    await expect(player).toHaveAttribute('data-audio-visible', 'true');
+    await expect(player).toBeVisible();
+
     await player.getByRole('button', { name: 'إغلاق', exact: true }).tap();
     await expect(player).toHaveCount(0);
     await showControls(page);
-    await expect(action(page, 'practice')).toBeVisible();
-    await expect(action(page, 'show-all')).toHaveCount(0);
+    await expectMainActions(page);
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_reading_font_size'))).toBe('34');
 });

@@ -7,17 +7,19 @@ import './unifiedReadingControls.css';
 interface ControlsProps {
     visible: boolean;
     isRTL: boolean;
+    panel: 'main' | 'active' | 'practice' | 'more' | 'zoom';
     onInteraction: () => void;
     children: ReactNode;
 }
 
-export default function UnifiedReadingControls({ visible, isRTL, onInteraction, children }: ControlsProps) {
+export default function UnifiedReadingControls({ visible, isRTL, panel, onInteraction, children }: ControlsProps) {
     return (
         <div
             id="navigation-bar"
             className="unified-reading-controls"
             data-unified-controls="true"
             data-controls-visible={visible}
+            data-reading-panel={panel}
             aria-hidden={!visible}
             inert={!visible}
             dir={isRTL ? 'rtl' : 'ltr'}

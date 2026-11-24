@@ -8,6 +8,7 @@ import {
 import { useReciters } from '../hooks/useReciters';
 import { Language, translations } from '../i18n/translations';
 import clsx from 'clsx';
+import './floatingAudioPlayer.css';
 
 interface FloatingAudioPlayerProps {
     isOpen: boolean;
@@ -30,6 +31,7 @@ interface FloatingAudioPlayerProps {
     currentContext?: string; // e.g. "سورة البقرة - آية 1"
     isUiVisible: boolean;
     consolidatedControls?: boolean;
+    onInteraction?: () => void;
 }
 
 export default function FloatingAudioPlayer({
@@ -51,7 +53,8 @@ export default function FloatingAudioPlayer({
     onToggleSpeed,
     currentContext,
     isUiVisible,
-    consolidatedControls = false
+    consolidatedControls = false,
+    onInteraction
 }: FloatingAudioPlayerProps) {
     const { reciters, loading } = useReciters();
     const t = translations[currentLanguage] || translations.ar;
@@ -88,15 +91,15 @@ export default function FloatingAudioPlayer({
     if (!isOpen) return null;
 
     const showControls = isPlaying;
-    const playerHidden = !isUiVisible && isPlaying && !isPaused;
+    const playerHidden = !isUiVisible && (consolidatedControls || (isPlaying && !isPaused));
     const reciter = reciters.find(r => r.id === selectedReciterId);
     const reciterName = reciter ? t.reciters?.[reciter.id] || reciter.name : '';
     const playerContext = [reciterName, currentContext].filter(Boolean).join(' • ');
-    const compactButton = 'flex h-11 min-w-0 items-center justify-center rounded-md hover:bg-[var(--bg-secondary)]';
+    const compactButton = 'flex h-11 min-w-0 items-center justify-center rounded-xl hover:bg-[var(--bg-secondary)]';
     const compactClose = `${compactButton} text-red-600 hover:text-red-700`;
     const compactPlay = consolidatedControls && (
         <button type="button" onClick={onTogglePlay} aria-label={t.ayahRecitation} aria-pressed={isPlaying && !isPaused} className={compactButton}>
-            <span data-audio-play-disc className="grid size-8 place-items-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+            <span data-audio-play-disc className="recitation-play-disc">
                 {isPlaying && !isPaused ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
             </span>
         </button>
@@ -107,18 +110,16 @@ export default function FloatingAudioPlayer({
             id="tour-audio-player"
             dir={consolidatedControls ? t.dir : undefined}
             data-consolidated-controls={consolidatedControls || undefined}
+            data-audio-visible={consolidatedControls ? !playerHidden : undefined}
             aria-hidden={(consolidatedControls && playerHidden) || undefined}
             inert={(consolidatedControls && playerHidden) || undefined}
-            style={consolidatedControls
-                ? { bottom: 'calc(8px + max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px)))' }
-                : !isSticky ? { bottom: `calc(${bottomClearance}px + var(--android-navigation-bar-height, 0px))` } : undefined}
+            onClick={consolidatedControls ? onInteraction : undefined}
+            style={!consolidatedControls && !isSticky
+                ? { bottom: `calc(${bottomClearance}px + var(--android-navigation-bar-height, 0px))` } : undefined}
             className={clsx(
-                "fixed z-[1000] flex items-center shadow-2xl overflow-hidden",
-                consolidatedControls ? [
-                    "left-1/2 -translate-x-1/2 w-[calc(100%_-_16px)] max-w-[26rem] rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] px-1.5 py-1 text-[var(--text-primary)] transition-[transform,opacity] duration-150 motion-reduce:transition-none",
-                    playerHidden ? "pointer-events-none translate-y-[200%] opacity-0" : "pointer-events-auto translate-y-0 opacity-100"
-                ] : [
-                    "pointer-events-auto transition-all duration-700 ease-in-out",
+                "fixed z-[1000] flex items-center overflow-hidden",
+                consolidatedControls ? 'recitation-dock' : [
+                    "pointer-events-auto shadow-2xl transition-all duration-700 ease-in-out",
                     isSticky
                         ? "top-0 left-0 right-0 w-full rounded-none px-4 py-3 bg-[var(--bg-card)]/95 backdrop-blur-md border-b border-[var(--border-primary)]"
                         : "bottom-[85px] md:bottom-10 left-1/2 -translate-x-1/2 w-auto max-w-[calc(100vw-24px)] md:max-w-[95vw] rounded-2xl px-2 py-1.5 md:px-3 md:py-2 bg-[var(--bg-card)] border border-[var(--border-primary)]",
@@ -129,7 +130,7 @@ export default function FloatingAudioPlayer({
             )}
         >
             <div className={consolidatedControls
-                ? (showControls ? 'w-full min-w-0' : 'grid w-full grid-cols-[44px_minmax(0,1fr)_44px_44px] items-center')
+                ? clsx('recitation-dock-content', !showControls && 'grid grid-cols-[44px_minmax(0,1fr)_44px_44px] items-center')
                 : clsx("flex items-center gap-3 w-full justify-between", isRTL ? "flex-row-reverse" : "flex-row")}>
                 
                 {showControls ? (
@@ -139,11 +140,11 @@ export default function FloatingAudioPlayer({
                         {(currentContext || (consolidatedControls && reciterName)) && (
                             <div
                                 className={consolidatedControls
-                                    ? 'truncate px-1.5 text-center text-xs text-[var(--text-primary)]'
+                                    ? 'recitation-dock-context truncate text-center text-xs'
                                     : 'text-[10px] text-amber-500/80 font-bold px-2 text-center uppercase tracking-wider w-full overflow-hidden text-ellipsis whitespace-nowrap'}
                                 title={playerContext}
                             >
-                                {consolidatedControls && reciterName ? <><strong>{reciterName}</strong>{currentContext && ` • ${currentContext}`}</> : playerContext}
+                                {consolidatedControls && reciterName ? <><strong>{reciterName}</strong>{currentContext && ` · ${currentContext}`}</> : playerContext}
                             </div>
                         )}
                         <div className={consolidatedControls
@@ -226,10 +227,13 @@ export default function FloatingAudioPlayer({
                                 <select
                                     aria-label={t.selectReciter}
                                     value={selectedReciterId}
-                                    onChange={(e) => onSelectReciter(e.target.value)}
+                                    onChange={(e) => {
+                                        onSelectReciter(e.target.value);
+                                        if (consolidatedControls) onInteraction?.();
+                                    }}
                                     className={clsx(
                                         "w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] outline-none focus:ring-1 focus:ring-amber-500 rounded-xl py-1.5 px-2 text-xs font-semibold text-[var(--text-primary)] appearance-none cursor-pointer",
-                                        consolidatedControls ? 'truncate' : 'md:py-2 md:px-3 md:text-sm',
+                                        consolidatedControls ? 'recitation-reciter-select truncate' : 'md:py-2 md:px-3 md:text-sm',
                                         isRTL ? "text-right" : "text-left"
                                     )}
                                     style={{
@@ -237,8 +241,8 @@ export default function FloatingAudioPlayer({
                                         backgroundPosition: isRTL ? 'left 0.5rem center' : 'right 0.5rem center',
                                         backgroundRepeat: 'no-repeat',
                                         backgroundSize: '1.2em 1.2em',
-                                        paddingRight: !isRTL ? '1.5rem md:2rem' : '0.5rem',
-                                        paddingLeft: isRTL ? '1.5rem md:2rem' : '0.5rem'
+                                        paddingRight: consolidatedControls ? undefined : (!isRTL ? '1.5rem md:2rem' : '0.5rem'),
+                                        paddingLeft: consolidatedControls ? undefined : (isRTL ? '1.5rem md:2rem' : '0.5rem')
                                     }}
                                 >
                                     {reciters.map(r => (
