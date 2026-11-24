@@ -25,7 +25,7 @@ async function expectMainActions(page: Page) {
         buttons.map(button => button.getAttribute('data-reading-action')))).toEqual(mainActions);
 }
 
-async function expectAndroidMainDock(page: Page) {
+async function expectAndroidDock(page: Page) {
     const viewport = page.viewportSize()!;
     await expect(toolbar(page)).toHaveCSS('bottom', '0px');
     const dock = (await toolbar(page).boundingBox())!;
@@ -38,14 +38,21 @@ async function expectAndroidMainDock(page: Page) {
         const icon = button.querySelector('svg')!.getBoundingClientRect();
         return { center: bounds.x + bounds.width / 2, iconCenter: icon.x + icon.width / 2, bottom: bounds.bottom };
     }));
+    for (const { bottom } of buttons) {
+        expect(bottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
+    }
+    return buttons;
+}
+
+async function expectAndroidMainDock(page: Page) {
+    const buttons = await expectAndroidDock(page);
     const centers = buttons.map(({ center }) => center).sort((previous, next) => previous - next);
     for (const [index, center] of centers.entries()) {
         if (index > 1) expect(center - centers[index - 1]).toBeCloseTo(centers[1] - centers[0], 0);
     }
-    expect(centers[0] + centers.at(-1)!).toBeCloseTo(viewport.width, 0);
-    for (const { center, iconCenter, bottom } of buttons) {
+    expect(centers[0] + centers.at(-1)!).toBeCloseTo(page.viewportSize()!.width, 0);
+    for (const { center, iconCenter } of buttons) {
         expect(iconCenter).toBeCloseTo(center, 0);
-        expect(bottom).toBeLessThanOrEqual(viewport.height - androidNavigationInset);
     }
 }
 
@@ -214,6 +221,10 @@ test('tapping the text or margin toggles the single overlay without shifting the
         document.documentElement.style.setProperty('--android-navigation-bar-height', `${inset}px`);
     }, androidNavigationInset);
     await expectAndroidMainDock(page);
+    const mainDockSurface = await toolbar(page).evaluate(dock => {
+        const { backgroundColor, paddingBottom } = getComputedStyle(dock);
+        return { backgroundColor, paddingBottom };
+    });
     const initial = await readingGeometry(page);
 
     const ordinaryWord = page.locator(originalPageSelector).locator(`${wordSelector}:not(:has(.ayah-number-wrapper))`).first();
@@ -227,6 +238,7 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('4');
 
     await action(page, 'practice').tap();
+    await expect(toolbar(page)).toHaveCSS('bottom', `${androidNavigationInset}px`);
     const practiceBack = await backArrowStyle(page);
     await toolbar(page).locator('#reading-controls-back').tap();
     await action(page, 'more').tap();
@@ -235,6 +247,23 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await expect(action(page, 'theme')).toBeVisible();
     await expect(action(page, 'zoom')).toBeVisible();
     await toolbar(page).locator('#reading-controls-back').tap();
+    await expectMainActions(page);
+    expect(await readingGeometry(page)).toEqual(initial);
+
+    await selectHideMode(page, 'TOGGLE_FIRST_WORD', 0);
+    await expect(hiddenWords(page).first()).toBeAttached();
+    await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'active');
+    await expectAndroidDock(page);
+    await expect(toolbar(page)).toHaveCSS('background-color', mainDockSurface.backgroundColor);
+    await expect(toolbar(page)).toHaveCSS('padding-bottom', mainDockSurface.paddingBottom);
+    await expect(toolbar(page)).toHaveCSS('border-top-left-radius', '22px');
+    await expect(toolbar(page)).toHaveCSS('border-top-right-radius', '22px');
+    await expect(toolbar(page)).toHaveCSS('border-bottom-left-radius', '0px');
+    await expect(toolbar(page)).toHaveCSS('border-bottom-right-radius', '0px');
+    expect(await readingGeometry(page)).toEqual(initial);
+    await showControls(page);
+    await action(page, 'show-all').tap();
+    await expect(hiddenWords(page)).toHaveCount(0);
     await expectMainActions(page);
     expect(await readingGeometry(page)).toEqual(initial);
 });

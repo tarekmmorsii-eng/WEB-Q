@@ -21,7 +21,7 @@
 }
 
 /* Let the same surface extend behind Android's transparent navigation bar. */
-html[data-android-system-bars] .unified-reading-controls[data-reading-panel="main"] {
+html[data-android-system-bars] .unified-reading-controls:is([data-reading-panel="main"], [data-reading-panel="active"]) {
     --reading-side-inset: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     bottom: 0;
     width: 100%;
