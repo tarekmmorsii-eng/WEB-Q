@@ -391,16 +391,79 @@ test('main and playing recitation share the Android navigation timer while audio
     await expectAndroidNavigation(page, false);
 });
 
+test('changing zoom reveals its current size and reducing below 100% restores the original page', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    await openReader(page, baseURL);
+    await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'false', { timeout: 10000 });
+    const initial = await readingGeometry(page);
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1500);
+
+    const enlarged = page.locator('[data-enlarged-reading]');
+    const session = await page.context().newCDPSession(page);
+    const touchPoints = (gap: number) => [{ x: 180 - gap / 2, y: 400, id: 1 }, { x: 180 + gap / 2, y: 400, id: 2 }];
+    const pinch = async (gap: number, beforeRelease?: () => Promise<void>) => {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(100) });
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints(gap) });
+        if (beforeRelease) await beforeRelease();
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.clock.runFor(32);
+    };
+    const expectZoom = async (percent: number) => {
+        await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'zoom');
+        await expect(toolbar(page).getByText(`حجم الخط · ${percent}%`, { exact: true })).toBeVisible();
+    };
+
+    await pinch(130);
+    await expect(enlarged).toBeVisible();
+    await expectZoom(131);
+    await page.clock.runFor(3800);
+    await expectZoom(131);
+    await page.clock.runFor(240);
+    await expect(toolbar(page)).toHaveAttribute('data-controls-visible', 'false');
+
+    await pinch(110);
+    await expectZoom(144);
+    await pinch(70);
+    await expectZoom(100);
+    await expect(enlarged).toBeVisible();
+    await pinch(80, async () => { await expect(enlarged).toBeVisible(); });
+    await expect(enlarged).toHaveCount(0);
+    await expectMainActions(page);
+    await page.clock.runFor(800);
+    expect(await readingGeometry(page)).toEqual(initial);
+    expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(1);
+
+    await openMore(page);
+    await action(page, 'zoom').dispatchEvent('click');
+    await expectZoom(100);
+    await page.clock.runFor(3500);
+    await action(page, 'zoom-in').dispatchEvent('click');
+    await expectZoom(106);
+    await page.clock.runFor(650);
+    await expectZoom(106);
+    await pinch(97);
+    await expectZoom(103);
+    await action(page, 'zoom-out').dispatchEvent('click');
+    await expectZoom(100);
+    await action(page, 'zoom-out').dispatchEvent('click');
+    await expect(enlarged).toHaveCount(0);
+    await expectMainActions(page);
+    await session.detach();
+});
+
 test('audio replaces the toolbar and clears hiding while keeping the enlarged view', async ({ page, baseURL }) => {
     test.setTimeout(60000);
     await openReader(page, baseURL);
-    await action(page, 'more').tap();
-    await action(page, 'zoom').tap();
+    await openMore(page);
+    await action(page, 'zoom').dispatchEvent('click');
+    await action(page, 'zoom-in').dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_reading_font_size'))).toBe('34');
     const enlargedPage = '.reading-page-qpc';
     await expect(page.locator(enlargedPage).locator(wordSelector).first()).toBeVisible();
-    await action(page, 'zoom-in').tap();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_reading_font_size'))).toBe('34');
-    await toolbar(page).locator('#reading-controls-back').tap();
+    if (await toolbar(page).getAttribute('data-reading-panel') === 'zoom') {
+        await toolbar(page).locator('#reading-controls-back').dispatchEvent('click');
+    }
 
     await selectHideMode(page, 'TOGGLE_FIRST_WORD', 0);
     await expect(hiddenWords(page, enlargedPage).first()).toBeAttached();

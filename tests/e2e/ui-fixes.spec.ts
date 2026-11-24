@@ -44,6 +44,7 @@ async function openAppMore(page: Page) {
  }
 }
 async function openAppZoom(page: Page) {
+ if (await appBar(page).getAttribute('data-reading-panel') === 'zoom') return;
  await openAppMore(page);
  await appAction(page, 'zoom').tap();
 }

@@ -259,9 +259,7 @@ test('outward pinch in original view opens enlarged reading and suppresses word 
     await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
     await expect(page.locator('.reading-page-qpc [data-word-surah]').first()).toBeVisible();
-    await page.waitForTimeout(800);
-    await showAppControls(page);
-    await openAppZoom(page);
+    await expect(appControls(page)).toHaveAttribute('data-reading-panel', 'zoom');
     await expect(appControls(page).getByText('حجم الخط · 163%')).toBeVisible();
     await appControl(page, 'original').tap();
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc')).toBeVisible();

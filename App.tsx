@@ -24,7 +24,7 @@ import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, Rea
 import ReadingPracticePanel from './components/ReadingPracticePanel';
 import { readingPracticeModeLabel } from './components/readingPracticeOptions';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
-import EnlargedReadingView, { clampReadingSize, MAX_READING_SIZE, MIN_READING_SIZE } from './components/EnlargedReadingView';
+import EnlargedReadingView, { clampReadingSize, FIRST_ENLARGED_READING_SIZE, MAX_READING_SIZE } from './components/EnlargedReadingView';
 import { ReadingUiScaleProvider, ReadingDialogScale } from './components/ReadingUiScale';
 import SurahIndex from './components/SurahIndex';
 const SearchModal = lazy(() => import('./components/SearchModal'));
@@ -888,7 +888,9 @@ export default function App() {
   }, [isEnlargedReading]);
   const [readingFontSize, setReadingFontSize] = useState(() => {
     const saved = Number(localStorage.getItem('quran_reading_font_size'));
-    return Number.isFinite(saved) && saved >= 24 ? clampReadingSize(saved) : 32;
+    return Number.isFinite(saved)
+      ? Math.max(FIRST_ENLARGED_READING_SIZE, clampReadingSize(saved))
+      : FIRST_ENLARGED_READING_SIZE;
   });
   const readingFontSizeRef = useRef(readingFontSize);
   readingFontSizeRef.current = readingFontSize;
@@ -1768,6 +1770,41 @@ export default function App() {
     }
   }, [isIndexOpen, isSettingsOpen, isTourActive, useUnifiedReadingControls]);
 
+  const showReadingSize = useCallback(() => {
+    setReadingControlsPanel('zoom');
+    handleUiInteraction();
+  }, [handleUiInteraction]);
+
+  const openEnlargedReading = useCallback((size = readingFontSizeRef.current) => {
+    setReadingFontSize(clampReadingSize(size));
+    setIsEnlargedReading(true);
+    showReadingSize();
+  }, [showReadingSize]);
+
+  const returnToOriginalReading = () => {
+    setIsEnlargedReading(false);
+    setReadingControlsPanel('default');
+    handleUiInteraction();
+  };
+
+  const exitAtMinimumReadingSize = () => {
+    setReadingFontSize(FIRST_ENLARGED_READING_SIZE);
+    returnToOriginalReading();
+  };
+
+  const resizeEnlargedReading = (size: number) => {
+    if (size < FIRST_ENLARGED_READING_SIZE) {
+      exitAtMinimumReadingSize();
+      return;
+    }
+
+    const nextSize = clampReadingSize(size);
+    if (nextSize === readingFontSizeRef.current) return;
+    readingFontSizeRef.current = nextSize;
+    setReadingFontSize(nextSize);
+    showReadingSize();
+  };
+
   const openAudioPlayer = useCallback(() => {
     activateAudioMode();
     if (useUnifiedReadingControls) {
@@ -1885,9 +1922,8 @@ export default function App() {
           originalPinchBlockedUntil.current=performance.now()+750;
           if(e.type!=='touchcancel' && g.pinchIntent && pinchZoomEnabledRef.current){
             setSwipeActive(false); // The original pager is about to unmount.
-            setReadingFontSize(clampReadingSize(Math.max(32,readingFontSizeRef.current)*g.pinchScale));
-            setIsEnlargedReading(true);
-            setShowUi(true);
+            openEnlargedReading(readingFontSizeRef.current * g.pinchScale);
+            return;
           } else if(e.type!=='touchcancel' && !g.pinchIntent) {
             setShowUi(prev=>!prev);
           }
@@ -1960,7 +1996,7 @@ export default function App() {
       main.removeEventListener('touchend', onTouchEnd);
       main.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [handleUiInteraction]);
+  }, [handleUiInteraction, openEnlargedReading]);
 
   const playPageFlipSound = () => {
     if (!settings.soundEnabled) return;
@@ -2911,7 +2947,7 @@ export default function App() {
   const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
   const currentReadingPanel = readingControlsPanel === 'default' || (readingControlsPanel === 'zoom' && !isEnlargedReading)
     ? (hasHiddenText ? 'active' : 'main') : readingControlsPanel;
-  const isReadingShortcutPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active';
+  const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
   const returnToReadingControls = () => setReadingControlsPanel('default');
   const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
   const openReadingSettings = () => setIsSettingsOpen(true);
@@ -2928,19 +2964,19 @@ export default function App() {
   );
 
   const handleUnifiedControlsInteraction = () => {
-    if (isReadingShortcutPanel) handleUiInteraction();
+    if (isTimedReadingPanel) handleUiInteraction();
     else if (timerRef.current) clearTimeout(timerRef.current);
   };
 
   useEffect(() => {
     if (!showUnifiedReadingControls || audioModeActive || !useUnifiedReadingControls) {
       setReadingControlsPanel('default');
-    } else if (isReadingShortcutPanel) {
+    } else if (isTimedReadingPanel) {
       handleUiInteraction();
     } else if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isReadingShortcutPanel, handleUiInteraction]);
+  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, handleUiInteraction]);
 
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
@@ -3066,9 +3102,13 @@ export default function App() {
                     pinchZoomEnabled={settings.gesturePinchZoom !== false}
                     controlsVisible={showUi}
                     showToolbar={!useUnifiedReadingControls}
-                    fontSize={readingFontSize} onFontSizeChange={setReadingFontSize}
+                    fontSize={readingFontSize} onFontSizeChange={resizeEnlargedReading}
+                    onPinchExit={() => {
+                      originalPinchBlockedUntil.current = performance.now() + 750;
+                      exitAtMinimumReadingSize();
+                    }}
                     language={settings.language} onNavigate={navigateReadingPage}
-                    onExit={() => { setIsEnlargedReading(false); handleUiInteraction(); }}>
+                    onExit={returnToOriginalReading}>
                     {gestureRef => renderPageSlide(currentPage, readingFontSize, gestureRef)}
                   </EnlargedReadingView>
                 </div>
@@ -3146,7 +3186,7 @@ export default function App() {
                 <div className="unified-reading-more">
                   {showAllControl}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
-                    onClick={() => { setIsEnlargedReading(true); setReadingControlsPanel('zoom'); }} />
+                    onClick={() => openEnlargedReading()} />
                   {themeControl}
                   <BottomBarFeedbackButton t={t} />
                   {sideActionsEnabled && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
@@ -3181,15 +3221,17 @@ export default function App() {
                 </div>
               </ReadingControlsPanel>
             ) : currentReadingPanel === 'zoom' ? (
-              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / 32 * 100)}%`}
+              <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
                 backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
                 <div className="unified-reading-row">
                   <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
-                    disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size + 2))} />
+                    disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />
                   <ReadingControlAction action="zoom-out" label={readingLabels.decrease} icon={<Minus />}
-                    disabled={readingFontSize <= MIN_READING_SIZE} onClick={() => setReadingFontSize(size => clampReadingSize(size - 2))} />
+                    onClick={() => resizeEnlargedReading(readingFontSize > FIRST_ENLARGED_READING_SIZE
+                      ? Math.max(FIRST_ENLARGED_READING_SIZE, readingFontSize - 2)
+                      : readingFontSize - 2)} />
                   <ReadingControlAction action="original" label={readingLabels.original} icon={<BookOpen />}
-                    onClick={() => { setIsEnlargedReading(false); returnToReadingControls(); }} />
+                    onClick={returnToOriginalReading} />
                   {showAllControl}
                 </div>
               </ReadingControlsPanel>

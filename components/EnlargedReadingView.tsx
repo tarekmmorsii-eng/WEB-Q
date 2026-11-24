@@ -5,6 +5,7 @@ import './enlargedReading.css';
 
 export const MIN_READING_SIZE = 24;
 export const MAX_READING_SIZE = 52;
+export const FIRST_ENLARGED_READING_SIZE = 32;
 export const clampReadingSize = (value: number) => Math.max(MIN_READING_SIZE, Math.min(MAX_READING_SIZE, Math.round(value)));
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
     totalPages: number;
     fontSize: number;
     onFontSizeChange: (size: number) => void;
+    onPinchExit?: () => void;
     onExit: () => void;
     onNavigate: (page: number) => void;
     language: string;
@@ -30,6 +32,8 @@ export default function EnlargedReadingView(props: Props) {
     sizeRef.current = fontSize;
     const onSizeRef = useRef(onFontSizeChange);
     onSizeRef.current = onFontSizeChange;
+    const onPinchExitRef = useRef(props.onPinchExit);
+    onPinchExitRef.current = props.onPinchExit;
     const navigationRef = useRef({ pageNumber, totalPages, onNavigate });
     navigationRef.current = { pageNumber, totalPages, onNavigate };
     const labels = readingViewText(language);
@@ -38,6 +42,13 @@ export default function EnlargedReadingView(props: Props) {
     const showToolbar = props.showToolbar !== false;
     const pinchZoomEnabledRef = useRef(props.pinchZoomEnabled !== false);
     pinchZoomEnabledRef.current = props.pinchZoomEnabled !== false;
+    const decreaseFontSize = () => {
+        const nextSize = fontSize - 2;
+        const nextStep = props.onPinchExit && fontSize > FIRST_ENLARGED_READING_SIZE
+            ? Math.max(FIRST_ENLARGED_READING_SIZE, nextSize)
+            : nextSize;
+        onFontSizeChange(clampReadingSize(nextStep));
+    };
 
     useEffect(() => {
         if (!showToolbar) return;
@@ -57,6 +68,8 @@ export default function EnlargedReadingView(props: Props) {
         let distance = 0, initialSize = 0, releaseTimer: ReturnType<typeof setTimeout> | undefined;
         let drag: { x: number; y: number; time: number; dx: number; dy: number; intent: 'pending' | 'horizontal' | 'vertical' } | null = null;
         let pinching = false;
+        let pinchBelowMinimum = false;
+        let lastPinchSize: number;
         const release = () => {
             clearTimeout(releaseTimer);
             releaseTimer = setTimeout(() => { gestureBlocked.current = false; }, 700);
@@ -77,6 +90,8 @@ export default function EnlargedReadingView(props: Props) {
             gestureBlocked.current = true;
             distance = gap(event.touches);
             initialSize = sizeRef.current;
+            lastPinchSize = initialSize;
+            pinchBelowMinimum = false;
             event.stopPropagation();
             if (event.cancelable) event.preventDefault();
         };
@@ -100,10 +115,22 @@ export default function EnlargedReadingView(props: Props) {
             event.stopPropagation();
             if (event.touches.length >= 2 && distance > 0) {
                 if (event.cancelable) event.preventDefault();
-                if (pinchZoomEnabledRef.current) onSizeRef.current(clampReadingSize(initialSize * gap(event.touches) / distance));
+                if (!pinchZoomEnabledRef.current) return;
+                const clampedSize = clampReadingSize(initialSize * gap(event.touches) / distance);
+                const canExit = Boolean(onPinchExitRef.current);
+                pinchBelowMinimum = canExit && clampedSize < FIRST_ENLARGED_READING_SIZE && clampedSize < initialSize;
+                const nextSize = canExit ? Math.max(FIRST_ENLARGED_READING_SIZE, clampedSize) : clampedSize;
+                if (nextSize !== lastPinchSize) {
+                    lastPinchSize = nextSize;
+                    onSizeRef.current(nextSize);
+                }
             }
         };
         const end = (event: TouchEvent, cancelled = false) => {
+            if (cancelled) {
+                distance = 0;
+                pinchBelowMinimum = false;
+            }
             if (event.touches.length === 0 && drag) {
                 const last = drag;
                 drag = null;
@@ -121,6 +148,9 @@ export default function EnlargedReadingView(props: Props) {
                 pinching = false;
                 // Suppress the compatibility click and any pending word long press.
                 release();
+                // Switch pagers only after the entire pinch has finished.
+                if (pinchBelowMinimum && pinchZoomEnabledRef.current) onPinchExitRef.current?.();
+                pinchBelowMinimum = false;
             }
         };
         const cancel = (event: TouchEvent) => end(event, true);
@@ -151,8 +181,8 @@ export default function EnlargedReadingView(props: Props) {
             onClick={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
             <button type="button" className="enlarged-reading-exit" onClick={onExit}><X size={20} className="reading-close-icon" aria-hidden="true" />{labels.original}</button>
             <div className="enlarged-reading-center" role="group" aria-label={labels.size} dir="rtl">
-                <button type="button" aria-label={labels.decrease} disabled={fontSize <= MIN_READING_SIZE} onClick={() => onFontSizeChange(clampReadingSize(fontSize - 2))}><Minus size={18} /></button>
-                <output aria-label={labels.size} aria-live="polite">{Math.round(fontSize / 32 * 100)}%</output>
+                <button type="button" aria-label={labels.decrease} disabled={!props.onPinchExit && fontSize <= MIN_READING_SIZE} onClick={decreaseFontSize}><Minus size={18} /></button>
+                <output aria-label={labels.size} aria-live="polite">{Math.round(fontSize / FIRST_ENLARGED_READING_SIZE * 100)}%</output>
                 <button type="button" aria-label={labels.increase} disabled={fontSize >= MAX_READING_SIZE} onClick={() => onFontSizeChange(clampReadingSize(fontSize + 2))}><Plus size={18} /></button>
             </div>
         </div>}
