@@ -107,7 +107,7 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
         if (!audioVisible) { audioRequest.current++; setLoadingWord(null); stopAudio(); }
     }, [audioVisible, stopAudio]);
 
-    return <div className="app-modal library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel words-library library-design">
+    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel words-library library-design">
         <header className="words-library-header library-header">
             <img src="/final_logo.png" alt="" className="library-logo" /><h2>{text.wordsTitle}</h2>
             <div className="library-header-actions">

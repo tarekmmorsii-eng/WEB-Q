@@ -35,11 +35,11 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
             {/* Overlay on Hover */}
             <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <div className="bg-[var(--bg-card)] bg-opacity-90 p-3 rounded-full shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-300">
-                    <Maximize2 size={20} className="text-amber-600" />
+                    <Maximize2 size={20} className="dialog-accent" />
                 </div>
             </div>
             {/* Badge/Index */}
-            <div className="absolute top-3 right-3 bg-black/30 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-white tracking-widest uppercase">
+            <div className="absolute top-3 right-3 bg-[var(--dialog-primary)] px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--dialog-on-primary)] tracking-widest uppercase">
                 {String(img.id).padStart(2, '0')}
             </div>
         </div>
@@ -49,7 +49,7 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
             <h3 className="text-lg font-bold text-[var(--text-primary)] mb-2 line-clamp-2 leading-snug">
                 {img.title}
             </h3>
-            <p className="text-xs text-[var(--text-primary)] opacity-60 flex items-center gap-1.5 font-medium">
+            <p className="text-xs dialog-muted flex items-center gap-1.5 font-medium">
                 <Maximize2 size={12} />
                 {t.clickToZoom}
             </p>
@@ -202,12 +202,13 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
         <div className="relative inline-block mb-8 scroll-mt-24" id={id}>
             <button
                 onClick={() => setShowQuickNav(showQuickNav === id ? null : id)}
-                className="flex items-center gap-3 px-4 py-2 border-r-4 border-amber-500 bg-amber-50 dark:bg-[var(--bg-secondary)] dark:bg-opacity-30 hover:bg-amber-100 dark:hover:bg-opacity-50 transition-all rounded-l-lg group"
+                aria-expanded={showQuickNav === id}
+                className="dialog-action flex items-center gap-3 px-4 py-2 transition-all rounded-lg group"
             >
                 <h2 className="text-xl md:text-3xl font-black text-[var(--text-primary)] uppercase tracking-tight">
                     {title}
                 </h2>
-                <ChevronDown size={24} className={clsx("text-amber-600 transition-transform duration-300", showQuickNav === id && "rotate-180")} />
+                <ChevronDown size={24} className={clsx("dialog-accent transition-transform duration-300", showQuickNav === id && "rotate-180")} />
             </button>
 
             {/* Quick Nav Dropdown */}
@@ -217,12 +218,8 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         <button
                             key={sec.id}
                             onClick={() => scrollToSection(sec.id)}
-                            className={clsx(
-                                "w-full text-right px-4 py-3 rounded-xl transition-all flex items-center justify-between group",
-                                sec.id === id
-                                    ? "bg-amber-500 text-white"
-                                    : "hover:bg-amber-50 dark:hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-amber-600 dark:hover:text-amber-400 font-bold"
-                            )}
+                            data-selected={sec.id === id}
+                            className="dialog-action dialog-selection w-full text-start px-4 py-3 rounded-xl transition-all flex items-center justify-between group font-bold"
                         >
                             <span>{sec.title}</span>
                             <ChevronLeft size={16} className={clsx(sec.id === id ? "opacity-100" : "opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all")} />
@@ -236,7 +233,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal library-backdrop fixed inset-0 z-[200]" dir={t.dir}><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
+        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[200]" dir={t.dir}><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
             {/* Header */}
             <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -251,24 +248,16 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     <div className="hidden md:flex items-center p-1 bg-[var(--bg-secondary)] rounded-xl">
                         <button
                             onClick={() => setActiveTab('interface')}
-                            className={clsx(
-                                "flex items-center gap-2 px-6 py-2 rounded-lg transition-all duration-300 font-medium",
-                                activeTab === 'interface'
-                                    ? "bg-[var(--bg-card)] text-amber-600 shadow-sm"
-                                    : "text-[var(--text-primary)] opacity-60 hover:opacity-100"
-                            )}
+                            aria-pressed={activeTab === 'interface'}
+                            className="dialog-action dialog-selection flex items-center gap-2 px-6 py-2 rounded-lg transition-all duration-300 font-medium"
                         >
                             <Layout size={18} />
                             {t.interfaceTab}
                         </button>
                         <button
                             onClick={() => setActiveTab('settings')}
-                            className={clsx(
-                                "flex items-center gap-2 px-6 py-2 rounded-lg transition-all duration-300 font-medium",
-                                activeTab === 'settings'
-                                    ? "bg-[var(--bg-card)] text-amber-600 shadow-sm"
-                                    : "text-[var(--text-primary)] opacity-60 hover:opacity-100"
-                            )}
+                            aria-pressed={activeTab === 'settings'}
+                            className="dialog-action dialog-selection flex items-center gap-2 px-6 py-2 rounded-lg transition-all duration-300 font-medium"
                         >
                             <Settings size={18} />
                             {t.settingsTab}
@@ -277,7 +266,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                     <button
                         onClick={onClose}
-                        className="p-2 md:p-3 rounded-full hover:bg-[var(--bg-primary)] hover:bg-opacity-10 text-[var(--text-primary)] opacity-60 transition-colors"
+                        className="modal-standard-close transition-colors"
                         aria-label={t.close}
                     >
                         <X size={24} />
@@ -294,24 +283,16 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                 <div className="flex md:hidden items-center p-1 bg-[var(--bg-secondary)] rounded-xl mb-6 sticky top-0 z-30">
                     <button
                         onClick={() => setActiveTab('interface')}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all duration-300 font-medium",
-                            activeTab === 'interface'
-                                ? "bg-[var(--bg-card)] text-amber-600 shadow-sm"
-                                : "text-[var(--text-primary)] opacity-60"
-                        )}
+                        aria-pressed={activeTab === 'interface'}
+                        className="dialog-action dialog-selection flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all duration-300 font-medium"
                     >
                         <Layout size={18} />
                         {t.interfaceTab}
                     </button>
                     <button
                         onClick={() => setActiveTab('settings')}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all duration-300 font-medium",
-                            activeTab === 'settings'
-                                ? "bg-[var(--bg-card)] text-amber-600 shadow-sm"
-                                : "text-[var(--text-primary)] opacity-60"
-                        )}
+                        aria-pressed={activeTab === 'settings'}
+                        className="dialog-action dialog-selection flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all duration-300 font-medium"
                     >
                         <Settings size={18} />
                         {t.settingsTab}
@@ -504,7 +485,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     {/* Lightbox Header - Counter and Title Centered */}
                     <div className="flex items-center justify-between p-4 md:p-6 bg-black/50 border-b border-white/10">
                         <div className="flex-1 hidden md:block">
-                            <h2 className="text-white text-xl font-bold truncate opacity-50">
+                            <h2 className="text-white text-xl font-bold truncate">
                                 {selectedImage.title}
                             </h2>
                         </div>
@@ -512,7 +493,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         {/* Middle: Prominent Counter */}
                         <div className="flex flex-col items-center gap-1">
                             <p lang={guideLanguage} dir="auto" className="text-white text-xs text-center">{guide.olderScreenshots}</p>
-                            <span dir="ltr" className="rounded-full border border-amber-400/50 bg-amber-600 px-4 py-1 text-white font-bold text-sm">
+                            <span dir="ltr" className="rounded-full bg-[var(--dialog-surface)] px-4 py-1 text-[var(--dialog-ink)] font-bold text-sm">
                                 {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
                             </span>
                         </div>
@@ -521,7 +502,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                             <button
                                 onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }}
                                 aria-label={t.close}
-                                className="p-3 rounded-full bg-white/10 hover:bg-red-500/80 text-white transition-all transform hover:scale-110 shadow-lg"
+                                className="dialog-action p-3 rounded-full transition-all transform hover:scale-110 shadow-lg"
                             >
                                 <X size={28} />
                             </button>
@@ -532,7 +513,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     <div className="flex-1 relative group flex items-center justify-center p-2 md:p-8 overflow-hidden">
                         {/* Navigation Buttons (Mushaf Style: Next on Left, Prev on Right) */}
                         <button
-                            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 p-5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all disabled:opacity-5 z-10 border border-white/10"
+                            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 dialog-action p-5 rounded-full transition-all disabled:opacity-40 z-10"
                             onClick={navigatePrev}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === 0}
                         >
@@ -550,7 +531,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         </div>
 
                         <button
-                            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 p-5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all disabled:opacity-5 z-10 border border-white/10"
+                            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 dialog-action p-5 rounded-full transition-all disabled:opacity-40 z-10"
                             onClick={navigateNext}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === guideImages.length - 1}
                         >
@@ -562,7 +543,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     <div className="md:hidden flex items-center justify-between p-4 gap-4 border-t border-white/10 bg-black/90 backdrop-blur-md">
                         {/* NEXT on LEFT */}
                         <button
-                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl bg-amber-600 text-white font-black transition-all active:scale-95 shadow-lg"
+                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl dialog-action dialog-action--primary font-black transition-all active:scale-95 shadow-lg"
                             onClick={navigateNext}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === guideImages.length - 1}
                         >
@@ -572,7 +553,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                         {/* PREV on RIGHT */}
                         <button
-                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl bg-white/10 text-white font-bold transition-all active:scale-95 border border-white/10"
+                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl dialog-action font-bold transition-all active:scale-95"
                             onClick={navigatePrev}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === 0}
                         >

@@ -2,7 +2,6 @@ import DeleteIcon from './DeleteIcon';
 import ModalLogo from './ModalLogo';
 import React, { useState, useRef } from 'react';
 import { X, Send, Bug, ImagePlus, MessageSquare } from 'lucide-react';
-import clsx from 'clsx';
 import { useFeedback } from '../contexts/FeedbackContext';
 import { translations, Language } from '../i18n/translations';
 import { getFeedbackFormText } from '../i18n/feedbackFormText';
@@ -157,7 +156,7 @@ const FeedbackModal = () => {
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div
                 className="w-full max-w-md max-h-[90dvh] flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)] overflow-hidden transform scale-100 transition-all"
                 dir={t.dir === 'rtl' ? 'rtl' : 'ltr'}
@@ -166,10 +165,10 @@ const FeedbackModal = () => {
                 {/* Header */}
                 <div className="shrink-0 bg-[var(--bg-secondary)] px-6 py-4 border-b border-[var(--border-primary)] flex justify-between items-center">
                     <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalLogo />
-                        <MessageSquare size={20} className="text-amber-600" />
+                        <MessageSquare size={20} className="dialog-accent" />
                         {t.sendFeedback}
                     </h3>
-                    <button onClick={closeFeedback} disabled={isSubmitting} aria-label={copy.close} className="p-2 hover:bg-[var(--text-primary)] hover:bg-opacity-10 rounded-full transition-colors text-[var(--text-primary)] opacity-50">
+                    <button onClick={closeFeedback} disabled={isSubmitting} aria-label={copy.close} className="modal-standard-close transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -178,11 +177,11 @@ const FeedbackModal = () => {
                 <div className="min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6">
                     {isSuccess ? (
                         <div className="flex flex-col items-center justify-center py-8 text-center animate-in zoom-in duration-300">
-                            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
+                            <div className="w-16 h-16 dialog-surface-subtle dialog-status dialog-status--success rounded-full flex items-center justify-center mb-4">
                                 <Send size={32} />
                             </div>
                             <h4 className="text-xl font-bold text-[var(--text-primary)] mb-2">{copy.requestSent}</h4>
-                            <p className="text-[var(--text-primary)] opacity-60">{t.feedbackThanks}</p>
+                            <p className="dialog-muted">{t.feedbackThanks}</p>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit}>
@@ -190,11 +189,11 @@ const FeedbackModal = () => {
 
                             {/* Context Info (if any) */}
                             {contextData && (
-                                <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg text-xs text-blue-700 dark:text-blue-300 flex items-start gap-2">
+                                <div className="dialog-surface-subtle p-3 rounded-lg text-xs flex items-start gap-2">
                                     <Bug size={14} className="mt-0.5 shrink-0" />
                                     <div>
                                         <span className="font-bold block mb-1">{t.feedbackAttachedData}</span>
-                                        <code className="block font-mono bg-white/50 dark:bg-black/20 p-1 rounded">
+                                        <code className="block font-mono bg-[var(--dialog-surface)] p-1 rounded">
                                             {JSON.stringify(contextData, null, 2)}
                                         </code>
                                     </div>
@@ -204,27 +203,27 @@ const FeedbackModal = () => {
                             {/* Message Input */}
                             <div className="space-y-2">
                                 <label htmlFor="feedback-android" className="block text-sm font-medium text-[var(--text-primary)]">{copy.android}</label>
-                                <select id="feedback-android" value={androidVersion} onChange={e => setAndroidVersion(e.target.value)} className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500">
+                                <select id="feedback-android" value={androidVersion} onChange={e => setAndroidVersion(e.target.value)} className="w-full min-w-0 p-3 dialog-field rounded-xl border">
                                     <option value="">{copy.selectAndroid}</option>
                                     {Array.from({ length: 11 }, (_, i) => 16 - i).map(version => <option key={version} value={String(version)}>Android {version}</option>)}
                                     <option value="other">{copy.other}</option>
                                     <option value="unknown">{copy.unknown}</option>
                                     <option value="not_android">{copy.notAndroid}</option>
                                 </select>
-                                {androidVersion === 'other' && <input required aria-label={copy.otherVersion} placeholder={copy.otherVersion} maxLength={30} value={otherAndroidVersion} onChange={e => setOtherAndroidVersion(e.target.value)} className="w-full p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)]" />}
+                                {androidVersion === 'other' && <input required aria-label={copy.otherVersion} placeholder={copy.otherVersion} maxLength={30} value={otherAndroidVersion} onChange={e => setOtherAndroidVersion(e.target.value)} className="w-full p-3 dialog-field rounded-xl border" />}
                             </div>
                             <div className="space-y-2">
                                 <label htmlFor="feedback-phone" className="block text-sm font-medium text-[var(--text-primary)]">{copy.phone}</label>
-                                <input id="feedback-phone" list="feedback-phone-models" value={phoneBrand} onChange={e => setPhoneBrand(e.target.value)} maxLength={120} placeholder={copy.phonePlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
+                                <input id="feedback-phone" list="feedback-phone-models" value={phoneBrand} onChange={e => setPhoneBrand(e.target.value)} maxLength={120} placeholder={copy.phonePlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 dialog-field rounded-xl border" />
                                 <datalist id="feedback-phone-models">
                                     {['Samsung', 'Xiaomi / Redmi', 'OPPO', 'realme', 'vivo', 'Huawei', 'HONOR', 'Google Pixel', 'OnePlus', 'Motorola', 'Nokia', 'Infinix', 'TECNO', 'iPhone'].map(model => <option key={model} value={model} />)}
                                 </datalist>
                                 <label htmlFor="feedback-phone-model" className="block text-sm font-medium text-[var(--text-primary)]">{copy.model}</label>
-                                <input id="feedback-phone-model" value={phoneModel} onChange={e => setPhoneModel(e.target.value)} maxLength={120} placeholder={copy.modelPlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
-                                <p id="feedback-phone-hint" className="text-xs text-[var(--text-primary)] opacity-60">{copy.phoneHint}</p>
+                                <input id="feedback-phone-model" value={phoneModel} onChange={e => setPhoneModel(e.target.value)} maxLength={120} placeholder={copy.modelPlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 dialog-field rounded-xl border" />
+                                <p id="feedback-phone-hint" className="text-xs dialog-muted">{copy.phoneHint}</p>
                             </div>
                             <div>
-                                <label htmlFor="feedback-message" className="block text-sm font-medium text-[var(--text-primary)] opacity-80 mb-1">
+                                <label htmlFor="feedback-message" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
                                     {t.feedbackDetails}
                                 </label>
                                 <textarea
@@ -234,22 +233,22 @@ const FeedbackModal = () => {
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     placeholder={t.feedbackPlaceholder}
-                                    className="w-full h-32 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none resize-none transition-all"
+                                    className="w-full h-32 p-3 dialog-field rounded-xl border resize-none transition-all"
                                 />
                             </div>
 
                             <div className="space-y-3">
                                 <p className="text-sm font-medium text-[var(--text-primary)]">{copy.screenshot}</p>
-                                <p id="feedback-screenshot-hint" className="text-sm rounded-xl p-3 bg-amber-50 text-amber-900 border border-amber-200">{copy.screenshotHint}</p>
+                                <p id="feedback-screenshot-hint" className="text-sm rounded-xl p-3 dialog-surface-subtle border border-[var(--dialog-line)]">{copy.screenshotHint}</p>
                                 <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleScreenshot} className="hidden" aria-label={copy.add} />
-                                <button type="button" onClick={chooseScreenshot} disabled={isPreparingImage} aria-describedby="feedback-screenshot-hint" className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500 p-3 text-[var(--text-primary)] disabled:opacity-50">
+                                <button type="button" onClick={chooseScreenshot} disabled={isPreparingImage} aria-describedby="feedback-screenshot-hint" className="w-full flex items-center justify-center gap-2 dialog-action rounded-xl p-3 disabled:opacity-50">
                                     <ImagePlus size={20} />{isPreparingImage ? copy.preparing : screenshot ? copy.replace : copy.add}
                                 </button>
-                                <p className="text-xs text-[var(--text-primary)] opacity-60">{copy.imageLimits}</p>
-                                {imageError && <p role="alert" className="text-sm text-red-600">{imageError}</p>}
+                                <p className="text-xs dialog-muted">{copy.imageLimits}</p>
+                                {imageError && <p role="alert" className="dialog-status dialog-status--error text-sm">{imageError}</p>}
                                 {screenshot && <div className="rounded-xl border border-[var(--border-primary)] p-2 space-y-2">
                                     <img src={`data:${screenshot.mimeType};base64,${screenshot.base64}`} alt={copy.screenshot} className="max-h-40 max-w-full mx-auto rounded-lg object-contain" />
-                                    <button type="button" onClick={() => { ++imageRequestRef.current; setScreenshot(null); setImageError(''); setIsPreparingImage(false); }} className="text-sm text-red-600 flex items-center gap-1 mx-auto"><DeleteIcon size={16} />{copy.remove}</button>
+                                    <button type="button" onClick={() => { ++imageRequestRef.current; setScreenshot(null); setImageError(''); setIsPreparingImage(false); }} className="dialog-status dialog-status--error text-sm flex items-center gap-1 mx-auto"><DeleteIcon size={16} />{copy.remove}</button>
                                 </div>}
                             </div>
 
@@ -257,16 +256,11 @@ const FeedbackModal = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || isPreparingImage || !message.trim()}
-                                className={clsx(
-                                    "w-full py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95",
-                                    (isSubmitting || isPreparingImage || !message.trim())
-                                        ? "bg-[var(--bg-secondary)] text-[var(--text-primary)] opacity-40 cursor-not-allowed"
-                                        : "bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-orange-200 dark:shadow-none"
-                                )}
+                                className="dialog-action dialog-action--primary w-full py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        <span className="w-5 h-5 border-2 border-transparent border-t-current rounded-full animate-spin" />
                                         {t.feedbackSending}
                                     </>
                                 ) : (

@@ -166,18 +166,18 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="app-modal dialog-harmonized fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col border border-[var(--border-primary)]">
                 {/* Header */}
                 <div className="bg-[var(--bg-secondary)] p-4 border-b border-[var(--border-primary)] flex justify-between items-center shrink-0">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                         <ModalLogo />
                         <h2 className="min-w-0 flex-1 text-lg font-bold text-[var(--text-primary)]">{t.title}</h2>
-                        <div className="bg-amber-100 dark:bg-amber-900/30 p-2 rounded-lg shrink-0 mx-2">
-                            <Calculator size={20} className="text-amber-600 dark:text-amber-500" />
+                        <div className="bg-[var(--dialog-selected)] p-2 rounded-lg shrink-0 mx-2">
+                            <Calculator size={20} className="dialog-accent" />
                         </div>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                    <button type="button" onClick={onClose} aria-label={trans.close} className="modal-standard-close transition-colors">
                         <X size={24} />
                     </button>
                 </div>
@@ -187,24 +187,16 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                     <div className="flex p-1 bg-[var(--bg-secondary)] rounded-xl relative shrink-0">
                         <button
                             onClick={() => setMode('range')}
-                            className={clsx(
-                                "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                                 mode === 'range'
-                                    ? "bg-[var(--bg-card)] text-amber-600 dark:text-amber-400 shadow-sm"
-                                    : "text-[var(--text-primary)] opacity-50 hover:opacity-100"
-                            )}
+                            aria-pressed={mode === 'range'}
+                            className="dialog-action dialog-selection flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200"
                         >
                             <BookOpen size={16} />
                             {t.modeRange}
                         </button>
                         <button
                             onClick={() => setMode('structure')}
-                            className={clsx(
-                                "flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                                 mode === 'structure'
-                                    ? "bg-[var(--bg-card)] text-amber-600 dark:text-amber-400 shadow-sm"
-                                    : "text-[var(--text-primary)] opacity-50 hover:opacity-100"
-                            )}
+                            aria-pressed={mode === 'structure'}
+                            className="dialog-action dialog-selection flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all duration-200"
                         >
                             <Layers size={16} />
                             {t.modeStructure}
@@ -216,14 +208,14 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                         <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">{t.selectStructure}</label>
+                                    <label className="block text-xs font-medium dialog-muted mb-1.5">{t.selectStructure}</label>
                                     <select
                                         value={structureType}
                                         onChange={(e) => {
                                             setStructureType(e.target.value as any);
                                             setStructureIndex(1); // Reset index
                                         }}
-                                        className="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none"
+                                        className="w-full dialog-field p-2.5 border rounded-xl text-sm"
                                     >
                                         <option value="juz">{t.typeJuz}</option>
                                         <option value="hizb">{t.typeHizb}</option>
@@ -231,11 +223,11 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 opacity-0">#</label>
+                                    <label className="block text-xs font-medium dialog-muted mb-1.5 opacity-0">#</label>
                                     <select
                                         value={structureIndex}
                                         onChange={(e) => setStructureIndex(Number(e.target.value))}
-                                        className="w-full p-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none"
+                                        className="w-full dialog-field p-2.5 border rounded-xl text-sm"
                                     >
                                         {Array.from({ length: maxIndex }, (_, i) => i + 1).map(i => (
                                             <option key={i} value={i}>{i}</option>
@@ -249,13 +241,13 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                     {/* Range Inputs (Read-only in structure mode for visual confirmation) */}
                     <div className={clsx(
                         "space-y-4 transition-all duration-300",
-                        mode === 'structure' ? "opacity-60 pointer-events-none grayscale" : "opacity-100"
+                        mode === 'structure' && "pointer-events-none"
                     )}>
                         {/* Wrapper for range inputs */}
                         <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-start">
                             {/* Start */}
                             <div className="space-y-2">
-                                <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t.startPoint}</label>
+                                <label className="text-xs font-medium dialog-muted">{t.startPoint}</label>
                                 <select
                                     value={startSurah}
                                     onChange={(e) => {
@@ -268,7 +260,7 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                                             setEndAyah(1); // Reset end ayah to 1 to be safe
                                         }
                                     }}
-                                    className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-xs truncate"
+                                    className="dialog-field w-full p-2 rounded-lg border text-xs truncate"
                                 >
                                     {SURAHS.map(s => (
                                         <option key={s.number} value={s.number}>
@@ -279,7 +271,7 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                                 <select
                                     value={startAyah}
                                     onChange={(e) => setStartAyah(Number(e.target.value))}
-                                    className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-xs"
+                                    className="dialog-field w-full p-2 rounded-lg border text-xs"
                                 >
                                     {SURAHS[startSurah - 1] && Array.from({ length: SURAHS[startSurah - 1].ayahCount }, (_, i) => i + 1).map(i => (
                                         <option key={i} value={i}>{t.ayah} {i}</option>
@@ -287,17 +279,17 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                                 </select>
                             </div>
 
-                            <div className="pt-8 text-gray-400">
+                            <div className="pt-8 dialog-muted">
                                 <ChevronRight size={16} className={currentLanguage === 'ar' ? 'rotate-180' : ''} />
                             </div>
 
                             {/* End */}
                             <div className="space-y-2">
-                                <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t.endPoint}</label>
+                                <label className="text-xs font-medium dialog-muted">{t.endPoint}</label>
                                 <select
                                     value={endSurah}
                                     onChange={(e) => { setEndSurah(Number(e.target.value)); setEndAyah(1); }}
-                                    className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-xs truncate"
+                                    className="dialog-field w-full p-2 rounded-lg border text-xs truncate"
                                 >
                                     {/* Only show Surahs starting from current Start Surah */}
                                     {SURAHS.slice(startSurah - 1).map(s => (
@@ -309,7 +301,7 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                                 <select
                                     value={endAyah}
                                     onChange={(e) => setEndAyah(Number(e.target.value))}
-                                    className="w-full p-2 rounded-lg border bg-white dark:bg-slate-800 text-xs"
+                                    className="dialog-field w-full p-2 rounded-lg border text-xs"
                                 >
                                     {SURAHS[endSurah - 1] && Array.from({ length: SURAHS[endSurah - 1].ayahCount }, (_, i) => i + 1).map(i => (
                                         <option key={i} value={i}>{t.ayah} {i}</option>
@@ -320,35 +312,30 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
                     </div>
 
                     {/* Result Display */}
-                    <div className={clsx(
-                        "rounded-xl p-4 flex items-center justify-between transition-colors shrink-0",
-                        isValid
-                            ? "bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/30"
-                            : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/30"
-                    )}>
+                    <div className="dialog-surface-subtle rounded-xl p-4 flex items-center justify-between border border-[var(--dialog-line)] shrink-0">
                         <div className="flex items-center gap-3">
                             {isValid ? (
-                                <div className="bg-amber-100 dark:bg-amber-900/40 p-2 rounded-full">
-                                    <Check size={20} className="text-amber-700 dark:text-amber-500" />
+                                <div className="bg-[var(--dialog-surface)] p-2 rounded-full">
+                                    <Check size={20} className="dialog-status dialog-status--success" />
                                 </div>
                             ) : (
-                                <div className="bg-red-100 dark:bg-red-900/40 p-2 rounded-full">
-                                    <AlertCircle size={20} className="text-red-700 dark:text-red-500" />
+                                <div className="bg-[var(--dialog-surface)] p-2 rounded-full">
+                                    <AlertCircle size={20} className="dialog-status dialog-status--error" />
                                 </div>
                             )}
                             <div>
-                                <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                                <h3 className="text-sm font-bold dialog-heading">
                                     {isValid ? t.result : t.error}
                                 </h3>
                                 {isValid && SURAHS[startSurah - 1] && SURAHS[endSurah - 1] && (
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                    <p className="text-xs dialog-muted mt-0.5">
                                         {t.surah} {currentLanguage === 'ar' ? SURAHS[startSurah - 1].name : trans.surahNames[startSurah - 1]} ({startAyah}) - {currentLanguage === 'ar' ? SURAHS[endSurah - 1].name : trans.surahNames[endSurah - 1]} ({endAyah})
                                     </p>
                                 )}
                             </div>
                         </div>
                         {isValid && (
-                            <div className="text-2xl font-black text-amber-600 dark:text-amber-500">
+                            <div className="text-2xl font-black dialog-accent">
                                 {count}
                             </div>
                         )}
@@ -356,45 +343,45 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
 
                     {/* NEW: Memorization Stats Section */}
                     {isValid && stats && (
-                        <div className="pt-2 border-t border-gray-100 dark:border-slate-800">
-                            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
-                                <BarChart3 size={16} className="text-amber-500" />
+                        <div className="pt-2 border-t border-[var(--dialog-line)]">
+                            <h4 className="text-sm font-bold dialog-heading mb-3 flex items-center gap-2">
+                                <BarChart3 size={16} className="dialog-accent" />
                                 {t.statsTitle}
                             </h4>
 
                             {/* Distribution Bar */}
-                            <div className="h-4 w-full bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden flex mb-3 shadow-inner">
-                                <div style={{ width: `${(stats.good / stats.total) * 100}%` }} className="h-full bg-green-500 transition-all duration-500" title={t.good} />
-                                <div style={{ width: `${(stats.medium / stats.total) * 100}%` }} className="h-full bg-yellow-500 transition-all duration-500" title={t.medium} />
-                                <div style={{ width: `${(stats.weak / stats.total) * 100}%` }} className="h-full bg-red-500 transition-all duration-500" title={t.weak} />
+                            <div className="h-4 w-full bg-[var(--dialog-line)] rounded-full overflow-hidden flex mb-3 shadow-inner">
+                                <div style={{ width: `${(stats.good / stats.total) * 100}%` }} className="h-full bg-[var(--dialog-chart-good)] transition-all duration-500" title={t.good} />
+                                <div style={{ width: `${(stats.medium / stats.total) * 100}%` }} className="h-full bg-[var(--dialog-chart-medium)] transition-all duration-500" title={t.medium} />
+                                <div style={{ width: `${(stats.weak / stats.total) * 100}%` }} className="h-full bg-[var(--dialog-chart-weak)] transition-all duration-500" title={t.weak} />
                                 {/* Unrated is transparent/bg color */}
                             </div>
 
                             {/* Detailed Counts Grid */}
                             <div className="grid grid-cols-2 gap-2 text-xs">
-                                <div className="flex items-center justify-between p-2 rounded-lg bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/20">
-                                    <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                                        <span className="w-2 h-2 rounded-full bg-green-500" /> {t.good}
+                                <div className="flex items-center justify-between p-2 rounded-lg dialog-surface-subtle border border-[var(--dialog-line)]">
+                                    <span className="flex items-center gap-1.5 dialog-heading">
+                                        <span className="w-2 h-2 rounded-full bg-[var(--dialog-chart-good)]" /> {t.good}
                                     </span>
-                                    <span className="font-bold text-green-700 dark:text-green-400">{stats.good}</span>
+                                    <span className="font-bold text-[var(--dialog-rating-good)]">{stats.good}</span>
                                 </div>
-                                <div className="flex items-center justify-between p-2 rounded-lg bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-100 dark:border-yellow-900/20">
-                                    <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                                        <span className="w-2 h-2 rounded-full bg-yellow-500" /> {t.medium}
+                                <div className="flex items-center justify-between p-2 rounded-lg dialog-surface-subtle border border-[var(--dialog-line)]">
+                                    <span className="flex items-center gap-1.5 dialog-heading">
+                                        <span className="w-2 h-2 rounded-full bg-[var(--dialog-chart-medium)]" /> {t.medium}
                                     </span>
-                                    <span className="font-bold text-yellow-700 dark:text-yellow-400">{stats.medium}</span>
+                                    <span className="font-bold text-[var(--dialog-rating-medium)]">{stats.medium}</span>
                                 </div>
-                                <div className="flex items-center justify-between p-2 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20">
-                                    <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                                        <span className="w-2 h-2 rounded-full bg-red-500" /> {t.weak}
+                                <div className="flex items-center justify-between p-2 rounded-lg dialog-surface-subtle border border-[var(--dialog-line)]">
+                                    <span className="flex items-center gap-1.5 dialog-heading">
+                                        <span className="w-2 h-2 rounded-full bg-[var(--dialog-chart-weak)]" /> {t.weak}
                                     </span>
-                                    <span className="font-bold text-red-700 dark:text-red-400">{stats.weak}</span>
+                                    <span className="font-bold text-[var(--dialog-danger)]">{stats.weak}</span>
                                 </div>
-                                <div className="flex items-center justify-between p-2 rounded-lg bg-gray-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
-                                    <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                                        <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600" /> {t.unrated}
+                                <div className="flex items-center justify-between p-2 rounded-lg dialog-surface-subtle border border-[var(--dialog-line)]">
+                                    <span className="flex items-center gap-1.5 dialog-heading">
+                                        <span className="w-2 h-2 rounded-full bg-[var(--dialog-edge)]" /> {t.unrated}
                                     </span>
-                                    <span className="font-bold text-gray-700 dark:text-gray-400">{stats.unrated}</span>
+                                    <span className="font-bold dialog-muted">{stats.unrated}</span>
                                 </div>
                             </div>
                         </div>

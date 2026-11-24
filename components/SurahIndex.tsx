@@ -101,7 +101,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
     return (
       <div className="relative w-8 h-8 rounded-full bg-[var(--bg-secondary)] overflow-hidden flex-shrink-0">
         <div className={clsx(
-          "absolute inset-0 bg-teal-600 dark:bg-teal-400",
+          "absolute inset-0 bg-[var(--dialog-accent)]",
           type === 'full' && "w-full h-full",
           type === 'quarter' && "w-1/2 h-1/2 left-1/2 top-0",
           type === 'half' && "w-1/2 h-full left-1/2",
@@ -161,15 +161,17 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                       onSelectPage(item.page!);
                       onClose();
                     }}
+                    aria-current={isActive ? 'location' : undefined}
+                    data-selected={isActive || undefined}
                     className={clsx(
-                      "w-full flex items-center justify-between px-4 py-3 sticky top-0 z-10 hover:bg-[var(--bg-primary)] hover:bg-opacity-10 transition-colors",
-                      isActive ? "bg-amber-600/10 active-index-item" : "bg-[var(--bg-secondary)]"
+                      "dialog-selection w-full flex items-center justify-between px-4 py-3 sticky top-0 z-10 hover:bg-[var(--dialog-pressed)] transition-colors",
+                      isActive ? "bg-[var(--dialog-selected)] active-index-item" : "bg-[var(--bg-secondary)]"
                     )}
                   >
                     {/* Juz Name */}
-                    <span className="text-amber-600 dark:text-amber-400 font-bold text-base" style={{ fontFamily: "'Almarai', sans-serif" }}>{t.juz} {toArabic(item.juz!)}</span>
+                    <span className="dialog-heading font-bold text-base" style={{ fontFamily: "'Almarai', sans-serif" }}>{t.juz} {toArabic(item.juz!)}</span>
                     {/* Page Number */}
-                    <span className="text-[var(--text-primary)] opacity-40 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>{toArabic(item.page!)}</span>
+                    <span className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>{toArabic(item.page!)}</span>
                   </button>
                 );
               }
@@ -182,31 +184,33 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     onSelectPage(surah.startPage);
                     onClose();
                   }}
+                  aria-current={isActive ? 'location' : undefined}
+                  data-selected={isActive || undefined}
                   className={clsx(
-                    "w-full flex items-center justify-between px-4 py-3 border-b border-[var(--border-primary)] transition-colors group",
-                    isActive ? "bg-amber-600/5 active-index-item" : "hover:bg-amber-600/5 dark:hover:bg-[var(--bg-secondary)]"
+                    "dialog-selection w-full flex items-center justify-between px-4 py-3 border-b border-[var(--border-primary)] transition-colors group",
+                    isActive ? "bg-[var(--dialog-selected)] active-index-item" : "hover:bg-[var(--dialog-pressed)]"
                   )}
                 >
                   {/* Surah Number (Left) */}
-                  <span className="flex items-center justify-center w-8 h-8 text-[var(--text-primary)] opacity-60 text-lg font-bold" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                  <span className="dialog-muted flex items-center justify-center w-8 h-8 text-lg font-bold" style={{ fontFamily: "'Almarai', sans-serif" }}>
                     {toArabic(surah.number)}
                   </span>
 
                   {/* Surah Info (Center) */}
                   <div className={clsx("flex-1 px-4", isRTL ? "text-right" : "text-left")}>
-                    <div className="text-[var(--text-primary)] font-amiri text-lg font-bold mb-0.5 group-hover:text-amber-800 dark:group-hover:text-amber-400">
+                    <div className="text-[var(--text-primary)] font-amiri text-lg font-bold mb-0.5">
                       {(() => {
                         const sName = t.surahNames[surah.number - 1];
                         return (language === 'ar' || language === 'en') ? `${t.surahPrefix} ${sName}` : `${sName} ${t.surah}`;
                       })()}
                     </div>
-                    <div className="text-[var(--text-primary)] opacity-40 text-xs font-sans">
+                    <div className="dialog-muted text-xs font-sans">
                       {surah.revelationType} - {toArabic(surah.ayahCount)} {t.verse}
                     </div>
                   </div>
 
                   {/* Page Number (Right in RTL, Left in LTR) */}
-                  <span className={clsx("text-[var(--text-primary)] opacity-40 text-sm w-10", isRTL ? "text-right" : "text-left")} style={{ fontFamily: "'Almarai', sans-serif" }}>
+                  <span className={clsx("dialog-muted text-sm w-10", isRTL ? "text-right" : "text-left")} style={{ fontFamily: "'Almarai', sans-serif" }}>
                     {toArabic(surah.startPage)}
                   </span>
                 </button>
@@ -238,7 +242,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
               return (
                 <React.Fragment key={section.id}>
                    {showJuzHeader && (
-                    <div className={clsx("bg-[var(--bg-secondary)] px-4 py-2 text-amber-600 dark:text-amber-400 font-bold text-lg sticky top-0 z-10 shadow-sm", isRTL ? "text-right" : "text-left")} style={{ fontFamily: "'Almarai', sans-serif" }}>
+                    <div className={clsx("dialog-surface-subtle dialog-heading px-4 py-2 font-bold text-lg sticky top-0 z-10 shadow-sm", isRTL ? "text-right" : "text-left")} style={{ fontFamily: "'Almarai', sans-serif" }}>
                       {t.juz} {toArabic(section.juz)}
                     </div>
                   )}
@@ -247,14 +251,16 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                       onSelectPage(section.page);
                       onClose();
                     }}
+                     aria-current={isActive ? 'location' : undefined}
+                     data-selected={isActive || undefined}
                      className={clsx(
-                      "w-full flex items-center p-4 border-b border-[var(--border-primary)] transition-colors group",
+                       "dialog-selection w-full flex items-center p-4 border-b border-[var(--border-primary)] transition-colors group",
                       isRTL && "flex-row-reverse",
-                      isActive ? "bg-amber-600/5 active-index-item" : "hover:bg-amber-600/5 dark:hover:bg-[var(--bg-secondary)]"
+                      isActive ? "bg-[var(--dialog-selected)] active-index-item" : "hover:bg-[var(--dialog-pressed)]"
                     )}
                   >
                      {/* Page Number */}
-                    <div className={clsx("w-8 pl-2 text-[var(--text-primary)] opacity-20 text-sm group-hover:opacity-40 transition-colors", isRTL ? "text-left" : "text-right")} style={{ fontFamily: "'Almarai', sans-serif" }}>
+                    <div className={clsx("dialog-muted w-8 pl-2 text-sm", isRTL ? "text-left" : "text-right")} style={{ fontFamily: "'Almarai', sans-serif" }}>
                       {toArabic(section.page)}
                     </div>
 
@@ -263,7 +269,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                       <div className="text-[var(--text-primary)] font-amiri text-lg leading-normal mb-1 truncate">
                         {section.text}
                       </div>
-                       <div className="text-[var(--text-primary)] opacity-40 text-xs font-sans">
+                       <div className="dialog-muted text-xs font-sans">
                         {(() => {
                           const sName = t.surahNames[section.surahNum - 1] || section.surahNum;
                           return `${language === 'ar' ? t.surahPrefix : ''} ${sName}${language !== 'ar' ? ' ' + t.surah : ''}، ${t.verse} ${toArabic(section.ayahNum)}`;
@@ -274,7 +280,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     {/* Icon (Right side) */}
                     <div className="ml-3 flex-shrink-0 w-10 flex justify-center">
                       {isHizbStart ? (
-                        <div className="w-9 h-9 rounded-full bg-teal-600/10 border border-teal-600/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold font-sans text-lg shadow-sm">
+                        <div className="dialog-surface-subtle w-9 h-9 rounded-full border border-[var(--dialog-edge)] flex items-center justify-center text-[var(--dialog-ink)] font-bold font-sans text-lg">
                           {toArabic(section.hizb)}
                         </div>
                       ) : (
@@ -294,21 +300,21 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
             {/* 1. Last Viewed (History) */}
             {history.length > 0 && (
               <div className="mb-2">
-                <div className={clsx("bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] opacity-50 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
+                <div className={clsx("dialog-surface-subtle dialog-muted px-4 py-3 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
                   {t.recentPages}
                 </div>
                 {history.map((item, idx) => (
                   <div key={`hist-${idx}`} className="flex items-center justify-between p-4 border-b border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors">
-                    <button className="p-2 text-slate-400 dark:text-slate-500">
+                    <button className="dialog-muted p-2">
                       <Clock size={18} />
                     </button>
                     <div className={clsx("flex-1 mr-4 cursor-pointer", isRTL ? "text-right" : "text-left")} onClick={() => { onSelectPage(item.page); onClose(); }}>
                       <div className="text-[var(--text-primary)] font-amiri text-xl mb-1">{item.surahName}</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                      <div className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
                         {t.page} {toArabic(item.page)}، {t.juz} {toArabic(item.juz)}
                       </div>
                     </div>
-                    <div className="text-slate-400 dark:text-slate-500 text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                    <div className="dialog-muted text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
                       {toArabic(item.page)}
                     </div>
                   </div>
@@ -318,18 +324,19 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
 
             {/* 2. Page Bookmarks */}
             <div className="mb-2">
-              <div className={clsx("bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] opacity-50 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
+              <div className={clsx("dialog-surface-subtle dialog-muted px-4 py-3 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
                 {t.pageBookmarks}
               </div>
               {pageBookmarks.length === 0 ? (
-                <div className="text-slate-400 dark:text-slate-500 text-center p-8 text-sm">{t.noPageBookmarks}</div>
+                <div className="dialog-muted text-center p-8 text-sm">{t.noPageBookmarks}</div>
               ) : (
                 pageBookmarks.map((item) => (
                   <div key={`pb-${item.page}`} className="flex items-center justify-between p-4 border-b border-[var(--border-primary)] group hover:bg-[var(--bg-secondary)] transition-colors">
                     <button
-                      className="p-2 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition"
+                      className="dialog-action dialog-action--danger rounded-lg p-2"
                       onClick={() => onRemovePageBookmark(item.page)}
                       title={t.delete}
+                      aria-label={t.delete}
                     >
                       <DeleteIcon size={18} />
                     </button>
@@ -338,11 +345,11 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                       onClick={() => { onSelectPage(item.page); onClose(); }}
                     >
                       <div className="text-[var(--text-primary)] font-amiri text-xl mb-1">{item.surahName}</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                      <div className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
                         {t.page} {toArabic(item.page)}، {t.juz} {toArabic(item.juz)}
                       </div>
                     </div>
-                    <div className="text-slate-400 dark:text-slate-500 text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                    <div className="dialog-muted text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
                       {toArabic(item.page)}
                     </div>
                   </div>
@@ -352,19 +359,20 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
 
             {/* 3. Verse Bookmarks */}
             <div className="mb-2">
-              <div className={clsx("bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] opacity-50 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
+              <div className={clsx("dialog-surface-subtle dialog-muted px-4 py-3 font-sans text-sm sticky top-0 z-10", isRTL ? "text-right" : "text-left")}>
                 {t.verseBookmarksSection}
               </div>
               {verseBookmarks.length === 0 ? (
-                <div className="text-slate-400 dark:text-slate-500 text-center p-8 text-sm">{t.noVerseBookmarks}</div>
+                <div className="dialog-muted text-center p-8 text-sm">{t.noVerseBookmarks}</div>
               ) : (
                 verseBookmarks.map((item) => (
                   <div key={item.id} className="flex items-center justify-between p-4 border-b border-[var(--border-primary)] group hover:bg-[var(--bg-secondary)] transition-colors">
                     {/* 1. Delete Button (Right in RTL) */}
                     <button
-                      className="p-2 text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400 transition"
+                      className="dialog-action dialog-action--danger rounded-lg p-2"
                       onClick={() => onRemoveVerseBookmark(item.id)}
                       title={t.delete}
+                      aria-label={t.delete}
                     >
                       <DeleteIcon size={18} />
                     </button>
@@ -377,13 +385,13 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                       <div className={clsx("text-[var(--text-primary)] font-amiri text-xl mb-1 truncate leading-relaxed", isRTL ? "text-right" : "text-left")} dir="rtl">
                         {item.textPreview}
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                      <div className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
                         {item.surahName}، {t.verse} {toArabic(item.ayahNumber)}
                       </div>
                     </div>
 
                     {/* 3. Page Number (Left in RTL) */}
-                    <div className="text-slate-400 dark:text-slate-500 text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
+                    <div className="dialog-muted text-sm ml-2 w-8 text-left" style={{ fontFamily: "'Almarai', sans-serif" }}>
                       {toArabic(item.page)}
                     </div>
                   </div>
@@ -397,7 +405,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
   };
 
   return (
-    <div className={clsx("app-modal fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex animate-fade-in", isRTL ? "justify-end" : "justify-start")} onClick={onClose}>
+    <div className={clsx("app-modal dialog-harmonized fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex animate-fade-in", isRTL ? "justify-end" : "justify-start")} onClick={onClose}>
       <div
         data-reading-index
         className={clsx("w-full sm:w-96 bg-[var(--bg-card)] h-full shadow-2xl flex flex-col transition-colors duration-300", isRTL ? "animate-slide-in" : "animate-slide-in-left")}
@@ -411,11 +419,11 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
             <img
               src="/mushaf_logo_v2.png?v=10"
               alt="Logo"
-              className="w-10 h-10 rounded-full border border-amber-500/30"
+              className="w-10 h-10 rounded-full border border-[var(--dialog-line)]"
             />
             <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.indexTitle}</h2>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
+          <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
             <X size={24} />
           </button>
         </div>
@@ -424,41 +432,29 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
         <div className="flex border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]">
           <button
             onClick={() => setActiveTab('surah')}
-            className={clsx(
-              "flex-1 py-3 text-sm font-bold transition-all relative",
-              activeTab === 'surah'
-                ? "text-teal-600 dark:text-teal-400"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            )}
+            aria-pressed={activeTab === 'surah'}
+            className="dialog-selection flex-1 py-3 text-sm font-bold transition-colors relative text-[var(--dialog-ink)]"
           >
             {t.surah}
-            {activeTab === 'surah' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 dark:bg-teal-400" />}
+            {activeTab === 'surah' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--dialog-accent)]" />}
           </button>
 
           <button
             onClick={() => setActiveTab('juz')}
-            className={clsx(
-              "flex-1 py-3 text-sm font-bold transition-all relative",
-              activeTab === 'juz'
-                ? "text-teal-600 dark:text-teal-400"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            )}
+            aria-pressed={activeTab === 'juz'}
+            className="dialog-selection flex-1 py-3 text-sm font-bold transition-colors relative text-[var(--dialog-ink)]"
           >
             {t.juz}
-            {activeTab === 'juz' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 dark:bg-teal-400" />}
+            {activeTab === 'juz' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--dialog-accent)]" />}
           </button>
 
           <button
             onClick={() => setActiveTab('bookmarks')}
-            className={clsx(
-              "flex-1 py-3 text-sm font-bold transition-all relative",
-              activeTab === 'bookmarks'
-                ? "text-teal-600 dark:text-teal-400"
-                : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
-            )}
+            aria-pressed={activeTab === 'bookmarks'}
+            className="dialog-selection flex-1 py-3 text-sm font-bold transition-colors relative text-[var(--dialog-ink)]"
           >
             {t.verseBookmarks}
-            {activeTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 dark:bg-teal-400" />}
+            {activeTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--dialog-accent)]" />}
           </button>
         </div>
 

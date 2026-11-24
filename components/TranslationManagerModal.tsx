@@ -322,7 +322,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
 
     return (
         <div
-            className="app-modal fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            className="app-modal dialog-harmonized fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm"
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
             <div
@@ -333,16 +333,17 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2">
-                        <Globe size={22} className="text-amber-600" />
+                        <Globe size={22} className="dialog-accent" />
                         <h2 className="modal-branded-title text-lg font-bold text-slate-800 dark:text-slate-100"><ModalLogo />
                             {t.manageTranslations || 'Download Translation & Word Meanings'}
                         </h2>
                     </div>
                     <button
+                        type="button" aria-label={t.close}
                         onClick={onClose}
-                        className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                        className="modal-standard-close transition-colors"
                     >
-                        <X size={20} className="text-slate-500" />
+                        <X size={20} aria-hidden="true" />
                     </button>
                 </div>
 
@@ -351,7 +352,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                     <div className="px-4 py-2 space-y-1">
                         {/* Error Message */}
                         {errorMsg && (
-                            <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-900/30 rounded-lg px-3 py-2">
+                            <div className="flex items-center gap-2 dialog-status dialog-status--error dialog-surface-subtle text-sm rounded-lg px-3 py-2">
                                 <AlertCircle size={16} className="shrink-0" />
                                 <span>{errorMsg}</span>
                             </div>
@@ -359,14 +360,14 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                         {/* Progress Message */}
                         {progressMsg && (
                             <div className="space-y-1">
-                                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 text-sm">
+                                <div className="flex items-center gap-2 dialog-accent text-sm">
                                     <Loader2 size={14} className="animate-spin shrink-0" />
                                     <span>{progressMsg}</span>
                                 </div>
                                 {progressPercent > 0 && (
-                                    <div className="w-full bg-amber-100 dark:bg-amber-900/40 rounded-full h-1.5 overflow-hidden">
+                                    <div className="w-full dialog-surface-subtle rounded-full h-1.5 overflow-hidden">
                                         <div
-                                            className="bg-amber-500 h-full rounded-full transition-all duration-300 ease-out"
+                                            className="bg-[var(--dialog-accent)] h-full rounded-full transition-all duration-300 ease-out"
                                             style={{ width: `${progressPercent}%` }}
                                         />
                                     </div>
@@ -379,19 +380,19 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-3 space-y-2">
                     {/* Arabic - Built-in */}
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
+                    <div className="flex items-center justify-between p-3 rounded-xl dialog-surface-subtle border border-[var(--dialog-line)]">
                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-800/60 flex items-center justify-center">
-                                <HardDrive size={16} className="text-amber-600" />
+                            <div className="w-8 h-8 rounded-full bg-[var(--dialog-selected)] flex items-center justify-center">
+                                <HardDrive size={16} className="dialog-accent" />
                             </div>
                             <div>
                                 <p className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t.arabicLangName || 'Arabic'}</p>
-                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                <p className="text-xs dialog-muted">
                                     {t.builtInSubtitle || 'Built-in • Word by Word Meaning by Bashir Yunus'}
                                 </p>
                             </div>
                         </div>
-                        <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded-full font-bold">
+                        <span className="text-xs px-2 py-1 dialog-status dialog-status--success bg-[var(--dialog-surface)] rounded-full font-bold">
                             {t.active || 'Active'}
                         </span>
                     </div>
@@ -407,26 +408,17 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                         return (
                             <div
                                 key={lang.code}
-                                className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
-                                    !lang.available
-                                        ? 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-700/30 opacity-60'
-                                        : isActive
-                                            ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800/40'
-                                            : isStored
-                                                ? 'bg-green-50/50 dark:bg-green-900/10 border-green-200/50 dark:border-green-800/30'
-                                                : 'bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600/40 hover:bg-slate-100 dark:hover:bg-slate-700/60'
-                                }`}
+                                className="dialog-surface-subtle dialog-selection flex items-center justify-between p-3 rounded-xl border border-[var(--dialog-line)] transition-colors"
+                                data-selected={isActive && isStored}
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                        isStored ? 'bg-green-100 dark:bg-green-900/40' : 'bg-slate-100 dark:bg-slate-600/60'
-                                    }`}>
+                                    <div className="w-8 h-8 shrink-0 rounded-full bg-[var(--dialog-surface)] flex items-center justify-center">
                                         {isStored ? (
-                                            <Check size={16} className="text-green-600 dark:text-green-400" />
+                                            <Check size={16} className="dialog-status dialog-status--success" />
                                         ) : !lang.available ? (
-                                            <WifiOff size={16} className="text-slate-300 dark:text-slate-500" />
+                                            <WifiOff size={16} className="dialog-muted" />
                                         ) : (
-                                            <Globe size={16} className="text-slate-400" />
+                                            <Globe size={16} className="dialog-muted" />
                                         )}
                                     </div>
                                     <div>
@@ -436,20 +428,20 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                                             </p>
                                             {/* شارة توفر معاني الكلمات */}
                                             {lang.edition.hasWbw ? (
-                                                <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 rounded-full font-medium whitespace-nowrap">
+                                                <span className="text-[10px] px-1.5 py-0.5 bg-[var(--dialog-surface)] dialog-accent rounded-full font-medium whitespace-nowrap">
                                                     {t.badgeTafsirWbw || 'Tafsir + Word Meanings'}
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 rounded-full font-medium whitespace-nowrap">
+                                                <span className="text-[10px] px-1.5 py-0.5 bg-[var(--dialog-surface)] dialog-muted rounded-full font-medium whitespace-nowrap">
                                                     {t.badgeTafsirOnly || 'Tafsir only'}
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        <p className="text-xs dialog-muted">
                                             {isStored
-                                                ? <span className="text-green-600 dark:text-green-400">{lang.edition.author}</span>
+                                                ? <span className="dialog-status dialog-status--success">{lang.edition.author}</span>
                                                 : !lang.available
-                                                    ? <span className="text-[10px] text-slate-300 dark:text-slate-500">{t.translationNotSupported || 'Translation not currently available'}</span>
+                                                    ? <span className="text-[10px] dialog-muted">{t.translationNotSupported || 'Translation not currently available'}</span>
                                                     : <span>{lang.edition.author}</span>
                                             }
                                         </p>
@@ -458,24 +450,24 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
 
                                 <div className="flex items-center gap-2">
                                     {isActive && isStored && (
-                                        <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 rounded-full font-bold">
+                                        <span className="text-xs px-2 py-1 bg-[var(--dialog-surface)] dialog-accent rounded-full font-bold">
                                             {t.active || 'Active'}
                                         </span>
                                     )}
 
                                     {isDownloading ? (
                                         <div className="flex items-center gap-1">
-                                            <Loader2 size={20} className="animate-spin text-amber-600" />
+                                            <Loader2 size={20} className="animate-spin dialog-accent" />
                                             {progressPercent > 0 && (
-                                                <span className="text-xs text-amber-600 font-bold">{progressPercent}%</span>
+                                                <span className="text-xs dialog-accent font-bold">{progressPercent}%</span>
                                             )}
                                         </div>
                                     ) : isDeleting ? (
-                                        <Loader2 size={20} className="animate-spin text-red-500" />
+                                        <Loader2 size={20} className="animate-spin dialog-status dialog-status--error" />
                                     ) : isStored ? (
                                         <button
                                             onClick={() => handleDelete(lang.code, lang.nameAr)}
-                                            className="p-2 rounded-full hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors group"
+                                            className="dialog-action dialog-action--danger p-2 rounded-full transition-colors"
                                             title={t.delete || 'Delete'}
                                         >
                                             <DeleteIcon size={18} />
@@ -484,14 +476,10 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                                         <button
                                             onClick={() => handleDownload(lang)}
                                             disabled={!lang.available}
-                                            className={`p-2 rounded-full transition-colors group ${
-                                                lang.available
-                                                    ? 'hover:bg-amber-100 dark:hover:bg-amber-900/40'
-                                                    : 'cursor-not-allowed opacity-40'
-                                            }`}
+                                            className="dialog-action p-2 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                                             title={lang.available ? (t.download || 'Download') : (t.internetRequired || 'Not available')}
                                         >
-                                            <Download size={18} className="text-amber-500 group-hover:text-amber-700" />
+                                            <Download size={18} aria-hidden="true" />
                                         </button>
                                     )}
                                 </div>
@@ -502,7 +490,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
 
                 {/* Footer */}
                 <div className="p-3 border-t border-slate-200 dark:border-slate-700 space-y-1">
-                    <div className="flex items-center justify-center gap-4 text-xs text-slate-400 dark:text-slate-500">
+                    <div className="flex items-center justify-center gap-4 text-xs dialog-muted">
                         <span className="flex items-center gap-1">
                             <Wifi size={12} />
                             {storedTranslations.size} {t.downloadedLabel || 'Downloaded'}
@@ -510,7 +498,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                         <span>•</span>
                         <span>{AVAILABLE_LANGUAGES.filter(l => l.available).length} {t.totalLanguagesLabel || 'Total Languages'}</span>
                     </div>
-                    <p className="text-center text-[10px] text-slate-300 dark:text-slate-600">
+                    <p className="text-center text-[10px] dialog-muted">
                         Powered by Al Quran Cloud & FawazAhmed APIs
                     </p>
                 </div>

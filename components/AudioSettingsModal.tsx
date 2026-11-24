@@ -69,33 +69,37 @@ export default function AudioSettingsModal({
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-            <div 
+        <div data-audio-settings-dialog className="app-modal dialog-harmonized fixed inset-0 z-[2000] flex items-center justify-center animate-in fade-in duration-300">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="audio-settings-title"
                 className={clsx(
-                    "bg-[var(--bg-card)] text-[var(--text-primary)] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-[var(--border-primary)]",
+                    'flex w-full max-w-md flex-col border border-[var(--dialog-line)]',
                     isRTL ? "font-arabic" : ""
                 )}
                 dir={isRTL ? "rtl" : "ltr"}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]">
-                    <h2 className="modal-branded-title text-xl font-bold text-amber-500"><ModalLogo />
+                <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
+                    <h2 id="audio-settings-title" className="modal-branded-title dialog-heading text-xl font-bold"><ModalLogo />
                         {t.recitationSettings}
                     </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-colors text-[var(--text-primary)] opacity-50 hover:opacity-100">
-                        <X size={18} />
+                    <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
+                        <X size={18} aria-hidden="true" />
                     </button>
-                </div>
+                </header>
 
-                <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 custom-scrollbar">
                     {/* Range Selection */}
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-xs text-[var(--text-primary)] opacity-40 block">
+                                <label htmlFor="audio-start-surah" className="dialog-muted block text-xs">
                                     {t.fromSurah}
                                 </label>
-                                <select 
+                                <select
+                                    id="audio-start-surah"
                                     value={startSurah}
                                     onChange={(e) => {
                                         const val = Number(e.target.value);
@@ -109,16 +113,17 @@ export default function AudioSettingsModal({
                                         // ⭐ تفعيل تلقائي: تغيير "من سورة" يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-500 transition-colors text-[var(--text-primary)]"
+                                    className="dialog-field w-full rounded-xl px-3 py-2 text-sm"
                                 >
                                     {SURAHS.map(s => <option key={s.number} value={s.number}>{s.number}. {t.surahNames[s.number - 1] || s.name}</option>)}
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs text-[var(--text-primary)] opacity-40 block">
+                                <label htmlFor="audio-start-ayah" className="dialog-muted block text-xs">
                                     {t.ayahText}
                                 </label>
-                                <select 
+                                <select
+                                    id="audio-start-ayah"
                                     value={startAyah}
                                     onChange={(e) => {
                                         const val = Number(e.target.value);
@@ -130,7 +135,7 @@ export default function AudioSettingsModal({
                                         // ⭐ تفعيل تلقائي: تغيير "من آية" يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-500 transition-colors text-[var(--text-primary)]"
+                                    className="dialog-field w-full rounded-xl px-3 py-2 text-sm"
                                 >
                                     {Array.from({ length: getAyahCount(startSurah) }, (_, i) => i + 1).map(n => (
                                         <option key={n} value={n}>{n}</option>
@@ -141,10 +146,11 @@ export default function AudioSettingsModal({
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-xs text-[var(--text-primary)] opacity-40 block">
+                                <label htmlFor="audio-end-surah" className="dialog-muted block text-xs">
                                     {t.toSurah}
                                 </label>
-                                <select 
+                                <select
+                                    id="audio-end-surah"
                                     value={endSurah}
                                     onChange={(e) => {
                                         const val = Number(e.target.value);
@@ -158,7 +164,7 @@ export default function AudioSettingsModal({
                                         // ⭐ تفعيل تلقائي: تغيير "إلى سورة" يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-500 transition-colors text-[var(--text-primary)]"
+                                    className="dialog-field w-full rounded-xl px-3 py-2 text-sm"
                                 >
                                     {SURAHS.filter(s => s.number >= startSurah).map(s => (
                                         <option key={s.number} value={s.number}>{s.number}. {t.surahNames[s.number - 1] || s.name}</option>
@@ -166,17 +172,18 @@ export default function AudioSettingsModal({
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs text-[var(--text-primary)] opacity-40 block">
+                                <label htmlFor="audio-end-ayah" className="dialog-muted block text-xs">
                                     {t.ayahText}
                                 </label>
-                                <select 
+                                <select
+                                    id="audio-end-ayah"
                                     value={endAyah}
                                     onChange={(e) => {
                                         setEndAyah(Number(e.target.value));
                                         // ⭐ تفعيل تلقائي: تغيير "إلى آية" يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl px-3 py-2 text-sm outline-none focus:border-amber-500 transition-colors text-[var(--text-primary)]"
+                                    className="dialog-field w-full rounded-xl px-3 py-2 text-sm"
                                 >
                                     {Array.from({ length: getAyahCount(endSurah) }, (_, i) => i + 1)
                                         .filter(n => endSurah > startSurah || n >= startAyah)
@@ -188,28 +195,25 @@ export default function AudioSettingsModal({
                         </div>
                     </div>
 
-                    <div className="h-px bg-[var(--border-primary)] w-full opacity-50"></div>
+                    <hr className="border-[var(--dialog-line)]" />
 
                     {/* Group Repetitions */}
                     <div className="space-y-3">
-                        <label className="text-sm font-semibold text-[var(--text-primary)] opacity-70">
+                        <p className="dialog-muted text-sm font-semibold">
                             {t.playVerseGroup}
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </p>
+                        <div role="group" aria-label={t.playVerseGroup} className="flex flex-wrap gap-2">
                             {GROUP_REP_OPTIONS.map(opt => (
                                 <button
                                     key={opt}
+                                    type="button"
+                                    aria-pressed={groupRepetitions === opt}
                                     onClick={() => {
                                         setGroupRepetitions(opt);
                                         // ⭐ تفعيل تلقائي: تغيير تكرار المجموعة يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className={clsx(
-                                        "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                        groupRepetitions === opt 
-                                            ? "bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20" 
-                                            : "bg-[var(--bg-secondary)] border-[var(--border-primary)] text-[var(--text-primary)] opacity-40 hover:opacity-100"
-                                    )}
+                                    className="dialog-action dialog-selection rounded-full px-3.5 py-1.5 text-xs font-bold"
                                 >
                                     {opt === -1 ? '∞' : opt}
                                 </button>
@@ -219,24 +223,21 @@ export default function AudioSettingsModal({
 
                     {/* Ayah Repetitions */}
                     <div className="space-y-3">
-                        <label className="text-sm font-semibold text-[var(--text-primary)] opacity-70">
+                        <p className="dialog-muted text-sm font-semibold">
                             {t.playEachAyah}
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </p>
+                        <div role="group" aria-label={t.playEachAyah} className="flex flex-wrap gap-2">
                             {AYAH_REP_OPTIONS.map(opt => (
                                 <button
                                     key={opt}
+                                    type="button"
+                                    aria-pressed={ayahRepetitions === opt}
                                     onClick={() => {
                                         setAyahRepetitions(opt);
                                         // ⭐ تفعيل تلقائي: تغيير تكرار الآيات يفعّل تشغيل النطاق
                                         setUseRangeOnly(true);
                                     }}
-                                    className={clsx(
-                                        "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                        ayahRepetitions === opt 
-                                            ? "bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20" 
-                                            : "bg-[var(--bg-secondary)] border-[var(--border-primary)] text-[var(--text-primary)] opacity-40 hover:opacity-100"
-                                    )}
+                                    className="dialog-action dialog-selection rounded-full px-3.5 py-1.5 text-xs font-bold"
                                 >
                                     {opt === -1 ? '∞' : opt}
                                 </button>
@@ -246,20 +247,17 @@ export default function AudioSettingsModal({
 
                     {/* Speed Selector */}
                     <div className="space-y-3">
-                        <label className="text-sm font-semibold text-[var(--text-primary)] opacity-70">
+                        <p className="dialog-muted text-sm font-semibold">
                             {t.playbackSpeed}
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </p>
+                        <div role="group" aria-label={t.playbackSpeed} className="flex flex-wrap gap-2">
                             {PLAYBACK_SPEEDS.map(opt => (
                                 <button
                                     key={opt}
+                                    type="button"
+                                    aria-pressed={playbackRate === opt}
                                     onClick={() => setPlaybackRate(opt)}
-                                    className={clsx(
-                                        "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                        playbackRate === opt 
-                                            ? "bg-cyan-500 border-cyan-500 text-white" 
-                                            : "bg-[var(--bg-secondary)] border-[var(--border-primary)] text-[var(--text-primary)] opacity-40 hover:opacity-100"
-                                    )}
+                                    className="dialog-action dialog-selection rounded-full px-3.5 py-1.5 text-xs font-bold"
                                 >
                                     {opt}
                                 </button>
@@ -268,31 +266,28 @@ export default function AudioSettingsModal({
                     </div>
 
                     {/* Checkbox */}
-                    <button 
+                    <button
+                        type="button"
+                        aria-pressed={useRangeOnly}
                         onClick={() => setUseRangeOnly(!useRangeOnly)}
-                        className="flex items-center gap-3 py-2 cursor-pointer group w-full text-right"
+                        className="dialog-action dialog-selection flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start"
                     >
-                        <div className={clsx(
-                            "w-5 h-5 rounded border flex items-center justify-center transition-colors shadow-inner",
-                            useRangeOnly ? "bg-amber-500 border-amber-500" : "bg-[var(--bg-secondary)] border-[var(--border-primary)]"
-                        )}>
-                            {useRangeOnly && <Check size={14} className="text-white" strokeWidth={3} />}
-                        </div>
-                        <span className={clsx(
-                            "text-sm font-semibold transition-colors",
-                            useRangeOnly ? "text-[var(--text-primary)]" : "text-[var(--text-primary)] opacity-50 group-hover:opacity-100"
-                        )}>
+                        <span className="grid size-5 shrink-0 place-items-center rounded border border-[var(--dialog-edge)]" aria-hidden="true">
+                            {useRangeOnly && <Check size={14} className="text-[var(--dialog-accent)]" strokeWidth={3} />}
+                        </span>
+                        <span className="text-sm font-semibold">
                             {t.playOnlySelectedRange}
                         </span>
                     </button>
 
                     {/* Apply Button */}
                     <button
+                        type="button"
                         onClick={() => onApply({
                             startSurah, startAyah, endSurah, endAyah,
                             groupRepetitions, ayahRepetitions, playbackRate, useRangeOnly
                         })}
-                        className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-bold py-3 rounded-xl shadow-xl transition-all active:scale-[0.98] mt-2"
+                        className="dialog-action dialog-action--primary mt-2 w-full rounded-xl py-3 font-bold"
                     >
                         {t.apply}
                     </button>

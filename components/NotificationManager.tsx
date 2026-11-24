@@ -40,7 +40,7 @@ function SurahListSummary({ startPage, endPage, language }: { startPage: number,
     }, [startPage, endPage, language]);
 
     if (!summary) return null;
-    return <span className="block italic text-[10px] opacity-70 mt-0.5">({summary})</span>;
+    return <span className="dialog-muted block italic text-xs mt-0.5">({summary})</span>;
 }
 
 export default function NotificationManager({ isOpen, onClose, notifications, onSave, onNavigate, t, language }: NotificationManagerProps) {
@@ -633,16 +633,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-notification-manager>
             <div className="bg-[var(--bg-card)] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-[var(--border-primary)]">
+                <div className="dialog-surface-subtle flex items-center justify-between gap-2 p-4 border-b border-[var(--border-primary)]">
                     <div className="flex items-center gap-2">
-                        <h2 className="modal-branded-title text-xl font-bold text-amber-600 dark:text-amber-400"><ModalLogo />{t.notificationManagerTitle}</h2>
+                        <h2 className="modal-branded-title dialog-heading text-xl font-bold"><ModalLogo />{t.notificationManagerTitle}</h2>
                         {!showAddForm && (
                             <button
+                                type="button"
                                 onClick={() => setShowAddForm(true)}
-                                className="p-1.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors"
+                                className="dialog-action inline-flex size-10 items-center justify-center rounded-full shrink-0"
+                                aria-label={t.addNotification || 'Add'}
                                 title={t.addNotification || 'Add'}
                             >
                                 <Plus size={20} />
@@ -650,10 +652,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                         )}
                     </div>
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="p-2 hover:bg-[var(--bg-secondary)] rounded-full transition-colors"
+                        aria-label={t.close}
+                        className="modal-standard-close"
                     >
-                        <X size={24} className="text-[var(--text-primary)] opacity-50 hover:opacity-100" />
+                        <X size={24} className="dialog-muted" />
                     </button>
                 </div>
 
@@ -664,14 +668,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             {/* Notifications List */}
                             <div className="space-y-3 mb-4">
                                 {notifications.length === 0 ? (
-                                    <p className="text-center text-slate-500 dark:text-slate-400 py-8">
+                                    <p className="dialog-muted text-center py-8">
                                         {t.noNotifications}
                                     </p>
                                 ) : (
                                     [...notifications].reverse().map(notification => (
                                         <div
                                             key={notification.id}
-                                            className="bg-[var(--bg-secondary)] rounded-lg p-4 border border-[var(--border-primary)] transition-all"
+                                            className="dialog-surface-subtle rounded-lg p-4 border border-[var(--border-primary)]"
                                         >
                                             <div className="flex items-start justify-between mb-2">
                                                 <div className="flex-1">
@@ -687,25 +691,25 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                         }}
                                                         className={clsx(
                                                             "font-bold text-[var(--text-primary)] mb-1 transition-all inline-block",
-                                                            onNavigate && "cursor-pointer hover:text-amber-600 dark:hover:text-amber-400 hover:underline"
+                                                            onNavigate && "cursor-pointer hover:underline"
                                                         )}
                                                     >
                                                         {resolveName(notification.name, notification.metadata?.surahNumber)}
                                                     </h3>
-                                                    <p className="text-sm text-[var(--text-primary)] opacity-60">
+                                                    <p className="dialog-muted text-sm">
                                                         {notification.category === 'surah' && notification.metadata ? (
-                                                            <span className="block text-amber-600 dark:text-amber-400 mb-1">
+                                                            <span className="dialog-muted block mb-1">
                                                                 {notification.metadata.startAyah && notification.metadata.endAyah ?
                                                                     `${t.fromAyah} ${ln(notification.metadata.startAyah)} ${t.toAyah} ${ln(notification.metadata.endAyah)}` : ''}
                                                                 {notification.metadata.startPage && notification.metadata.endPage ?
                                                                     ` (${t.page} ${ln(notification.metadata.startPage)} - ${ln(notification.metadata.endPage)})` : ''}
                                                             </span>
                                                         ) : notification.category === 'page' && notification.metadata ? (
-                                                            <span className="block text-amber-600 dark:text-amber-400 mb-1">
+                                                            <span className="dialog-muted block mb-1">
                                                                 <SurahListSummary startPage={notification.metadata.startPage!} endPage={notification.metadata.endPage!} language={language} />
                                                             </span>
                                                         ) : notification.category === 'quran_part' && notification.metadata ? (
-                                                            <span className="block text-amber-600 dark:text-amber-400 mb-1">
+                                                            <span className="dialog-muted block mb-1">
                                                                 {notification.name.includes(t.juz) ? (
                                                                     <>
                                                                         {t.hizb} {notification.metadata.hizb != null ? ln(notification.metadata.hizb) : ''}، {t.surah} {getSurahName(JUZ_SECTIONS[((notification.metadata.hizb ?? 1) - 1) * 4]?.surahNum)}
@@ -735,7 +739,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             </span>
                                                         ))}
                                                         {notification.isAlarm && (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 rounded text-sm text-red-700 dark:text-red-400 font-bold border border-red-200 dark:border-red-900/50">
+                                                            <span className="dialog-status dialog-status--warning inline-flex items-center gap-1 px-2 py-1 rounded text-sm font-bold">
                                                                 {t.alarmMode}
                                                             </span>
                                                         )}
@@ -743,28 +747,29 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                 </div>
                                                 <div className="flex gap-2">
                                                     <button
+                                                        type="button"
                                                         onClick={() => handleToggle(notification.id)}
                                                         title={notification.isEnabled ? t.disableNotification : t.enableNotification}
-                                                        className={clsx(
-                                                            "p-2 rounded-full transition-colors",
-                                                            notification.isEnabled
-                                                                ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                                                                : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
-                                                        )}
+                                                        aria-pressed={notification.isEnabled}
+                                                        className="dialog-action dialog-selection inline-flex size-10 items-center justify-center rounded-lg"
                                                     >
                                                         {notification.isEnabled ? <Bell size={20} /> : <BellOff size={20} />}
                                                     </button>
                                                     <button
+                                                        type="button"
                                                         onClick={() => handleEdit(notification)}
+                                                        aria-label={t.editNotification}
                                                         title={t.editNotification}
-                                                        className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                                                        className="dialog-action inline-flex size-10 items-center justify-center rounded-lg"
                                                     >
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
                                                     </button>
                                                     <button
+                                                        type="button"
                                                         onClick={() => handleDelete(notification.id)}
+                                                        aria-label={t.deleteNotification}
                                                         title={t.deleteNotification}
-                                                        className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                                                        className="dialog-action dialog-action--danger inline-flex size-10 items-center justify-center rounded-lg"
                                                     >
                                                         <DeleteIcon size={20} />
                                                     </button>
@@ -777,8 +782,9 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                             {/* Add Button */}
                             <button
+                                type="button"
                                 onClick={() => setShowAddForm(true)}
-                                className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold flex items-center justify-center gap-2 transition-colors"
+                                className="dialog-action dialog-action--primary w-full py-3 rounded-lg font-bold flex items-center justify-center gap-2"
                             >
                                 <Plus size={20} />
                                 {t.addNotification}
@@ -786,59 +792,47 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                         </>
                     ) : (
                         <div className="space-y-4">
-                            <h3 className="text-lg font-bold text-amber-600 dark:text-amber-400">
+                            <h3 className="dialog-heading text-lg font-bold">
                                 {editingId ? t.editNotification : t.addNewNotification}
                             </h3>
 
 
 
                             {/* Category Selection */}
-                            <div className="bg-[var(--bg-secondary)] p-3 rounded-lg border border-[var(--border-primary)]">
-                                <label className="block text-sm font-bold text-[var(--text-primary)] opacity-70 mb-2">
+                            <div className="dialog-surface-subtle p-3 rounded-lg border border-[var(--border-primary)]">
+                                <label className="dialog-heading block text-sm font-bold mb-2">
                                     {t.notificationCategory}
                                 </label>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     <button
+                                        type="button"
                                         onClick={() => setFormCategory('text')}
-                                        className={clsx(
-                                            "py-2 px-1 rounded-lg text-sm font-bold transition-colors truncate",
-                                            formCategory === 'text'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-[var(--bg-card)] text-[var(--text-primary)] opacity-70 hover:opacity-100"
-                                        )}
+                                        aria-pressed={formCategory === 'text'}
+                                        className="dialog-action dialog-selection min-w-0 py-2 px-1 rounded-lg text-sm font-bold"
                                     >
                                         {t.notificationAlert}
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={() => setFormCategory('surah')}
-                                        className={clsx(
-                                            "py-2 px-1 rounded-lg text-sm font-bold transition-colors truncate",
-                                            formCategory === 'surah'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-[var(--bg-card)] text-[var(--text-primary)] opacity-70 hover:opacity-100"
-                                        )}
+                                        aria-pressed={formCategory === 'surah'}
+                                        className="dialog-action dialog-selection min-w-0 py-2 px-1 rounded-lg text-sm font-bold"
                                     >
                                         {t.notificationSurahName}
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={() => setFormCategory('quran_part')}
-                                        className={clsx(
-                                            "py-2 px-1 rounded-lg text-sm font-bold transition-colors truncate",
-                                            formCategory === 'quran_part'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-[var(--bg-card)] text-[var(--text-primary)] opacity-70 hover:opacity-100"
-                                        )}
+                                        aria-pressed={formCategory === 'quran_part'}
+                                        className="dialog-action dialog-selection min-w-0 py-2 px-1 rounded-lg text-sm font-bold"
                                     >
                                         {t.notificationJuzHizb}
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={() => setFormCategory('page')}
-                                        className={clsx(
-                                            "py-2 px-1 rounded-lg text-sm font-bold transition-colors truncate",
-                                            formCategory === 'page'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-[var(--bg-card)] text-[var(--text-primary)] opacity-70 hover:opacity-100"
-                                        )}
+                                        aria-pressed={formCategory === 'page'}
+                                        className="dialog-action dialog-selection min-w-0 py-2 px-1 rounded-lg text-sm font-bold"
                                     >
                                         {t.notificationPageNumber}
                                     </button>
@@ -849,14 +843,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             <div>
                                 {formCategory === 'text' && (
                                     <div>
-                                        <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                        <label className="dialog-heading block text-sm font-bold mb-2">
                                             {t.notificationNameLabel}
                                         </label>
                                         <input
                                             type="text"
                                             value={formName}
                                             onChange={(e) => setFormName(e.target.value)}
-                                            className="w-full px-4 py-2 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                            className="dialog-field w-full px-4 py-2 border rounded-lg"
                                             placeholder={t.notificationNamePlaceholder}
                                         />
                                     </div>
@@ -865,7 +859,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                 {formCategory === 'surah' && (
                                     <div className="space-y-3">
                                         <div>
-                                            <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                            <label className="dialog-heading block text-sm font-bold mb-2">
                                                 {t.notificationSelectSurah}
                                             </label>
                                             <select
@@ -891,7 +885,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                         setFormEndPage(actualEndPage);
                                                     }
                                                 }}
-                                                className="w-full px-4 py-2 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                className="dialog-field w-full px-4 py-2 border rounded-lg"
                                             >
                                                 {SURAHS.map(surah => (
                                                     <option key={surah.number} value={surah.number}>
@@ -904,7 +898,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                         <div className="grid grid-cols-2 gap-4">
                                             {/* Page Range */}
                                             <div>
-                                                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                                                <label className="dialog-muted block text-xs font-bold mb-1">
                                                     {t.pageNumbersRange}
                                                 </label>
                                                 <div className="flex items-center gap-2">
@@ -915,14 +909,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             setFormStartPage(val);
                                                             updateAyahsFromPages(formSurahNumber, val, formEndPage);
                                                         }}
-                                                        className="w-full px-2 py-2 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] text-center"
+                                                        className="dialog-field w-full px-2 py-2 border rounded-lg text-center"
                                                     >
                                                         {Array.from({ length: surahMaxPage - surahMinPage + 1 }, (_, i) => {
                                                             const pageNum = surahMinPage + i;
                                                             return <option key={pageNum} value={pageNum}>{ln(pageNum)}</option>;
                                                         })}
                                                     </select>
-                                                    <span className="text-slate-400">-</span>
+                                                    <span className="dialog-muted">-</span>
                                                     <div className="relative w-full">
                                                         <select
                                                             value={formEndPage}
@@ -931,11 +925,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                                 setFormEndPage(val);
                                                                 updateAyahsFromPages(formSurahNumber, formStartPage, val);
                                                             }}
+                                                            aria-invalid={formEndPage < formStartPage}
                                                             className={clsx(
-                                                                "w-full px-2 py-2 border rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 text-center",
+                                                                "dialog-field w-full px-2 py-2 border rounded-lg text-center",
                                                                 formEndPage < formStartPage
-                                                                    ? "border-red-500 ring-1 ring-red-500"
-                                                                    : "border-amber-300 dark:border-slate-600"
+                                                                    ? "border-[var(--dialog-danger)] ring-1 ring-[var(--dialog-danger)]"
+                                                                    : "border-[var(--dialog-edge)]"
                                                             )}
                                                         >
                                                             {Array.from({ length: surahMaxPage - surahMinPage + 1 }, (_, i) => {
@@ -945,7 +940,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                         </select>
                                                         {formEndPage < formStartPage && (
                                                             <div className="absolute -bottom-5 left-0 right-0 text-center">
-                                                                <span className="text-[10px] text-red-500 font-bold bg-white dark:bg-slate-900 px-1 rounded shadow-sm border border-red-200">
+                                                                <span className="dialog-status dialog-status--error text-xs font-bold px-1 rounded">
                                                                     {t.invalidRangeError}
                                                                 </span>
                                                             </div>
@@ -956,7 +951,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                                             {/* Ayah Range */}
                                             <div>
-                                                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                                                <label className="dialog-muted block text-xs font-bold mb-1">
                                                     {t.ayahNumbersRange}
                                                 </label>
                                                 <div className="flex items-center gap-2">
@@ -973,14 +968,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                                 setFormName(`${t.surahPrefix} ${sName} (${ln(val)}-${ln(formEndAyah)})`);
                                                             }
                                                         }}
-                                                        className="w-full px-2 py-2 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] text-center"
+                                                        className="dialog-field w-full px-2 py-2 border rounded-lg text-center"
                                                     >
                                                         {Array.from({ length: surahAyahCount }, (_, i) => {
                                                             const ayahNum = i + 1;
                                                             return <option key={ayahNum} value={ayahNum}>{ln(ayahNum)}</option>;
                                                         })}
                                                     </select>
-                                                    <span className="text-slate-400">-</span>
+                                                    <span className="dialog-muted">-</span>
                                                     <div className="relative w-full">
                                                         <select
                                                             value={formEndAyah}
@@ -995,11 +990,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                                     setFormName(`${t.surahPrefix} ${sName} (${ln(formStartAyah)}-${ln(val)})`);
                                                                 }
                                                             }}
+                                                            aria-invalid={formEndAyah < formStartAyah}
                                                             className={clsx(
-                                                                "w-full px-2 py-2 border rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 text-center",
+                                                                "dialog-field w-full px-2 py-2 border rounded-lg text-center",
                                                                 formEndAyah < formStartAyah
-                                                                    ? "border-red-500 ring-1 ring-red-500"
-                                                                    : "border-amber-300 dark:border-slate-600"
+                                                                    ? "border-[var(--dialog-danger)] ring-1 ring-[var(--dialog-danger)]"
+                                                                    : "border-[var(--dialog-edge)]"
                                                             )}
                                                         >
                                                             {Array.from({ length: surahAyahCount }, (_, i) => {
@@ -1009,7 +1005,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                         </select>
                                                         {formEndAyah < formStartAyah && (
                                                             <div className="absolute -bottom-5 left-0 right-0 text-center">
-                                                                <span className="text-[10px] text-red-500 font-bold bg-white dark:bg-slate-900 px-1 rounded shadow-sm border border-red-200">
+                                                                <span className="dialog-status dialog-status--error text-xs font-bold px-1 rounded">
                                                                     {t.invalidRangeError}
                                                                 </span>
                                                             </div>
@@ -1023,12 +1019,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                                 {formCategory === 'quran_part' && (
                                     <div>
-                                        <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                        <label className="dialog-heading block text-sm font-bold mb-2">
                                             {t.juzHizbRub}
                                         </label>
                                         <div className="grid grid-cols-3 gap-2">
                                             <div>
-                                                <label className="text-xs text-slate-500 mb-1 block">{t.juzType}</label>
+                                                <label className="dialog-muted text-xs mb-1 block">{t.juzType}</label>
                                                 <select
                                                     value={formJuz}
                                                     onChange={(e) => {
@@ -1047,18 +1043,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             getAyahPage(sect.surahNum || 1, sect.ayahNum || 1).then(setFormStartPage);
                                                         }
                                                     }}
-                                                    className="w-full p-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100"
+                                                    className="dialog-field w-full p-2 border rounded-lg"
                                                 >
                                                     {[...Array(30)].map((_, i) => (
                                                         <option key={i} value={i + 1}>{ln(i + 1)}</option>
                                                     ))}
                                                 </select>
-                                                <span className="text-[10px] text-amber-600 italic block mt-1 px-1">
+                                                <span className="dialog-muted text-xs italic block mt-1 px-1">
                                                     {t.surahPrefix} {getSurahName(JUZ_SECTIONS[(formJuz - 1) * 8]?.surahNum)}
                                                 </span>
                                             </div>
                                             <div>
-                                                <label className="text-xs text-slate-500 mb-1 block">{t.hizbType}</label>
+                                                <label className="dialog-muted text-xs mb-1 block">{t.hizbType}</label>
                                                 <select
                                                     value={formHizb}
                                                     onChange={(e) => {
@@ -1077,18 +1073,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             getAyahPage(sect.surahNum || 1, sect.ayahNum || 1).then(setFormStartPage);
                                                         }
                                                     }}
-                                                    className="w-full p-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100"
+                                                    className="dialog-field w-full p-2 border rounded-lg"
                                                 >
                                                     {[...Array(60)].map((_, i) => (
                                                         <option key={i} value={i + 1}>{ln(i + 1)}</option>
                                                     ))}
                                                 </select>
-                                                <span className="text-[10px] text-amber-600 italic block mt-1 px-1">
+                                                <span className="dialog-muted text-xs italic block mt-1 px-1">
                                                     {getSectionText('hizb', formHizb)}
                                                 </span>
                                             </div>
                                             <div>
-                                                <label className="text-xs text-slate-500 mb-1 block">{t.rubType}</label>
+                                                <label className="dialog-muted text-xs mb-1 block">{t.rubType}</label>
                                                 <select
                                                     value={(formRub - 1) % 4 + 1}
                                                     onChange={(e) => {
@@ -1103,13 +1099,13 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             getAyahPage(sect.surahNum || 1, sect.ayahNum || 1).then(setFormStartPage);
                                                         }
                                                     }}
-                                                    className="w-full p-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100"
+                                                    className="dialog-field w-full p-2 border rounded-lg"
                                                 >
                                                     {[1, 2, 3, 4].map(v => (
                                                         <option key={v} value={v}>{ln(v)}</option>
                                                     ))}
                                                 </select>
-                                                <span className="text-[10px] text-amber-600 italic block mt-1 px-1">
+                                                <span className="dialog-muted text-xs italic block mt-1 px-1">
                                                     {getSectionText('rub', formRub)}
                                                 </span>
                                             </div>
@@ -1119,12 +1115,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                                 {formCategory === 'page' && (
                                     <div>
-                                        <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                        <label className="dialog-heading block text-sm font-bold mb-2">
                                             {t.maxPageLabel}
                                         </label>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div>
-                                                <label className="text-xs text-slate-500 mb-1 block">{t.fromPage}</label>
+                                                <label className="dialog-muted text-xs mb-1 block">{t.fromPage}</label>
                                                 <select
                                                     value={formStartPage}
                                                     onChange={(e) => {
@@ -1138,7 +1134,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                             setFormName(t.fromPageToPage.replace('{from}', ln(val)).replace('{to}', ln(formEndPage)));
                                                         }
                                                     }}
-                                                    className="w-full px-4 py-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                    className="dialog-field w-full px-4 py-2 border rounded-lg"
                                                 >
                                                     {Array.from({ length: 604 }, (_, i) => {
                                                         const pageNum = i + 1;
@@ -1147,7 +1143,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                 </select>
                                             </div>
                                             <div className="relative">
-                                                <label className="text-xs text-slate-500 mb-1 block">{t.toPage}</label>
+                                                <label className="dialog-muted text-xs mb-1 block">{t.toPage}</label>
                                                 <select
                                                     value={formEndPage}
                                                     onChange={(e) => {
@@ -1155,11 +1151,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                         setFormEndPage(val);
                                                         setFormName(t.fromPageToPage.replace('{from}', ln(formStartPage)).replace('{to}', ln(val)));
                                                     }}
+                                                    aria-invalid={formEndPage < formStartPage}
                                                     className={clsx(
-                                                        "w-full px-4 py-2 border rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500",
+                                                        "dialog-field w-full px-4 py-2 border rounded-lg",
                                                         formEndPage < formStartPage
-                                                            ? "border-red-500 ring-1 ring-red-500"
-                                                            : "border-amber-300 dark:border-slate-600"
+                                                            ? "border-[var(--dialog-danger)] ring-1 ring-[var(--dialog-danger)]"
+                                                            : "border-[var(--dialog-edge)]"
                                                     )}
                                                 >
                                                     {Array.from({ length: 604 }, (_, i) => {
@@ -1169,7 +1166,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                 </select>
                                                 {formEndPage < formStartPage && (
                                                     <div className="absolute -bottom-5 left-0 right-0 text-center">
-                                                        <span className="text-[10px] text-red-500 font-bold bg-white dark:bg-slate-900 px-1 rounded shadow-sm border border-red-200">
+                                                        <span className="dialog-status dialog-status--error text-xs font-bold px-1 rounded">
                                                             {t.invalidRangeError}
                                                         </span>
                                                     </div>
@@ -1182,52 +1179,43 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                             {/* Type */}
                             <div>
-                                <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                <label className="dialog-heading block text-sm font-bold mb-2">
                                     {t.notificationType}
                                 </label>
                                 <div className="flex gap-2">
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setFormType('once');
                                             setFormDays([]);
                                             setFormTargetDate('');
                                         }}
-                                        className={clsx(
-                                            "flex-1 py-2 rounded-lg font-bold transition-colors text-sm",
-                                            formType === 'once'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100"
-                                        )}
+                                        aria-pressed={formType === 'once'}
+                                        className="dialog-action dialog-selection flex-1 min-w-0 py-2 rounded-lg text-sm font-bold"
                                     >
                                         {t.alarm_once}
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setFormType('daily');
                                             setFormDays([0, 1, 2, 3, 4, 5, 6]);
                                             setFormTargetDate('');
                                         }}
-                                        className={clsx(
-                                            "flex-1 py-2 rounded-lg font-bold transition-colors text-sm",
-                                            formType === 'daily'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100"
-                                        )}
+                                        aria-pressed={formType === 'daily'}
+                                        className="dialog-action dialog-selection flex-1 min-w-0 py-2 rounded-lg text-sm font-bold"
                                     >
                                         {t.daily}
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={() => {
                                             setFormType('weekly');
                                             setFormDays([]);
                                             setFormTargetDate('');
                                         }}
-                                        className={clsx(
-                                            "flex-1 py-2 rounded-lg font-bold transition-colors text-sm",
-                                            formType === 'weekly'
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100"
-                                        )}
+                                        aria-pressed={formType === 'weekly'}
+                                        className="dialog-action dialog-selection flex-1 min-w-0 py-2 rounded-lg text-sm font-bold"
                                     >
                                         {t.weekly}
                                     </button>
@@ -1236,13 +1224,13 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                             {/* Specific Date Picker - shown for once/weekly types */}
                             {(formType === 'once' || formType === 'weekly') && (
-                                <div className="bg-amber-50/50 dark:bg-slate-800/50 p-3 rounded-lg border border-amber-200 dark:border-slate-700">
-                                    <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                <div className="dialog-surface-subtle p-3 rounded-lg border border-[var(--border-primary)]">
+                                    <label className="dialog-heading block text-sm font-bold mb-2">
                                         {t.alarm_specific_date}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <div className="relative flex-1" onClick={handleDateClick}>
-                                            <Calendar size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-600 dark:text-amber-400 pointer-events-none" />
+                                            <Calendar size={16} className="dialog-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                             <input
                                                 ref={dateInputRef}
                                                 type="date"
@@ -1258,13 +1246,15 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                 onClick={handleDateClick}
                                                 min={new Date().toISOString().split('T')[0]}
                                                 style={{ color: formTargetDate ? 'inherit' : 'transparent', direction: 'ltr', textAlign: document.dir === 'rtl' ? 'right' : 'left' }}
-                                                className="w-full px-4 py-2 pr-10 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                                className="dialog-field w-full px-4 py-2 pr-10 border rounded-lg"
                                             />
                                         </div>
                                         {formTargetDate && (
                                             <button
+                                                type="button"
                                                 onClick={() => setFormTargetDate('')}
-                                                className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors text-xs font-bold"
+                                                className="dialog-action dialog-action--danger px-2 py-2 rounded-lg text-xs font-bold"
+                                                aria-label={t.alarm_clear_date}
                                                 title={t.alarm_clear_date}
                                             >
                                                 <X size={16} />
@@ -1277,20 +1267,17 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             {/* Days (for weekly) */}
                             {formType === 'weekly' && (
                                 <div>
-                                    <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                    <label className="dialog-heading block text-sm font-bold mb-2">
                                         {t.selectDays}
                                     </label>
                                     <div className="grid grid-cols-4 gap-2">
                                         {DAYS.map((day, index) => (
                                             <button
+                                                type="button"
                                                 key={index}
                                                 onClick={() => toggleDay(index)}
-                                                className={clsx(
-                                                    "py-2 rounded-lg text-sm font-bold transition-colors",
-                                                    formDays.includes(index)
-                                                        ? "bg-amber-600 text-white"
-                                                        : "bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100"
-                                                )}
+                                                aria-pressed={formDays.includes(index)}
+                                                className="dialog-action dialog-selection min-w-0 py-2 rounded-lg text-sm font-bold"
                                             >
                                                 {day}
                                             </button>
@@ -1301,7 +1288,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                             {/* Times - Invisible Overlay Pattern */}
                             <div>
-                                <label className="block text-sm font-bold text-amber-900 dark:text-amber-100 mb-2">
+                                <label className="dialog-heading block text-sm font-bold mb-2">
                                     {t.notificationTimes}
                                 </label>
                                 <div className="space-y-2">
@@ -1313,8 +1300,8 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                 onClick={() => handleTimeClick(index)}
                                             >
                                                 {/* Visual display - localized time */}
-                                                <div className="px-4 py-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 text-center font-bold min-h-[42px] flex items-center justify-center gap-2 select-none">
-                                                    <Clock size={16} className="opacity-50" />
+                                                <div className="dialog-field px-4 py-2 border rounded-lg text-center font-bold min-h-[42px] flex items-center justify-center gap-2 select-none">
+                                                    <Clock size={16} className="dialog-muted" />
                                                     <span>{time ? formatTimeLocalized(time, language as any, t) : '--:--'}</span>
                                                 </div>
                                                 {/* Hidden native input - positioned off-screen, controlled via ref */}
@@ -1330,8 +1317,9 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                             </div>
                                             {formTimes.length > 1 && (
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleRemoveTime(index)}
-                                                    className="p-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                                                    className="dialog-action dialog-action--danger p-2 rounded-lg"
                                                 >
                                                     <DeleteIcon size={20} />
                                                 </button>
@@ -1339,8 +1327,9 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                         </div>
                                     ))}
                                     <button
+                                        type="button"
                                         onClick={handleAddTime}
-                                        className="w-full py-2 bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100 rounded-lg font-bold hover:bg-amber-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center gap-2"
+                                        className="dialog-action w-full py-2 rounded-lg font-bold flex items-center justify-center gap-2"
                                     >
                                         <Plus size={16} />
                                         {t.addAnotherTime}
@@ -1350,7 +1339,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
                             {/* Sound Selection */}
                             <div className="space-y-3">
-                                <label className="block text-sm font-bold text-amber-900 dark:text-amber-100">
+                                <label className="dialog-heading block text-sm font-bold">
                                     {t.notificationSound}
                                 </label>
                                 <div className="grid grid-cols-1 gap-2">
@@ -1362,7 +1351,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                     setFormSound(e.target.value);
                                                 }
                                             }}
-                                            className="flex-1 px-4 py-2 border border-amber-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                            className="dialog-field flex-1 min-w-0 px-4 py-2 border rounded-lg"
                                         >
                                             {PRESET_SOUNDS.map(s => (
                                                 <option key={s.path} value={s.path}>{s.name}</option>
@@ -1372,6 +1361,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                             )}
                                         </select>
                                         <button
+                                            type="button"
                                             onClick={() => {
                                                 if (isPlaying && audioPreviewRef.current) {
                                                     audioPreviewRef.current.pause();
@@ -1397,19 +1387,15 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                     setIsPlaying(true);
                                                 }
                                             }}
-                                            className={clsx(
-                                                "p-2 rounded-lg transition-colors",
-                                                isPlaying
-                                                    ? "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200"
-                                                    : "bg-amber-100 dark:bg-slate-700 text-amber-900 dark:text-amber-100 hover:bg-amber-200"
-                                            )}
+                                            aria-pressed={isPlaying}
+                                            className="dialog-action dialog-selection inline-flex size-10 items-center justify-center rounded-lg shrink-0"
                                             title={isPlaying ? (t.stopSound || 'إيقاف') : t.previewSound}
                                         >
                                             {isPlaying ? <Pause size={20} /> : <Play size={20} />}
                                         </button>
                                     </div>
 
-                                    <label className="flex items-center justify-center gap-2 w-full py-2 border-2 border-dashed border-amber-300 dark:border-slate-600 rounded-lg bg-amber-50/50 dark:bg-slate-800/50 text-amber-900 dark:text-amber-100 cursor-pointer hover:bg-amber-100 transition-colors text-sm font-bold">
+                                    <label className="dialog-action flex items-center justify-center gap-2 w-full py-2 rounded-lg cursor-pointer text-sm font-bold">
                                         <Upload size={16} />
                                         {t.uploadCustomSound}
                                         <input
@@ -1433,18 +1419,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             </div>
 
                             {/* Alarm Mode Toggle */}
-                            <div className="py-3 px-4 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-lg">
+                            <div className="dialog-surface-subtle py-3 px-4 border border-[var(--border-primary)] rounded-lg">
                                 <label className="flex items-center justify-between cursor-pointer">
                                     <div className="flex items-center gap-2">
-                                        <Bell size={20} className="text-red-600 dark:text-red-400" />
+                                        <Bell size={20} className="text-[var(--dialog-accent)]" />
                                         <div>
-                                            <span className="block font-bold text-red-900 dark:text-red-100">{t.enableAlarmMode}</span>
-                                            <span className="text-xs text-red-700/70 dark:text-red-400/70">{t.alarmModeDescription}</span>
+                                            <span className="dialog-heading block font-bold">{t.enableAlarmMode}</span>
+                                            <span className="dialog-muted text-xs">{t.alarmModeDescription}</span>
                                         </div>
                                     </div>
                                     <input
                                         type="checkbox"
-                                        className="w-5 h-5 text-red-600 rounded focus:ring-red-500"
+                                        className="w-5 h-5 shrink-0 accent-[var(--dialog-accent)] rounded"
                                         checked={formIsAlarm}
                                         onChange={(e) => setFormIsAlarm(e.target.checked)}
                                     />
@@ -1452,20 +1438,20 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             </div>
 
                             {/* Browser Notification Toggle */}
-                            <div className="pt-4 border-t border-amber-200 dark:border-slate-700">
-                                <h4 className="text-sm font-bold text-amber-900 dark:text-amber-100 mb-3">
+                            <div className="pt-4 border-t border-[var(--border-primary)]">
+                                <h4 className="dialog-heading text-sm font-bold mb-3">
                                     {t.deliveryMethod}
                                 </h4>
-                                <label className="flex items-center justify-between p-3 bg-amber-50 dark:bg-slate-800/50 rounded-lg cursor-pointer hover:bg-amber-100 dark:hover:bg-slate-700 transition-colors">
+                                <label className="dialog-surface-subtle flex items-center justify-between gap-2 p-3 rounded-lg cursor-pointer">
                                     <div className="flex items-center gap-3">
-                                        <div className={`p-2 rounded-full ${permissionStatus === 'granted' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
+                                        <div className={clsx('p-2 rounded-full bg-[var(--dialog-surface)]', permissionStatus === 'granted' ? 'text-[var(--dialog-rating-good)]' : 'dialog-muted')}>
                                             <Bell size={20} />
                                         </div>
                                         <div>
-                                            <span className="block font-bold text-amber-900 dark:text-slate-100">
+                                            <span className="dialog-heading block font-bold">
                                                 {t.browserNotificationTitle}
                                             </span>
-                                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                                            <span className="dialog-muted text-xs">
                                                 {permissionStatus === 'granted' ? t.notificationActive :
                                                     permissionStatus === 'denied' ? t.notificationBlocked :
                                                         t.browserNotificationDescription}
@@ -1474,7 +1460,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                     </div>
                                     <input
                                         type="checkbox"
-                                        className="w-5 h-5 text-amber-600 rounded focus:ring-amber-500"
+                                        className="w-5 h-5 shrink-0 accent-[var(--dialog-accent)] rounded"
                                         checked={permissionStatus === 'granted'}
                                         onChange={async (e) => {
                                             if (e.target.checked) {
@@ -1515,7 +1501,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                         <button
                                             type="button"
                                             onClick={() => setShowTokenPopup(true)}
-                                            className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 bg-transparent border-0 cursor-pointer"
+                                            className="dialog-action flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold"
                                         >
                                             🔑 {isArabic ? 'عرض رمز الإشعارات (FCM Token)' : 'Show FCM Token'}
                                         </button>
@@ -1529,15 +1515,17 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             {/* Action Buttons */}
                             <div className="flex gap-3 pt-4">
                                 <button
+                                    type="button"
                                     onClick={handleSaveNotification}
                                     disabled={!formName.trim() || formTimes.length === 0 || (formType === 'weekly' && formDays.length === 0 && !formTargetDate)}
-                                    className="flex-1 py-3 bg-green-600 hover:bg-green-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white rounded-lg font-bold transition-colors disabled:cursor-not-allowed"
+                                    className="dialog-action dialog-action--primary flex-1 py-3 rounded-lg font-bold disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
                                     {editingId ? t.saveChangesAction : t.addNotificationAction}
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={resetForm}
-                                    className="flex-1 py-3 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600 text-slate-900 dark:text-slate-100 rounded-lg font-bold transition-colors"
+                                    className="dialog-action flex-1 py-3 rounded-lg font-bold"
                                 >
                                     {t.cancel}
                                 </button>
@@ -1548,16 +1536,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             </div>
             {/* Battery Optimization Custom Modal */}
             {showBatteryModal && (
-                <div className="app-modal fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
+                <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
                     <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95">
                         <button
+                            type="button"
                             onClick={() => setShowBatteryModal(false)}
-                            className="absolute top-4 right-4 p-2 rounded-full hover:bg-[var(--bg-primary)] transition-colors"
+                            aria-label={t.close}
+                            className="modal-standard-close absolute top-3 end-3"
                         >
-                            <X size={20} className="text-[var(--text-primary)] opacity-60" />
+                            <X size={20} className="dialog-muted" />
                         </button>
                         
-                        <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <div className="dialog-surface-subtle w-16 h-16 text-[var(--dialog-accent)] rounded-full flex items-center justify-center mx-auto mb-4">
                             <Bell size={32} />
                         </div>
                         
@@ -1565,13 +1555,13 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             {t.batteryOptTitle}
                         </h3>
                         
-                        <p className="text-xs text-center text-[var(--text-primary)] opacity-70 mb-4 leading-relaxed">
+                        <p className="dialog-muted text-sm text-center mb-4 leading-relaxed">
                             {t.batteryOptDesc}
                         </p>
 
-                        <div className="bg-[var(--bg-secondary)] rounded-xl p-3 mb-4" style={{ direction: isArabic ? 'rtl' : 'ltr', textAlign: isArabic ? 'right' : 'left' }}>
-                            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 block mb-1">{t.batteryOptStepsTitle}</span>
-                            <ol className="text-[11px] text-[var(--text-primary)] opacity-85 list-decimal list-inside space-y-0.5">
+                        <div className="dialog-surface-subtle rounded-xl p-3 mb-4" style={{ direction: isArabic ? 'rtl' : 'ltr', textAlign: isArabic ? 'right' : 'left' }}>
+                            <span className="dialog-heading text-xs font-bold block mb-1">{t.batteryOptStepsTitle}</span>
+                            <ol className="text-xs text-[var(--dialog-ink)] list-decimal list-inside space-y-0.5">
                                 <li dangerouslySetInnerHTML={{ __html: t.batteryOptStep1 }} />
                                 <li dangerouslySetInnerHTML={{ __html: t.batteryOptStep2 }} />
                             </ol>
@@ -1582,13 +1572,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                 type="checkbox"
                                 checked={dontShowAgain}
                                 onChange={(e) => setDontShowAgain(e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 bg-[var(--bg-secondary)] cursor-pointer"
+                                className="w-4 h-4 rounded border-[var(--dialog-edge)] accent-[var(--dialog-accent)] cursor-pointer"
                             />
-                            <span className="text-xs text-[var(--text-primary)] opacity-70">{t.batteryOptDontShow}</span>
+                            <span className="dialog-muted text-xs">{t.batteryOptDontShow}</span>
                         </label>
                         
                         <div className="flex flex-col gap-3">
                             <button
+                                type="button"
                                 onClick={() => {
                                     try {
                                         localStorage.setItem('battery_opt_status', 'granted');
@@ -1604,12 +1595,13 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                     }
                                     setShowBatteryModal(false);
                                 }}
-                                className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-amber-600/20 active:scale-[0.98]"
+                                className="dialog-action dialog-action--primary w-full py-3 rounded-xl font-bold"
                             >
                                 {t.batteryOptAllowBg}
                             </button>
                             
                             <button
+                                type="button"
                                 onClick={() => {
                                     try {
                                         if (dontShowAgain) {
@@ -1621,7 +1613,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                     } catch (e) {}
                                     setShowBatteryModal(false);
                                 }}
-                                className="w-full py-3 bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)] rounded-xl font-medium transition-all active:scale-[0.98]"
+                                className="dialog-action w-full py-3 rounded-xl font-medium"
                             >
                                 {t.batteryOptLater}
                             </button>
@@ -1633,16 +1625,18 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             {/* FCM Token Display Custom Modal */}
             {/*
             showTokenPopup && fcmToken && (
-                <div className="app-modal fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
+                <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
                     <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95" style={{ direction: isArabic ? 'rtl' : 'ltr' }}>
                         <button
+                            type="button"
                             onClick={() => setShowTokenPopup(false)}
-                            className="absolute top-4 right-4 p-2 rounded-full hover:bg-[var(--bg-primary)] transition-colors"
+                            aria-label={t.close}
+                            className="modal-standard-close absolute top-3 end-3"
                         >
-                            <X size={20} className="text-[var(--text-primary)] opacity-60" />
+                            <X size={20} className="dialog-muted" />
                         </button>
                         
-                        <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                        <div className="dialog-surface-subtle w-16 h-16 text-[var(--dialog-accent)] rounded-full flex items-center justify-center mx-auto mb-4">
                             <Bell size={32} />
                         </div>
                         
@@ -1650,16 +1644,17 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             {isArabic ? 'رمز الإشعارات (FCM Token)' : 'FCM Token'}
                         </h3>
                         
-                        <p className="text-xs text-center text-[var(--text-primary)] opacity-70 mb-4 leading-relaxed">
+                        <p className="dialog-muted text-sm text-center mb-4 leading-relaxed">
                             {isArabic ? 'تم ربط الإشعارات الخارجية بنجاح! يمكنك نسخ الرمز أدناه للاختبار:' : 'External notifications linked successfully! You can copy the token below to test:'}
                         </p>
 
-                        <div className="bg-[var(--bg-secondary)] rounded-xl p-3 mb-4 border border-[var(--border-primary)] font-mono text-[10px] break-all select-all text-[var(--text-primary)] max-h-24 overflow-y-auto">
+                        <div className="dialog-surface-subtle rounded-xl p-3 mb-4 border border-[var(--border-primary)] font-mono text-xs break-all select-all text-[var(--dialog-ink)] max-h-24 overflow-y-auto">
                             {fcmToken.slice(0, 40)}...
                         </div>
                         
                         <div className="flex flex-col gap-3">
                             <button
+                                type="button"
                                 onClick={() => {
                                     navigator.clipboard.writeText(fcmToken).then(() => {
                                         alert(isArabic ? '✅ تم نسخ الرمز بنجاح!' : '✅ Token copied successfully!');
@@ -1667,14 +1662,15 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                         alert(isArabic ? '❌ فشل في نسخ الرمز' : '❌ Failed to copy token');
                                     });
                                 }}
-                                className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-purple-600/20 active:scale-[0.98]"
+                                className="dialog-action dialog-action--primary w-full py-3 rounded-xl font-bold"
                             >
                                 {isArabic ? 'نسخ الرمز' : 'Copy Token'}
                             </button>
                             
                             <button
+                                type="button"
                                 onClick={() => setShowTokenPopup(false)}
-                                className="w-full py-3 bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] text-[var(--text-primary)] rounded-xl font-medium transition-all active:scale-[0.98]"
+                                className="dialog-action w-full py-3 rounded-xl font-medium"
                             >
                                 {isArabic ? 'إغلاق' : 'Close'}
                             </button>

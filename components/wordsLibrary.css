@@ -5,7 +5,7 @@
     font-family: system-ui, sans-serif; font-size: 14px; min-height: 0;
 }
 .words-library button, .words-library input, .words-library select { color: inherit; font: inherit; }
-.words-library button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--library-border); border-radius: 9px; background: var(--library-card); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.words-library button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--dialog-edge); border-radius: 9px; background: var(--library-card); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .words-library button:disabled { opacity: .4; }
 .words-library-header { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--library-border); flex-shrink: 0; }
 .words-library-header h2 { flex: 1; font-weight: 700; font-size: 16px; }
@@ -26,8 +26,6 @@
 .words-library button.words-library-pin { color: var(--library-accent); }
 .words-library-status { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .words-library-status span { border: 1px solid var(--library-border); border-radius: 8px; padding: 4px 8px; }
-.words-library-status .forgotten { background: rgba(250,204,21,.16); }
-.words-library-status .pronunciation { background: rgba(251,146,60,.16); }
 .words-library-verse { font-family: 'UthmanicHafs', 'Amiri', serif; font-size: 21px; line-height: 2; overflow-wrap: break-word; }
 .words-library-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .words-library button.words-library-expand { padding: 4px 8px; font-size: 12px; }

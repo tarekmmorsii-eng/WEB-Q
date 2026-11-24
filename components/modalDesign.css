@@ -113,6 +113,9 @@
     --dialog-danger: #9f1239;
     --dialog-rating-medium: #854d0e;
     --dialog-rating-good: #166534;
+    --dialog-chart-good: var(--dialog-rating-good);
+    --dialog-chart-medium: var(--dialog-rating-medium);
+    --dialog-chart-weak: var(--dialog-danger);
     --bg-primary: var(--dialog-surface);
     --bg-secondary: var(--dialog-subtle);
     --bg-card: var(--dialog-surface);
@@ -156,13 +159,28 @@
     --dialog-danger: #1a1a1a;
     --dialog-rating-medium: #1a1a1a;
     --dialog-rating-good: #1a1a1a;
+    --dialog-chart-good: #1a1a1a;
+    --dialog-chart-medium: #535353;
+    --dialog-chart-weak: #757575;
 }
 
 .dialog-harmonized .dialog-heading { color: var(--dialog-ink); }
 .dialog-harmonized .dialog-muted { color: var(--dialog-muted); }
+.dialog-harmonized .dialog-accent { color: var(--dialog-accent); }
 .dialog-harmonized .dialog-surface-subtle { background-color: var(--dialog-subtle); }
+.dialog-harmonized .modal-title-logo { border-color: var(--dialog-line); }
+.dialog-harmonized .dialog-field {
+    color: var(--dialog-ink);
+    background-color: var(--dialog-surface);
+    border-color: var(--dialog-edge);
+}
+.dialog-harmonized .dialog-field[aria-invalid='true'] { border-color: var(--dialog-danger); }
 .dialog-harmonized textarea { border-color: var(--dialog-edge); }
-.dialog-harmonized textarea::placeholder { color: var(--dialog-muted); }
+.dialog-harmonized :is(.dialog-field, textarea)::placeholder { color: var(--dialog-muted); opacity: 1; }
+.dialog-harmonized .dialog-status { color: var(--dialog-status-ink, var(--dialog-muted)); }
+.dialog-harmonized .dialog-status--success { --dialog-status-ink: var(--dialog-rating-good); }
+.dialog-harmonized .dialog-status--warning { --dialog-status-ink: var(--dialog-rating-medium); }
+.dialog-harmonized .dialog-status--error { --dialog-status-ink: var(--dialog-danger); }
 
 .dialog-harmonized :is(.dialog-action, [data-ayah-dialog-button]) {
     border: 1px solid var(--dialog-edge);

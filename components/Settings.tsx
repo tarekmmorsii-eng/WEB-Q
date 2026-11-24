@@ -378,7 +378,7 @@ export default function Settings({
                                             </span>
                                         </button>
                                         {downloadProgress !== null && <DownloadProgressBar progress={downloadProgress}
-                                            message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="blue" />}
+                                            message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="dialog" />}
                                     </>
                                 )}
                                 <button type="button" className="settings-action-row" onClick={onOpenAudioDownload}>

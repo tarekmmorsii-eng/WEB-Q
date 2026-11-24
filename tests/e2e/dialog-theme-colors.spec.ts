@@ -111,6 +111,30 @@ async function openSettings(page: Page) {
     return settings;
 }
 
+async function openSettingsChild(page: Page, settings: Locator, section: string, actionName: string, headingName: string | RegExp) {
+    const sectionButton = settings.locator(`[data-settings-section-button="${section}"]`);
+    if (await sectionButton.getAttribute('aria-expanded') === 'false') await sectionButton.tap();
+    await settings.locator(`[data-settings-section="${section}"]`)
+        .getByRole('button', { name: actionName, exact: true }).tap();
+    const heading = page.getByRole('heading', { name: headingName, exact: true });
+    const modal = page.locator('.app-modal.dialog-harmonized').filter({ has: heading });
+    await expect(modal).toBeVisible({ timeout: 15000 });
+    await expect(settings).toBeHidden();
+    return { modal, heading };
+}
+
+async function expectSettingsChildColors(modal: Locator, heading: Locator, surface: RGB, monochrome: boolean, label: string) {
+    const panel = modal.locator(':scope > div').filter({ has: heading });
+    await expect.poll(async () => (await renderedColors(panel)).background, { message: `${label} panel background` }).toEqual(surface);
+    await expectReadable(heading, `${label} heading`, monochrome);
+}
+
+async function closeSettingsChild(modal: Locator, settings: Locator) {
+    await modal.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await expect(modal).toHaveCount(0);
+    await expect(settings).toBeVisible();
+}
+
 for (const { id, dark, monochrome } of themes) {
     test(`${id} harmonizes dialog colors while preserving the Settings, similarities and ayah flows`, async ({ page, baseURL }) => {
         test.setTimeout(120000);
@@ -190,5 +214,75 @@ for (const { id, dark, monochrome } of themes) {
         await expect(ayah).toHaveCount(0);
         await marker.tap();
         await expect(ayah.getByRole('button', { name: 'جيد', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    test(`${id} harmonizes reminders, incoming notifications and download dialogs opened from Settings`, async ({ page, baseURL }) => {
+        test.setTimeout(120000);
+        await page.addInitScript(() => {
+            localStorage.setItem('quran_in_app_notifications', JSON.stringify([{
+                id: 'sample-review-notification', type: 'info', isRead: true, createdAt: Date.now(),
+                title: 'موعد المراجعة', message: 'حان وقت مراجعة الورد',
+            }]));
+        });
+        await openReader(page, baseURL, id);
+        const settings = await openSettings(page);
+        const { background: surface } = await renderedColors(settings.locator('[data-settings-section-button="appearance"]'));
+
+        await test.step('Reminders list and form', async () => {
+            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'التذكيرات', 'إدارة التذكيرات');
+            await expectSettingsChildColors(modal, heading, surface, monochrome, 'Reminders');
+            const defaultReminder = modal.getByRole('heading', { name: 'الكهف', exact: true });
+            await expectReadable(defaultReminder, 'Reminder entry title', monochrome);
+            const add = modal.getByRole('button', { name: 'إضافة تذكير', exact: true }).filter({ hasText: 'إضافة تذكير' });
+            await expectReadable(add, 'Add reminder action', monochrome);
+            await add.tap();
+            const surah = modal.getByRole('button', { name: 'سورة', exact: true });
+            await surah.tap();
+            await expect(surah).toHaveAttribute('aria-pressed', 'true');
+            await expectReadable(surah, 'Selected reminder category', monochrome);
+            await modal.getByRole('button', { name: 'عام', exact: true }).tap();
+            const name = modal.getByPlaceholder('مثال: قراءة الورد اليومي');
+            await name.fill('ورد المراجعة');
+            await expect(name).toHaveValue('ورد المراجعة');
+            await expectReadable(name, 'Reminder name input', monochrome);
+            await modal.getByRole('button', { name: 'إلغاء', exact: true }).tap();
+            await expect(defaultReminder).toBeVisible();
+            await closeSettingsChild(modal, settings);
+        });
+
+        await test.step('Incoming notification center', async () => {
+            const { modal, heading } = await openSettingsChild(page, settings, 'notifications', 'مركز الإشعارات', /^الإشعارات(?:\s|$)/);
+            await expectSettingsChildColors(modal, heading, surface, monochrome, 'Notifications');
+            await expectReadable(modal.getByText('حان وقت مراجعة الورد', { exact: true }), 'Notification message', monochrome);
+            const deleteNotification = modal.getByRole('button', { name: 'حذف', exact: true });
+            await expectReadable(deleteNotification.locator('[data-delete-icon]'), 'Notification Delete icon', monochrome);
+            await deleteNotification.tap();
+            await expectReadable(modal.getByText('ستظهر إشعاراتك هنا', { exact: true }), 'Notifications empty-state description', monochrome);
+            await closeSettingsChild(modal, settings);
+        });
+
+        await test.step('Recitation and word audio downloads', async () => {
+            const { modal, heading } = await openSettingsChild(page, settings, 'audio', 'تحميل الصوتيات (اختياري)', 'إدارة التحميلات');
+            await expectSettingsChildColors(modal, heading, surface, monochrome, 'Audio downloads');
+            await expectReadable(modal.getByText('حفظ الملفات للعمل بدون إنترنت', { exact: true }), 'Audio downloads description', monochrome);
+            await expectReadable(modal.getByRole('combobox', { name: 'اختر القارئ' }), 'Reciter selector', monochrome);
+            const recitations = modal.getByRole('button', { name: 'التلاوات الكاملة', exact: true });
+            const words = modal.getByRole('button', { name: 'صوت الكلمات', exact: true });
+            await expect(recitations).toHaveAttribute('aria-pressed', 'true');
+            await words.tap();
+            await expect(words).toHaveAttribute('aria-pressed', 'true');
+            await expect(recitations).toHaveAttribute('aria-pressed', 'false');
+            await expectReadable(words, 'Selected word audio downloads', monochrome);
+            await expect(modal.getByText('الفاتحة', { exact: true })).toBeVisible();
+            await closeSettingsChild(modal, settings);
+        });
+
+        await test.step('Translation downloads', async () => {
+            const title = 'تحميل الترجمة ومعاني الكلمات';
+            const { modal, heading } = await openSettingsChild(page, settings, 'audio', title, title);
+            await expectSettingsChildColors(modal, heading, surface, monochrome, 'Translation and word meanings');
+            await expectReadable(modal.getByText(/^أساسي - مدمج/), 'Bundled Arabic word meanings description', monochrome);
+            await closeSettingsChild(modal, settings);
+        });
     });
 }

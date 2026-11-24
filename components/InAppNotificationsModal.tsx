@@ -38,21 +38,6 @@ const getTypeIcon = (type: InAppNotification['type'], customIcon?: string) => {
     }
 };
 
-/**
- * الحصول على لون نوع الإشعار
- */
-const getTypeColor = (type: InAppNotification['type']) => {
-    switch (type) {
-        case 'info': return 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400';
-        case 'tip': return 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400';
-        case 'update': return 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400';
-        case 'welcome': return 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400';
-        case 'achievement': return 'bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400';
-        default: return 'bg-gray-100 text-gray-600 dark:bg-gray-900/30 dark:text-gray-400';
-    }
-};
-
-
 export default function InAppNotificationsModal({
     isOpen,
     onClose,
@@ -110,7 +95,8 @@ export default function InAppNotificationsModal({
 
     return (
         <div
-            className="app-modal fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
+            className="app-modal dialog-harmonized fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
+            data-notification-inbox
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose();
             }}
@@ -122,12 +108,12 @@ export default function InAppNotificationsModal({
                 )}
             >
                 {/* Header */}
-                <div className="bg-[var(--bg-secondary)] border-b border-[var(--border-primary)] p-4 flex justify-between items-center shrink-0">
-                    <div className="flex items-center gap-3">
+                <div className="dialog-surface-subtle border-b border-[var(--border-primary)] p-4 flex justify-between items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-3 min-w-0">
                         <div className="relative">
-                            <Bell size={22} className="text-amber-600" />
+                            <Bell size={22} className="text-[var(--dialog-accent)]" aria-hidden="true" />
                             {unreadCount > 0 && (
-                                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                                <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 bg-[var(--dialog-primary)] text-[var(--dialog-on-primary)] text-[9px] font-bold rounded-full flex items-center justify-center">
                                     {unreadCount > 9 ? '9+' : unreadCount}
                                 </span>
                             )}
@@ -136,39 +122,44 @@ export default function InAppNotificationsModal({
                             {t.inAppNotifModalTitle}
                             {onOpenAlarmSettings && (
                                 <button
+                                    type="button"
                                     onClick={onOpenAlarmSettings}
-                                    className="p-1.5 rounded-full hover:bg-[var(--bg-primary)] transition-colors group"
+                                    className="dialog-action p-1.5 rounded-full"
                                     title={t.notificationManagerTitle}
+                                    aria-label={t.notificationManagerTitle}
                                 >
-                                    <Settings size={16} className="text-[var(--text-primary)] opacity-40 group-hover:opacity-80 group-hover:rotate-90 transition-all duration-300" />
+                                    <Settings size={16} />
                                 </button>
                             )}
                         </h2>
                         {unreadCount > 0 && (
-                            <span className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            <span className="border border-[var(--dialog-edge)] bg-[var(--dialog-selected)] text-[var(--dialog-ink)] text-xs font-bold px-2 py-0.5 rounded-full">
                                 {unreadCount} {t.inAppNotifNewBadge}
                             </span>
                         )}
                     </div>
 
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="p-2 hover:bg-[var(--bg-primary)] rounded-full transition-colors"
+                        aria-label={t.close}
+                        className="modal-standard-close"
                     >
-                        <X size={20} className="text-[var(--text-primary)] opacity-60 hover:opacity-100" />
+                        <X size={20} />
                     </button>
                 </div>
 
                 {/* Actions Bar */}
                 {notifications.length > 0 && (
                     <div className={clsx(
-                        "flex items-center gap-2 px-4 py-2 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]/50 shrink-0",
+                        "dialog-surface-subtle flex flex-wrap items-center gap-2 px-4 py-2 border-b border-[var(--border-primary)] shrink-0",
                         isRTL ? "flex-row-reverse" : ""
                     )}>
                         {unreadCount > 0 && (
                             <button
+                                type="button"
                                 onClick={onMarkAllAsRead}
-                                className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+                                className="dialog-action flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
                             >
                                 <CheckCheck size={14} />
                                 <span>{t.inAppNotifMarkAllRead}</span>
@@ -177,8 +168,9 @@ export default function InAppNotificationsModal({
                         <div className="flex-1" />
                         {notifications.length > 0 && (
                             <button
+                                type="button"
                                 onClick={onClearAll}
-                                className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 transition-colors"
+                                className="dialog-action dialog-action--danger flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
                             >
                                 <DeleteIcon size={14} />
                                 <span>{t.inAppNotifClearAll}</span>
@@ -191,13 +183,13 @@ export default function InAppNotificationsModal({
                 <div className="flex-1 overflow-y-auto min-h-0">
                     {notifications.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                            <div className="w-16 h-16 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center mb-4">
-                                <BellOff size={28} className="text-[var(--text-primary)] opacity-30" />
+                            <div className="dialog-surface-subtle w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                                <BellOff size={28} className="dialog-muted" aria-hidden="true" />
                             </div>
                             <p className="text-[var(--text-primary)] font-medium text-sm mb-1">
                                 {t.inAppNotifEmpty}
                             </p>
-                            <p className="text-[var(--text-primary)] opacity-50 text-xs">
+                            <p className="dialog-muted text-xs">
                                 {t.inAppNotifEmptyDesc}
                             </p>
                         </div>
@@ -220,58 +212,50 @@ export default function InAppNotificationsModal({
                                     key={notification.id}
                                     onClick={() => handleNotificationClick(notification)}
                                     className={clsx(
-                                        "relative p-4 transition-all duration-200 cursor-pointer group",
+                                        "relative p-4 transition-colors duration-200 cursor-pointer hover:bg-[var(--dialog-pressed)]",
                                         notification.isRead
-                                            ? "bg-[var(--bg-card)] hover:bg-[var(--bg-secondary)]/50"
-                                            : "bg-amber-50/50 dark:bg-amber-900/10 hover:bg-amber-100/50 dark:hover:bg-amber-900/20"
+                                            ? "bg-[var(--bg-card)]"
+                                            : "bg-[var(--dialog-selected)]"
                                     )}
                                 >
                                     {/* Unread indicator dot */}
                                     {!notification.isRead && (
-                                        <div className="absolute top-4 right-3 w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm shadow-blue-500/50" />
+                                        <div aria-hidden="true" className="absolute top-2 end-2 w-2 h-2 bg-[var(--dialog-accent)] rounded-full" />
                                     )}
 
-                                    <div className={clsx("flex gap-3", isRTL ? "flex-row" : "flex-row")}>
+                                    <div className="flex gap-3">
                                         {/* Icon */}
-                                        <div className={clsx(
-                                            "w-9 h-9 rounded-full flex items-center justify-center shrink-0",
-                                            getTypeColor(notification.type)
-                                        )}>
+                                        <div className="dialog-surface-subtle w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[var(--dialog-accent)]">
                                             {getTypeIcon(notification.type, notification.icon)}
                                         </div>
 
                                         {/* Content */}
                                         <div className="flex-1 min-w-0">
                                             <h3 className={clsx(
-                                                "text-sm mb-0.5 leading-tight line-clamp-1",
-                                                notification.isRead
-                                                    ? "text-[var(--text-primary)] opacity-70 font-medium"
-                                                    : "text-[var(--text-primary)] font-bold"
+                                                "text-sm mb-0.5 leading-tight line-clamp-1 text-[var(--dialog-ink)]",
+                                                notification.isRead ? "font-medium" : "font-bold"
                                             )}>
                                                 {resolveText(notification.title || notification.message, notification)}
                                             </h3>
                                             {notification.message && notification.title && notification.message !== notification.title && (
-                                                <p className={clsx(
-                                                    "text-xs mb-0.5 leading-tight line-clamp-2",
-                                                    notification.isRead
-                                                        ? "text-[var(--text-primary)] opacity-60"
-                                                        : "text-[var(--text-primary)] opacity-80"
-                                                )}>
+                                                <p className="dialog-muted text-xs mb-0.5 leading-tight line-clamp-2">
                                                     {resolveText(notification.message, notification)}
                                                 </p>
                                             )}
-                                            <span className="text-[10px] text-[var(--text-primary)] opacity-40 mt-1 inline-block">
+                                            <span className="dialog-muted text-xs mt-1 inline-block">
                                                 {formatRelativeTime(notification.createdAt, language as Language)}
                                             </span>
                                         </div>
 
                                         {/* Delete button */}
                                         <button
+                                            type="button"
+                                            aria-label={t.delete}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onDeleteNotification(notification.id);
                                             }}
-                                            className="opacity-0 group-hover:opacity-60 hover:!opacity-100 p-1.5 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 transition-all shrink-0 self-center"
+                                            className="dialog-action dialog-action--danger inline-flex justify-center items-center size-10 rounded-lg shrink-0 self-center"
                                         >
                                             <DeleteIcon size={14} />
                                         </button>

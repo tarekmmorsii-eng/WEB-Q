@@ -6,8 +6,8 @@ interface DownloadProgressBarProps {
     progress: number;
     /** رسالة توضيحية اختيارية تظهر فوق الشريط */
     message?: string;
-    /** لون الشريط: 'amber' (افتراضي) أو 'blue' أو 'green' */
-    color?: 'amber' | 'blue' | 'green';
+    /** استخدم لون النافذة داخل النوافذ الموحّدة. */
+    color?: 'amber' | 'blue' | 'green' | 'dialog';
     /** إخفاء النسبة المئوية الرقمية */
     hidePercent?: boolean;
 }
@@ -42,6 +42,12 @@ export default function DownloadProgressBar({
             track: 'bg-green-100 dark:bg-green-900/40',
             text: 'text-green-700 dark:text-green-300',
             percent: 'text-green-600 dark:text-green-400'
+        },
+        dialog: {
+            bar: 'bg-[var(--dialog-accent)]',
+            track: 'bg-[var(--dialog-pressed)]',
+            text: 'text-[var(--dialog-ink)]',
+            percent: 'text-[var(--dialog-ink)]'
         }
     };
 

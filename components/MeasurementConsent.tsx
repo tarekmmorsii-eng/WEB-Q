@@ -51,12 +51,12 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
         window.dispatchEvent(new CustomEvent('measurement-choice-changed', { detail: next }));
     };
     if (!ready || (choice && !editing)) return null;
-    return <div className="app-modal fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
-        <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="w-full max-w-md max-h-[90dvh] min-h-0 flex flex-col overflow-hidden rounded-2xl bg-white text-slate-800 shadow-xl">
+    return <div className="app-modal dialog-harmonized fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
+        <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="w-full max-w-md max-h-[90dvh] min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[var(--dialog-surface)] text-[var(--dialog-ink)] shadow-xl">
             <div data-age-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-6 pb-4">
             <h2 id="measurement-title" className="modal-branded-title text-xl font-bold mb-3"><ModalLogo />{copy.title}</h2>
             <label htmlFor="measurement-age" className="block mb-2">{copy.age}</label>
-            <select autoFocus disabled={saving} id="measurement-age" value={age} onChange={e => { setAge(e.target.value as Age); setRetryChoice(null); setError(false); }} className="w-full border border-slate-400 rounded-lg p-3 bg-white mb-4">
+            <select autoFocus disabled={saving} id="measurement-age" value={age} onChange={e => { setAge(e.target.value as Age); setRetryChoice(null); setError(false); }} className="w-full dialog-field border rounded-lg p-3 mb-4">
                 <option value="" disabled>{copy.select}</option>
                 <option value="under18">{copy.under18}</option>
                 <option value="adult">{copy.adult}</option>
@@ -67,7 +67,7 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
                 <p className="text-sm leading-7 mb-3">{copy.purpose}</p>
                 <p className="text-sm leading-7 mb-3">{copy.excluded}</p>
                 <p className="text-sm leading-7 mb-3">{copy.disclosure}</p>
-                <a href="/privacy.html" target="_blank" rel="noreferrer" className="underline text-amber-800">{copy.policy}</a>
+                <a href="/privacy.html" target="_blank" rel="noreferrer" className="dialog-accent underline">{copy.policy}</a>
                 {choice && !choice.allowed && <div className="text-sm leading-7 mt-3 space-y-3">
                     <p>{copy.welcome}</p>
                     <p>{copy.pending}</p>
@@ -78,14 +78,14 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
                 ? (copy.minor)
                 : (copy.general)}</p>
             </div>
-            <div data-age-actions className="shrink-0 border-t border-slate-200 bg-white p-4">
+            <div data-age-actions className="shrink-0 border-t border-[var(--dialog-line)] dialog-surface-subtle p-4">
             <div className="flex flex-col gap-3">
-                {age === 'adult' && <button disabled={saving} onClick={() => save('adult', true)} className="rounded-lg border border-amber-700 p-3 font-bold text-amber-900">{copy.allow}</button>}
-                <button disabled={saving} onClick={() => save(age || 'unknown', false)} className="rounded-lg border border-slate-500 p-3 font-bold">{age === 'under18' ? (copy.continue) : (copy.skip)}</button>
+                {age === 'adult' && <button disabled={saving} onClick={() => save('adult', true)} className="dialog-action rounded-lg p-3 font-bold">{copy.allow}</button>}
+                <button disabled={saving} onClick={() => save(age || 'unknown', false)} className="dialog-action rounded-lg p-3 font-bold">{age === 'under18' ? (copy.continue) : (copy.skip)}</button>
             </div>
             {error && <div className="mt-3">
-                <p role="alert" className="text-red-700">{copy.error}</p>
-                <button disabled={saving} className="mt-3 rounded-lg border border-slate-500 p-3 font-bold" onClick={() => {
+                <p role="alert" className="dialog-status dialog-status--error">{copy.error}</p>
+                <button disabled={saving} className="mt-3 dialog-action rounded-lg p-3 font-bold" onClick={() => {
                     const retry = retryChoice || readChoice() || { age: 'unknown' as Age, allowed: false };
                     void save(retry.age, retry.allowed);
                 }}>{copy.retry}</button>
