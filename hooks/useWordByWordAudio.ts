@@ -1,5 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { cacheAudioBlob, getAudioBlob } from '../services/audioCacheService';
+import reviewedWordAudio from '../constants/juzOneTajweedWordAudio.json';
+import { JUZ_ONE_TAJWEED_FONT_TRIAL } from '../services/juzOneTajweedFont';
+
+const trialWordAudio: Readonly<Partial<Record<string, Partial<Record<number, number>>>>> = reviewedWordAudio;
 
 export interface ActiveWord {
     surah: number;
@@ -42,7 +46,9 @@ export function useWordByWordAudio(playbackErrorMessage?: string) {
     const generateAudioUrl = (surah: number, ayah: number, word: number) => {
         const surahStr = String(surah).padStart(3, '0');
         const ayahStr = String(ayah).padStart(3, '0');
-        const wordStr = String(word).padStart(3, '0');
+        // Published recordings may count standalone pause marks in their file names.
+        const recording = JUZ_ONE_TAJWEED_FONT_TRIAL ? trialWordAudio[`${surah}:${ayah}`]?.[word] ?? word : word;
+        const wordStr = String(recording).padStart(3, '0');
         return `https://audio.qurancdn.com/wbw/${surahStr}_${ayahStr}_${wordStr}.mp3`;
     };
 
