@@ -10,6 +10,7 @@ import {
     type RecitationRange,
     type RecitationRecording,
 } from './personalRecitations';
+import { recitationExportFileStem } from './personalRecitationNames';
 
 export const RECITATION_PACKAGE_EXTENSION = '.mushaf-recitation';
 export const RECITATION_PACKAGE_MAX_BYTES = 256 * 1024 * 1024;
@@ -75,7 +76,7 @@ async function matchesAudioContainer(audio: Blob): Promise<boolean> {
     }
 }
 
-export async function createRecitationPackage(authorName: string, range?: RecitationRange): Promise<File> {
+export async function createRecitationPackage(authorName: string, range?: RecitationRange, language = 'en'): Promise<File> {
     const name = validateReaderName(authorName);
     const recordings = await readOwnRecitations(range);
     if (!recordings.length) throw new Error('No recordings in range');
@@ -98,12 +99,9 @@ export async function createRecitationPackage(authorName: string, range?: Recita
     const header = new Uint8Array(HEADER_BYTES);
     header.set(MAGIC);
     new DataView(header.buffer).setUint32(MAGIC.length, encodedManifest.length);
-    const first = recordings[0];
-    const last = recordings[recordings.length - 1];
-    const nameRange = `${first.surah}-${first.ayah}_to_${last.surah}-${last.ayah}`;
     return new File(
         [header, encodedManifest, ...recordings.map(({ audio }) => audio)],
-        `mushaf-recitation-${nameRange}${RECITATION_PACKAGE_EXTENSION}`,
+        `${recitationExportFileStem(name, language, recordings)}${RECITATION_PACKAGE_EXTENSION}`,
         { type: RECITATION_PACKAGE_MIME },
     );
 }

@@ -11,7 +11,9 @@ import {
     saveRecitationPackage,
     type RecitationImport,
 } from '../services/personalRecitationPackage';
-import { canShareRecitation, saveRecitationFile, shareRecitationFile } from '../services/personalRecitationSharing';
+import { prepareRecitationAudio, RecitationAudioError } from '../services/personalRecitationAudio';
+import { recitationExportFileStem } from '../services/personalRecitationNames';
+import { canShareRecitation, discardRecitationShareFile, saveRecitationFile, shareRecitationFile, type RecitationShareFile } from '../services/personalRecitationSharing';
 import { listOwnRecitations, type RecitationVerse } from '../services/personalRecitations';
 import AyahDialogButton from './AyahDialogButton';
 import ModalTitleIcon from './ModalTitleIcon';
@@ -32,19 +34,28 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const [own, setOwn] = useState<RecitationVerse[] | null>(null);
     const [surah, setSurah] = useState(initialVerse?.surah ?? 1);
     const [scope, setScope] = useState<'surah' | 'range'>(focusExport && initialVerse ? 'range' : 'surah');
+    const [format, setFormat] = useState<'mushaf' | 'audio'>('mushaf');
     const initialAyah = focusExport ? initialVerse?.ayah : undefined;
     const [start, setStart] = useState(String(initialAyah ?? 1));
     const [end, setEnd] = useState(String(initialAyah ?? SURAHS[(initialVerse?.surah ?? 1) - 1].ayahCount));
     const [author, setAuthor] = useState(() => {
         try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; }
     });
-    const [prepared, setPrepared] = useState<File | null>(null);
+    const [prepared, setPrepared] = useState<RecitationShareFile | null>(null);
     const [pendingImport, setPendingImport] = useState<RecitationImport | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
     const input = useRef<HTMLInputElement>(null);
     const exportSection = useRef<HTMLElement>(null);
+    const mounted = useRef(false);
+
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    useEffect(() => () => { void discardRecitationShareFile(prepared); }, [prepared]);
 
     useEffect(() => {
         let mounted = true;
@@ -78,7 +89,9 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const endNumber = scope === 'surah' ? ayahCount : Number(end);
     const rangeValid = Number.isInteger(startNumber) && Number.isInteger(endNumber)
         && startNumber >= 1 && startNumber <= endNumber && endNumber <= ayahCount;
-    const available = recordings.filter(verse => verse.ayah >= startNumber && verse.ayah <= endNumber).length;
+    const selectedRecordings = recordings.filter(verse => verse.ayah >= startNumber && verse.ayah <= endNumber);
+    const available = selectedRecordings.length;
+    const audioIncomplete = format === 'audio' && rangeValid && available < endNumber - startNumber + 1;
     const countText = (count: number) => count.toLocaleString(language);
 
     const changeExport = () => {
@@ -88,22 +101,34 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     };
 
     const prepare = async () => {
+        if (busy || !author.trim() || !rangeValid || !available || audioIncomplete) return;
         setBusy(true);
         changeExport();
         try {
-            const file = await createRecitationPackage(author, {
+            const range = {
                 startSurah: surah, startAyah: startNumber, endSurah: surah, endAyah: endNumber,
-            });
+            };
+            const file = format === 'audio'
+                ? await prepareRecitationAudio(range, recitationExportFileStem(author, language, selectedRecordings))
+                : await createRecitationPackage(author, range, language);
+            if (!mounted.current) {
+                await discardRecitationShareFile(file);
+                return;
+            }
             try { localStorage.setItem(NAME_KEY, author.trim()); } catch { /* The file remains usable. */ }
             setPrepared(file);
-        } catch {
-            setError(t.exportError);
+        } catch (cause) {
+            if (cause instanceof RecitationAudioError) {
+                setError({ incomplete: t.audioIncomplete, too_large: t.audioTooLarge, unsupported: t.audioExportError }[cause.code]);
+            } else {
+                setError(format === 'audio' ? t.audioExportError : t.exportError);
+            }
         } finally {
             setBusy(false);
         }
     };
 
-    const send = async (action: (file: File) => Promise<void>) => {
+    const send = async (action: (file: RecitationShareFile) => Promise<void>) => {
         if (!prepared) return;
         setBusy(true);
         setError('');
@@ -192,13 +217,24 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                     </section>
                     {hasRecordings && <section ref={exportSection} aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
                         <h3 id="recitation-export-title" className="font-bold">{t.export}</h3>
-                        <p className="dialog-muted text-sm">{t.packageHelp}</p>
                         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void prepare(); }}>
                             <label className="block space-y-1 text-sm">
                                 <span>{t.author}</span>
                                 <input dir="auto" className={fieldStyle} required disabled={busy} value={author} maxLength={RECITATION_READER_NAME_MAX_LENGTH}
                                     onChange={event => { setAuthor(event.target.value); changeExport(); }} />
                             </label>
+                            <fieldset className="space-y-1 text-sm" aria-describedby="recitation-format-help" disabled={busy}>
+                                <legend className="mb-1">{t.exportFormat}</legend>
+                                <label className="flex min-h-10 items-center gap-2">
+                                    <input type="radio" data-testid="recitation-export-audio" name="recitation-export-format" checked={format === 'audio'}
+                                        onChange={() => { setFormat('audio'); changeExport(); }} />{t.audioFile}
+                                </label>
+                                <label className="flex min-h-10 items-center gap-2">
+                                    <input type="radio" name="recitation-export-format" checked={format === 'mushaf'}
+                                        onChange={() => { setFormat('mushaf'); changeExport(); }} />{t.mushafFile}
+                                </label>
+                                <p id="recitation-format-help" className="dialog-muted">{format === 'audio' ? t.audioHelp : t.packageHelp}</p>
+                            </fieldset>
                             <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm" disabled={busy}>
                                 <legend className="mb-1">{t.exportScope}</legend>
                                 <label className="flex min-h-11 items-center gap-2">
@@ -222,15 +258,19 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                             </div>}
                             <p className="dialog-muted text-sm" aria-live="polite">
                                 {rangeValid ? available ? `${t.available} ${countText(available)}` : t.noRecordings : t.badRange}
-                                {scope === 'surah' && available > 0 && available < ayahCount && <span className="block">{t.partialSurah}</span>}
+                                {audioIncomplete && <span className="block">{t.audioIncomplete}</span>}
+                                {format === 'mushaf' && scope === 'surah' && available > 0 && available < ayahCount && <span className="block">{t.partialSurah}</span>}
                             </p>
                             {prepared ? (
-                                <div className="flex flex-wrap gap-2" role="group" aria-label={t.ready}>
+                                <div className="space-y-2" role="group" aria-label={t.ready}>
+                                    <p dir="auto" className="break-words text-sm" data-testid="recitation-prepared-name">{prepared.name}</p>
+                                    <div className="flex flex-wrap gap-2">
                                     {canShareRecitation(prepared) && <button type="button" className={primaryStyle} disabled={busy} onClick={() => send(shareRecitationFile)}><Share2 size={17} />{t.share}</button>}
-                                    <button type="button" className={buttonStyle} disabled={busy} onClick={() => send(saveRecitationFile)}><Download size={17} />{t.download}</button>
+                                        <button type="button" className={buttonStyle} disabled={busy} onClick={() => send(saveRecitationFile)}><Download size={17} />{t.download}</button>
+                                    </div>
                                 </div>
                             ) : (
-                                <button type="submit" className={primaryStyle} disabled={busy || !author.trim() || !rangeValid || !available}>{t.prepare}</button>
+                                <button type="submit" className={primaryStyle} disabled={busy || !author.trim() || !rangeValid || !available || audioIncomplete}>{t.prepare}</button>
                             )}
                         </form>
                     </section>}

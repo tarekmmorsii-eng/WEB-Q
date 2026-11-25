@@ -2,17 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 import { build } from 'esbuild';
 import type * as recordings from '../../services/personalRecitations';
 import type * as packages from '../../services/personalRecitationPackage';
+import type * as audioExports from '../../services/personalRecitationAudio';
 
 declare global {
     interface Window {
         recitationFixture: {
             recordings: typeof recordings;
             packages: typeof packages;
-            audio(sample: number): Blob;
+            audioExports: typeof audioExports;
+            audio(sample: number, frames?: number): Blob;
             readSample(audio: Blob | null): Promise<number | null>;
             openLibrary(): void;
             openedRecording: recordings.RecitationVerse | null;
-            sharedPackages: File[];
+            sharedFiles: File[];
         };
     }
 }
@@ -30,23 +32,25 @@ test.beforeAll(async () => {
                 import PersonalRecitationsModal from './components/PersonalRecitationsModal';
                 import * as recordings from './services/personalRecitations';
                 import * as packages from './services/personalRecitationPackage';
+                import * as audioExports from './services/personalRecitationAudio';
 
-                function audio(sample) {
-                    const wave = new DataView(new ArrayBuffer(46));
+                function audio(sample, frames = 1) {
+                    const pcmBytes = frames * 2;
+                    const wave = new DataView(new ArrayBuffer(44 + pcmBytes));
                     wave.setUint32(0, 0x52494646); // RIFF
-                    wave.setUint32(4, 38, true);
+                    wave.setUint32(4, 36 + pcmBytes, true);
                     wave.setUint32(8, 0x57415645); // WAVE
                     wave.setUint32(12, 0x666d7420); // fmt
                     wave.setUint32(16, 16, true);
                     wave.setUint16(20, 1, true); // PCM
                     wave.setUint16(22, 1, true); // Mono
-                    wave.setUint32(24, 16000, true);
-                    wave.setUint32(28, 32000, true);
+                    wave.setUint32(24, 24000, true);
+                    wave.setUint32(28, 48000, true);
                     wave.setUint16(32, 2, true);
                     wave.setUint16(34, 16, true);
                     wave.setUint32(36, 0x64617461); // data
-                    wave.setUint32(40, 2, true);
-                    wave.setInt16(44, sample, true);
+                    wave.setUint32(40, pcmBytes, true);
+                    for (let frame = 0; frame < frames; frame++) wave.setInt16(44 + frame * 2, sample, true);
                     return new Blob([wave.buffer], { type: 'audio/wav' });
                 }
 
@@ -58,7 +62,7 @@ test.beforeAll(async () => {
                     Object.defineProperties(navigator, {
                         canShare: { configurable: true, value: ({ files }) => Boolean(files?.length) },
                         share: { configurable: true, value: async ({ files }) => {
-                            window.recitationFixture.sharedPackages.push(...files);
+                            window.recitationFixture.sharedFiles.push(...files);
                         } },
                     });
                     createRoot(document.getElementById('root')).render(createElement(PersonalRecitationsModal, {
@@ -69,7 +73,7 @@ test.beforeAll(async () => {
                 }
 
                 window.recitationFixture = {
-                    recordings, packages, audio, readSample, openLibrary, openedRecording: null, sharedPackages: [],
+                    recordings, packages, audioExports, audio, readSample, openLibrary, openedRecording: null, sharedFiles: [],
                 };
             `,
         },
@@ -105,7 +109,7 @@ test('exports a range across surahs and adds incremental updates to one reader i
             update: [...new Uint8Array(await update.arrayBuffer())],
         };
     });
-    expect(transfer.filename).toBe('mushaf-recitation-1-7_to_2-1.mushaf-recitation');
+    expect(transfer.filename).toBe('Al-Fatihah 7 to Al-Baqarah 1 - المعلّم.mushaf-recitation');
 
     const studentContext = await browser.newContext();
     try {
@@ -207,22 +211,65 @@ test('the library opens a saved verse and shares a complete surah as one package
     });
 
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('heading', { name: 'تسجيلاتي' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'تسجيلاتي', exact: true })).toBeVisible();
     await expect(dialog.locator('[data-recitation-verse]')).toHaveCount(7);
     await dialog.locator('[data-recitation-verse="1:4"]').click();
     expect(await page.evaluate(() => window.recitationFixture.openedRecording)).toEqual({ surah: 1, ayah: 4 });
     await expect(dialog.getByTestId('recitation-export-full-surah')).toBeChecked();
 
-    await dialog.getByLabel('اسم القارئ كما سيظهر عند الطالب').fill('المعلّم');
+    const filename = 'الفاتحة - السورة كاملة - المعلّم.mushaf-recitation';
+    await dialog.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
     await dialog.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await expect(dialog.getByTestId('recitation-prepared-name')).toHaveText(filename);
     await dialog.getByRole('button', { name: 'مشاركة الملف' }).click();
-    await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedPackages.length)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedFiles.length)).toBe(1);
     const transfer = await page.evaluate(async () => {
-        const { packages, sharedPackages: [file] } = window.recitationFixture;
+        const { packages, sharedFiles: [file] } = window.recitationFixture;
         return { filename: file.name, preview: await packages.readRecitationPackage(file) };
     });
     expect(transfer).toEqual({
-        filename: 'mushaf-recitation-1-1_to_1-7.mushaf-recitation',
+        filename,
         preview: { authorName: 'المعلّم', verseCount: 7 },
     });
+});
+
+test('the library shares one playable audio file in verse order and refuses recordings with gaps', async ({ page }) => {
+    await openHarness(page);
+    const samples = [4000, 8000, -9000, 12000, -12000, 15000, -18000];
+    const framesPerVerse = 240;
+    await page.evaluate(async ({ samples, framesPerVerse }) => {
+        const { recordings, audio, openLibrary } = window.recitationFixture;
+        for (const [index, sample] of samples.entries()) {
+            await recordings.saveOwnRecitation(1, index + 1, audio(sample, framesPerVerse));
+        }
+        openLibrary();
+    }, { samples, framesPerVerse });
+
+    const dialog = page.getByRole('dialog');
+    const filename = 'الفاتحة - السورة كاملة - المعلّم.wav';
+    await dialog.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
+    await dialog.getByTestId('recitation-export-audio').check();
+    await dialog.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await expect(dialog.getByTestId('recitation-prepared-name')).toHaveText(filename);
+    await dialog.getByRole('button', { name: 'مشاركة الملف' }).click();
+    await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedFiles.length)).toBe(1);
+
+    const result = await page.evaluate(async ({ verses, framesPerVerse }) => {
+        const { audioExports, recordings, sharedFiles: [file] } = window.recitationFixture;
+        const decoded = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await file.arrayBuffer());
+        const samples = decoded.getChannelData(0);
+        const midpoints = Array.from({ length: verses }, (_, index) =>
+            Math.round(samples[index * framesPerVerse + Math.floor(framesPerVerse / 2)] * 32768),
+        );
+        await recordings.deleteOwnRecitation(1, 4);
+        const failure = await audioExports.prepareRecitationAudio(
+            { startSurah: 1, startAyah: 1, endSurah: 1, endAyah: verses }, 'الفاتحة',
+        ).catch(error => error.code);
+        return { filename: file.name, type: file.type, length: decoded.length, midpoints, failure };
+    }, { verses: samples.length, framesPerVerse });
+    expect(result.filename).toBe(filename);
+    expect(result.type).toBe('audio/wav');
+    expect(result.length).toBe(samples.length * framesPerVerse);
+    for (const [index, sample] of samples.entries()) expect(Math.abs(result.midpoints[index] - sample)).toBeLessThanOrEqual(1);
+    expect(result.failure).toBe('incomplete');
 });

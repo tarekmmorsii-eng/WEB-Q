@@ -10,12 +10,19 @@ import com.getcapacitor.annotation.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @CapacitorPlugin(name = "AyahFiles")
 public class AyahFilesPlugin extends Plugin {
     private static final int MAX_RECITATION_CHUNK = 512 * 1024;
     private static final long MAX_RECITATION_FILE = 256L * 1024 * 1024;
+    private static final long MAX_RECITATION_CLIP = 12L * 1024 * 1024;
+    private static final int MAX_RECITATION_CLIPS = 6236;
     private static final long RECITATION_CACHE_AGE = 48L * 60 * 60 * 1000;
+    private static final String RECITATION_AUDIO_SOURCE = "recitation-source.bin";
+    private static final Pattern RECITATION_NAME = Pattern.compile(
+        "[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} ._-]*\\.(?:mushaf-recitation|m4a|wav)"
+    );
 
     @PluginMethod public void prepareFile(PluginCall call) {
         String name=call.getString("name", ""), encoded=call.getString("base64", "");
@@ -56,6 +63,24 @@ public class AyahFilesPlugin extends Plugin {
         return new File(getContext().getCacheDir(), "recitation-share");
     }
 
+    private static boolean isRecitationExportName(String name) {
+        return name.length() <= 240 && name.getBytes(StandardCharsets.UTF_8).length <= 240
+                && RECITATION_NAME.matcher(name).matches();
+    }
+
+    private File newRecitationFile(String name) throws IOException {
+        File directory = new File(recitationDirectory(), UUID.randomUUID().toString());
+        if (!directory.mkdirs()) throw new IOException("Could not open export directory");
+        File file = new File(directory, name);
+        try {
+            if (!file.createNewFile()) throw new IOException("Could not open export file");
+            return file;
+        } catch (IOException error) {
+            directory.delete();
+            throw error;
+        }
+    }
+
     private File recitationFile(String token) throws IOException {
         if (!token.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
             throw new IOException("Invalid export token");
@@ -67,7 +92,7 @@ public class AyahFilesPlugin extends Plugin {
 
     @PluginMethod public void openRecitationFile(PluginCall call) {
         String name = call.getString("name", "");
-        if (!name.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,80}\\.mushaf-recitation")) {
+        if (!RECITATION_AUDIO_SOURCE.equals(name) && !isRecitationExportName(name)) {
             call.reject("Invalid export file name");
             return;
         }
@@ -82,16 +107,58 @@ public class AyahFilesPlugin extends Plugin {
                     old.delete();
                 }
             }
-            String token = UUID.randomUUID().toString();
-            File directory = new File(root, token);
-            if (!directory.mkdirs()) throw new IOException("Could not open export directory");
-            File file = new File(directory, name);
-            if (!file.createNewFile()) throw new IOException("Could not open export file");
+            File file = newRecitationFile(name);
             JSObject result = new JSObject();
-            result.put("token", token);
+            result.put("token", file.getParentFile().getName());
             call.resolve(result);
         } catch (IOException error) {
             call.reject("Could not open export file", error);
+        }
+    }
+
+    @PluginMethod public void mergeRecitationAudio(PluginCall call) {
+        String name = call.getString("name", "");
+        JSArray clipSizes = call.getArray("clipSizes");
+        if (!isRecitationExportName(name) || !name.endsWith(".m4a") || clipSizes == null
+                || clipSizes.length() == 0 || clipSizes.length() > MAX_RECITATION_CLIPS) {
+            call.reject("Invalid recording export");
+            return;
+        }
+
+        File output = null;
+        try {
+            File source = recitationFile(call.getString("token", ""));
+            if (!RECITATION_AUDIO_SOURCE.equals(source.getName())) throw new IOException("Invalid recording source");
+            long[] sizes = new long[clipSizes.length()];
+            long total = 0;
+            for (int index = 0; index < sizes.length; index++) {
+                Object value = clipSizes.opt(index);
+                double length = value instanceof Number ? ((Number) value).doubleValue() : 0;
+                if (length < 12 || length > MAX_RECITATION_CLIP || length != (long) length) {
+                    throw new IOException("Invalid recording clip size");
+                }
+                sizes[index] = (long) length;
+                total += sizes[index];
+                if (total > MAX_RECITATION_FILE) throw new IOException("Recording export is too large");
+            }
+            if (total != source.length()) throw new IOException("Incomplete recording export source");
+
+            output = newRecitationFile(name);
+            RecitationAudioMuxer.merge(source, sizes, output);
+            if (output.length() <= 0 || output.length() > MAX_RECITATION_FILE) {
+                throw new IOException("Invalid merged recording size");
+            }
+            JSObject result = new JSObject();
+            result.put("token", output.getParentFile().getName());
+            result.put("url", Uri.fromFile(output).toString());
+            call.resolve(result);
+            output = null;
+        } catch (RecitationAudioMuxer.IncompatibleAudio error) {
+            call.reject("Incompatible AAC recordings", "RECITATION_INCOMPATIBLE", error);
+        } catch (IOException | RuntimeException error) {
+            call.reject("Could not create one audio file", error);
+        } finally {
+            if (output != null && output.delete()) output.getParentFile().delete();
         }
     }
 
@@ -139,10 +206,15 @@ public class AyahFilesPlugin extends Plugin {
     @PluginMethod public void saveRecitationFile(PluginCall call) {
         try {
             File file = recitationFile(call.getString("token", ""));
+            String name = file.getName();
+            if (!isRecitationExportName(name)) throw new IOException("Invalid export file");
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/octet-stream");
-            intent.putExtra(Intent.EXTRA_TITLE, file.getName());
+            String type = "application/octet-stream";
+            if (name.endsWith(".m4a")) type = "audio/mp4";
+            else if (name.endsWith(".wav")) type = "audio/wav";
+            intent.setType(type);
+            intent.putExtra(Intent.EXTRA_TITLE, name);
             startActivityForResult(call, intent, "recitationFileCreated");
         } catch (IOException error) {
             call.reject("Could not open export file", error);
