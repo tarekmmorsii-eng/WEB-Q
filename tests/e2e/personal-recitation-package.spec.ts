@@ -10,6 +10,9 @@ declare global {
             packages: typeof packages;
             audio(sample: number): Blob;
             readSample(audio: Blob | null): Promise<number | null>;
+            openLibrary(): void;
+            openedRecording: recordings.RecitationVerse | null;
+            sharedPackages: File[];
         };
     }
 }
@@ -22,6 +25,9 @@ test.beforeAll(async () => {
         stdin: {
             resolveDir: process.cwd(),
             contents: `
+                import { createElement } from 'react';
+                import { createRoot } from 'react-dom/client';
+                import PersonalRecitationsModal from './components/PersonalRecitationsModal';
                 import * as recordings from './services/personalRecitations';
                 import * as packages from './services/personalRecitationPackage';
 
@@ -48,17 +54,35 @@ test.beforeAll(async () => {
                     return audio ? new DataView(await audio.arrayBuffer()).getInt16(44, true) : null;
                 }
 
-                window.recitationFixture = { recordings, packages, audio, readSample };
+                function openLibrary() {
+                    Object.defineProperties(navigator, {
+                        canShare: { configurable: true, value: ({ files }) => Boolean(files?.length) },
+                        share: { configurable: true, value: async ({ files }) => {
+                            window.recitationFixture.sharedPackages.push(...files);
+                        } },
+                    });
+                    createRoot(document.getElementById('root')).render(createElement(PersonalRecitationsModal, {
+                        language: 'ar', onClose() {}, onOpenRecording(verse) {
+                            window.recitationFixture.openedRecording = verse;
+                        },
+                    }));
+                }
+
+                window.recitationFixture = {
+                    recordings, packages, audio, readSample, openLibrary, openedRecording: null, sharedPackages: [],
+                };
             `,
         },
         bundle: true,
         write: false,
+        jsx: 'automatic',
+        define: { 'import.meta.env': '{}' },
     });
     harness = bundle.outputFiles[0].text;
 });
 
 async function openHarness(page: Page): Promise<void> {
-    await page.route(`${ORIGIN}/`, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
+    await page.route(`${ORIGIN}/`, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><div id="root"></div>' }));
     await page.goto(`${ORIGIN}/`);
     await page.addScriptTag({ content: harness });
 }
@@ -170,5 +194,35 @@ test('rejects malformed or oversized packages before saving any reader', async (
         rejected: ['oversized', 'truncated', 'wrongContainer', 'invalidVerse', 'duplicateVerse', 'unsupportedMime'],
         oversizedRead: false,
         readers: [],
+    });
+});
+
+test('the library opens a saved verse and shares a complete surah as one package', async ({ page }) => {
+    await openHarness(page);
+    await page.evaluate(async () => {
+        const { recordings, audio, openLibrary } = window.recitationFixture;
+        for (let ayah = 1; ayah <= 7; ayah++) await recordings.saveOwnRecitation(1, ayah, audio(ayah));
+        await recordings.saveOwnRecitation(2, 1, audio(20));
+        openLibrary();
+    });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'تسجيلاتي' })).toBeVisible();
+    await expect(dialog.locator('[data-recitation-verse]')).toHaveCount(7);
+    await dialog.locator('[data-recitation-verse="1:4"]').click();
+    expect(await page.evaluate(() => window.recitationFixture.openedRecording)).toEqual({ surah: 1, ayah: 4 });
+    await expect(dialog.getByTestId('recitation-export-full-surah')).toBeChecked();
+
+    await dialog.getByLabel('اسم القارئ كما سيظهر عند الطالب').fill('المعلّم');
+    await dialog.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await dialog.getByRole('button', { name: 'مشاركة الملف' }).click();
+    await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedPackages.length)).toBe(1);
+    const transfer = await page.evaluate(async () => {
+        const { packages, sharedPackages: [file] } = window.recitationFixture;
+        return { filename: file.name, preview: await packages.readRecitationPackage(file) };
+    });
+    expect(transfer).toEqual({
+        filename: 'mushaf-recitation-1-1_to_1-7.mushaf-recitation',
+        preview: { authorName: 'المعلّم', verseCount: 7 },
     });
 });

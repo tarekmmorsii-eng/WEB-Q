@@ -1,5 +1,8 @@
 const en = {
     title: 'Record in my voice',
+    showAyahText: 'Show verse text',
+    loadingAyahText: 'Loading verse text…',
+    ayahTextUnavailable: 'The verse text could not be loaded from the Mushaf.',
     start: 'Start recording',
     newTake: 'Record a new take',
     stop: 'Stop recording',
@@ -11,6 +14,8 @@ const en = {
     draftAudio: 'Preview new recording',
     save: 'Save recording',
     replace: 'Replace saved recording',
+    saveAndNext: 'Save and go to the next verse',
+    replaceAndNext: 'Replace recording and go to the next verse',
     discard: 'Discard new recording',
     delete: 'Delete recording',
     confirmDelete: 'Delete the saved recording for this verse?',
@@ -28,6 +33,9 @@ const en = {
 
 const ar: typeof en = {
     title: 'سجّل بصوتي',
+    showAyahText: 'إظهار نص الآية',
+    loadingAyahText: 'جارٍ تحميل نص الآية…',
+    ayahTextUnavailable: 'تعذّر تحميل نص الآية من المصحف.',
     start: 'بدء التسجيل',
     newTake: 'سجّل من جديد',
     stop: 'إيقاف التسجيل',
@@ -39,6 +47,8 @@ const ar: typeof en = {
     draftAudio: 'معاينة التسجيل الجديد',
     save: 'حفظ التسجيل',
     replace: 'استبدال التسجيل المحفوظ',
+    saveAndNext: 'حفظ والآية التالية',
+    replaceAndNext: 'استبدال التسجيل والآية التالية',
     discard: 'تجاهل التسجيل الجديد',
     delete: 'حذف التسجيل',
     confirmDelete: 'هل تريد حذف التسجيل المحفوظ لهذه الآية؟',

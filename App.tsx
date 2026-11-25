@@ -55,6 +55,7 @@ import { Mutashabiha } from './types';
 import TourWelcomeModal from './components/TourWelcomeModal';
 
 const EMPTY_ARRAY: any[] = [];
+const RECORDING_SHOW_AYAH_KEY = 'mushaf-recording-show-ayah';
 
 import TourClickOverlay from './components/TourClickOverlay';
 import PrayerModeButton from './components/PrayerModeButton';
@@ -652,8 +653,11 @@ export default function App() {
   const [playingAyahId, setPlayingAyahId] = useState<string | null>(null);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
-  const [recordingVerse, setRecordingVerse] = useState<RecitationVerse | null>(null);
-  const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse } | null>(null);
+  const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
+  const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
+  const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
+    try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
+  });
   const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations);
   const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen;
   useEffect(() => {
@@ -1465,9 +1469,15 @@ export default function App() {
   };
 
   const closeRecitationDialogRef = useRef<() => boolean>(() => false);
+  const closeRecording = () => {
+    if (recordingVerse && personalRecitations) {
+      setPersonalRecitations({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah } });
+    }
+    setRecordingVerse(null);
+  };
   closeRecitationDialogRef.current = () => {
-    if (personalRecitations) setPersonalRecitations(null);
-    else if (recordingVerse) setRecordingVerse(null);
+    if (recordingVerse) closeRecording();
+    else if (personalRecitations) setPersonalRecitations(null);
     else return false;
     return true;
   };
@@ -3831,19 +3841,34 @@ export default function App() {
           <Suspense fallback={null}>
             <ReadingDialogScale>
               <RecordAyahModal key={`${recordingVerse.surah}:${recordingVerse.ayah}`} {...recordingVerse} language={settings.language as Language}
-                onClose={() => setRecordingVerse(null)}
+                showAyahText={showRecordingAyah}
+                onShowAyahTextChange={show => {
+                  setShowRecordingAyah(show);
+                  try { localStorage.setItem(RECORDING_SHOW_AYAH_KEY, String(show)); } catch { /* In-memory preference remains. */ }
+                }}
+                onClose={closeRecording}
+                onSaveAndNext={recordingVerse.ayah < (SURAHS[recordingVerse.surah - 1]?.ayahCount ?? 0)
+                  ? () => setRecordingVerse(current => current === recordingVerse
+                    ? { surah: current.surah, ayah: current.ayah + 1, autoStart: true }
+                    : current)
+                  : undefined}
                 onShare={() => {
-                  setPersonalRecitations({ initialVerse: recordingVerse });
+                  setPersonalRecitations({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah }, focusExport: true });
                   setRecordingVerse(null);
                 }} />
             </ReadingDialogScale>
           </Suspense>
         )}
 
-        {personalRecitations && (
+        {personalRecitations && !recordingVerse && (
           <Suspense fallback={null}>
             <ReadingDialogScale>
               <PersonalRecitationsModal language={settings.language as Language} initialVerse={personalRecitations.initialVerse}
+                focusExport={personalRecitations.focusExport}
+                onOpenRecording={verse => {
+                  closeAudioPlayer();
+                  setRecordingVerse(verse);
+                }}
                 onClose={() => setPersonalRecitations(null)} />
             </ReadingDialogScale>
           </Suspense>

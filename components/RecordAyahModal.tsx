@@ -9,6 +9,7 @@ import { translations } from '../i18n/translations';
 import type { Language } from '../i18n/translations';
 import { AYAH_RECORDING_LIMIT_MS, AyahVoiceRecordingError, startAyahVoiceRecording } from '../services/ayahVoiceRecorder';
 import { deleteOwnRecitation, getRecitationAudio, OWN_RECITER_ID, saveOwnRecitation } from '../services/personalRecitations';
+import { getLocalAyahText } from '../utils/ayahTextHelper';
 
 interface Props {
     surah: number;
@@ -17,6 +18,10 @@ interface Props {
     onClose: () => void;
     onSaved?: () => void;
     onShare?: () => void;
+    showAyahText?: boolean;
+    onShowAyahTextChange?: (show: boolean) => void;
+    onSaveAndNext?: () => void;
+    autoStart?: boolean;
 }
 
 type Phase = 'idle' | 'starting' | 'recording' | 'stopping' | 'saving' | 'deleting';
@@ -28,6 +33,10 @@ interface Capture {
 }
 
 const button = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 font-bold disabled:opacity-50';
+
+function isDocumentHidden() {
+    return document.visibilityState === 'hidden';
+}
 
 function useAudioUrl(audio: Blob | null) {
     const [url, setUrl] = useState<string>();
@@ -41,13 +50,17 @@ function useAudioUrl(audio: Blob | null) {
     return url;
 }
 
-export default function RecordAyahModal({ surah, ayah, language, onClose, onSaved, onShare }: Props) {
+export default function RecordAyahModal({
+    surah, ayah, language, onClose, onSaved, onShare, showAyahText, onShowAyahTextChange, onSaveAndNext, autoStart,
+}: Props) {
     const t = ayahVoiceRecorderText(language);
     const common = ayahToolsText(language);
     const surahName = (translations[language] || translations.en).surahNames?.[surah - 1];
     const titleId = useId();
     const context = useRef(0);
     const capture = useRef<Capture | null>(null);
+    const writing = useRef(false);
+    const autoStartAttempted = useRef(false);
     const savedPlayer = useRef<HTMLAudioElement>(null);
     const draftPlayer = useRef<HTMLAudioElement>(null);
     const [phase, setPhase] = useState<Phase>('idle');
@@ -57,11 +70,24 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
+    const [localShowAyahText, setLocalShowAyahText] = useState(true);
+    const [verseText, setVerseText] = useState<{ verse: string; text: string | null }>();
     const savedUrl = useAudioUrl(saved);
     const draftUrl = useAudioUrl(draft);
+    const verse = `${surah}:${ayah}`;
+    const displaysAyahText = showAyahText ?? localShowAyahText;
+    const currentVerseText = verseText?.verse === verse ? verseText.text : undefined;
     const busy = phase !== 'idle';
     const isWriting = phase === 'saving' || phase === 'deleting';
     const isCapturing = phase === 'starting' || phase === 'recording' || phase === 'stopping';
+
+    useEffect(() => {
+        if (!displaysAyahText) return;
+        let active = true;
+        const update = (text: string | null) => { if (active) setVerseText({ verse, text }); };
+        void getLocalAyahText(surah, ayah).then(update).catch(() => update(null));
+        return () => { active = false; };
+    }, [displaysAyahText, surah, ayah, verse]);
 
     useEffect(() => {
         const version = ++context.current;
@@ -88,7 +114,7 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
             setError(t.interrupted);
         };
         const onVisibilityChange = () => {
-            if (document.visibilityState === 'hidden' && capture.current?.recording) interrupt();
+            if (isDocumentHidden() && capture.current?.recording) interrupt();
         };
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', interrupt);
@@ -100,6 +126,12 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
         };
     }, [surah, ayah, t]);
 
+    useEffect(() => {
+        if (!autoStart || autoStartAttempted.current || !loaded || busy || (displaysAyahText && currentVerseText === undefined)) return;
+        autoStartAttempted.current = true;
+        if (!isDocumentHidden()) void start();
+    });
+
     function cancelCapture() {
         const take = capture.current;
         if (!take) return;
@@ -109,13 +141,13 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
     }
 
     function close() {
-        if (isWriting) return;
+        if (writing.current) return;
         cancelCapture();
         onClose();
     }
 
     async function start() {
-        if (capture.current || busy || !loaded) return;
+        if (capture.current || writing.current || busy || !loaded || isDocumentHidden()) return;
         savedPlayer.current?.pause();
         draftPlayer.current?.pause();
         setError('');
@@ -137,7 +169,7 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
                 return;
             }
             take.recording = recording;
-            if (document.visibilityState === 'hidden') {
+            if (isDocumentHidden()) {
                 interrupt();
                 return;
             }
@@ -151,48 +183,57 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
         }
     }
 
-    async function stop() {
+    async function stop(advance = false) {
         const take = capture.current;
         const recording = take?.recording;
         if (!take || !recording) return;
         take.recording = undefined;
         clearTimeout(take.timer);
         setPhase('stopping');
+        let audio: Blob;
         try {
-            const audio = await recording.stop();
-            if (capture.current === take) setDraft(audio);
+            audio = await recording.stop();
         } catch (reason) {
-            if (capture.current === take) setError(reason instanceof AyahVoiceRecordingError ? t[reason.code] : t.failed);
-        } finally {
             if (capture.current === take) {
                 capture.current = null;
+                setError(reason instanceof AyahVoiceRecordingError ? t[reason.code] : t.failed);
                 setPhase('idle');
             }
+            return;
         }
+        if (capture.current !== take) return;
+        capture.current = null;
+        setDraft(audio);
+        if (advance && onSaveAndNext) await save(audio, true);
+        else setPhase('idle');
     }
 
-    async function save() {
-        if (!draft || busy) return;
+    async function save(audio: Blob | null, advance = false) {
+        if (!audio || capture.current || writing.current) return;
         const version = context.current;
+        writing.current = true;
         setPhase('saving');
         setError('');
         try {
-            await saveOwnRecitation(surah, ayah, draft);
+            await saveOwnRecitation(surah, ayah, audio);
             if (version !== context.current) return;
-            setSaved(draft);
+            setSaved(audio);
             setDraft(null);
             setStatus(t.saved);
             onSaved?.();
+            if (advance) onSaveAndNext?.();
         } catch {
             if (version === context.current) setError(t.saveError);
         } finally {
+            writing.current = false;
             if (version === context.current) setPhase('idle');
         }
     }
 
     async function remove() {
-        if (!saved || busy) return;
+        if (!saved || busy || capture.current || writing.current) return;
         const version = context.current;
+        writing.current = true;
         setPhase('deleting');
         setError('');
         setStatus('');
@@ -205,6 +246,7 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
         } catch {
             if (version === context.current) setError(t.deleteError);
         } finally {
+            writing.current = false;
             if (version === context.current) setPhase('idle');
         }
     }
@@ -217,7 +259,30 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
                     <AyahDialogButton language={language} disabled={isWriting} onClick={close} />
                 </header>
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
-                    <p className="text-sm font-bold">{surahName} <bdi>{surah}:{ayah}</bdi></p>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <p className="text-sm font-bold">{surahName} <bdi>{verse}</bdi></p>
+                        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
+                            <input
+                                type="checkbox" className="h-4 w-4"
+                                checked={displaysAyahText} data-testid="ayah-recording-show-text"
+                                onChange={event => {
+                                    setLocalShowAyahText(event.target.checked);
+                                    onShowAyahTextChange?.(event.target.checked);
+                                }}
+                            />
+                            {t.showAyahText}
+                        </label>
+                    </div>
+                    {displaysAyahText && (currentVerseText ? (
+                        <p dir="rtl" lang="ar" data-testid="ayah-recording-verse-text"
+                            className="dialog-surface-subtle font-quran break-words rounded-lg px-3 py-2 text-center text-2xl leading-loose">
+                            {currentVerseText}
+                        </p>
+                    ) : (
+                        <p role="status" className="dialog-status text-sm">
+                            {currentVerseText === undefined ? t.loadingAyahText : t.ayahTextUnavailable}
+                        </p>
+                    ))}
                     {error && <p role="alert" className="dialog-status dialog-status--error text-sm">{error}</p>}
                     {phase === 'starting' && <p role="status" className="dialog-status text-sm">{t.starting}</p>}
                     {phase === 'recording' && <p role="status" className="dialog-status dialog-status--error text-sm font-bold">{t.recording}</p>}
@@ -246,17 +311,24 @@ export default function RecordAyahModal({ surah, ayah, language, onClose, onSave
                         <p className="text-sm font-bold">{t.draftAudio}</p>
                         <audio controls preload="metadata" src={draftUrl} ref={draftPlayer} aria-label={t.draftAudio} onPlay={() => savedPlayer.current?.pause()} className="w-full" data-testid="ayah-recording-draft-audio" />
                         <div className="flex flex-wrap gap-2">
-                            <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save()} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>
+                            <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>
                             <button type="button" className={button} disabled={busy} onClick={() => { setDraft(null); setError(''); }}>{t.discard}</button>
                         </div>
                     </div>}
-
+                </div>
+                <footer className="grid shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3">
+                    {onSaveAndNext && (phase === 'recording' || (!isCapturing && draft)) && (
+                        <button type="button" className={`${button} dialog-action--primary w-full`} disabled={isWriting}
+                            onClick={() => void (phase === 'recording' ? stop(true) : save(draft, true))} data-testid="ayah-recording-save-and-next">
+                            {saved ? t.replaceAndNext : t.saveAndNext}
+                        </button>
+                    )}
                     {phase === 'recording' ? (
                         <button type="button" className={`${button} dialog-action--danger w-full`} onClick={() => void stop()} data-testid="ayah-recording-stop"><Square size={16} />{t.stop}</button>
                     ) : (
                         <button type="button" className={`${button} w-full`} disabled={!loaded || busy || confirmDelete} onClick={() => void start()} data-testid="ayah-recording-start"><Mic size={16} />{saved || draft ? t.newTake : t.start}</button>
                     )}
-                </div>
+                </footer>
             </section>
         </div>
     );
