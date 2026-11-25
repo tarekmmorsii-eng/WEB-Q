@@ -62,7 +62,7 @@ import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
 import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
 import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
-import { loadPageFourTajweedFont, PAGE_FOUR_TAJWEED_TRIAL, TAJWEED_TRIAL_PAGE } from './services/pageFourTajweedFont';
+import { isJuzOneTajweedPage, JUZ_ONE_TAJWEED_FONT_TRIAL, loadJuzOneTajweedFont } from './services/juzOneTajweedFont';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
 import { TOTAL_PAGES } from './constants';
@@ -518,10 +518,34 @@ export default function App() {
     currentPageRef.current = currentPage;
   }, [currentPage]);
 
-  const [pageFourTajweed, setPageFourTajweed] = useState<'off' | 'loading' | 'on'>('off');
+  const [juzOneTajweed, setJuzOneTajweed] = useState<'off' | 'loading' | 'on'>('off');
+  const [readyTajweedPages, setReadyTajweedPages] = useState<ReadonlySet<number>>(() => new Set());
 
   const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
   const isReadingOnboarding = readingOnboardingStage !== null;
+  const prepareTajweedPage = useCallback(async (page: number) => {
+    await loadJuzOneTajweedFont(page);
+    setReadyTajweedPages(pages => pages.has(page) ? pages : new Set(pages).add(page));
+  }, []);
+  const showTajweedLoadError = useCallback(() => {
+    setToastMessage(settings.language === 'ar'
+      ? 'تعذّر تحميل خط التجويد. حاول مرة أخرى.'
+      : 'Could not load the Tajweed font. Try again.');
+  }, [settings.language]);
+
+  useEffect(() => {
+    if (!JUZ_ONE_TAJWEED_FONT_TRIAL || juzOneTajweed !== 'on' || isReadingOnboarding || !isJuzOneTajweedPage(currentPage)) return;
+    let active = true;
+    void prepareTajweedPage(currentPage).catch(() => {
+      if (!active || currentPageRef.current !== currentPage) return;
+      setJuzOneTajweed('off');
+      showTajweedLoadError();
+    });
+    for (const adjacentPage of [currentPage - 1, currentPage + 1]) {
+      if (isJuzOneTajweedPage(adjacentPage)) void prepareTajweedPage(adjacentPage).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [currentPage, isReadingOnboarding, juzOneTajweed, prepareTajweedPage, showTajweedLoadError]);
   const [savedViewMode, setViewMode] = useState<ViewMode>(ViewMode.SHOW_ALL);
   const [savedToggleState, setToggleState] = useState<number>(0);
   // The tour previews a mask without changing the reader's selected mode or settings.
@@ -2993,7 +3017,7 @@ export default function App() {
       isActive={onboardingSample || p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
-      showPageFourTajweed={PAGE_FOUR_TAJWEED_TRIAL && p === TAJWEED_TRIAL_PAGE && pageFourTajweed === 'on'}
+      showJuzOneTajweed={JUZ_ONE_TAJWEED_FONT_TRIAL && !onboardingSample && juzOneTajweed === 'on' && readyTajweedPages.has(p)}
       highContrast={currentTheme.id === HIGH_CONTRAST_THEME_ID}
       className="!pb-0 w-full"
       mode={viewMode}
@@ -3044,24 +3068,20 @@ export default function App() {
   const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
   const returnToReadingControls = () => setReadingControlsPanel('default');
   const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
-  const togglePageFourTajweed = async () => {
-    if (pageFourTajweed === 'on') {
-      setPageFourTajweed('off');
+  const toggleJuzOneTajweed = async () => {
+    if (juzOneTajweed === 'on') {
+      setJuzOneTajweed('off');
       return;
     }
-    if (pageFourTajweed === 'loading') return;
+    if (juzOneTajweed === 'loading' || !isJuzOneTajweedPage(currentPage)) return;
 
-    setPageFourTajweed('loading');
+    setJuzOneTajweed('loading');
     try {
-      await loadPageFourTajweedFont();
-      setPageFourTajweed('on');
+      await prepareTajweedPage(currentPage);
+      setJuzOneTajweed('on');
     } catch {
-      setPageFourTajweed('off');
-      if (currentPageRef.current === TAJWEED_TRIAL_PAGE) {
-        setToastMessage(settings.language === 'ar'
-          ? 'تعذّر تحميل خط التجويد. حاول مرة أخرى.'
-          : 'Could not load the Tajweed font. Try again.');
-      }
+      setJuzOneTajweed('off');
+      if (currentPageRef.current === currentPage) showTajweedLoadError();
     }
   };
   const openReadingSettings = () => setIsSettingsOpen(true);
@@ -3305,14 +3325,14 @@ export default function App() {
                 }>
                 <div className="unified-reading-more">
                   {showAllControl}
-                  {PAGE_FOUR_TAJWEED_TRIAL && currentPage === TAJWEED_TRIAL_PAGE && !isReadingOnboarding && (
-                    <ReadingControlAction action="tajweed-page4"
-                      label={pageFourTajweed === 'loading'
+                  {JUZ_ONE_TAJWEED_FONT_TRIAL && isJuzOneTajweedPage(currentPage) && !isReadingOnboarding && (
+                    <ReadingControlAction action="tajweed-juz1-font"
+                      label={juzOneTajweed === 'loading'
                         ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
                         : (settings.language === 'ar' ? 'مصحف التجويد' : 'Tajweed Mushaf')}
-                      icon={pageFourTajweed === 'loading' ? <Loader2 className="animate-spin" /> : <BookOpenText />}
-                      active={pageFourTajweed === 'on'} disabled={pageFourTajweed === 'loading'}
-                      onClick={togglePageFourTajweed} />
+                      icon={juzOneTajweed === 'loading' ? <Loader2 className="animate-spin" /> : <BookOpenText />}
+                      active={juzOneTajweed === 'on'} disabled={juzOneTajweed === 'loading'}
+                      onClick={toggleJuzOneTajweed} />
                   )}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
                     onClick={() => openEnlargedReading()} />

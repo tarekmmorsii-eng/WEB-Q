@@ -24,7 +24,7 @@ import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
 import { formatNumber } from '../utils/quranUtils';
 import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
-import { PAGE_FOUR_TAJWEED_DARK_PALETTE, PAGE_FOUR_TAJWEED_FONT, TAJWEED_TRIAL_PAGE } from '../services/pageFourTajweedFont';
+import { isJuzOneTajweedPage, juzOneTajweedDarkPalette, juzOneTajweedFontName } from '../services/juzOneTajweedFont';
 import { LINE_STYLE_OVERRIDES } from '../constants/lineOverrides';
 import { subscribeSwipeActive, isSwipeActive } from '../utils/swipeStore';
 
@@ -337,7 +337,7 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 
 interface QPCV2PageRendererProps {
     pageNumber: number;
-    showPageFourTajweed?: boolean;
+    showJuzOneTajweed?: boolean;
     isPageBookmarked?: boolean;
     fontSize?: 'small' | 'medium' | 'large';
     isDarkMode?: boolean;
@@ -374,7 +374,7 @@ interface QPCV2PageRendererProps {
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     pageNumber,
-    showPageFourTajweed = false,
+    showJuzOneTajweed = false,
     isPageBookmarked = false,
     fontSize = 'medium',
     isDarkMode = false,
@@ -409,8 +409,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     readingGestureRef
 }) => {
     const isReadingView = readingFontSize !== undefined;
-    const useTajweedFont = showPageFourTajweed && pageNumber === TAJWEED_TRIAL_PAGE;
-    const fontName = useTajweedFont ? PAGE_FOUR_TAJWEED_FONT : `p${pageNumber}-v2`;
+    const useTajweedFont = showJuzOneTajweed && isJuzOneTajweedPage(pageNumber);
+    const fontName = useTajweedFont ? juzOneTajweedFontName(pageNumber) : `p${pageNumber}-v2`;
     // Force a local reference to ensure we use the latest prop value in closures
     const audioEnabledRef = useRef<boolean>(enableWordLongPressAudio);
     useEffect(() => {
@@ -2194,7 +2194,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             minHeight: (isSpecialPage || orientation === 'landscape') ? 'auto' : '0',
                             maxHeight: 'none',
                             fontFamily: fontName,
-                            fontPalette: useTajweedFont && isDarkMode ? PAGE_FOUR_TAJWEED_DARK_PALETTE : undefined,
+                            fontPalette: useTajweedFont && isDarkMode ? juzOneTajweedDarkPalette(pageNumber) : undefined,
                             direction: 'rtl',
                             lineHeight: isSpecialPage ? '1.4' : lineHeightVal,
                             whiteSpace: 'nowrap',

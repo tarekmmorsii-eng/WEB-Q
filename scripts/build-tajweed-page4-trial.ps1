@@ -4,7 +4,7 @@ $trialRoot = Split-Path -Parent $PSScriptRoot
 $commonGitDir = & git -C $trialRoot rev-parse --path-format=absolute --git-common-dir
 if ($LASTEXITCODE -ne 0) { throw 'Cannot locate the shared repository.' }
 $workspaceRoot = Split-Path -Parent $commonGitDir
-if ($workspaceRoot -eq $trialRoot) { throw 'Build the Page 4 trial from its separate worktree.' }
+if ($workspaceRoot -eq $trialRoot) { throw 'Build the Juz 1 Tajweed trial from its separate worktree.' }
 
 $androidRoot = Join-Path $trialRoot 'android'
 $buildRoot = Join-Path $trialRoot 'artifacts/tajweed-page4-build'
@@ -105,22 +105,60 @@ gradle.beforeProject { project ->
     Push-Location -LiteralPath $trialRoot
     try {
         $webLog = Join-Path $buildRoot 'web-build.log'
-        & npm.cmd run build -- --mode tajweed-page4-trial --outDir $webAssets *> $webLog
+        & npm.cmd run build -- --mode tajweed-juz1-font-trial --outDir $webAssets *> $webLog
         if ($LASTEXITCODE -ne 0) { throw "Trial web build failed. See $webLog" }
 
-        $fontUrl = 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p4.woff2'
-        $fontHash = 'FFE75294FC2AA3E10120B7D8380404EBD5ED6BE6F4B4D05DBB395EAB9FB15579'
-        $fontCache = Join-Path $buildRoot 'p4-tajweed-v4.woff2'
-        if (!(Test-Path -LiteralPath $fontCache) -or (Get-FileHash -LiteralPath $fontCache).Hash -ne $fontHash) {
-            & python -B -c 'import sys, urllib.request; from pathlib import Path; Path(sys.argv[2]).write_bytes(urllib.request.urlopen(sys.argv[1], timeout=25).read())' $fontUrl $fontCache
-            if ($LASTEXITCODE -ne 0) { throw 'Could not download the reviewed Page 4 font.' }
+        $fontManifestPath = Join-Path $trialRoot 'constants/juzOneTajweedFontIntegrity.json'
+        $fontManifest = Get-Content -Raw -LiteralPath $fontManifestPath | ConvertFrom-Json
+        $trialPages = 1..21
+        if (@($fontManifest.PSObject.Properties).Count -ne $trialPages.Count) {
+            throw 'The reviewed font manifest must contain exactly pages 1–21.'
         }
-        if ((Get-FileHash -LiteralPath $fontCache).Hash -ne $fontHash) {
-            throw 'The Page 4 font differs from the reviewed trial font.'
+
+        $fontCacheDirectory = Join-Path $buildRoot 'fonts/v4'
+        $trialFontDirectory = Join-Path $webAssets 'fonts/tajweed-juz1-font-trial'
+        New-Item -ItemType Directory -Force -Path $fontCacheDirectory, $trialFontDirectory | Out-Null
+        $downloadFont = @'
+import base64
+import hashlib
+import sys
+import urllib.request
+from pathlib import Path
+
+url, destination, expected = sys.argv[1:]
+with urllib.request.urlopen(url, timeout=25) as response:
+    content = response.read()
+integrity = 'sha256-' + base64.b64encode(hashlib.sha256(content).digest()).decode('ascii')
+if integrity != expected:
+    sys.exit('Downloaded font differs from the reviewed font.')
+with Path(destination).open('xb') as font:
+    font.write(content)
+'@
+
+        $fontDigest = [Security.Cryptography.SHA256]::Create()
+        try {
+            foreach ($trialPage in $trialPages) {
+                $expectedIntegrity = $fontManifest.PSObject.Properties[[string]$trialPage].Value
+                if ($expectedIntegrity -cnotmatch '\Asha256-[A-Za-z0-9+/]{43}=\z') {
+                    throw "Missing or invalid reviewed font checksum for page $trialPage."
+                }
+                $fontName = "p$trialPage.woff2"
+                $fontCache = Join-Path $fontCacheDirectory $fontName
+                if (-not (Test-Path -LiteralPath $fontCache)) {
+                    $fontUrl = "https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/$fontName"
+                    & python -B -c $downloadFont $fontUrl $fontCache $expectedIntegrity
+                    if ($LASTEXITCODE -ne 0) { throw "Could not download the reviewed font for page $trialPage." }
+                }
+                $fontBytes = [IO.File]::ReadAllBytes($fontCache)
+                $actualIntegrity = 'sha256-' + [Convert]::ToBase64String($fontDigest.ComputeHash($fontBytes))
+                if ($actualIntegrity -cne $expectedIntegrity) {
+                    throw "Cached font for page $trialPage differs from the reviewed font."
+                }
+                [IO.File]::WriteAllBytes((Join-Path $trialFontDirectory $fontName), $fontBytes)
+            }
+        } finally {
+            $fontDigest.Dispose()
         }
-        $trialFontDirectory = Join-Path $webAssets 'fonts/tajweed-page4-trial'
-        New-Item -ItemType Directory -Force -Path $trialFontDirectory | Out-Null
-        Copy-Item -LiteralPath $fontCache -Destination (Join-Path $trialFontDirectory 'p4.woff2') -Force
 
         $capacitorFiles = @('capacitor.config.json', 'capacitor.plugins.json') | ForEach-Object {
             Join-Path $androidTemplate "app/src/main/assets/$_"
@@ -135,7 +173,7 @@ gradle.beforeProject { project ->
     }
 
     $apk = Join-Path $buildRoot 'gradle/app/outputs/apk/beta/debug/app-beta-arm64-v8a-debug.apk'
-    $packageOutput = Join-Path $workspaceRoot 'APK/mushaf-tajweed-page4-trial-arm64.apk'
+    $packageOutput = Join-Path $workspaceRoot 'APK/mushaf-tajweed-juz1-font-trial-arm64.apk'
     Copy-Item -LiteralPath $apk -Destination $packageOutput -Force
     Write-Output $packageOutput
 } finally {

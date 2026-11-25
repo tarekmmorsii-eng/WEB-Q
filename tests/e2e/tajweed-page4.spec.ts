@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({
@@ -9,7 +10,8 @@ test.use({
     serviceWorkers: 'block',
 });
 
-const fontUrl = 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p4.woff2';
+const fontUrlPattern = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/;
+const tajweedAction = 'tajweed-juz1-font';
 const wordAudioUrl = 'https://audio.qurancdn.com/wbw/002_022_021.mp3';
 const wordPhrase = 'أَندَادًا';
 const meaningText = 'أمثالًا وشركاء';
@@ -57,30 +59,34 @@ async function holdWord(page: Page, expectedPlayCount: number) {
     }).toBe(true);
 }
 
-test('the Page 4 Tajweed switch retries and preserves touch, meaning, and word audio', async ({ page, request }) => {
-    test.setTimeout(90_000);
-    const appURL = process.env.TAJWEED_PAGE4_APP_URL;
-    test.skip(!appURL, 'Set TAJWEED_PAGE4_APP_URL to a Tajweed page trial build.');
+async function goToPage(page: Page, pageNumber: number) {
+    await page.locator('main .swiper').evaluate((element, index) => {
+        (element as HTMLElement & { swiper: { slideTo(index: number, speed: number): void } }).swiper.slideTo(index, 0);
+    }, pageNumber - 1);
+    await expect(page.locator('main .swiper-slide-active')).toHaveAttribute('data-swiper-slide-index', String(pageNumber - 1));
+}
+
+async function expectPageFont(page: Page, pageNumber: number, tajweed: boolean) {
+    const expectedFamily = tajweed ? `p${pageNumber}-tajweed-v4` : `p${pageNumber}-v2`;
+    const expectedLines = pageNumber === 1 ? 7 : pageNumber === 2 ? 6 : 15;
+    await expect(lines(page)).toHaveCount(expectedLines);
+    await expect.poll(() => lines(page).evaluateAll((elements, family) => ({
+        families: [...new Set(elements.map(element => getComputedStyle(element).fontFamily))],
+        loaded: [...document.fonts].some(font => font.status === 'loaded' && font.family === family),
+    }), expectedFamily)).toEqual({ families: [expectedFamily], loaded: true });
+}
+
+test('the first-Juz Tajweed switch retries, preserves word interactions, and stops at Page 21', async ({ page, request }) => {
+    test.setTimeout(180_000);
+    const appURL = process.env.TAJWEED_JUZ1_APP_URL;
+    test.skip(!appURL, 'Set TAJWEED_JUZ1_APP_URL to a tajweed-juz1-font-trial build.');
     if (!appURL) return;
     const origin = new URL(appURL).origin;
-    const fixturePath = process.env.TAJWEED_PAGE4_FONT_FIXTURE;
-    let fontBytes: Buffer;
-    if (fixturePath?.endsWith('.html')) {
-        const sample = await readFile(fixturePath, 'utf8');
-        const embedded = sample.match(/<script type="application\/octet-stream" data-font-tajweed>([A-Za-z0-9+/=]+)<\/script>/)?.[1];
-        if (!embedded) throw new Error('The font preview fixture has no embedded Tajweed font');
-        fontBytes = Buffer.from(embedded, 'base64');
-    } else if (fixturePath) {
-        fontBytes = await readFile(fixturePath);
-    } else {
-        const response = await request.get(fontUrl, { timeout: 15_000 });
-        await expect(response).toBeOK();
-        fontBytes = await response.body();
-    }
+    const fixtureDirectory = process.env.TAJWEED_JUZ1_FONT_FIXTURE_DIR;
 
     await page.addInitScript(({ wordAudioUrl }) => {
-        if (!sessionStorage.getItem('tajweed-page4-seeded')) {
-            sessionStorage.setItem('tajweed-page4-seeded', 'true');
+        if (!sessionStorage.getItem('tajweed-juz1-seeded')) {
+            sessionStorage.setItem('tajweed-juz1-seeded', 'true');
             localStorage.setItem('hasSeenTour', 'true');
             localStorage.setItem('quran_language_selected', 'true');
             localStorage.setItem('quran_last_page', '4');
@@ -107,18 +113,27 @@ test('the Page 4 Tajweed switch retries and preserves touch, meaning, and word a
     await page.route('**/data/new_ma3any_pos.json', route => route.fulfill({
         json: { '2:22': { 21: { phrase: wordPhrase, meaning: meaningText } } },
     }));
-    let fontAttempts = 0;
-    await page.route(fontUrl, route => {
-        fontAttempts++;
+    const fontAttempts = new Map<number, number>();
+    await page.route(fontUrlPattern, async route => {
+        const url = route.request().url();
+        const pageNumber = Number(url.match(fontUrlPattern)?.[1]);
+        const attempts = (fontAttempts.get(pageNumber) ?? 0) + 1;
+        fontAttempts.set(pageNumber, attempts);
         const headers = { 'Access-Control-Allow-Origin': '*' };
-        if (fontAttempts === 1) return route.fulfill({ status: 503, headers });
-        return route.fulfill({ body: fontBytes, contentType: 'font/woff2', headers });
+        if (pageNumber === 4 && attempts === 1) return route.fulfill({ status: 503, headers });
+        if (pageNumber < 1 || pageNumber > 21) return route.abort();
+        if (fixtureDirectory) {
+            const body = await readFile(join(fixtureDirectory, `p${pageNumber}.woff2`));
+            return route.fulfill({ body, contentType: 'font/woff2', headers });
+        }
+        const response = await request.get(url, { timeout: 15_000 });
+        await expect(response).toBeOK();
+        return route.fulfill({ body: await response.body(), contentType: 'font/woff2', headers });
     });
 
     await page.goto(appURL, { waitUntil: 'domcontentloaded' });
     await expect(word(page)).toBeVisible({ timeout: 30_000 });
-    await expect(lines(page)).toHaveCount(15);
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p4-v2');
+    await expectPageFont(page, 4, false);
     await expect.poll(() => page.evaluate(() => Boolean((window as Window & { __ma3anyData?: unknown }).__ma3anyData))).toBe(true);
     const verseWords = activePage(page).locator('[data-word-surah="2"][data-word-ayah="22"]');
     const originalText = await verseWords.allTextContents();
@@ -126,16 +141,15 @@ test('the Page 4 Tajweed switch retries and preserves touch, meaning, and word a
     await holdWord(page, 1);
 
     await openMore(page);
-    const switchButton = button(page, 'tajweed-page4');
-    expect(fontAttempts).toBe(0);
+    const switchButton = button(page, tajweedAction);
+    expect(fontAttempts.size).toBe(0);
     await switchButton.tap();
     await expect(page.getByText(errorText, { exact: true })).toBeVisible();
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p4-v2');
+    await expectPageFont(page, 4, false);
     await openMore(page);
     await switchButton.tap();
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p4-tajweed-v4');
-    expect(fontAttempts).toBe(2);
-    await expect(lines(page)).toHaveCount(15);
+    await expectPageFont(page, 4, true);
+    expect(fontAttempts.get(4)).toBe(2);
     await expect(word(page)).toHaveAttribute('data-test-original-word', 'true');
     expect(await verseWords.allTextContents()).toEqual(originalText);
     await holdWord(page, 2);
@@ -143,18 +157,32 @@ test('the Page 4 Tajweed switch retries and preserves touch, meaning, and word a
     await openMore(page);
     await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
     await switchButton.tap();
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p4-v2');
+    await expectPageFont(page, 4, false);
     await expect(word(page)).toHaveAttribute('data-test-original-word', 'true');
     await openMore(page);
     await expect(switchButton).toHaveAttribute('aria-pressed', 'false');
     await switchButton.tap();
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p4-tajweed-v4');
-    expect(fontAttempts).toBe(2);
+    await expectPageFont(page, 4, true);
+    expect(fontAttempts.get(4)).toBe(2);
 
-    await page.locator('main .swiper').evaluate(element => {
-        (element as HTMLElement & { swiper: { slideTo(index: number, speed: number): void } }).swiper.slideTo(4, 0);
-    });
-    await expect(lines(page).first()).toHaveCSS('font-family', 'p5-v2');
+    for (let pageNumber = 1; pageNumber <= 21; pageNumber++) {
+        await goToPage(page, pageNumber);
+        await expectPageFont(page, pageNumber, true);
+        if (pageNumber <= 2) {
+            await expect(activePage(page).locator('[data-line-type="surah_name"]')).toBeVisible();
+            await expect(activePage(page).locator('[data-line-type="basmallah"]')).toHaveCount(pageNumber === 2 ? 1 : 0);
+        }
+    }
+    await openMore(page);
+    await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
+    await goToPage(page, 22);
+    await expectPageFont(page, 22, false);
     await openMore(page);
     await expect(switchButton).toHaveCount(0);
+    expect(fontAttempts.has(22)).toBe(false);
+
+    await goToPage(page, 21);
+    await expectPageFont(page, 21, true);
+    await openMore(page);
+    await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
 });
