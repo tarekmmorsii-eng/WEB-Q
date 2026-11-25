@@ -118,6 +118,9 @@
 .settings-dialog .settings-section-chevron { transition: transform 150ms ease; }
 .settings-dialog .settings-section-button[aria-expanded='true'] .settings-section-chevron { transform: rotate(180deg); }
 .settings-dialog .settings-section-body { min-inline-size: 0; padding: 4px 11px 8px; border-block-start: 1px solid var(--settings-line); }
+.settings-dialog .settings-section-body:not([hidden]) {
+    background-color: color-mix(in srgb, var(--dialog-selected) 55%, var(--bg-card));
+}
 
 .settings-dialog .settings-options-group + .settings-options-group { margin-block-start: 8px; border-block-start: 1px solid var(--settings-line); }
 .settings-dialog .settings-options-title { padding-block: 8px 3px; color: var(--settings-accent); font-size: .82rem; font-weight: 700; }

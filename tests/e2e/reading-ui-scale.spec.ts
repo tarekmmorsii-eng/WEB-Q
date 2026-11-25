@@ -126,22 +126,25 @@ test('verse similarities scroll to the end and have no report entry, normal and 
 });
 
 
-test('each ayah child closes one layer through the same unframed control', async ({ page }) => {
+test('each ayah child matches its action icon and closes one layer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     const closes = page.getByRole('button', { name: 'إغلاق', exact: true });
     const notesAction = page.getByRole('button', { name: 'ملاحظاتي', exact: true });
     const children = [
-        { action: /^مشاركة الآية$/, panel: '[data-ayah-tools="share"]' },
-        { action: /^ملاحظاتي$/, panel: '[data-ayah-tools="notes"]' },
-        { action: /تفسير الآية/, panel: '[data-tafsir-panel]' },
-        { action: /عرض المتشابهات/, panel: '[data-mutashabihat-panel]' },
+        { action: /^مشاركة الآية$/, panel: '[data-ayah-tools="share"]', icon: 'share-2' },
+        { action: /^ملاحظاتي$/, panel: '[data-ayah-tools="notes"]', icon: 'sticky-note' },
+        { action: /تفسير الآية/, panel: '[data-tafsir-panel]', icon: 'scroll-text' },
+        { action: /عرض المتشابهات/, panel: '[data-mutashabihat-panel]', icon: 'book-open' },
     ];
     await expect(closes).toHaveCount(1);
-    for (const { action, panel } of children) {
-        await page.getByRole('button', { name: action }).click();
+    for (const { action, panel, icon } of children) {
+        const trigger = page.getByRole('button', { name: action });
+        await expect(trigger.locator(`svg.lucide-${icon}`)).toBeVisible();
+        await trigger.click();
         const child = page.locator(panel);
         await expect(child).toBeVisible();
+        await expect(child.locator(`.modal-title-icon > svg.lucide-${icon}`)).toBeVisible();
         const close = child.getByRole('button', { name: 'إغلاق', exact: true });
         await expect(closes).toHaveCount(1);
         await expect(close).toHaveClass(/\bmodal-standard-close\b/);

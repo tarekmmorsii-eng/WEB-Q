@@ -2,7 +2,7 @@ import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect } from 'react';
-import { Loader2, Plus, Layers } from 'lucide-react';
+import { BookOpen, Loader2, Plus } from 'lucide-react';
 import clsx from 'clsx';
 import { Mutashabiha } from '../types';
 import { getSurahName } from '../utils/quranHelpers';
@@ -355,7 +355,7 @@ export default function MutashabihatModal({
             >
                 <header className="sticky top-0 z-10 mb-6 bg-[var(--bg-card)] py-2">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)]"><ModalTitleIcon icon={Layers} />{t.similarVersesAlert}</h2>
+                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)]"><ModalTitleIcon icon={BookOpen} />{t.similarVersesAlert}</h2>
                         <AyahDialogButton language={language || 'ar'} label={t.close} onClick={onBack || onClose}/>
                     </div>
                     <p className="dialog-muted text-center text-sm">{t.similarVersesDescription}</p>

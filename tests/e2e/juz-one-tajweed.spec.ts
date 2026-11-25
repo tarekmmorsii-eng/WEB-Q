@@ -28,7 +28,10 @@ async function mount(page: any, raw = fixture, script = trial) {
 async function open(page: any) { await page.getByRole('button', { name: 'أحكام التجويد', exact: true }).click(); }
 
 test('word and whole-verse views retain exact source text, overlap and stop context on mobile', async ({ page }) => {
-    await mount(page); await open(page);
+    await mount(page);
+    await expect(page.getByRole('button', { name: 'أحكام التجويد', exact: true }).locator('svg.lucide-audio-lines')).toBeVisible();
+    await open(page);
+    await expect(page.getByRole('dialog').locator('.modal-title-icon > svg.lucide-audio-lines')).toBeVisible();
     await expect(page.getByTestId('juz-tajweed-verse')).toHaveText(fixture.data.words.map((w: any) => w.text).join(' '));
     await page.getByTestId('tajweed-word-21').click();
     const details = page.getByTestId('word-details-21');

@@ -2,7 +2,7 @@ import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
 import React,{useEffect,useRef,useState}from'react';
-import{NotebookPen,StickyNote,Share2}from'lucide-react';
+import{StickyNote,Share2}from'lucide-react';
 import{ayahToolsText,notesDirection}from'../i18n/ayahToolsText';
 import{translations,Language}from'../i18n/translations';
 import{RECITERS_LIST}from'../services/reciterService';
@@ -118,7 +118,7 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
  return <div data-ayah-tools={mode} data-notes-keyboard={keyboardReduced||undefined} className="app-modal dialog-harmonized fixed inset-0 z-[1100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir={notesDirection(language)} style={keyboardLayer}>
   <section ref={notePanel} style={keyboardPanel} className="modal-size-small bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-primary)] rounded-xl shadow-xl w-full min-h-0 flex flex-col overflow-hidden">
    <header ref={noteHeader} className="flex items-center justify-between gap-2 p-3 border-b border-[var(--border-primary)] shrink-0">
-    <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0"><ModalTitleIcon icon={mode==='notes'?NotebookPen:Share2} />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
+    <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0"><ModalTitleIcon icon={mode==='notes'?StickyNote:Share2} />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
     <AyahDialogButton language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onBack)}/>
    </header>
    <div className="p-4 overflow-y-auto min-h-0 flex-1 space-y-3" style={{overscrollBehavior:'contain'}}>

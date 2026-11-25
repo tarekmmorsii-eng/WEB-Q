@@ -4,7 +4,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } f
 import TajweedModal from './TajweedModal';
 import JuzOneTajweedModal from './JuzOneTajweedModal';
 import { isJuzOne, tajweedTrialEnabled } from '../services/juzOneTajweed';
-import { Bookmark, BookOpen, Check, ListChecks, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
+import { AudioLines, Bookmark, BookOpen, Check, ListChecks, Play, ScrollText, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 import { getTranslation } from '../services/translationStorageService';
@@ -244,7 +244,18 @@ export default function AyahOptionsModal({
                     <AyahDialogButton language={language} label={t.close} onClick={onClose}/>
                 </header>
 
-                <div className="min-h-0 overflow-y-auto">
+                <button
+                    type="button"
+                    data-ayah-bookmark
+                    onClick={handleBookmark}
+                    data-selected={isBookmarked || undefined}
+                    className={`${actionClass} dialog-selection mb-2 shrink-0`}
+                >
+                    <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
+                    {isBookmarked ? t.removeBookmark : t.addBookmark}
+                </button>
+
+                <div data-ayah-options-actions className="min-h-0 flex-auto overflow-y-auto overscroll-contain touch-pan-y">
                 {/* Rating Buttons */}
                 <div className="flex justify-between items-center gap-2 mb-3 px-1">
                     <div className="flex flex-col items-center gap-1">
@@ -307,14 +318,14 @@ export default function AyahOptionsModal({
                         onClick={() => { onPlay?.(); onClose(); }}
                         className={`${actionClass} dialog-action--primary`}
                     >
-                        <span className="text-sm">▶️</span>{t.playAyah}
+                        <Play size={16} fill="currentColor" aria-hidden="true" />{t.playAyah}
                     </button>
 
                     <button
                         onClick={() => { onOpenMutashabihat?.(); onClose(); }}
                         className={actionClass}
                     >
-                        <span className="text-sm">📖</span>
+                        <BookOpen size={16} aria-hidden="true" />
                         {hasMutashabihat ? t.viewMutashabihat : t.addMutashabihat}
                     </button>
 
@@ -324,7 +335,7 @@ export default function AyahOptionsModal({
                             onClick={() => setShowTafsir(true)}
                             className={actionClass}
                         >
-                            <span className="text-sm">📜</span>
+                            <ScrollText size={16} aria-hidden="true" />
                             {tafsirButtonLabel} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
@@ -336,22 +347,19 @@ export default function AyahOptionsModal({
 
                     <button type="button" aria-label={ayahToolsText(language).notes} data-has-note={hasNote?'true':'false'} onClick={()=>setTools('notes')} className={actionClass}><StickyNote size={16}/>{ayahToolsText(language).notes}{hasNote&&<Check data-note-check aria-label={ayahToolsText(language).hasNote} size={18}/>}</button>
                     <button type="button" onClick={()=>setTools('share')} className={actionClass}><Share2 size={16}/>{ayahToolsText(language).share}</button>
-                    <button
-                        onClick={handleBookmark}
-                        data-selected={isBookmarked || undefined}
-                        className={`${actionClass} dialog-selection`}
-                    >
-                        <Bookmark size={14} fill={isBookmarked ? "currentColor" : "none"} />
-                        {isBookmarked ? t.removeBookmark : t.addBookmark}
-                    </button>
-                    {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && <button onClick={() => setShowTajweed(true)} className={actionClass}>{language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}</button>}
+                    {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && (
+                        <button type="button" onClick={() => setShowTajweed(true)} className={actionClass}>
+                            <AudioLines size={16} aria-hidden="true" />
+                            {language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}
+                        </button>
+                    )}
                 </div>
                 </div>
                 </>}
 
                 {showTafsir && <>
                         <header className="flex shrink-0 justify-between items-center gap-2 mb-2">
-                            <h3 className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalTitleIcon icon={BookOpen} />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
+                            <h3 className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalTitleIcon icon={ScrollText} />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');

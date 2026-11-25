@@ -154,6 +154,31 @@ async function closeSettingsChild(modal: Locator, settings: Locator) {
     await expect(settings).toBeVisible();
 }
 
+test('the verse bookmark is accessible and persists across adding and removing it', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    await openReader(page, baseURL, 'wheat-paper');
+    const marker = page.locator('.swiper-slide-active .ayah-separator-container[data-surah="2"][data-ayah="17"]');
+    const bookmark = page.locator('[data-ayah-bookmark]');
+    const savedBookmark = () => page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('quran_verse_bookmarks') || '[]');
+        return saved.find((item: { id: string }) => item.id === '4-2-17') || null;
+    });
+
+    await marker.tap();
+    await expect(bookmark).toHaveAccessibleName('إضافة مرجعية');
+    await expect(bookmark).toBeInViewport({ ratio: 1 });
+    await bookmark.tap();
+    await expect(bookmark).toHaveCount(0);
+    await expect.poll(savedBookmark).toMatchObject({ id: '4-2-17', page: 4, ayahNumber: 17 });
+
+    await marker.tap();
+    await expect(bookmark).toHaveAccessibleName('إزالة المرجعية');
+    await expect(bookmark).toBeInViewport({ ratio: 1 });
+    await bookmark.tap();
+    await expect(bookmark).toHaveCount(0);
+    await expect.poll(savedBookmark).toBeNull();
+});
+
 for (const { id, dark, monochrome } of themes) {
     test(`${id} harmonizes dialog colors while preserving the Settings, similarities and ayah flows`, async ({ page, baseURL }) => {
         test.setTimeout(120000);
@@ -177,7 +202,17 @@ for (const { id, dark, monochrome } of themes) {
 
         const reading = settings.locator('[data-settings-section="reading"]');
         const readingSection = settings.locator('[data-settings-section-button="reading"]');
+        const { background: collapsed } = await renderedColors(readingSection);
         await readingSection.tap();
+        await expect(readingSection).toHaveAttribute('aria-expanded', 'true');
+        const { background: expandedHeader } = await renderedColors(readingSection);
+        const { background: expandedBody } = await renderedColors(reading);
+        const tintStrength = (color: RGB) => Math.max(...color.map((channel, index) => Math.abs(channel - collapsed[index])));
+        expect(tintStrength(expandedBody)).toBeGreaterThan(0);
+        expect(tintStrength(expandedBody)).toBeLessThan(tintStrength(expandedHeader));
+        if (monochrome) expect(grayscale(expandedBody)).toBe(true);
+        await expectReadable(readingSection.locator('.settings-section-copy strong'), 'Expanded section title', monochrome);
+        await expectReadable(readingSection.locator('.settings-section-copy small'), 'Expanded section description', monochrome);
         await expectReadable(reading.locator('[data-verse-display-options] summary'),
             'Settings Reading options', monochrome);
         const gesture = reading.getByRole('checkbox', { name: 'سحب بإصبعين لتكبير الخط', exact: true });
@@ -203,6 +238,8 @@ for (const { id, dark, monochrome } of themes) {
         await similarities.getByRole('button', { name: 'إغلاق', exact: true }).tap();
         await expect(similaritiesHeading).toHaveCount(0);
         await expect(settings).toBeVisible();
+        await expect(readingSection).toHaveAttribute('aria-expanded', 'false');
+        expect((await renderedColors(readingSection)).background).toEqual(collapsed);
 
         await readingSection.tap();
         await gestureGroup.tap();
@@ -226,6 +263,7 @@ for (const { id, dark, monochrome } of themes) {
         const primary = ayah.locator('.dialog-action--primary');
         await expect(primary).toHaveCount(1);
         await expect(primary).toHaveAccessibleName(/تلاوة الآية/);
+        await expect(primary.locator('svg.lucide-play')).toBeVisible();
         await expectReadable(primary, 'Ayah recitation action', monochrome);
         await expect(ayah.getByRole('button', { name: 'متوسط', exact: true })).toHaveAttribute('aria-pressed', 'true');
         await expect(ayah.locator('button[data-rating][aria-pressed="true"]')).toHaveCount(1);

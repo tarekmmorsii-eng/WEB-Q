@@ -16,10 +16,11 @@ async function modal(page:Page,dark:boolean){
 for(const dark of [false,true])test(`tafsir has a single unframed close that returns to ayah options ${dark?'dark':'light'}`,async({page})=>{
  await modal(page,dark);
  const tafsir = page.getByRole('button', { name: /تفسير الآية/ });
+ await expect(tafsir.locator('svg.lucide-scroll-text')).toBeVisible();
  await tafsir.click();
  const panel = page.locator('[data-tafsir-panel]');
  await expect(panel).toHaveClass(/\bmodal-size-small\b/);
- await expect(panel.locator('.modal-title-icon > svg.lucide-book-open')).toBeVisible();
+ await expect(panel.locator('.modal-title-icon > svg.lucide-scroll-text')).toBeVisible();
  await expect(panel.locator('.modal-title-logo')).toHaveCount(0);
  const close = panel.getByRole('button', { name: 'إغلاق', exact: true });
  await expect(panel.locator('.modal-standard-close')).toHaveCount(1);
@@ -38,10 +39,34 @@ for(const dark of [false,true])test(`tafsir has a single unframed close that ret
  await expect(tafsir).toHaveCount(0);
  expect(await page.evaluate(() => (window as any).events)).toEqual(['close']);
 });
-test('bookmark executes before closing and removing also persists in parent state',async({page})=>{
- await modal(page,false);await page.getByRole('button',{name:'إضافة مرجعية',exact:true}).click();await expect(page.getByRole('button',{name:'إضافة مرجعية',exact:true})).toHaveCount(0);
- expect(await page.evaluate(()=>(window as any).events)).toEqual(['bookmark','close']);await page.getByRole('button',{name:'Reopen'}).click();await page.getByRole('button',{name:'إزالة المرجعية',exact:true}).click();
- expect(await page.evaluate(()=>(window as any).events)).toEqual(['bookmark','close','bookmark','close']);
+test('bookmark stays in view while ayah actions scroll and updates before closing', async ({ page }) => {
+ await page.setViewportSize({ width: 320, height: 400 });
+ await modal(page, false);
+ const bookmark = page.locator('[data-ayah-bookmark]');
+ const actions = page.locator('[data-ayah-options-actions]');
+ await expect(bookmark).toHaveAccessibleName('إضافة مرجعية');
+ await expect(bookmark.locator('svg.lucide-bookmark')).toHaveAttribute('fill', 'none');
+ await expect(bookmark).toBeInViewport({ ratio: 1 });
+ await expect(actions.locator('[data-ayah-bookmark]')).toHaveCount(0);
+ await expect.poll(() => actions.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+ await expect.poll(() => actions.evaluate(element =>
+  element.closest('.modal-size-small')!.getAnimations().some(animation => animation.playState === 'running'))).toBe(false);
+ const originalTop = (await bookmark.boundingBox())!.y;
+ await actions.evaluate(element => { element.scrollTop = element.scrollHeight; });
+ await expect.poll(() => actions.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+ await expect(bookmark).toBeInViewport({ ratio: 1 });
+ expect((await bookmark.boundingBox())!.y).toBeCloseTo(originalTop, 0);
+
+ await bookmark.click();
+ await expect(bookmark).toHaveCount(0);
+ expect(await page.evaluate(() => (window as any).events)).toEqual(['bookmark', 'close']);
+ await page.getByRole('button', { name: 'Reopen' }).click();
+ await expect(bookmark).toHaveAccessibleName('إزالة المرجعية');
+ await expect(bookmark.locator('svg.lucide-bookmark')).toHaveAttribute('fill', 'currentColor');
+ await expect(bookmark).toBeInViewport({ ratio: 1 });
+ await bookmark.click();
+ await expect(bookmark).toHaveCount(0);
+ expect(await page.evaluate(() => (window as any).events)).toEqual(['bookmark', 'close', 'bookmark', 'close']);
 });
 async function application(page:Page){
  await page.addInitScript(()=>{if(sessionStorage.getItem('ui-fixes-seeded'))return;sessionStorage.setItem('ui-fixes-seeded','1');localStorage.setItem('hasSeenTour','true');localStorage.setItem('quran_language_selected','true');localStorage.setItem('quran_last_page','4');localStorage.setItem('quran_app_settings',JSON.stringify({language:'ar',prayerMode:false,theme:'classic-mushaf'}));localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}))});

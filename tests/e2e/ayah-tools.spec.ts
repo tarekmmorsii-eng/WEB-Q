@@ -75,7 +75,7 @@ async function reopenNotes(page:Page){await page.getByRole('button',{name:'Open 
 test('single note field loads saved text, replaces it, saves before closing, and supports deletion',async({page})=>{
  await open(page);await page.evaluate(()=>(window as any).notes.saveAyahNote(2,17,'قديمة'));await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();
  const note=page.locator('[data-ayah-tools="notes"]');
- await expect(note.locator('.modal-title-icon > svg.lucide-notebook-pen')).toBeVisible();
+ await expect(note.locator('.modal-title-icon > svg.lucide-sticky-note')).toBeVisible();
  await expect(note.locator('.modal-title-logo')).toHaveCount(0);
  const field=page.getByRole('textbox',{name:'ملاحظاتي'});await expect(field).toHaveValue('قديمة');await expect(page.locator('[data-saved-note],input[type=file]')).toHaveCount(0);await expect(page.getByRole('textbox')).toHaveCount(1);
  await field.fill('جديدة');await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await expect(page.locator('[data-ayah-tools]')).toHaveCount(0);expect(await page.evaluate(()=>(window as any).notes.getAyahNote(2,17))).toBe('جديدة');

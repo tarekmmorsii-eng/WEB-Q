@@ -2666,11 +2666,10 @@ export default function App() {
 
   const toggleVerseBookmark = (ayah: Ayah) => {
     handleUiInteraction();
-    if (!pageData) return;
-    // @ts-ignore
-    const surahInfo = pageData.surahs[ayah.surah.number];
-    const surahName = surahInfo ? t.surahNames[surahInfo.number - 1] : t.surah;
-    const id = `${currentPage}-${surahInfo.number}-${ayah.numberInSurah}`;
+    const surahNumber = ayah.surah?.number;
+    if (!surahNumber) return;
+    const surahName = t.surahNames[surahNumber - 1] || t.surah;
+    const id = `${currentPage}-${surahNumber}-${ayah.numberInSurah}`;
 
     const exists = verseBookmarks.some(vb => vb.id === id);
 
