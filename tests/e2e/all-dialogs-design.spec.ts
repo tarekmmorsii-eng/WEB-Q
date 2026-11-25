@@ -38,17 +38,17 @@ async function expectRtlHeaderOrder(panel: Locator, icon: Locator, title: string
  expect(titleBox!.x).toBeGreaterThanOrEqual(closeBox!.x + closeBox!.width - 1);
 }
 
-async function expectPresetGeometry(panel: Locator, preset: 'small' | 'large', viewport: { width: number; height: number }, top = 16) {
+async function expectPresetGeometry(panel: Locator, preset: 'small' | 'large', viewport: { width: number; height: number }, top = 16, sheet = false) {
  const { width, height } = viewport;
  const large = preset === 'large';
  const expectedWidth = Math.min(width - 32, large ? 672 : 352);
  const availableHeight = height - top - 16;
- const heightCap = Math.min(availableHeight, large ? height * 0.9 : 384);
+ const heightCap = Math.min(availableHeight, large ? height * 0.9 : sheet ? availableHeight : 384);
  await expect(panel).toHaveClass(new RegExp(`\\bmodal-size-${preset}\\b`));
  await expect.poll(async () => {
   const box = await panel.boundingBox();
   if (!box) return Infinity;
-  const expectedY = large ? top : top + (availableHeight - box.height) / 2;
+  const expectedY = large ? top : sheet ? height - 16 - box.height : top + (availableHeight - box.height) / 2;
   return Math.max(Math.abs(box.width - expectedWidth), Math.abs(box.x - (width - box.width) / 2),
    Math.abs(box.y - expectedY), large ? Math.abs(box.height - heightCap) : box.height - heightCap);
  }, { message: `${preset} dialog width, alignment and height cap` }).toBeLessThan(1);
@@ -69,11 +69,23 @@ async function expectUnframedHeaderClose(panel: Locator) {
  expect(button!.y - bounds!.y).toBeLessThan(24);
 }
 
-async function expectCalculatorFits(panel: Locator) {
+async function expectCalculatorFits(panel: Locator, height: number) {
+ const overlay = panel.locator('..');
+ await expect(overlay).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+ await expect.poll(async () => {
+  const box = (await panel.boundingBox())!;
+  return box.y + box.height;
+ }).toBeCloseTo(height - 16, 0);
  await expect.poll(() => panel.evaluate(element => {
-  const layout = [element, ...element.querySelectorAll('[data-verse-calculator-fields], [data-verse-calculator-result], [data-verse-calculator-stats]')];
+  const layout = [element.parentElement!, element, ...element.querySelectorAll('[data-verse-calculator-fields], [data-verse-calculator-result], [data-verse-calculator-stats]')];
   return Math.max(...layout.flatMap(node => [node.scrollHeight - node.clientHeight, node.scrollWidth - node.clientWidth]));
  })).toBeLessThanOrEqual(1);
+ const modes = panel.locator('button[aria-pressed]');
+ await expect(modes).toHaveCount(2);
+ const [range, structure] = await Promise.all([modes.nth(0).boundingBox(), modes.nth(1).boundingBox()]);
+ expect(range!.x).toBeCloseTo(structure!.x, 0);
+ expect(range!.width).toBeCloseTo(structure!.width, 0);
+ expect(range!.y + range!.height).toBeLessThanOrEqual(structure!.y + 1);
  for (const control of await panel.locator('button, select, [data-verse-calculator-result], [data-verse-calculator-stats]').all()) {
   await expect(control).toBeInViewport({ ratio: 1 });
  }
@@ -148,12 +160,18 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  const calculatorIcon = await expectFunctionalHeader(calculator, 'calculator');
  await expect(calculator.locator('svg.lucide-calculator')).toHaveCount(1);
  await expectRtlHeaderOrder(calculator, calculatorIcon, 'حاسبة الآيات');
- await page.setViewportSize({ width: 320, height: 400 });
  const calculatorPanel = calculator.locator('[data-verse-calculator]');
  const fields = calculatorPanel.locator('[data-verse-calculator-fields] select');
  const result = calculatorPanel.locator('[data-verse-calculator-result] strong');
  const statsSummary = calculatorPanel.locator('[data-verse-calculator-stats] dd');
- await expectCalculatorFits(calculatorPanel);
+ await page.setViewportSize({ width: 384, height: 832 });
+ await expectCalculatorFits(calculatorPanel, 832);
+ const naturalHeight = (await calculatorPanel.boundingBox())!.height;
+ await page.setViewportSize({ width: 384, height: 932 });
+ await expectCalculatorFits(calculatorPanel, 932);
+ expect((await calculatorPanel.boundingBox())!.height).toBeCloseTo(naturalHeight, 0);
+ await page.setViewportSize({ width: 320, height: 400 });
+ await expectCalculatorFits(calculatorPanel, 400);
  await expect(fields).toHaveCount(2);
  const firstCount = await result.innerText();
  await fields.nth(1).selectOption('2');
@@ -167,10 +185,10 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await fields.nth(3).selectOption('5');
  await expect(result).toHaveText(/^[4٤]$/);
  await expect(statsSummary).toHaveCount(4);
- await expectCalculatorFits(calculatorPanel);
+ await expectCalculatorFits(calculatorPanel, 400);
  await page.setViewportSize({ width: 640, height: 360 });
  await expect(result).toHaveText(/^[4٤]$/);
- await expectCalculatorFits(calculatorPanel);
+ await expectCalculatorFits(calculatorPanel, 360);
  await page.setViewportSize({ width: 390, height: 844 });
  await calculator.getByRole('button', { name: 'إغلاق', exact: true }).click();
  await expect(settings).toBeVisible();
@@ -187,7 +205,9 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   await page.evaluate(view=>(window as any).setView(view),view);
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
-  const preset = view === 'color' || view === 'calculator' ? 'small' : 'large';
+  const sheet = view === 'color' || view === 'calculator';
+  const preset = sheet ? 'small' : 'large';
+  if (sheet) await expect(overlay).toHaveClass(/\bapp-modal--bottom-sheet\b/);
   if (iconName === null) {
    await expect(panel.locator('.settings-heading-icon svg')).toBeVisible();
   } else {
@@ -202,11 +222,11 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   else await expect(panel).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
   const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(15);expect(box!.y).toBeGreaterThanOrEqual(15);expect(box!.x+box!.width).toBeLessThanOrEqual(375);expect(box!.y+box!.height).toBeLessThanOrEqual(829);
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await expectPresetGeometry(panel, preset, phone);
+  await expectPresetGeometry(panel, preset, phone, 16, sheet);
   await expectUnframedHeaderClose(panel);
   if(view==='settings')await page.screenshot({path:`artifacts/dialog-settings-${dark?'dark':'light'}.png`});
   await page.setViewportSize(desktop);
-  await expectPresetGeometry(panel, preset, desktop);
+  await expectPresetGeometry(panel, preset, desktop, 16, sheet);
   await page.setViewportSize(phone);
   if (view === 'index') {
    await page.evaluate(() => document.documentElement.style.setProperty('--android-status-bar-height', '24px'));

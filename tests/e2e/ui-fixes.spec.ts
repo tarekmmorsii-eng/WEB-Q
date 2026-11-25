@@ -39,27 +39,60 @@ for(const dark of [false,true])test(`tafsir has a single unframed close that ret
  await expect(tafsir).toHaveCount(0);
  expect(await page.evaluate(() => (window as any).events)).toEqual(['close']);
 });
-test('all ayah actions fit without scrolling and bookmark is last on normal and short phones', async ({ page }) => {
- const viewports = [{ width: 390, height: 780 }, { width: 320, height: 400 }];
- await page.setViewportSize(viewports[0]);
+test('the ayah bottom sheet stacks every action and keeps the bookmark last', async ({ page }) => {
+ const phone = { width: 384, height: 832 };
+ const shortPhone = { width: 320, height: 400 };
+ await page.setViewportSize(phone);
  await modal(page, false);
  const panel = page.locator('.modal-size-small');
+ const overlay = panel.locator('..');
  const bookmark = panel.locator('[data-ayah-bookmark]');
+ const actions = panel.locator('[data-ayah-options-actions]').getByRole('button');
+ const expectBottom = (gap = 16) => expect.poll(() => panel.evaluate(element =>
+  innerHeight - element.getBoundingClientRect().bottom)).toBeCloseTo(gap, 0);
  const actionNames = ['تلاوة الآية', 'إضافة متشابهة', /تفسير الآية/, 'ملاحظاتي', 'مشاركة الآية', 'إضافة مرجعية'];
- for (const viewport of viewports) {
+ await expect(overlay).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+ await expectBottom();
+ const naturalHeight = (await panel.boundingBox())!.height;
+ await page.setViewportSize({ width: 384, height: 932 });
+ await expectBottom();
+ expect(Math.abs((await panel.boundingBox())!.height - naturalHeight)).toBeLessThan(12);
+ await page.evaluate(() => document.documentElement.style.setProperty('--android-navigation-bar-height', '24px'));
+ await expectBottom(40);
+ await page.evaluate(() => document.documentElement.style.removeProperty('--android-navigation-bar-height'));
+
+ for (const viewport of [phone, shortPhone, { width: 640, height: 360 }]) {
   await page.setViewportSize(viewport);
+  await expect(actions).toHaveCount(actionNames.length);
+  for (const [index, name] of actionNames.entries()) {
+   await expect(actions.nth(index)).toHaveAccessibleName(name);
+  }
+  const boxes = await actions.evaluateAll(elements => elements.map(element => {
+   const { x, y, width, height } = element.getBoundingClientRect();
+   return { x, y, width, height };
+  }));
+  for (const [index, box] of boxes.entries()) {
+   expect(box.x).toBeCloseTo(boxes[0].x, 0);
+   expect(box.width).toBeCloseTo(boxes[0].width, 0);
+   if (index > 0) expect(box.y).toBeGreaterThanOrEqual(boxes[index - 1].y + boxes[index - 1].height - 1);
+  }
   await expect.poll(() => panel.evaluate(element => {
    const content = [element, ...element.querySelectorAll('[data-ayah-options-actions]')];
    return Math.max(...content.flatMap(node => [node.scrollHeight - node.clientHeight, node.scrollWidth - node.clientWidth]));
   })).toBeLessThanOrEqual(1);
-  for (const name of actionNames) {
-   await expect(panel.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  const outerOverflow = await overlay.evaluate(element => element.scrollHeight - element.clientHeight);
+  const canScroll = viewport.width > viewport.height && outerOverflow > 1;
+  if (canScroll) await expect(overlay).toHaveCSS('overflow-y', 'auto');
+  else {
+   expect(outerOverflow).toBeLessThanOrEqual(1);
+   await expectBottom();
   }
-  for (const name of ['ضعيف', 'متوسط', 'جيد', 'إغلاق']) {
-   await expect(panel.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  for (const button of await panel.getByRole('button').all()) {
+   if (canScroll) await button.scrollIntoViewIfNeeded();
+   await expect(button).toBeInViewport({ ratio: 1 });
   }
-  await expect(panel.getByRole('button').last()).toHaveAccessibleName('إضافة مرجعية');
  }
+ await page.setViewportSize(shortPhone);
  await expect(bookmark.locator('svg.lucide-bookmark')).toHaveAttribute('fill', 'none');
  await bookmark.click();
  await expect(bookmark).toHaveCount(0);

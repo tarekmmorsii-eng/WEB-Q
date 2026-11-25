@@ -222,24 +222,20 @@ export default function AyahOptionsModal({
     return (
         <div
             ref={dialogBackdrop}
-            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', !showTafsir && 'flex-col')}
+            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', showTafsir ? 'items-center justify-center' : 'app-modal--bottom-sheet')}
             onClick={handleBackdropClick}
             style={{
                 fontFamily: "'Almarai', sans-serif",
                 ...(!showTafsir && {
-                    // Keep the whole menu reachable if even the compact layout exceeds the display.
-                    justifyContent: 'flex-start',
-                    overflowY: 'auto',
-                    overscrollBehavior: 'contain',
-                    '--ayah-menu-touch-size': 'calc(clamp(36px, 10dvh, 44px) / var(--modal-scale, 1))',
-                    '--ayah-menu-space': 'calc(clamp(4px, 1.25dvh, 8px) / var(--modal-scale, 1))',
+                    '--ayah-menu-touch-size': 'calc(clamp(32px, 8dvh, 44px) / var(--modal-scale, 1))',
+                    '--ayah-menu-space': 'calc(clamp(3px, .75dvh, 8px) / var(--modal-scale, 1))',
+                    '--ayah-menu-padding': 'calc(clamp(8px, 2dvh, 12px) / var(--modal-scale, 1))',
                 }),
             } as React.CSSProperties}
         >
             <div data-reading-onboarding-ayah-menu={!showTafsir && onboardingPreview || undefined}
                 data-tafsir-panel={showTafsir || undefined}
-                className={clsx('modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]', showTafsir ? 'p-3' : 'my-auto shrink-0 p-[calc(12px/var(--modal-scale,1))]')}
-                style={showTafsir ? undefined : { maxBlockSize: 'none', overflow: 'visible' }}>
+                className={clsx('modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] relative bg-[var(--bg-card)] text-[var(--text-primary)]', showTafsir ? 'p-3 animate-in zoom-in-95 duration-200' : 'p-[var(--ayah-menu-padding)]')}>
                 {!showTafsir && <>
                 {/* Header */}
                 <header className="mb-[var(--ayah-menu-space)] grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
@@ -312,7 +308,7 @@ export default function AyahOptionsModal({
                 </div>
 
                 {/* Action Buttons */}
-                <div data-ayah-options-actions className="grid grid-cols-2 gap-[var(--ayah-menu-space)]">
+                <div data-ayah-options-actions className="flex flex-col gap-[var(--ayah-menu-space)]">
                     <button
                         type="button"
                         onClick={() => { onPlay?.(); onClose(); }}
@@ -360,7 +356,7 @@ export default function AyahOptionsModal({
                         data-ayah-bookmark
                         onClick={handleBookmark}
                         data-selected={isBookmarked || undefined}
-                        className={`${actionClass} dialog-selection col-span-full`}
+                        className={`${actionClass} dialog-selection`}
                     >
                         <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
                         <span>{isBookmarked ? t.removeBookmark : t.addBookmark}</span>

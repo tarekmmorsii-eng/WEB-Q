@@ -1,14 +1,7 @@
-.app-modal.fixed.inset-0.color-picker-overlay {
-    align-items: safe center;
-    overflow-y: auto;
-}
-
-.app-modal > .color-picker.modal-size-small:not(.absolute, .fixed) {
+.color-picker {
     display: grid;
     gap: 10px;
     padding: 12px;
-    max-block-size: none;
-    overflow: visible;
     border: 1px solid var(--dialog-line);
 }
 
@@ -71,21 +64,22 @@
     gap: 5px;
 }
 
-.color-picker-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .color-picker-swatches { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 
 .color-picker .color-picker-shortcut {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 2px;
-    min-block-size: 44px;
-    padding: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 40px;
+    padding: 4px 10px;
     border-radius: 8px;
-    font-size: .7rem;
-    line-height: 1.15;
+    text-align: start;
+    font-size: .8125rem;
+    line-height: 1.25;
     overflow-wrap: anywhere;
 }
+
+.color-picker-shortcut svg { flex: none; }
 
 .color-picker-swatch {
     display: grid;
@@ -107,7 +101,17 @@
 .color-picker-swatch:focus-visible { outline: 2px solid var(--dialog-accent); outline-offset: 1px; }
 .color-picker .color-picker-apply { min-block-size: 44px; padding: 5px; border-radius: 9px; font-weight: 700; }
 
-@media (max-height: 380px) and (min-width: 490px) {
+@media (max-height: 480px) {
+    .color-picker { gap: 6px; padding: 8px; }
+    .color-picker-content, .color-picker-sample, .color-picker-choices { gap: 4px; }
+    .color-picker-shortcuts, .color-picker-swatches { gap: 4px; }
+    .color-picker-verse { min-block-size: 40px; }
+    .color-picker .color-picker-shortcut { min-block-size: 34px; }
+    .color-picker-swatch { min-block-size: 32px; }
+    .color-picker .color-picker-apply { min-block-size: 40px; }
+}
+
+@media (max-height: 440px) and (min-width: 490px) {
     .app-modal > .color-picker.modal-size-small:not(.absolute, .fixed) {
         max-inline-size: min(100%, 32rem);
     }

@@ -84,6 +84,32 @@
     overscroll-behavior: contain;
 }
 
+.app-modal.fixed.inset-0.app-modal--bottom-sheet {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.app-modal.app-modal--bottom-sheet > .modal-size-small:not(.absolute, .fixed) {
+    flex: none;
+    margin-block-start: auto;
+    max-block-size: none;
+    overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-modal.app-modal--bottom-sheet > .modal-size-small:not(.absolute, .fixed) {
+        animation: app-modal-sheet-enter 180ms ease-out both;
+    }
+}
+
+@keyframes app-modal-sheet-enter {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
 .app-modal :is(.bg-white, .dark\:bg-slate-800, .dark\:bg-slate-900) { background-color: var(--bg-card); }
 .app-modal :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100) { background-color: var(--bg-secondary); }
 .app-modal :is(.border-gray-200, .border-slate-200, .dark\:border-slate-700, .dark\:border-slate-800) { border-color: var(--border-primary); }

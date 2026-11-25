@@ -77,6 +77,8 @@ async function openSettings(page: Page) {
 }
 
 async function expectPickerFits(picker: Locator) {
+    await expect(picker.locator('..')).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+    await expect.poll(() => picker.evaluate(panel => innerHeight - panel.getBoundingClientRect().bottom)).toBeCloseTo(16, 0);
     await expect.poll(() => picker.evaluate(panel => {
         const overlay = panel.closest('.app-modal')!;
         return [panel, overlay].map(element => ({
@@ -90,6 +92,17 @@ async function expectPickerFits(picker: Locator) {
     const content = picker.locator('button, [data-theme-preview]');
     for (const element of await content.all()) {
         await expect(element).toBeInViewport({ ratio: 1 });
+    }
+    const shortcuts = picker.locator('.color-picker-shortcut');
+    await expect(shortcuts).toHaveCount(3);
+    const rows = await shortcuts.evaluateAll(elements => elements.map(element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, width, height };
+    }));
+    for (const [index, row] of rows.entries()) {
+        expect(row.x).toBeCloseTo(rows[0].x, 0);
+        expect(row.width).toBeCloseTo(rows[0].width, 0);
+        if (index > 0) expect(row.y).toBeGreaterThanOrEqual(rows[index - 1].y + rows[index - 1].height - 1);
     }
 }
 
@@ -121,9 +134,11 @@ test('saved reading themes retain their IDs and render the corrected palette col
 
 test('the color picker preview fits short phones and only Apply saves the selected theme', async ({ page, baseURL }) => {
     test.setTimeout(120000);
+    const phone = { width: 384, height: 832 };
     const classic = { id: 'classic-mushaf', background: '#FDFBF7', text: '#1E293B', accent: '#B45309' };
     const slate = { id: 'slate-gray', background: '#354454', text: '#FFFFFF', accent: '#FDE047' };
     const morning = { id: 'morning-sun', background: '#FDF6E3', text: '#344950', accent: '#0A5870' };
+    await page.setViewportSize(phone);
     await openReader(page, baseURL, classic.id);
     const settings = await openSettings(page);
     const appearance = settings.locator('[data-settings-section-button="appearance"]');
@@ -146,6 +161,12 @@ test('the color picker preview fits short phones and only Apply saves the select
     await expect(apply).toHaveAccessibleName('تطبيق');
     await expectPreview(classic);
     await expectPickerFits(picker);
+    const naturalHeight = (await picker.boundingBox())!.height;
+    await page.setViewportSize({ width: 384, height: 932 });
+    await expectPickerFits(picker);
+    expect((await picker.boundingBox())!.height).toBeCloseTo(naturalHeight, 0);
+    await page.setViewportSize({ width: 640, height: 360 });
+    await expectPickerFits(picker);
     await page.setViewportSize({ width: 320, height: 400 });
     await expectPickerFits(picker);
     await choice(slate.id).tap();
@@ -159,7 +180,7 @@ test('the color picker preview fits short phones and only Apply saves the select
     await expect(actions).toHaveCount(0);
     expect(await savedTheme(page)).toBe(classic.id);
 
-    await page.setViewportSize({ width: 390, height: 780 });
+    await page.setViewportSize(phone);
     await trigger.tap();
     await expectPreview(classic);
     await choice(slate.id).tap();

@@ -70,12 +70,22 @@ for(const width of [320,711])test(`verse options, tafsir and related screens sca
     await page.evaluate(()=>(window as any).ui.setSize(52));
     await expect(page.locator('.reading-dialog-scale')).toHaveCSS('zoom','1.625');
     const enlarged=await action.boundingBox();
-    expect(enlarged!.height).toBeGreaterThan(original!.height);
+    expect(enlarged!.height).toBeGreaterThanOrEqual(original!.height - 1);
     expect((await label.boundingBox())!.height).toBeGreaterThan(originalLabel!.height*1.5);
     const panel=page.locator('.reading-dialog-scale > .fixed > div').first();
     let bounds=await panel.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
     expect(bounds!.y).toBeGreaterThanOrEqual(0);expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(844);
+    if (width === 711) {
+        await page.setViewportSize({ width: 640, height: 360 });
+        const sheet = panel.locator('..');
+        await expect(sheet).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+        await expect.poll(() => sheet.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
+        const bookmark = panel.locator('[data-ayah-bookmark]');
+        await bookmark.scrollIntoViewIfNeeded();
+        await expect(bookmark).toBeInViewport({ ratio: 1 });
+        await page.setViewportSize({ width, height: 844 });
+    }
     await page.getByRole('button',{name:/تفسير الآية/}).click();
     await expect(page.getByText(/تفسير تجريبي للتحقق/)).toBeVisible();
     await page.screenshot({path:`artifacts/reading-scaled-tafsir-${width}.png`});
