@@ -80,7 +80,6 @@ gradle.beforeProject { project ->
     if (project.path != ':app') return
     project.pluginManager.withPlugin('com.android.application') {
         project.extensions.getByName('androidComponents').finalizeDsl { android ->
-            android.productFlavors.getByName('beta').applicationIdSuffix = '.tajweedpage4'
             android.sourceSets.getByName('main').assets.setSrcDirs([new File(System.getenv('MUSHAF_PAGE4_NATIVE_ASSETS'))])
             android.sourceSets.getByName('debug').res.srcDir(System.getenv('MUSHAF_PAGE4_TRIAL_RES'))
             android.signingConfigs.getByName('debug').storeFile = new File(System.getenv('MUSHAF_PAGE4_DEBUG_KEY'))
@@ -115,8 +114,7 @@ gradle.beforeProject { project ->
         Copy-Item -LiteralPath $capacitorFiles -Destination $nativeAssets -Force
 
         $nativeLog = Join-Path $buildRoot 'android-build.log'
-        # The isolated debug package has no registered Google Services client.
-        & (Join-Path $androidRoot 'gradlew.bat') -p $androidRoot -g $gradleCache -I $initPath -PtajweedTrial=true :app:assembleBetaDebug -x :app:processBetaDebugGoogleServices --offline *> $nativeLog
+        & (Join-Path $androidRoot 'gradlew.bat') -p $androidRoot -g $gradleCache -I $initPath -PpageFourTajweedTrial=true :app:assembleBetaDebug --offline *> $nativeLog
         if ($LASTEXITCODE -ne 0) { throw "Trial Android build failed. See $nativeLog" }
     } finally {
         Pop-Location

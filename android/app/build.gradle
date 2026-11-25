@@ -1,7 +1,8 @@
 apply plugin: 'com.android.application'
 
 // Opt-in local tajweed APK; production assets and the standard flavor stay untouched.
-def tajweedTrial = providers.gradleProperty('tajweedTrial').orElse('false').get().toBoolean()
+def pageFourTajweedTrial = providers.gradleProperty('pageFourTajweedTrial').orElse('false').get().toBoolean()
+def tajweedTrial = pageFourTajweedTrial || providers.gradleProperty('tajweedTrial').orElse('false').get().toBoolean()
 if (tajweedTrial) {
     gradle.taskGraph.whenReady { graph ->
         if (graph.allTasks.any { it.project == project && it.name.toLowerCase().contains('standard') }) {
@@ -59,7 +60,7 @@ android {
             // النسخة الأصلية: المعرّف com.mushafalmurajaa.app (دون تغيير)
         }
         beta {
-            applicationIdSuffix ".beta"
+            applicationIdSuffix(pageFourTajweedTrial ? '.tajweedpage4' : '.beta')
         }
     }
     signingConfigs {
@@ -116,7 +117,7 @@ apply from: 'capacitor.build.gradle'
 
 try {
     def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
+    if (!pageFourTajweedTrial && servicesJSON.text) {
         apply plugin: 'com.google.gms.google-services'
     }
 } catch(Exception e) {
