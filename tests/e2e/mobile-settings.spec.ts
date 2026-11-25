@@ -9,7 +9,7 @@ test.use({
     actionTimeout: 15000,
 });
 
-const sectionIds = ['appearance', 'notifications', 'tools', 'audio', 'reading', 'help', 'about'] as const;
+const sectionIds = ['tools', 'appearance', 'notifications', 'audio', 'reading', 'help', 'about'] as const;
 type Section = typeof sectionIds[number];
 const sectionButton = (settings: Locator, section: Section) => settings.locator(`[data-settings-section-button="${section}"]`);
 const sectionContent = (settings: Locator, section: Section) => settings.locator(`[data-settings-section="${section}"]`);
@@ -77,9 +77,9 @@ test('mobile Settings opens at its compact menu and expands one section in place
     await expect.poll(() => settings.locator('[data-settings-section-button]').evaluateAll(buttons =>
         buttons.map(button => button.getAttribute('data-settings-section-button'))), { timeout: 15000 }).toEqual([...sectionIds]);
     await expect(settings.locator('[data-settings-section-button] strong')).toHaveText([
+        'أدوات المراجعة',
         'المظهر واللغة',
         'التذكير والإشعارات',
-        'أدوات المراجعة',
         'الصوت والتنزيل',
         'القراءة وأدواتها',
         'المساعدة التعليمية',

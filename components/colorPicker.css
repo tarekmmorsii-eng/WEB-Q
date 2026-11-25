@@ -64,35 +64,35 @@
     gap: 5px;
 }
 
-.color-picker-swatches { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.color-picker-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.color-picker-swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .color-picker .color-picker-shortcut {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-block-size: 40px;
-    padding: 4px 10px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-block-size: 44px;
+    padding: 3px 5px;
     border-radius: 8px;
-    text-align: start;
-    font-size: .8125rem;
+    text-align: center;
+    font-size: .75rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
 
-.color-picker-shortcut svg { flex: none; }
-
 .color-picker-swatch {
     display: grid;
     place-items: center;
-    min-block-size: 38px;
+    min-block-size: 50px;
     min-inline-size: 0;
     border: 1px solid var(--dialog-edge);
-    border-radius: 8px;
+    border-radius: 10px;
 }
 
 .color-picker-swatch > span {
-    inline-size: 7px;
-    block-size: 7px;
+    inline-size: 9px;
+    block-size: 9px;
     border-radius: 50%;
     background: currentColor;
 }
@@ -106,8 +106,8 @@
     .color-picker-content, .color-picker-sample, .color-picker-choices { gap: 4px; }
     .color-picker-shortcuts, .color-picker-swatches { gap: 4px; }
     .color-picker-verse { min-block-size: 40px; }
-    .color-picker .color-picker-shortcut { min-block-size: 34px; }
-    .color-picker-swatch { min-block-size: 32px; }
+    .color-picker .color-picker-shortcut { min-block-size: 40px; }
+    .color-picker-swatch { min-block-size: 44px; }
     .color-picker .color-picker-apply { min-block-size: 40px; }
 }
 

@@ -76,7 +76,7 @@ async function openSettings(page: Page) {
     return settings;
 }
 
-async function expectPickerFits(picker: Locator) {
+async function expectPickerFits(picker: Locator, minimumSwatchHeight?: number) {
     await expect(picker.locator('..')).toHaveClass(/\bapp-modal--notes-aligned\b/);
     await expect.poll(() => picker.evaluate(panel => {
         const { y, height } = panel.getBoundingClientRect();
@@ -99,15 +99,30 @@ async function expectPickerFits(picker: Locator) {
         await expect(element).toBeInViewport({ ratio: 1 });
     }
     const shortcuts = picker.locator('.color-picker-shortcut');
-    await expect(shortcuts).toHaveCount(3);
-    const rows = await shortcuts.evaluateAll(elements => elements.map(element => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
+    await expect(shortcuts).toHaveText(['نهاري', 'ليلي', 'وضوح أعلى']);
+    const modes = await shortcuts.evaluateAll(elements => elements.map(element => {
+        const { x, y, width } = element.getBoundingClientRect();
+        return { x, y, width };
     }));
-    for (const [index, row] of rows.entries()) {
-        expect(row.x).toBeCloseTo(rows[0].x, 0);
-        expect(row.width).toBeCloseTo(rows[0].width, 0);
-        if (index > 0) expect(row.y).toBeGreaterThanOrEqual(rows[index - 1].y + rows[index - 1].height - 1);
+    for (const [index, mode] of modes.entries()) {
+        expect(mode.y).toBeCloseTo(modes[0].y, 0);
+        expect(mode.width).toBeCloseTo(modes[0].width, 0);
+        if (index > 0) expect(mode.x + mode.width).toBeLessThanOrEqual(modes[index - 1].x + 1);
+    }
+
+    if (minimumSwatchHeight !== undefined) {
+        const swatches = await picker.locator('.color-picker-swatch').evaluateAll(elements => elements.map(element => {
+            const { y, width, height } = element.getBoundingClientRect();
+            return { y, width, height };
+        }));
+        const rowCounts = new Map<number, number>();
+        for (const { y, width, height } of swatches) {
+            expect(width).toBeGreaterThanOrEqual(44);
+            expect(height).toBeGreaterThanOrEqual(minimumSwatchHeight);
+            const rowTop = Math.round(y);
+            rowCounts.set(rowTop, (rowCounts.get(rowTop) ?? 0) + 1);
+        }
+        expect([...rowCounts.values()]).toEqual([5, 5, 4]);
     }
 }
 
@@ -185,20 +200,23 @@ test('the color picker preview fits short phones and only Apply saves the select
     await expect(picker.locator('[data-theme-choice]')).toHaveCount(THEMES.length);
     await expect(apply).toHaveAccessibleName('تطبيق');
     await expectPreview(classic);
-    await expectPickerFits(picker);
+    await expectPickerFits(picker, 50);
     await expectAtNotesTop(picker);
     const naturalHeight = (await picker.boundingBox())!.height;
     await page.setViewportSize({ width: 384, height: 932 });
-    await expectPickerFits(picker);
+    await expectPickerFits(picker, 50);
     expect((await picker.boundingBox())!.height).toBeCloseTo(naturalHeight, 0);
     await page.setViewportSize({ width: 640, height: 360 });
     await expectPickerFits(picker);
     await page.setViewportSize({ width: 320, height: 400 });
-    await expectPickerFits(picker);
+    await expectPickerFits(picker, 44);
+    await picker.getByRole('button', { name: 'وضوح أعلى', exact: true }).tap();
+    await expect(choice(highContrast.id)).toHaveAttribute('aria-pressed', 'true');
+    await expectPreview(highContrast);
     await choice(slate.id).tap();
     await expect(choice(slate.id)).toHaveAttribute('aria-pressed', 'true');
     await expectPreview(slate);
-    await expectPickerFits(picker);
+    await expectPickerFits(picker, 44);
     expect(await savedTheme(page)).toBe(classic.id);
     await expect(reader(page)).toHaveCSS('background-color', rgb(classic.background));
     await close.tap();

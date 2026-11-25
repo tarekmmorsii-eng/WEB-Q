@@ -267,6 +267,19 @@ export default function Settings({
                 </header>
 
                 <div ref={scrollRef} data-settings-scroll className="settings-scroll" inert={confirmClose}>
+                    <SettingsSection id="tools" title={labels.reviewTools} summary={labels.savedReadingTools}
+                        icon={NotebookPen} active={section} onSelect={toggleSection}>
+                        <div className="settings-action-list">
+                            {reviewTools.map(({ icon: Icon, label, onClick }) => onClick && (
+                                <button type="button" key={label} className="settings-action-row" onClick={onClick}>
+                                    <Icon className="settings-action-icon" aria-hidden="true" />
+                                    <span className="settings-action-label">{label}</span>
+                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                                </button>
+                            ))}
+                        </div>
+                    </SettingsSection>
+
                     <SettingsSection id="appearance" title={labels.appearance} summary={labels.appearanceSummary}
                         icon={Palette} active={section} onSelect={toggleSection}>
                         <label className="settings-option">
@@ -327,19 +340,6 @@ export default function Settings({
                                     </span>
                                 </button>
                             </div>}
-                        </div>
-                    </SettingsSection>
-
-                    <SettingsSection id="tools" title={labels.reviewTools} summary={labels.savedReadingTools}
-                        icon={NotebookPen} active={section} onSelect={toggleSection}>
-                        <div className="settings-action-list">
-                            {reviewTools.map(({ icon: Icon, label, onClick }) => onClick && (
-                                <button type="button" key={label} className="settings-action-row" onClick={onClick}>
-                                    <Icon className="settings-action-icon" aria-hidden="true" />
-                                    <span className="settings-action-label">{label}</span>
-                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                                </button>
-                            ))}
                         </div>
                     </SettingsSection>
 
