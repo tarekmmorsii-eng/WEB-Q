@@ -24,6 +24,7 @@ import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
 import { formatNumber } from '../utils/quranUtils';
 import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
+import { PAGE_FOUR_TAJWEED_DARK_PALETTE, PAGE_FOUR_TAJWEED_FONT, TAJWEED_TRIAL_PAGE } from '../services/pageFourTajweedFont';
 import { LINE_STYLE_OVERRIDES } from '../constants/lineOverrides';
 import { subscribeSwipeActive, isSwipeActive } from '../utils/swipeStore';
 
@@ -336,6 +337,7 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 
 interface QPCV2PageRendererProps {
     pageNumber: number;
+    showPageFourTajweed?: boolean;
     isPageBookmarked?: boolean;
     fontSize?: 'small' | 'medium' | 'large';
     isDarkMode?: boolean;
@@ -372,6 +374,7 @@ interface QPCV2PageRendererProps {
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     pageNumber,
+    showPageFourTajweed = false,
     isPageBookmarked = false,
     fontSize = 'medium',
     isDarkMode = false,
@@ -406,6 +409,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     readingGestureRef
 }) => {
     const isReadingView = readingFontSize !== undefined;
+    const useTajweedFont = showPageFourTajweed && pageNumber === TAJWEED_TRIAL_PAGE;
+    const fontName = useTajweedFont ? PAGE_FOUR_TAJWEED_FONT : `p${pageNumber}-v2`;
     // Force a local reference to ensure we use the latest prop value in closures
     const audioEnabledRef = useRef<boolean>(enableWordLongPressAudio);
     useEffect(() => {
@@ -718,7 +723,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         });
 
         return () => cancelAnimationFrame(rafId);
-    }, [highlightedAyah, playingAyahId, pageData, pageNumber, isDarkMode, toggleState, deviceType, orientation, isReadingView]);
+    }, [highlightedAyah, playingAyahId, pageData, pageNumber, isDarkMode, toggleState, deviceType, orientation, isReadingView, fontName]);
 
     useEffect(() => {
         if (!isReadingView) return;
@@ -1493,7 +1498,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 lineEl.appendChild(overlay);
             });
         });
-    }, [mode, pageData, revealedIndices, isDarkMode, toggleState, deviceType, orientation, ayahWordMap, randomMasks, isReadingView]);
+    }, [mode, pageData, revealedIndices, isDarkMode, toggleState, deviceType, orientation, ayahWordMap, randomMasks, isReadingView, fontName]);
 
     // --- Prefetching Neighbor Pages ---
     useEffect(() => {
@@ -1657,8 +1662,6 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // قيمة الكمبيوتر (2.2) لم تُمَس.
     const lineHeightVal = deviceType === 'desktop' ? '2.2' : '1.05'; // Standard QPC V2 Line height
 
-    const fontName = `p${pageNumber}-v2`;
-
     // --- Renderers ---
     // ... SurahName and Basmallah remain similar ...
 
@@ -1748,7 +1751,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             fitCacheGen = settingsKey;
             clearFitCache();
         }
-        const cacheKey = `${settingsKey}|p${pageNumber}`;
+        const cacheKey = `${settingsKey}|${fontName}`;
 
         const fitLines = () => {
             // Auto-fit applies in BOTH portrait and landscape: in portrait lines
@@ -1919,7 +1922,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         // and caused repeated forced reflows).
         const fonts = (document as any).fonts;
         if (fonts?.load) {
-            const alreadyDecoded = isPageFontReady(pageNumber);
+            const alreadyDecoded = useTajweedFont || isPageFontReady(pageNumber);
             fonts.load(`1em '${fontName}'`)
                 .then(() => {
                     // The pre-font pass measured against the fallback font; drop
@@ -1973,7 +1976,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             window.removeEventListener('resize', onResize);
             scheduleFitRef.current = null; // effect torn down — drop the stale nudge handle
         };
-    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView]);
+    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName, useTajweedFont]);
 
     // Clear meaning on page change
     useEffect(() => {
@@ -2191,6 +2194,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             minHeight: (isSpecialPage || orientation === 'landscape') ? 'auto' : '0',
                             maxHeight: 'none',
                             fontFamily: fontName,
+                            fontPalette: useTajweedFont && isDarkMode ? PAGE_FOUR_TAJWEED_DARK_PALETTE : undefined,
                             direction: 'rtl',
                             lineHeight: isSpecialPage ? '1.4' : lineHeightVal,
                             whiteSpace: 'nowrap',

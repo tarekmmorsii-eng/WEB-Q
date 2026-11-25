@@ -62,6 +62,7 @@ import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
 import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
 import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
+import { loadPageFourTajweedFont, PAGE_FOUR_TAJWEED_TRIAL, TAJWEED_TRIAL_PAGE } from './services/pageFourTajweedFont';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
 import { TOTAL_PAGES } from './constants';
@@ -516,6 +517,8 @@ export default function App() {
   useEffect(() => {
     currentPageRef.current = currentPage;
   }, [currentPage]);
+
+  const [pageFourTajweed, setPageFourTajweed] = useState<'off' | 'loading' | 'on'>('off');
 
   const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
   const isReadingOnboarding = readingOnboardingStage !== null;
@@ -2990,6 +2993,7 @@ export default function App() {
       isActive={onboardingSample || p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
+      showPageFourTajweed={PAGE_FOUR_TAJWEED_TRIAL && p === TAJWEED_TRIAL_PAGE && pageFourTajweed === 'on'}
       highContrast={currentTheme.id === HIGH_CONTRAST_THEME_ID}
       className="!pb-0 w-full"
       mode={viewMode}
@@ -3040,6 +3044,26 @@ export default function App() {
   const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
   const returnToReadingControls = () => setReadingControlsPanel('default');
   const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
+  const togglePageFourTajweed = async () => {
+    if (pageFourTajweed === 'on') {
+      setPageFourTajweed('off');
+      return;
+    }
+    if (pageFourTajweed === 'loading') return;
+
+    setPageFourTajweed('loading');
+    try {
+      await loadPageFourTajweedFont();
+      setPageFourTajweed('on');
+    } catch {
+      setPageFourTajweed('off');
+      if (currentPageRef.current === TAJWEED_TRIAL_PAGE) {
+        setToastMessage(settings.language === 'ar'
+          ? 'تعذّر تحميل خط التجويد. حاول مرة أخرى.'
+          : 'Could not load the Tajweed font. Try again.');
+      }
+    }
+  };
   const openReadingSettings = () => setIsSettingsOpen(true);
   const showAllText = () => {
     handleSetMode(ViewMode.SHOW_ALL, 0, false);
@@ -3281,6 +3305,15 @@ export default function App() {
                 }>
                 <div className="unified-reading-more">
                   {showAllControl}
+                  {PAGE_FOUR_TAJWEED_TRIAL && currentPage === TAJWEED_TRIAL_PAGE && !isReadingOnboarding && (
+                    <ReadingControlAction action="tajweed-page4"
+                      label={pageFourTajweed === 'loading'
+                        ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
+                        : (settings.language === 'ar' ? 'مصحف التجويد' : 'Tajweed Mushaf')}
+                      icon={pageFourTajweed === 'loading' ? <Loader2 className="animate-spin" /> : <BookOpenText />}
+                      active={pageFourTajweed === 'on'} disabled={pageFourTajweed === 'loading'}
+                      onClick={togglePageFourTajweed} />
+                  )}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
                     onClick={() => openEnlargedReading()} />
                   {themeControl}
