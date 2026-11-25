@@ -25,7 +25,15 @@ async function expectRtlHeaderOrder(panel: Locator, icon: Locator, title: string
  const close = panel.getByRole('button', { name: 'إغلاق', exact: true });
  await expect(heading).toBeVisible();
  await expect(close).toBeVisible();
- const [iconBox, titleBox, closeBox] = await Promise.all([icon.boundingBox(), heading.boundingBox(), close.boundingBox()]);
+ const [iconBox, titleBox, closeBox] = await Promise.all([
+  icon.boundingBox(),
+  heading.evaluate(element => {
+   const text = element.querySelector(':scope > span:not(.modal-title-icon)') ?? element;
+   const bounds = text.getBoundingClientRect();
+   return { x: bounds.x, width: bounds.width };
+  }),
+  close.boundingBox(),
+ ]);
  expect(iconBox!.x).toBeGreaterThanOrEqual(titleBox!.x + titleBox!.width - 1);
  expect(titleBox!.x).toBeGreaterThanOrEqual(closeBox!.x + closeBox!.width - 1);
 }
@@ -61,17 +69,27 @@ async function expectUnframedHeaderClose(panel: Locator) {
  expect(button!.y - bounds!.y).toBeLessThan(24);
 }
 
+async function expectCalculatorFits(panel: Locator) {
+ await expect.poll(() => panel.evaluate(element => {
+  const layout = [element, ...element.querySelectorAll('[data-verse-calculator-fields], [data-verse-calculator-result], [data-verse-calculator-stats]')];
+  return Math.max(...layout.flatMap(node => [node.scrollHeight - node.clientHeight, node.scrollWidth - node.clientWidth]));
+ })).toBeLessThanOrEqual(1);
+ for (const control of await panel.locator('button, select, [data-verse-calculator-result], [data-verse-calculator-stats]').all()) {
+  await expect(control).toBeInViewport({ ratio: 1 });
+ }
+}
+
 test.beforeAll(async()=>{
  const bundle=await build({stdin:{contents:`
  import React,{useState}from'react';import{createRoot}from'react-dom/client';
  import Stats from './components/MemorizationStats';import SimilarIndex from './components/MutashabihatIndex';import Settings from './components/Settings';import Color from './components/ColorPickerModal';import Calculator from './components/VerseCalculatorModal';import Guide from './components/HowToUseGuide';import Index from './components/SurahIndex';import Translations from './components/TranslationManagerModal';import Audio from './components/AudioSettingsModal';
  import{FeedbackProvider}from'./contexts/FeedbackContext';import{DEFAULT_SETTINGS}from'./utils/settings';import{translations}from'./i18n/translations';
  function App(){const[view,setView]=useState('settings'),[covered,setCovered]=useState(false),[locale,setLocale]=useState('ar');window.setLocale=setLocale;window.calls=[];window.setView=setView;const t=translations[locale];
- return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen usesUnifiedControls covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenMemorization={()=>window.calls.push("stats")} onOpenReminders={()=>window.calls.push("reminders")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
- {covered?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
+ return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen usesUnifiedControls covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenMemorization={()=>window.calls.push("stats")} onOpenReminders={()=>window.calls.push("reminders")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} memorizationRatings={[{ayahId:'2-2',rating:'good',timestamp:1}]} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
+ {covered?<Color isOpen currentThemeId="nature" onApplyTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
  {view==='stats'?<Stats isOpen ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
  {view==='similar'?<SimilarIndex isOpen language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
- {view==='color'?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
+ {view==='color'?<Color isOpen currentThemeId="nature" onApplyTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
  {view==='calculator'?<Calculator isOpen onClose={()=>setView('none')} currentLanguage="ar" memorizationRatings={[]}/>:null}
  {view==='guide'?<Guide isOpen onClose={()=>setView('none')} language="ar"/>:null}
  {view==='index'?<Index isOpen onClose={()=>setView('none')} onSelectSurah={()=>{}} onSelectPage={()=>{}} language="ar" t={t} bookmarks={[]}/>:null}
@@ -130,13 +148,37 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  const calculatorIcon = await expectFunctionalHeader(calculator, 'calculator');
  await expect(calculator.locator('svg.lucide-calculator')).toHaveCount(1);
  await expectRtlHeaderOrder(calculator, calculatorIcon, 'حاسبة الآيات');
+ await page.setViewportSize({ width: 320, height: 400 });
+ const calculatorPanel = calculator.locator('[data-verse-calculator]');
+ const fields = calculatorPanel.locator('[data-verse-calculator-fields] select');
+ const result = calculatorPanel.locator('[data-verse-calculator-result] strong');
+ const statsSummary = calculatorPanel.locator('[data-verse-calculator-stats] dd');
+ await expectCalculatorFits(calculatorPanel);
+ await expect(fields).toHaveCount(2);
+ const firstCount = await result.innerText();
+ await fields.nth(1).selectOption('2');
+ await expect(result).not.toHaveText(firstCount);
+
+ await calculator.getByRole('button', { name: 'نطاق حر', exact: true }).click();
+ await expect(fields).toHaveCount(4);
+ await fields.nth(0).selectOption('2');
+ await fields.nth(1).selectOption('2');
+ await fields.nth(2).selectOption('2');
+ await fields.nth(3).selectOption('5');
+ await expect(result).toHaveText(/^[4٤]$/);
+ await expect(statsSummary).toHaveCount(4);
+ await expectCalculatorFits(calculatorPanel);
+ await page.setViewportSize({ width: 640, height: 360 });
+ await expect(result).toHaveText(/^[4٤]$/);
+ await expectCalculatorFits(calculatorPanel);
+ await page.setViewportSize({ width: 390, height: 844 });
  await calculator.getByRole('button', { name: 'إغلاق', exact: true }).click();
  await expect(settings).toBeVisible();
  await openSection(settings,'appearance');
  await expect(language).toHaveValue('en');
  const titleIcons = {
   settings: null, color: 'palette', calculator: 'calculator', guide: 'book-open', index: 'book-open-text',
-  translations: 'globe', audio: 'sliders-horizontal', similar: 'layers', stats: 'chart-column',
+  translations: 'globe', audio: 'sliders-horizontal', similar: 'book-open', stats: 'chart-column',
  };
  await page.mouse.move(1, 1);
  const phone = { width: 390, height: 844 };

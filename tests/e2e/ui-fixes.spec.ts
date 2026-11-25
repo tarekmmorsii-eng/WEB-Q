@@ -39,24 +39,28 @@ for(const dark of [false,true])test(`tafsir has a single unframed close that ret
  await expect(tafsir).toHaveCount(0);
  expect(await page.evaluate(() => (window as any).events)).toEqual(['close']);
 });
-test('bookmark stays in view while ayah actions scroll and updates before closing', async ({ page }) => {
- await page.setViewportSize({ width: 320, height: 400 });
+test('all ayah actions fit without scrolling and bookmark is last on normal and short phones', async ({ page }) => {
+ const viewports = [{ width: 390, height: 780 }, { width: 320, height: 400 }];
+ await page.setViewportSize(viewports[0]);
  await modal(page, false);
- const bookmark = page.locator('[data-ayah-bookmark]');
- const actions = page.locator('[data-ayah-options-actions]');
- await expect(bookmark).toHaveAccessibleName('إضافة مرجعية');
+ const panel = page.locator('.modal-size-small');
+ const bookmark = panel.locator('[data-ayah-bookmark]');
+ const actionNames = ['تلاوة الآية', 'إضافة متشابهة', /تفسير الآية/, 'ملاحظاتي', 'مشاركة الآية', 'إضافة مرجعية'];
+ for (const viewport of viewports) {
+  await page.setViewportSize(viewport);
+  await expect.poll(() => panel.evaluate(element => {
+   const content = [element, ...element.querySelectorAll('[data-ayah-options-actions]')];
+   return Math.max(...content.flatMap(node => [node.scrollHeight - node.clientHeight, node.scrollWidth - node.clientWidth]));
+  })).toBeLessThanOrEqual(1);
+  for (const name of actionNames) {
+   await expect(panel.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  for (const name of ['ضعيف', 'متوسط', 'جيد', 'إغلاق']) {
+   await expect(panel.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(panel.getByRole('button').last()).toHaveAccessibleName('إضافة مرجعية');
+ }
  await expect(bookmark.locator('svg.lucide-bookmark')).toHaveAttribute('fill', 'none');
- await expect(bookmark).toBeInViewport({ ratio: 1 });
- await expect(actions.locator('[data-ayah-bookmark]')).toHaveCount(0);
- await expect.poll(() => actions.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
- await expect.poll(() => actions.evaluate(element =>
-  element.closest('.modal-size-small')!.getAnimations().some(animation => animation.playState === 'running'))).toBe(false);
- const originalTop = (await bookmark.boundingBox())!.y;
- await actions.evaluate(element => { element.scrollTop = element.scrollHeight; });
- await expect.poll(() => actions.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
- await expect(bookmark).toBeInViewport({ ratio: 1 });
- expect((await bookmark.boundingBox())!.y).toBeCloseTo(originalTop, 0);
-
  await bookmark.click();
  await expect(bookmark).toHaveCount(0);
  expect(await page.evaluate(() => (window as any).events)).toEqual(['bookmark', 'close']);

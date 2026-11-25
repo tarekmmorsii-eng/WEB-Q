@@ -1,6 +1,6 @@
 import ModalTitleIcon from './ModalTitleIcon';
 import React, { useId, useState } from 'react';
-import { X, Search, Layers } from 'lucide-react';
+import { X, Search, BookOpen } from 'lucide-react';
 import clsx from 'clsx';
 import { SURAHS } from '../constants/surahData';
 import { getSurahName } from '../utils/quranHelpers';
@@ -59,7 +59,7 @@ export default function MutashabihatSelectorModal({
         <div className="app-modal dialog-harmonized fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" dir={t.dir}>
             <div className="modal-size-small flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)]">
                 <div className="modal-standard-header shrink-0 border-b border-[var(--border-primary)]">
-                    <h3 className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={Layers} />{t.addSimilarAyah}</h3>
+                    <h3 className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={BookOpen} />{t.addSimilarAyah}</h3>
                     <button type="button" onClick={onClose} className="modal-standard-close ms-auto" aria-label={t.close}>
                         <X size={20} />
                     </button>

@@ -65,10 +65,13 @@ for(const width of [320,711])test(`verse options, tafsir and related screens sca
     const action=page.getByRole('button',{name:/تلاوة الآية/});
     await expect(action).toBeVisible();
     const original=await action.boundingBox();
+    const label=action.getByText('تلاوة الآية',{exact:true});
+    const originalLabel=await label.boundingBox();
     await page.evaluate(()=>(window as any).ui.setSize(52));
     await expect(page.locator('.reading-dialog-scale')).toHaveCSS('zoom','1.625');
     const enlarged=await action.boundingBox();
-    expect(enlarged!.height).toBeGreaterThan(original!.height*1.5);
+    expect(enlarged!.height).toBeGreaterThan(original!.height);
+    expect((await label.boundingBox())!.height).toBeGreaterThan(originalLabel!.height*1.5);
     const panel=page.locator('.reading-dialog-scale > .fixed > div').first();
     let bounds=await panel.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);

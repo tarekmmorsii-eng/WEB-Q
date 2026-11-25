@@ -162,7 +162,7 @@ for(const language of Object.keys(messages))test(`notes and sharing complete loc
 test('notes library matches unified light and dark palette on a narrow phone',async({page})=>{
  await page.setViewportSize({width:320,height:740});await library(page);
  const root=page.locator('[data-notes-library]');
- await expect(root.locator('.modal-title-icon > svg.lucide-notebook-pen')).toBeVisible();
+ await expect(root.locator('.modal-title-icon > svg.lucide-sticky-note')).toBeVisible();
  await expect(root.locator('.library-logo')).toHaveCount(0);
  for(const dark of [false,true]){
   await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);

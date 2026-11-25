@@ -126,8 +126,8 @@ export default function AyahOptionsModal({
     shareMutashabihat=EMPTY_SIMILAR
 }: AyahOptionsModalProps) {
     const [showTafsir, setShowTafsir] = useState(false);
-    const dialogPanel = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => { dialogPanel.current?.scrollTo(0, 0); }, [showTafsir]);
+    const dialogBackdrop = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => { dialogBackdrop.current?.scrollTo(0, 0); }, [showTafsir]);
     const [showTajweed, setShowTajweed] = useState(false);
     const [translatedText, setTranslatedText] = useState<string | null>(null);
     const [tools,setTools]=useState<'notes'|'share'|null>(null);
@@ -216,22 +216,35 @@ export default function AyahOptionsModal({
 
     const editionInfo = TRANSLATION_EDITIONS[language];
     const translationDir = editionInfo?.direction || 'ltr';
-    const actionClass = 'dialog-action w-full py-2 rounded-lg flex items-center justify-center gap-2 transition-colors font-bold text-xs';
+    const actionClass = 'dialog-action min-w-0 min-h-[var(--ayah-menu-touch-size)] w-full rounded-lg flex !flex-nowrap items-center justify-center gap-[var(--ayah-menu-space)] p-1 transition-colors font-bold text-xs leading-tight [&>span]:min-w-0 [&>span]:break-words [&>svg]:shrink-0';
+    const ratingClass = 'dialog-rating size-[var(--ayah-menu-touch-size)] rounded-full flex items-center justify-center transition-all border-2';
 
     return (
         <div
-            className="app-modal dialog-harmonized fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+            ref={dialogBackdrop}
+            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', !showTafsir && 'flex-col')}
             onClick={handleBackdropClick}
-            style={{ fontFamily: "'Almarai', sans-serif" }}
+            style={{
+                fontFamily: "'Almarai', sans-serif",
+                ...(!showTafsir && {
+                    // Keep the whole menu reachable if even the compact layout exceeds the display.
+                    justifyContent: 'flex-start',
+                    overflowY: 'auto',
+                    overscrollBehavior: 'contain',
+                    '--ayah-menu-touch-size': 'calc(clamp(36px, 10dvh, 44px) / var(--modal-scale, 1))',
+                    '--ayah-menu-space': 'calc(clamp(4px, 1.25dvh, 8px) / var(--modal-scale, 1))',
+                }),
+            } as React.CSSProperties}
         >
-            <div ref={dialogPanel} data-reading-onboarding-ayah-menu={!showTafsir && onboardingPreview || undefined}
+            <div data-reading-onboarding-ayah-menu={!showTafsir && onboardingPreview || undefined}
                 data-tafsir-panel={showTafsir || undefined}
-                className="modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
+                className={clsx('modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]', showTafsir ? 'p-3' : 'my-auto shrink-0 p-[calc(12px/var(--modal-scale,1))]')}
+                style={showTafsir ? undefined : { maxBlockSize: 'none', overflow: 'visible' }}>
                 {!showTafsir && <>
                 {/* Header */}
-                <header className="mb-3 flex shrink-0 items-start gap-2">
+                <header className="mb-[var(--ayah-menu-space)] grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                     <div className="min-w-0 flex-1 text-center">
-                    <h2 className="dialog-heading modal-branded-title text-base font-bold mb-1"><ModalTitleIcon icon={ListChecks} />
+                    <h2 className="dialog-heading modal-branded-title text-base font-bold"><ModalTitleIcon icon={ListChecks} />
                         {t.ayahOptions.replace('{ayah}', (() => {
                             if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                             if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
@@ -239,25 +252,13 @@ export default function AyahOptionsModal({
                             return ayahNumber.toString();
                         })())}
                     </h2>
-                    <p className="dialog-muted text-[10px]">{t.rateMemorization}</p>
+                    <p className="dialog-muted text-[10px] leading-tight">{t.rateMemorization}</p>
                     </div>
                     <AyahDialogButton language={language} label={t.close} onClick={onClose}/>
                 </header>
 
-                <button
-                    type="button"
-                    data-ayah-bookmark
-                    onClick={handleBookmark}
-                    data-selected={isBookmarked || undefined}
-                    className={`${actionClass} dialog-selection mb-2 shrink-0`}
-                >
-                    <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
-                    {isBookmarked ? t.removeBookmark : t.addBookmark}
-                </button>
-
-                <div data-ayah-options-actions className="min-h-0 flex-auto overflow-y-auto overscroll-contain touch-pan-y">
                 {/* Rating Buttons */}
-                <div className="flex justify-between items-center gap-2 mb-3 px-1">
+                <div className="mb-[var(--ayah-menu-space)] grid grid-cols-3 items-start gap-2">
                     <div className="flex flex-col items-center gap-1">
                         <button
                             type="button"
@@ -266,7 +267,7 @@ export default function AyahOptionsModal({
                             aria-pressed={currentRating === 'weak'}
                             onClick={() => handleRate('weak')}
                             className={clsx(
-                                "dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
+                                ratingClass,
                                 currentRating === 'weak' && "scale-110"
                             )}
                         >
@@ -283,7 +284,7 @@ export default function AyahOptionsModal({
                             aria-pressed={currentRating === 'medium'}
                             onClick={() => handleRate('medium')}
                             className={clsx(
-                                "dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
+                                ratingClass,
                                 currentRating === 'medium' && "scale-110"
                             )}
                         >
@@ -300,7 +301,7 @@ export default function AyahOptionsModal({
                             aria-pressed={currentRating === 'good'}
                             onClick={() => handleRate('good')}
                             className={clsx(
-                                "dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
+                                ratingClass,
                                 currentRating === 'good' && "scale-110"
                             )}
                         >
@@ -310,50 +311,60 @@ export default function AyahOptionsModal({
                     </div>
                 </div>
 
-                <div className="w-full h-px bg-[var(--border-primary)] mb-3" />
-
                 {/* Action Buttons */}
-                <div className="flex flex-col gap-1.5 mb-2">
+                <div data-ayah-options-actions className="grid grid-cols-2 gap-[var(--ayah-menu-space)]">
                     <button
+                        type="button"
                         onClick={() => { onPlay?.(); onClose(); }}
                         className={`${actionClass} dialog-action--primary`}
                     >
-                        <Play size={16} fill="currentColor" aria-hidden="true" />{t.playAyah}
+                        <Play size={16} fill="currentColor" aria-hidden="true" /><span>{t.playAyah}</span>
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => { onOpenMutashabihat?.(); onClose(); }}
                         className={actionClass}
                     >
                         <BookOpen size={16} aria-hidden="true" />
-                        {hasMutashabihat ? t.viewMutashabihat : t.addMutashabihat}
+                        <span>{hasMutashabihat ? t.viewMutashabihat : t.addMutashabihat}</span>
                     </button>
 
 
                     {hasTafsirContent && (
                         <button
+                            type="button"
                             onClick={() => setShowTafsir(true)}
                             className={actionClass}
                         >
                             <ScrollText size={16} aria-hidden="true" />
-                            {tafsirButtonLabel} <span className="dialog-muted">{(() => {
+                            <span>{tafsirButtonLabel} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');
                                 return ayahNumber.toString();
-                            })()}</span>
+                            })()}</span></span>
                         </button>
                     )}
 
-                    <button type="button" aria-label={ayahToolsText(language).notes} data-has-note={hasNote?'true':'false'} onClick={()=>setTools('notes')} className={actionClass}><StickyNote size={16}/>{ayahToolsText(language).notes}{hasNote&&<Check data-note-check aria-label={ayahToolsText(language).hasNote} size={18}/>}</button>
-                    <button type="button" onClick={()=>setTools('share')} className={actionClass}><Share2 size={16}/>{ayahToolsText(language).share}</button>
+                    <button type="button" aria-label={ayahToolsText(language).notes} data-has-note={hasNote?'true':'false'} onClick={()=>setTools('notes')} className={actionClass}><StickyNote size={16} aria-hidden="true"/><span>{ayahToolsText(language).notes}</span>{hasNote&&<Check data-note-check aria-label={ayahToolsText(language).hasNote} size={14}/>}</button>
+                    <button type="button" onClick={()=>setTools('share')} className={actionClass}><Share2 size={16} aria-hidden="true"/><span>{ayahToolsText(language).share}</span></button>
                     {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && (
                         <button type="button" onClick={() => setShowTajweed(true)} className={actionClass}>
                             <AudioLines size={16} aria-hidden="true" />
-                            {language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}
+                            <span>{language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}</span>
                         </button>
                     )}
-                </div>
+                    <button
+                        type="button"
+                        data-ayah-bookmark
+                        onClick={handleBookmark}
+                        data-selected={isBookmarked || undefined}
+                        className={`${actionClass} dialog-selection col-span-full`}
+                    >
+                        <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
+                        <span>{isBookmarked ? t.removeBookmark : t.addBookmark}</span>
+                    </button>
                 </div>
                 </>}
 

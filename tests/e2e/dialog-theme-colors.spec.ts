@@ -154,7 +154,7 @@ async function closeSettingsChild(modal: Locator, settings: Locator) {
     await expect(settings).toBeVisible();
 }
 
-test('the verse bookmark is accessible and persists across adding and removing it', async ({ page, baseURL }) => {
+test('the verse bookmark persists and the notes icon matches Settings', async ({ page, baseURL }) => {
     test.setTimeout(90000);
     await openReader(page, baseURL, 'wheat-paper');
     const marker = page.locator('.swiper-slide-active .ayah-separator-container[data-surah="2"][data-ayah="17"]');
@@ -177,6 +177,26 @@ test('the verse bookmark is accessible and persists across adding and removing i
     await bookmark.tap();
     await expect(bookmark).toHaveCount(0);
     await expect.poll(savedBookmark).toBeNull();
+
+    const settings = await openSettings(page);
+    await settings.locator('[data-settings-section-button="tools"]').tap();
+    const settingsNote = settings.getByRole('button', { name: 'ملاحظاتي', exact: true });
+    const noteGlyph = (scope: Locator) => scope.locator('svg.lucide-sticky-note').innerHTML();
+    const glyph = await noteGlyph(settingsNote);
+    await settingsNote.tap();
+    const library = page.locator('[data-notes-library]');
+    await expectModalTitleIcon(library, 'sticky-note');
+    expect(await noteGlyph(library.locator('.modal-title-icon'))).toBe(glyph);
+    await library.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await settings.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+
+    await marker.tap();
+    const ayahNote = page.getByRole('button', { name: 'ملاحظاتي', exact: true });
+    expect(await noteGlyph(ayahNote)).toBe(glyph);
+    await ayahNote.tap();
+    const note = page.locator('[data-ayah-tools="notes"]');
+    await expectModalTitleIcon(note, 'sticky-note');
+    expect(await noteGlyph(note.locator('.modal-title-icon'))).toBe(glyph);
 });
 
 for (const { id, dark, monochrome } of themes) {
@@ -223,7 +243,7 @@ for (const { id, dark, monochrome } of themes) {
         expect(await storedGesture()).toBe(false);
 
         const { modal: similarities, heading: similaritiesHeading } = await openSettingsChild(
-            page, settings, 'tools', 'دليل المتشابهات', 'دليل المتشابهات', 'layers',
+            page, settings, 'tools', 'دليل المتشابهات', 'دليل المتشابهات', 'book-open',
         );
         const similaritiesPanel = similarities.locator('.app-modal-panel');
         expect((await renderedColors(similaritiesPanel)).background).toEqual(surface);

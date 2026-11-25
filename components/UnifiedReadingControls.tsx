@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Download, Headphones, X } from 'lucide-react';
+import { Download, Volume2, X } from 'lucide-react';
 import { useOfflineManager } from '../hooks/useOfflineManager';
 import type { Language } from '../i18n/translations';
 import './unifiedReadingControls.css';
@@ -71,7 +71,7 @@ export function ReadingDownloadAction({ language, label, native, onClick }: {
 }) {
     const { isDownloading, isStandalone, hasOfflineData } = useOfflineManager(language);
     return <ReadingControlAction action="download" id="tour-download-btn-floating" label={label}
-        icon={native ? <Headphones /> : <Download />} onClick={onClick}
+        icon={native ? <Volume2 /> : <Download />} onClick={onClick}
         disabled={!native && (isDownloading || (isStandalone && hasOfflineData))} />;
 }
 

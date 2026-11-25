@@ -14,7 +14,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, LayoutGrid, Minus, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
+import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Minus, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -534,7 +534,7 @@ export default function App() {
   const [isMemorizationStatsOpen, setIsMemorizationStatsOpen] = useState(false);
   const [settingsThemePicker, setSettingsThemePicker] = useState<{
     themeId: string;
-    onSelect: (themeId: string) => void;
+    onApply: (themeId: string) => void;
   } | null>(null);
   const isColorPickerOpen = settingsThemePicker !== null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -3294,7 +3294,7 @@ export default function App() {
                     icon={<CircleDot />} active={settings.prayerMode} onClick={() => setSettings(prev => ({ ...prev, prayerMode: !prev.prayerMode }))} />}
                   {(settings.bottomBar.showSearch || sideActionsEnabled) && <ReadingControlAction action="search" label={t.search} icon={<Search />} onClick={() => setIsSearchOpen(true)} />}
                   {(sideActionsEnabled || showOnboardingMore) && <ReadingControlAction action="notifications" label={t.notifications}
-                    icon={<Bell />} badge={totalUnread > 0 && <span className="unified-reading-count">{totalUnread > 99 ? '99+' : totalUnread}</span>}
+                    icon={<Inbox />} badge={totalUnread > 0 && <span className="unified-reading-count">{totalUnread > 99 ? '99+' : totalUnread}</span>}
                     onClick={handleOpenNotifications} />}
                   {settings.bottomBar.showNotifications && <ReadingControlAction action="reminders" label={t.reminders}
                     icon={<AlarmClock />} onClick={() => setIsNotificationOpen(true)} />}
@@ -3458,7 +3458,7 @@ export default function App() {
                 onClick={() => setIsNotificationOpen(true)}
                 className="flex flex-col items-center text-amber-800 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
               >
-                <Bell size={20} />
+                <AlarmClock size={20} />
                 <span className="text-[10px]">{t.notifications}</span>
               </button>
             )}
@@ -3488,7 +3488,7 @@ export default function App() {
                 onClick={() => setIsIndexOpen(true)}
                 className="flex flex-col items-center text-amber-800 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
               >
-                <Menu size={20} />
+                <BookOpenText size={20} />
                 <span className="text-[10px]">{t.index}</span>
               </button>
             )}
@@ -3630,7 +3630,7 @@ export default function App() {
                 setMutashabihatIndexAyah(undefined);
                 setIsMutashabihatIndexOpen(true);
               }}
-              onOpenColorPicker={(themeId, onSelect) => setSettingsThemePicker({ themeId, onSelect })}
+              onOpenColorPicker={(themeId, onApply) => setSettingsThemePicker({ themeId, onApply })}
               onTogglePageBookmark={togglePageBookmark}
               hasUpdate={hasAppUpdate}
               onUpdateApp={handleUpdateApp}
@@ -3808,17 +3808,17 @@ export default function App() {
           )
         }
 
-        <ColorPickerModal
-          isOpen={isColorPickerOpen}
+        {settingsThemePicker && <ColorPickerModal
+          isOpen
           onClose={() => setSettingsThemePicker(null)}
-          currentThemeId={settingsThemePicker?.themeId ?? settings.theme}
-          onSelectTheme={(themeId) => {
-            if (!settingsThemePicker) return;
-            settingsThemePicker.onSelect(themeId);
-            setSettingsThemePicker({ ...settingsThemePicker, themeId });
+          currentThemeId={settingsThemePicker.themeId}
+          onApplyTheme={(themeId) => {
+            settingsThemePicker.onApply(themeId);
+            setSettings(previous => previous.theme === themeId ? previous : { ...previous, theme: themeId });
+            setSettingsThemePicker(null);
           }}
           t={t}
-        />
+        />}
 
         {isMutashabihatIndexOpen && (
           <Suspense fallback={null}>

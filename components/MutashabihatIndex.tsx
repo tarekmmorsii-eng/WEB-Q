@@ -1,6 +1,6 @@
 import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, Search, ChevronRight, ChevronLeft, Filter, BookOpen, AlertCircle, Bookmark, Loader2, Layers } from 'lucide-react';
+import { X, Search, ChevronRight, ChevronLeft, Filter, BookOpen, AlertCircle, Bookmark, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Mutashabiha, Surah } from '../types';
 import { SURAHS } from '../constants/surahData';
@@ -614,7 +614,7 @@ export default function MutashabihatIndex({
             {/* Header */}
             <div className="bg-[var(--bg-card)] border-b border-[var(--border-primary)] shadow-sm shrink-0">
                 <div className="modal-standard-header" dir={t.dir}>
-                    <ModalTitleIcon icon={Layers} />
+                    <ModalTitleIcon icon={BookOpen} />
                     <h1 className="min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)]">{t.mutashabihatIndex}</h1>
                     <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close"><X size={24}/></button>
                 </div>

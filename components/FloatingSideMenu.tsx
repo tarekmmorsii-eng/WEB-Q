@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, HelpCircle, Share2, PlayCircle, Headphones, Bell, Search, Type, BookOpen } from 'lucide-react';
+import { Download, HelpCircle, Share2, Play, Volume2, Inbox, Search, ZoomIn, BookOpen } from 'lucide-react';
 import { readingViewText } from '../i18n/readingViewText';
 import { Capacitor } from '@capacitor/core';
 const isNative = Capacitor.isNativePlatform();
@@ -63,7 +63,7 @@ export default function FloatingSideMenu({
                 aria-pressed={isEnlargedReading}
                 className={`w-12 h-12 ${isRTL ? 'rounded-r-xl border-y border-r' : 'rounded-l-xl border-y border-l'} border-amber-500/30 flex items-center justify-center bg-[var(--bg-card)] text-amber-600 shadow-lg hover:bg-[var(--bg-secondary)] transition-all hover:w-14`}
                 title={isEnlargedReading ? readingViewText(currentLanguage).original : readingViewText(currentLanguage).open}>
-                {isEnlargedReading ? <BookOpen size={24} /> : <span className="relative"><Type size={24} /><Search size={13} className="absolute -bottom-1 -right-2 bg-[var(--bg-card)] rounded-full" /></span>}
+                {isEnlargedReading ? <BookOpen size={24} /> : <ZoomIn size={24} />}
             </button>}
             {/* Recitation Auto-Play Button */}
             <button
@@ -73,7 +73,7 @@ export default function FloatingSideMenu({
                 className={`w-12 h-12 ${isRTL ? 'rounded-r-xl border-y border-r border-amber-500/30' : 'rounded-l-xl border-y border-l border-amber-500/30'} flex items-center justify-center bg-[var(--bg-card)] text-amber-600 shadow-lg hover:bg-[var(--bg-secondary)] transition-all hover:w-14`}
                 title={t.ayahRecitation}
             >
-                <PlayCircle size={24} />
+                <Play size={24} />
             </button>
 
             {/* Download Button - Repurposed for Audio on Native */}
@@ -90,10 +90,7 @@ export default function FloatingSideMenu({
                 title={t.installAndDownload}
             >
                 {isNative ? (
-                    <div className="relative">
-                        <Headphones size={24} />
-                        <Download size={12} className="absolute -bottom-1 -right-1 bg-[var(--bg-card)] rounded-full" />
-                    </div>
+                    <Volume2 size={24} />
                 ) : (
                     <Download size={24} className={isDownloading ? 'animate-bounce' : ''} />
                 )}
@@ -110,14 +107,14 @@ export default function FloatingSideMenu({
                 <HelpCircle size={24} />
             </button>
 
-            {/* Notifications Bell Button */}
+            {/* Notifications Button */}
             <button
                 onClick={onOpenNotifications}
                 disabled={!isVisible}
                 className={`w-12 h-12 ${isRTL ? 'rounded-r-xl border-y border-r border-rose-500/30' : 'rounded-l-xl border-y border-l border-rose-500/30'} flex items-center justify-center bg-[var(--bg-card)] text-rose-600 shadow-lg hover:bg-[var(--bg-secondary)] transition-all hover:w-14 relative`}
                 title={t.notifications}
             >
-                <Bell size={24} />
+                <Inbox size={24} />
                 {notificationUnreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm shadow-red-500/50 animate-pulse px-1">
                         {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}

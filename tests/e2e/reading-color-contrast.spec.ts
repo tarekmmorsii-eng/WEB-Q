@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { THEMES } from '../../constants/themes';
 
 test.use({
     viewport: { width: 390, height: 780 },
@@ -58,6 +59,40 @@ async function openReader(page: Page, baseURL: string | undefined, theme: string
     await expect(readerWord(page)).toBeVisible({ timeout: 30000 });
 }
 
+async function openSettings(page: Page) {
+    const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
+    await expect.poll(() => dock.evaluate(element => {
+        if (element.getAttribute('data-reading-panel') === 'more') return true;
+        if (element.getAttribute('data-controls-visible') === 'true') {
+            element.querySelector<HTMLButtonElement>('[data-reading-action="more"]')?.click();
+        } else {
+            document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+        return false;
+    }), { timeout: 15000 }).toBe(true);
+    await dock.locator('[data-reading-action="settings-shortcut"]').tap();
+    const settings = page.locator('[data-settings-dialog]');
+    await expect(settings).toBeVisible({ timeout: 15000 });
+    return settings;
+}
+
+async function expectPickerFits(picker: Locator) {
+    await expect.poll(() => picker.evaluate(panel => {
+        const overlay = panel.closest('.app-modal')!;
+        return [panel, overlay].map(element => ({
+            horizontalOverflow: element.scrollWidth - element.clientWidth,
+            verticalOverflow: element.scrollHeight - element.clientHeight,
+        }));
+    }), { timeout: 15000, message: 'The color picker and backdrop fit without scrollbar overflow' }).toEqual([
+        { horizontalOverflow: 0, verticalOverflow: 0 },
+        { horizontalOverflow: 0, verticalOverflow: 0 },
+    ]);
+    const content = picker.locator('button, [data-theme-preview]');
+    for (const element of await content.all()) {
+        await expect(element).toBeInViewport({ ratio: 1 });
+    }
+}
+
 async function expectAppliedPalette(page: Page, { id, background, text, accent }: Palette) {
     await expect(readerWord(page)).toBeVisible({ timeout: 30000 });
     await expect.poll(() => savedTheme(page)).toBe(id);
@@ -84,6 +119,85 @@ test('saved reading themes retain their IDs and render the corrected palette col
     }
 });
 
+test('the color picker preview fits short phones and only Apply saves the selected theme', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    const classic = { id: 'classic-mushaf', background: '#FDFBF7', text: '#1E293B', accent: '#B45309' };
+    const slate = { id: 'slate-gray', background: '#354454', text: '#FFFFFF', accent: '#FDE047' };
+    const morning = { id: 'morning-sun', background: '#FDF6E3', text: '#344950', accent: '#0A5870' };
+    await openReader(page, baseURL, classic.id);
+    const settings = await openSettings(page);
+    const appearance = settings.locator('[data-settings-section-button="appearance"]');
+    await appearance.tap();
+    const picker = page.locator('[data-color-picker]');
+    const trigger = settings.getByRole('button', { name: /اختر نمط الألوان/ });
+    const close = picker.getByRole('button', { name: 'إغلاق', exact: true });
+    const apply = picker.locator('[data-apply-color-theme]');
+    const choice = (id: string) => picker.locator(`[data-theme-choice="${id}"]`);
+    const actions = settings.locator('[data-settings-actions]');
+    const expectPreview = async ({ background, text, accent }: typeof classic) => {
+        await expect(picker.locator('[data-theme-preview]')).toHaveCSS('background-color', rgb(background));
+        await expect(picker.locator('[data-theme-preview-verse]')).toHaveCSS('color', rgb(text));
+        await expect(picker.locator('[data-theme-preview-marker]')).toHaveCSS('color', rgb(accent));
+    };
+
+    await trigger.tap();
+    await expect(picker).toBeVisible();
+    await expect(picker.locator('[data-theme-choice]')).toHaveCount(THEMES.length);
+    await expect(apply).toHaveAccessibleName('تطبيق');
+    await expectPreview(classic);
+    await expectPickerFits(picker);
+    await page.setViewportSize({ width: 320, height: 400 });
+    await expectPickerFits(picker);
+    await choice(slate.id).tap();
+    await expect(choice(slate.id)).toHaveAttribute('aria-pressed', 'true');
+    await expectPreview(slate);
+    await expectPickerFits(picker);
+    expect(await savedTheme(page)).toBe(classic.id);
+    await expect(reader(page)).toHaveCSS('background-color', rgb(classic.background));
+    await close.tap();
+    await expect(picker).toHaveCount(0);
+    await expect(actions).toHaveCount(0);
+    expect(await savedTheme(page)).toBe(classic.id);
+
+    await page.setViewportSize({ width: 390, height: 780 });
+    await trigger.tap();
+    await expectPreview(classic);
+    await choice(slate.id).tap();
+    await apply.tap();
+    await expect(picker).toHaveCount(0);
+    await expectAppliedPalette(page, slate);
+    await expect(appearance).toHaveAttribute('aria-expanded', 'true');
+    await expect(actions).toHaveCount(0);
+
+    const reading = settings.locator('[data-settings-section-button="reading"]');
+    const gestures = settings.locator('[data-settings-section="reading"] summary').filter({ hasText: /إيماءات اللمس/ });
+    const pinch = settings.getByRole('checkbox', { name: 'سحب بإصبعين لتكبير الخط', exact: true });
+    const storedGesture = () => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings') || '{}').gesturePinchZoom);
+    await reading.tap();
+    await gestures.tap();
+    const originalGesture = await storedGesture();
+    const draftGesture = !(await pinch.isChecked());
+    await pinch.setChecked(draftGesture);
+    await expect(actions).toBeVisible();
+
+    await appearance.tap();
+    await trigger.tap();
+    await choice(morning.id).tap();
+    await apply.tap();
+    await expectAppliedPalette(page, morning);
+    expect(await storedGesture()).toBe(originalGesture);
+    await expect(actions).toBeVisible();
+    await reading.tap();
+    await gestures.tap();
+    expect(await pinch.isChecked()).toBe(draftGesture);
+    await actions.getByRole('button', { name: 'حفظ', exact: true }).tap();
+    await expect(settings).toHaveCount(0);
+    await expect.poll(storedGesture).toBe(draftGesture);
+    await expectAppliedPalette(page, morning);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expectAppliedPalette(page, morning);
+});
+
 test('Appearance previews high contrast and Save applies it to the reader across reloads', async ({ page, baseURL }) => {
     test.setTimeout(90000);
     await page.addInitScript(ratings => {
@@ -91,19 +205,7 @@ test('Appearance previews high contrast and Save applies it to the reader across
             ({ ayahId: `2-${ayah}`, rating, timestamp: 1 }))));
     }, monochromeRatings);
     await openReader(page, baseURL, 'classic-mushaf');
-    const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
-    await expect.poll(() => dock.evaluate(element => {
-        if (element.getAttribute('data-reading-panel') === 'more') return true;
-        if (element.getAttribute('data-controls-visible') === 'true') {
-            element.querySelector<HTMLButtonElement>('[data-reading-action="more"]')?.click();
-        } else {
-            document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        }
-        return false;
-    }), { timeout: 15000 }).toBe(true);
-    await dock.locator('[data-reading-action="settings-shortcut"]').tap();
-    const settings = page.locator('[data-settings-dialog]');
-    await expect(settings).toBeVisible({ timeout: 15000 });
+    const settings = await openSettings(page);
     await settings.locator('[data-settings-section-button="appearance"]').tap();
     const appearance = settings.locator('[data-settings-section="appearance"]');
     const choice = appearance.locator('[data-reading-high-contrast]');

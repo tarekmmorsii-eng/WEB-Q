@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
 import {
-    Bell, BookOpenText, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Headphones,
-    HelpCircle, Layers, Loader2, NotebookPen, Palette, Settings2, Shield, Volume2, X,
+    Bell, BookOpen, BookOpenText, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Headphones,
+    HelpCircle, Loader2, NotebookPen, Palette, Settings as SettingsIcon, Shield, StickyNote, Volume2, X,
     AlarmClock, BarChart3, Bookmark, Globe, Inbox, Save, Search, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -43,7 +43,7 @@ interface SettingsProps {
     onOpenNotifications?: () => void;
     notificationUnreadCount?: number;
     onOpenMutashabihat?: () => void;
-    onOpenColorPicker: (themeId: string, onSelect: (themeId: string) => void) => void;
+    onOpenColorPicker: (themeId: string, onApply: (themeId: string) => void) => void;
     onTogglePageBookmark?: () => void;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -140,6 +140,7 @@ export default function Settings({
     } = useOfflineManager(currentLanguage);
 
     const scrollRef = React.useRef<HTMLDivElement>(null);
+    const appliedThemeRef = React.useRef<string | null>(null);
     const lastTopRequest = React.useRef(startAtTopRequest);
     const sectionToScroll = React.useRef<Section | null>(null);
 
@@ -167,7 +168,9 @@ export default function Settings({
     }, [isOpen, covered, feedbackOpen, startAtTopRequest, section]);
 
     React.useEffect(() => {
-        setLocalSettings(settings);
+        const appliedFromPicker = appliedThemeRef.current === settings.theme;
+        appliedThemeRef.current = null;
+        if (!appliedFromPicker) setLocalSettings(settings);
     }, [settings]);
 
     React.useEffect(() => {
@@ -210,6 +213,10 @@ export default function Settings({
     const toggleSection = (id: Section) => setSection(current => current === id ? null : id);
     const setDraft = <Key extends keyof AppSettings,>(key: Key, value: AppSettings[Key]) =>
         setLocalSettings(previous => ({ ...previous, [key]: value }));
+    const applyThemeToDraft = (themeId: string) => {
+        if (themeId !== settings.theme) appliedThemeRef.current = themeId;
+        setDraft('theme', themeId);
+    };
     const toggleBottomBarItem = (key: keyof BottomBarSettings, value: boolean) => {
         setLocalSettings(previous => ({ ...previous, bottomBar: { ...previous.bottomBar, [key]: value } }));
     };
@@ -227,8 +234,8 @@ export default function Settings({
     ];
     const reviewTools = [
         { icon: BookOpenText, label: t.wordReview.wordsTitle, onClick: () => setShowWords(true) },
-        { icon: NotebookPen, label: ayahToolsText(currentLanguage).notes, onClick: () => setShowNotes(true) },
-        { icon: Layers, label: t.similarVersesAlert, onClick: onOpenMutashabihat },
+        { icon: StickyNote, label: ayahToolsText(currentLanguage).notes, onClick: () => setShowNotes(true) },
+        { icon: BookOpen, label: t.similarVersesAlert, onClick: onOpenMutashabihat },
         { icon: BarChart3, label: t.memorizationStats, onClick: onOpenMemorization },
         { icon: Calculator, label: t.verseCalculatorTitle, onClick: () => setShowVerseCalculator(true) },
         ...(!usesUnifiedControls && !settings.bottomBar.showIndex ? [{ icon: BookOpenText, label: t.index, onClick: onOpenIndex }] : []),
@@ -249,7 +256,7 @@ export default function Settings({
             }}>
             <div className="settings-window modal-size-large overflow-hidden shadow-2xl">
                 <header className="settings-header" inert={confirmClose}>
-                    <span className="settings-heading-icon"><Settings2 size={22} aria-hidden="true" /></span>
+                    <span className="settings-heading-icon"><SettingsIcon size={22} aria-hidden="true" /></span>
                     <div className="settings-heading-copy">
                         <h2 id="settings-title">{t.settingsTitle}</h2>
                         {hasUpdate && <small>{t.tinyUpdate}</small>}
@@ -282,7 +289,7 @@ export default function Settings({
                                     onClick={() => setDraft('theme', HIGH_CONTRAST_THEME_ID)}>{labels.highContrast}</button>
                             </div>
                             <button type="button" className="settings-action-row"
-                                onClick={() => onOpenColorPicker(localSettings.theme, themeId => setDraft('theme', themeId))}>
+                                onClick={() => onOpenColorPicker(localSettings.theme, applyThemeToDraft)}>
                                 <Palette className="settings-action-icon" aria-hidden="true" />
                                 <span className="settings-action-label">{t.selectTheme}<small>{themeName}</small></span>
                                 <span className="settings-theme-sample" aria-hidden="true" style={{ background: currentTheme.colors.background }} />
