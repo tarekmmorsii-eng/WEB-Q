@@ -1,7 +1,6 @@
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown, BookOpen } from 'lucide-react';
+import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown, BookOpen, Images } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 
@@ -14,7 +13,6 @@ interface GuideImage {
 }
 
 interface HowToUseGuideProps {
-    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     language: string;
@@ -59,7 +57,7 @@ const ImageCard = ({ img, onClick, t }: { img: any, onClick: (img: any) => void,
     </div>
 );
 
-export default function HowToUseGuide({ isOpen, onClose, language, fromSettings }: HowToUseGuideProps) {
+export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGuideProps) {
     const t = translations[language as Language] || translations['ar'];
     const guideLanguage = language;
     const guide = t.readingTutorial.guide;
@@ -239,7 +237,7 @@ export default function HowToUseGuide({ isOpen, onClose, language, fromSettings 
             {/* Header */}
             <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
                 <div className="flex items-center gap-3">
-                    {fromSettings ? <SettingsDialogIcon icon={BookOpen} /> : <ModalLogo />}
+                    <ModalTitleIcon icon={BookOpen} />
                     <h1 className="text-xl md:text-2xl font-bold text-[var(--text-primary)]">
                         {t.howToUse}
                     </h1>
@@ -493,11 +491,14 @@ export default function HowToUseGuide({ isOpen, onClose, language, fromSettings 
                         </div>
 
                         {/* Middle: Prominent Counter */}
-                        <div className="flex flex-col items-center gap-1">
-                            <p lang={guideLanguage} dir="auto" className="text-white text-xs text-center">{guide.olderScreenshots}</p>
-                            <span dir="ltr" className="rounded-full bg-[var(--dialog-surface)] px-4 py-1 text-[var(--dialog-ink)] font-bold text-sm">
-                                {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
-                            </span>
+                        <div className="flex items-center gap-2">
+                            <ModalTitleIcon icon={Images} />
+                            <div className="flex flex-col items-center gap-1">
+                                <p lang={guideLanguage} dir="auto" className="text-white text-xs text-center">{guide.olderScreenshots}</p>
+                                <span dir="ltr" className="rounded-full bg-[var(--dialog-surface)] px-4 py-1 text-[var(--dialog-ink)] font-bold text-sm">
+                                    {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
+                                </span>
+                            </div>
                         </div>
 
                         <div className="flex-1 flex justify-end">

@@ -30,6 +30,9 @@ async function open(page:Page,language='ar',scaled=false){
 test('share preview uses local verse, similarities and meanings and excludes personal notes',async({page})=>{
  await open(page);await page.evaluate(()=>(window as any).notes.saveAyahNote(2,17,'ملاحظتي السرية'));
  await page.getByRole('button',{name:'مشاركة الآية',exact:true}).click();const preview=page.locator('[data-share-preview]');
+ const share=page.locator('[data-ayah-tools="share"]');
+ await expect(share.locator('.modal-title-icon > svg.lucide-share-2')).toBeVisible();
+ await expect(share.locator('.modal-title-logo')).toHaveCount(0);
  await expect(preview).toContainText(verse17);await expect(preview).toContainText(verse18);await expect(preview).toContainText('تفسير محفوظ للاختبار');await expect(preview).toContainText('معنى عربي متاح');await expect(preview).not.toContainText('ملاحظتي السرية');
  await page.getByRole('checkbox',{name:'معاني الكلمات',exact:true}).uncheck();await expect(preview).not.toContainText('معنى عربي متاح');
  await page.getByRole('button',{name:/^مشاركة النص/}).click();expect(await page.evaluate(()=>(window as any).shareCalls[0].text)).toContain(verse17);
@@ -71,6 +74,9 @@ test('shared first verses distinguish unnumbered basmalah from Fatiha verse 1',a
 async function reopenNotes(page:Page){await page.getByRole('button',{name:'Open verse',exact:true}).click();await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();}
 test('single note field loads saved text, replaces it, saves before closing, and supports deletion',async({page})=>{
  await open(page);await page.evaluate(()=>(window as any).notes.saveAyahNote(2,17,'قديمة'));await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();
+ const note=page.locator('[data-ayah-tools="notes"]');
+ await expect(note.locator('.modal-title-icon > svg.lucide-notebook-pen')).toBeVisible();
+ await expect(note.locator('.modal-title-logo')).toHaveCount(0);
  const field=page.getByRole('textbox',{name:'ملاحظاتي'});await expect(field).toHaveValue('قديمة');await expect(page.locator('[data-saved-note],input[type=file]')).toHaveCount(0);await expect(page.getByRole('textbox')).toHaveCount(1);
  await field.fill('جديدة');await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await expect(page.locator('[data-ayah-tools]')).toHaveCount(0);expect(await page.evaluate(()=>(window as any).notes.getAyahNote(2,17))).toBe('جديدة');
  await reopenNotes(page);await expect(field).toHaveValue('جديدة');await page.getByRole('button',{name:'حذف الملاحظة',exact:true}).click();await page.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();await expect(field).toHaveValue('');expect(await page.evaluate(()=>(window as any).notes.getAyahNote(2,17))).toBe('');
@@ -128,7 +134,7 @@ for(const language of Object.keys(messages))test(`notes and sharing complete loc
 test('notes library matches unified light and dark palette on a narrow phone',async({page})=>{
  await page.setViewportSize({width:320,height:740});await library(page);
  const root=page.locator('[data-notes-library]');
- await expect(root.locator('.settings-dialog-icon > svg.lucide-notebook-pen')).toBeVisible();
+ await expect(root.locator('.modal-title-icon > svg.lucide-notebook-pen')).toBeVisible();
  await expect(root.locator('.library-logo')).toHaveCount(0);
  for(const dark of [false,true]){
   await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);

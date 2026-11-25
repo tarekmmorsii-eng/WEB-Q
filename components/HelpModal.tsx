@@ -1,4 +1,4 @@
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useRef, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, HelpCircle, BookOpen, Settings, Zap, PlayCircle } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -144,19 +144,13 @@ export default function HelpModal({ isOpen, onClose, language }: HelpModalProps)
                                         )}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent md:bg-gradient-to-r md:from-black/40 md:to-transparent pointer-events-none"></div>
 
-                                        {/* Icon Badge */}
-                                        <div className={clsx(
-                                            "absolute bottom-4 left-4 md:top-8 md:left-8 md:bottom-auto w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center shadow-lg text-white backdrop-blur-sm",
-                                            slide.color
-                                        )}>
-                                            <slide.icon size={24} className="md:w-8 md:h-8" />
-                                        </div>
                                     </div>
 
                                     {/* Right Side: Content (Bottom on mobile) */}
                                     <div className="w-full md:w-1/2 p-6 md:p-12 flex flex-col justify-center text-right bg-[var(--bg-card)] absolute bottom-0 md:relative rounded-t-3xl md:rounded-none z-10 h-auto md:h-full shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] md:shadow-none">
                                         <div className="space-y-4 md:space-y-6">
-                                            <h3 className="modal-branded-title text-2xl md:text-4xl font-bold text-[var(--text-primary)] leading-tight"><ModalLogo />
+                                            <h3 className="modal-branded-title text-2xl md:text-4xl font-bold text-[var(--text-primary)] leading-tight">
+                                                <ModalTitleIcon icon={slide.icon} />
                                                 {slide.title}
                                             </h3>
                                             <p className="text-base md:text-lg text-[var(--text-primary)] opacity-70 leading-relaxed">

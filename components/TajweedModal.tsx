@@ -1,5 +1,6 @@
 import AyahDialogButton from './AyahDialogButton';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
+import { AudioLines } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { getTajweedVerse, TAJWEED_RULES, TajweedSegment } from '../services/tajweedService';
 import { SURAHS } from '../constants/surahData';
@@ -46,7 +47,7 @@ export default function TajweedModal({ surahNumber, ayahNumber, onBack, onClose,
         }}>
             <header className="p-4 border-b border-[var(--border-primary)] flex items-center justify-between gap-3">
                 <AyahDialogButton kind="back" language={language} onClick={onBack}/>
-                <div className="min-w-0 flex-1"><h2 id="tajweed-title" className="modal-branded-title font-bold text-lg"><ModalLogo />{ar ? 'أحكام التجويد' : 'Tajweed rules'}</h2><p className="text-sm opacity-70">{SURAHS[surahNumber - 1]?.name} · {ayahNumber}</p></div>
+                <div className="min-w-0 flex-1"><h2 id="tajweed-title" className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={AudioLines} />{ar ? 'أحكام التجويد' : 'Tajweed rules'}</h2><p className="text-sm opacity-70">{SURAHS[surahNumber - 1]?.name} · {ayahNumber}</p></div>
                 <AyahDialogButton kind="close" language={language} onClick={onClose}/>
             </header>
             {key === '2:22' && <div dir="rtl" style={{ padding: 12, borderBottom: '1px solid var(--border-primary)', flexShrink: 0 }}>

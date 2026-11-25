@@ -1,12 +1,12 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 /**
  * مركز الإشعارات الخارجية (Push Notification Center)
  * يعرض سجل الإشعارات المحفوظة مع إمكانية الحذف والتحديد كمقروء
  */
 
 import React from 'react';
-import { X, Bell, BellOff, CheckCheck, Clock } from 'lucide-react';
+import { X, Bell, BellOff, CheckCheck, Clock, Inbox } from 'lucide-react';
 import { useNotificationStore } from '../hooks/useNotificationStore';
 import { Language, translations, formatRelativeTime } from '../i18n/translations';
 
@@ -65,7 +65,7 @@ export default function PushNotificationCenter({
         {/* Header */}
         <div className="bg-purple-50 dark:bg-purple-900/20 border-b border-purple-200 dark:border-purple-800/30 p-4 flex justify-between items-center shrink-0">
           <div className="flex items-center gap-3">
-            <ModalLogo />
+            <ModalTitleIcon icon={Inbox} />
             <div>
               <h2 className="text-lg font-bold text-purple-800 dark:text-purple-200">
                 {t.pushNotifCenterTitle || 'مركز الإشعارات'}

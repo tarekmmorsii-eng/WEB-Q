@@ -1,5 +1,4 @@
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useEffect, useState } from 'react';
 import { Loader2, CheckCircle, Globe } from 'lucide-react';
 import { translations, Language } from '../i18n/translations';
@@ -41,7 +40,7 @@ export default function InitialLanguageDownload({ language, ready, onDismiss, re
         <section role="dialog" aria-modal="true" aria-labelledby="language-download-title" className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-800 p-6 text-center shadow-xl">
             {status === 'loading' ? <Loader2 aria-hidden="true" className="animate-spin mx-auto text-amber-600 mb-4" size={36} /> : status === 'done' ? <CheckCircle aria-hidden="true" className="mx-auto text-green-700 mb-4" size={36} /> : null}
             <h2 id="language-download-title" className="modal-branded-title font-bold text-xl" aria-live="polite">
-                {requireConfirmation ? <SettingsDialogIcon icon={Globe} /> : <ModalLogo />}
+                <ModalTitleIcon icon={Globe} />
                 {unavailable ? t.initialLanguageDownload.unavailable : offering ? (edition.hasWbw ? t.initialLanguageDownload.askBoth : t.initialLanguageDownload.askTafsir) : status === 'done' ? t.initialLanguageDownload.done : t.initialLanguageDownload.title}
             </h2>
             {offering && <button className="w-full p-3 mt-4 rounded-xl bg-amber-600 text-white" onClick={() => { onDownloadStart?.(); setApproved(true); }}>{t.download}</button>}

@@ -7,18 +7,34 @@ test.beforeAll(async()=>{
  import React,{useState}from'react';import{createRoot}from'react-dom/client';import Modal from './components/AyahOptionsModal';
  window.events=[];function App(){const[open,set]=useState(true),[bookmarked,mark]=useState(false);return <><button onClick={()=>set(true)}>Reopen</button><Modal isOpen={open} onClose={()=>{window.events.push('close');set(false)}} surahNumber={2} ayahNumber={17} currentRating={null} onRate={()=>{}} onBookmark={()=>{window.events.push('bookmark');mark(v=>!v)}} isBookmarked={bookmarked} language="ar" tafsir={'شرح الآية للاختبار '.repeat(100)}/></>};createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',outdir:'out'});
  modalScript=output.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
- const dir='artifacts/ui-fixes-dist',index=fs.readFileSync(path.join(dir,'index.html'),'utf8'),href=index.match(/href="([^"]+\.css)"/)![1];css=fs.readFileSync(path.join(dir,href),'utf8');
+ const dir='dist',index=fs.readFileSync(path.join(dir,'index.html'),'utf8'),href=index.match(/href="([^"]+\.css)"/)![1];css=fs.readFileSync(path.join(dir,href),'utf8');
 });
 async function modal(page:Page,dark:boolean){
  await page.route('https://ui.test/**',route=>{const url=new URL(route.request().url());if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<html dir="rtl"><meta charset="utf-8"><div id="root"></div></html>'});const file=path.join(process.cwd(),'public',decodeURIComponent(url.pathname));return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''})});
  await page.goto('https://ui.test');await page.addStyleTag({content:css});await page.evaluate(d=>document.documentElement.classList.toggle('dark',d),dark);await page.addScriptTag({content:modalScript});
 }
-for(const dark of [false,true])test(`tafsir logo and colored close buttons ${dark?'dark':'light'}`,async({page})=>{
- await modal(page,dark);await page.getByRole('button',{name:/تفسير الآية/}).click();const panel=page.locator('[data-tafsir-panel]');
- await expect(panel.locator('.modal-title-logo')).toBeVisible();const buttons=panel.getByRole('button',{name:'إغلاق',exact:true});await expect(buttons).toHaveCount(2);
- for(const button of await buttons.all()){await expect(button).toHaveCSS('background-color','rgb(245, 158, 11)');await expect(button).toHaveCSS('color','rgb(255, 255, 255)')}
- await page.screenshot({path:`artifacts/tafsir-fixed-${dark?'dark':'light'}.png`});await buttons.first().click();await expect(panel).toHaveCount(0);
- await page.getByRole('button',{name:'Reopen'}).click();await page.getByRole('button',{name:/تفسير الآية/}).click();await panel.getByRole('button',{name:'إغلاق',exact:true}).last().click();await expect(panel).toHaveCount(0);
+for(const dark of [false,true])test(`tafsir book icon and styled exit actions ${dark?'dark':'light'}`,async({page})=>{
+ await modal(page,dark);
+ const tafsir = page.getByRole('button', { name: /تفسير الآية/ });
+ await tafsir.click();
+ const panel = page.locator('[data-tafsir-panel]');
+ await expect(panel.locator('.modal-title-icon > svg.lucide-book-open')).toBeVisible();
+ await expect(panel.locator('.modal-title-logo')).toHaveCount(0);
+ const back = panel.getByRole('button', { name: 'رجوع', exact: true });
+ const close = panel.getByRole('button', { name: 'إغلاق', exact: true });
+ const subtle = dark ? 'rgb(30, 41, 59)' : 'rgb(241, 245, 249)';
+ await expect(back).toHaveCSS('background-color', subtle);
+ await expect(back).toHaveCSS('color', dark ? 'rgb(241, 245, 249)' : 'rgb(30, 41, 59)');
+ await expect(close).toHaveCSS('background-color', subtle);
+ await expect(close).toHaveCSS('color', dark ? 'rgb(253, 164, 175)' : 'rgb(159, 18, 57)');
+ await page.screenshot({ path: `artifacts/tafsir-fixed-${dark?'dark':'light'}.png` });
+ await back.click();
+ await expect(panel).toHaveCount(0);
+ await expect(tafsir).toBeVisible();
+ await tafsir.click();
+ await close.click();
+ await expect(panel).toHaveCount(0);
+ await expect(tafsir).toHaveCount(0);
 });
 test('bookmark executes before closing and removing also persists in parent state',async({page})=>{
  await modal(page,false);await page.getByRole('button',{name:'إضافة مرجعية',exact:true}).click();await expect(page.getByRole('button',{name:'إضافة مرجعية',exact:true})).toHaveCount(0);

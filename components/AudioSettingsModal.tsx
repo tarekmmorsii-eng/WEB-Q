@@ -1,6 +1,6 @@
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, SlidersHorizontal } from 'lucide-react';
 import { SURAHS } from '../constants/surahData';
 import { PLAYBACK_SPEEDS } from '../constants/playbackSpeeds';
 import { Language, translations } from '../i18n/translations';
@@ -82,7 +82,8 @@ export default function AudioSettingsModal({
             >
                 {/* Header */}
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
-                    <h2 id="audio-settings-title" className="modal-branded-title dialog-heading text-xl font-bold"><ModalLogo />
+                    <h2 id="audio-settings-title" className="modal-branded-title dialog-heading text-xl font-bold">
+                        <ModalTitleIcon icon={SlidersHorizontal} />
                         {t.recitationSettings}
                     </h2>
                     <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">

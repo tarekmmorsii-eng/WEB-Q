@@ -1,10 +1,8 @@
 import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
-import { NotebookPen } from 'lucide-react';
+import ModalTitleIcon from './ModalTitleIcon';
 import React,{useEffect,useRef,useState}from'react';
-import{StickyNote,Share2}from'lucide-react';
+import{NotebookPen,StickyNote,Share2}from'lucide-react';
 import{ayahToolsText,notesDirection}from'../i18n/ayahToolsText';
 import{translations,Language}from'../i18n/translations';
 import{RECITERS_LIST}from'../services/reciterService';
@@ -17,8 +15,8 @@ import type{Mutashabiha}from'../types';
 const readNotesViewport=()=>Capacitor.getPlatform()==='android'?{height:window.innerHeight,top:0}:{height:window.visualViewport?.height||window.innerHeight,top:window.visualViewport?.offsetTop||0};
 const notesKeyboard=registerPlugin<{hideKeyboard():Promise<void>}>('MushafSystemBars');
 
-interface Props{fromSettings?:boolean;mode:'notes'|'share';surah:number;ayah:number;language:string;reciter:string;explanation?:string;groups:Mutashabiha[];onBack:()=>void;onClose:()=>void}
-export default function AyahToolsModal({mode,surah,ayah,language,reciter,explanation,groups,onBack,onClose,fromSettings}:Props){
+interface Props{mode:'notes'|'share';surah:number;ayah:number;language:string;reciter:string;explanation?:string;groups:Mutashabiha[];onBack:()=>void;onClose:()=>void}
+export default function AyahToolsModal({mode,surah,ayah,language,reciter,explanation,groups,onBack,onClose}:Props){
  const scale=useReadingUiScale();
  const[viewport,setViewport]=useState(readNotesViewport);
  useEffect(()=>{const update=()=>setViewport(readNotesViewport());window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);window.addEventListener('resize',update);update();return()=>{window.visualViewport?.removeEventListener('resize',update);window.visualViewport?.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
@@ -76,7 +74,7 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
   <section style={mode==='notes'?{maxWidth:'28rem',maxHeight:Math.min(560,(viewport.height-40)/scale),overflow:'hidden'}:undefined} className="bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-primary)] rounded-xl shadow-xl w-full max-w-xl max-h-[90dvh] min-h-0 flex flex-col overflow-hidden">
    <header className="flex items-center justify-between gap-2 p-3 border-b border-[var(--border-primary)] shrink-0">
     <AyahDialogButton kind="back" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onBack)}/>
-    <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0">{fromSettings ? <SettingsDialogIcon icon={NotebookPen} /> : <ModalLogo />}{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
+    <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0"><ModalTitleIcon icon={mode==='notes'?NotebookPen:Share2} />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
     <AyahDialogButton kind="close" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onClose)}/>
    </header>
    <div className="p-4 overflow-y-auto min-h-0 flex-1 space-y-3" style={{overscrollBehavior:'contain'}}>

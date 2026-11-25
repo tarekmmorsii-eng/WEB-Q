@@ -1,6 +1,5 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React from 'react';
 import { X, Bell, BellOff, Inbox, CheckCheck, Info, Lightbulb, Sparkles, Gift, Megaphone, Settings } from 'lucide-react';
 import clsx from 'clsx';
@@ -9,7 +8,6 @@ import { formatRelativeTime, Language } from '../i18n/translations';
 
 interface InAppNotificationsModalProps {
     isOpen: boolean;
-    fromSettings?: boolean;
     onClose: () => void;
     notifications: InAppNotification[];
     unreadCount: number;
@@ -42,7 +40,6 @@ const getTypeIcon = (type: InAppNotification['type'], customIcon?: string) => {
 
 export default function InAppNotificationsModal({
     isOpen,
-    fromSettings,
     onClose,
     notifications,
     unreadCount,
@@ -113,18 +110,8 @@ export default function InAppNotificationsModal({
                 {/* Header */}
                 <div className="dialog-surface-subtle border-b border-[var(--border-primary)] p-4 flex justify-between items-center gap-2 shrink-0">
                     <div className="flex flex-wrap items-center gap-3 min-w-0">
-                        {!fromSettings && (
-                            <div className="relative">
-                                <Bell size={22} className="text-[var(--dialog-accent)]" aria-hidden="true" />
-                                {unreadCount > 0 && (
-                                    <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-0.5 bg-[var(--dialog-primary)] text-[var(--dialog-on-primary)] text-[9px] font-bold rounded-full flex items-center justify-center">
-                                        {unreadCount > 9 ? '9+' : unreadCount}
-                                    </span>
-                                )}
-                            </div>
-                        )}
                         <h2 className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
-                            {fromSettings ? <SettingsDialogIcon icon={Inbox} /> : <ModalLogo />}
+                            <ModalTitleIcon icon={Inbox} />
                             {t.inAppNotifModalTitle}
                             {onOpenAlarmSettings && (
                                 <button

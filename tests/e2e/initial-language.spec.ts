@@ -27,7 +27,7 @@ test('changing language asks first, cancel downloads nothing, approval downloads
  let requests=0;await page.route('https://api.alquran.cloud/**',r=>{requests++;return r.fulfill({json:{code:200,data:fixture}})});await open(page);
  await page.evaluate(()=>(window as any).render('en',true,true));
  await expect(page.getByRole('heading')).toHaveText('Would you like to download the verse translation and word meanings for this language?');
- await expect(page.getByRole('heading').locator('.settings-dialog-icon > svg.lucide-globe')).toBeVisible();
+ await expect(page.getByRole('heading').locator('.modal-title-icon > svg.lucide-globe')).toBeVisible();
  await expect(page.getByRole('heading').locator('.modal-title-logo')).toHaveCount(0);
  await page.getByRole('button',{name:'Continue to the Mushaf',exact:true}).click();expect(requests).toBe(0);
  await page.evaluate(()=>(window as any).render('fr',true,true));
@@ -51,7 +51,8 @@ test('background download waits for welcome screens, stores translation and avoi
  await page.evaluate(()=>(window as any).render('fr',true));
  await expect(page.getByRole('dialog')).toContainText('Le sens des mots');
  await expect(page.getByRole('heading')).toContainText('terminé');
- await expect(page.getByRole('heading').locator('.modal-title-logo')).toHaveCount(1);
+ await expect(page.getByRole('heading').locator('.modal-title-icon > svg.lucide-globe')).toBeVisible();
+ await expect(page.getByRole('heading').locator('.modal-title-logo')).toHaveCount(0);
  await page.evaluate(()=>(window as any).api.prepareLanguage('fr',()=>{}));expect(requests).toBe(1);
  expect(await page.evaluate(()=>(window as any).updates)).toContain('fr');
 });

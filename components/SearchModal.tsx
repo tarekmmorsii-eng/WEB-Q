@@ -1,5 +1,4 @@
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useRef } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { X, Search as SearchIcon, Loader2 } from 'lucide-react';
@@ -19,7 +18,6 @@ interface SearchResult {
 
 interface SearchModalProps {
     isOpen: boolean;
-    fromSettings?: boolean;
     onClose: () => void;
     onSelectPage: (page: number) => void;
     onSelectResult?: (page: number, surah: number, ayah: number) => void;
@@ -106,7 +104,7 @@ const HighlightText = ({ text, highlight }: { text: string; highlight: string })
     return <>{resultElements}</>;
 };
 
-const SearchModal: React.FC<SearchModalProps> = ({ isOpen, fromSettings, onClose, onSelectPage, onSelectResult, totalPages, language, t }) => {
+const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage, onSelectResult, totalPages, language, t }) => {
     const isArabic = language === 'ar';
     const formatNum = (n: number | string) => {
         if (!isArabic) return n.toString();
@@ -337,12 +335,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, fromSettings, onClose
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between p-4 border-b border-[var(--border-primary)] shrink-0">
                     <h2 className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-                        {fromSettings ? <SettingsDialogIcon icon={SearchIcon} /> : (
-                            <>
-                                <ModalLogo />
-                                <SearchIcon size={20} className="text-[var(--dialog-accent)]" />
-                            </>
-                        )}
+                        <ModalTitleIcon icon={SearchIcon} />
                         {t.search}
                     </h2>
                     <button

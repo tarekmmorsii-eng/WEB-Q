@@ -1,7 +1,6 @@
 import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect } from 'react';
 import { Loader2, Plus, Layers } from 'lucide-react';
 import clsx from 'clsx';
@@ -263,7 +262,6 @@ const HighlightedText = React.memo(({ text, absoluteAyahNumber, manualRules, ref
 });
 
 interface MutashabihatModalProps {
-    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     onBack?: () => void;
@@ -288,8 +286,7 @@ export default function MutashabihatModal({
     onNavigateToAyah,
     onOpenInIndex,
     onDeleteSimilarAyah,
-    onAddSimilarAyah,
-    fromSettings
+    onAddSimilarAyah
 }: MutashabihatModalProps) {
     // Use the prop directly since it is already merged and managed by the parent (App.tsx)
     const activeMutashabiha = mutashabiha;
@@ -359,7 +356,7 @@ export default function MutashabihatModal({
                 <div className="mb-6 mt-2">
                     <div className="flex items-center justify-between gap-2 mb-2">
                         <AyahDialogButton kind="back" language={language || 'ar'} onClick={onBack || onClose}/>
-                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)] justify-center">{fromSettings ? <SettingsDialogIcon icon={Layers} /> : <ModalLogo />}{t.similarVersesAlert}</h2>
+                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)] justify-center"><ModalTitleIcon icon={Layers} />{t.similarVersesAlert}</h2>
                         <AyahDialogButton kind="close" language={language || 'ar'} label={t.close} onClick={onClose}/>
                     </div>
                     <p className="dialog-muted text-center text-sm">{t.similarVersesDescription}</p>

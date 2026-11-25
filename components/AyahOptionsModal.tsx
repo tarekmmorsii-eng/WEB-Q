@@ -1,10 +1,10 @@
 import AyahDialogButton from './AyahDialogButton';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import TajweedModal from './TajweedModal';
 import JuzOneTajweedModal from './JuzOneTajweedModal';
 import { isJuzOne, tajweedTrialEnabled } from '../services/juzOneTajweed';
-import { Bookmark, Check, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
+import { Bookmark, BookOpen, Check, ListChecks, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 import { getTranslation } from '../services/translationStorageService';
@@ -227,7 +227,7 @@ export default function AyahOptionsModal({
                 {/* Header */}
                 <div className="mb-3 flex items-start gap-2">
                     <div className="min-w-0 flex-1 text-center">
-                    <h2 className="dialog-heading modal-branded-title text-base font-bold mb-1"><ModalLogo />
+                    <h2 className="dialog-heading modal-branded-title text-base font-bold mb-1"><ModalTitleIcon icon={ListChecks} />
                         {t.ayahOptions.replace('{ayah}', (() => {
                             if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                             if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
@@ -353,7 +353,7 @@ export default function AyahOptionsModal({
                     <div data-tafsir-panel className="absolute inset-0 bg-[var(--bg-card)] rounded-xl z-20 flex flex-col p-3 animate-in slide-in-from-bottom-5 duration-300">
                         <div className="flex justify-between items-center mb-2">
                             <AyahDialogButton kind="back" language={language} onClick={()=>setShowTafsir(false)}/>
-                            <h3 className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalLogo />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
+                            <h3 className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalTitleIcon icon={BookOpen} />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');

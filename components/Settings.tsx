@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useState, type ReactNode } from 're
 import {
     Bell, BookOpenText, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Headphones,
     HelpCircle, Layers, Loader2, NotebookPen, Palette, Settings2, Shield, Volume2, X,
-    AlarmClock, BarChart3, Bookmark, Globe, Inbox, Search, type LucideIcon,
+    AlarmClock, BarChart3, Bookmark, Globe, Inbox, Save, Search, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useFeedback } from '../contexts/FeedbackContext';
@@ -16,7 +16,7 @@ import type { AppSettings, BottomBarSettings } from '../types';
 import HowToUseGuide from './HowToUseGuide';
 import VerseCalculatorModal from './VerseCalculatorModal';
 import DownloadProgressBar from './DownloadProgressBar';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import { SettingsAbout, SettingsHelp } from './SettingsSupport';
 import './settings.css';
 
@@ -456,7 +456,9 @@ export default function Settings({
                 {confirmClose && (
                     <section className="settings-confirm" role="alertdialog" aria-modal="true"
                         aria-labelledby="settings-confirm-title" data-settings-confirm>
-                        <h3 id="settings-confirm-title">{labels.saveBeforeClosing}</h3>
+                        <h3 id="settings-confirm-title" className="modal-branded-title">
+                            <ModalTitleIcon icon={Save} />{labels.saveBeforeClosing}
+                        </h3>
                         <div className="settings-actions">
                             <button type="button" className="settings-cancel" autoFocus onClick={() => setConfirmClose(false)}>{labels.keepEditing}</button>
                             <button type="button" className="settings-cancel dialog-action--danger" onClick={onClose}>{labels.discard}</button>
@@ -471,7 +473,7 @@ export default function Settings({
                     role="alertdialog" aria-modal="true" aria-labelledby="settings-push-title">
                     <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-[var(--border-primary)]">
                         <h3 id="settings-push-title" className="modal-branded-title text-lg font-bold">
-                            <SettingsDialogIcon icon={Bell} />{t.pushNotifConsentTitle}
+                            <ModalTitleIcon icon={Bell} />{t.pushNotifConsentTitle}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed">{t.pushNotifConsentBody}</p>
                         <div className="settings-actions mt-3">
@@ -497,7 +499,7 @@ export default function Settings({
                         setShowNotes(false);
                     }
                 }} /></Suspense>}
-            <HowToUseGuide fromSettings isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />
+            <HowToUseGuide isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />
             <VerseCalculatorModal isOpen={showVerseCalculator} onClose={() => setShowVerseCalculator(false)}
                 currentLanguage={currentLanguage} memorizationRatings={memorizationRatings} />
         </div>

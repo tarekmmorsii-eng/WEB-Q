@@ -111,11 +111,12 @@ async function openSettings(page: Page) {
     return settings;
 }
 
-async function expectSettingsChildIcon(modal: Locator, iconName: string) {
-    const icon = modal.locator('.settings-dialog-icon');
+async function expectModalTitleIcon(modal: Locator, iconName: string) {
+    const icon = modal.locator('.modal-title-icon');
     await expect(icon).toHaveAttribute('aria-hidden', 'true');
     await expect(icon.locator(`:scope > svg.lucide-${iconName}`)).toBeVisible();
     await expect(modal.locator('.modal-title-logo')).toHaveCount(0);
+    await expect(icon.locator('..').locator('img[src*="logo"]')).toHaveCount(0);
 }
 
 async function openSettingsChild(page: Page, settings: Locator, section: string, actionName: string, headingName: string | RegExp, iconName: string) {
@@ -129,7 +130,7 @@ async function openSettingsChild(page: Page, settings: Locator, section: string,
     const modal = page.locator('.app-modal.dialog-harmonized').filter({ has: heading });
     await expect(modal).toBeVisible({ timeout: 15000 });
     await expect(settings).toBeHidden();
-    await expectSettingsChildIcon(modal, iconName);
+    await expectModalTitleIcon(modal, iconName);
     return { modal, heading };
 }
 
@@ -208,6 +209,7 @@ for (const { id, dark, monochrome } of themes) {
             .filter({ has: page.locator('button[data-rating="medium"]') });
         await marker.tap();
         await expect(ayah).toBeVisible({ timeout: 15000 });
+        await expectModalTitleIcon(ayah, 'list-checks');
         const ayahPanel = ayah.locator(':scope > div').first();
         expect((await renderedColors(ayahPanel)).background).toEqual(surface);
         await expectReadable(ayah.getByText('تقييم الحفظ', { exact: true }), 'Ayah neutral subtitle', monochrome);
@@ -293,3 +295,41 @@ for (const { id, dark, monochrome } of themes) {
         });
     });
 }
+
+test('the reading index and both surah rating entry points show functional title icons', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    await openReader(page, baseURL, 'wheat-paper');
+
+    const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
+    await expect.poll(() => dock.evaluate(element => {
+        if (element.getAttribute('data-controls-visible') === 'true') return true;
+        document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        return false;
+    }), { timeout: 15000 }).toBe(true);
+    const indexAction = dock.locator('[data-reading-action="index"]');
+    await expect(indexAction.locator('svg.lucide-book-open-text')).toBeVisible();
+    await indexAction.tap();
+    const index = page.locator('[data-reading-index]');
+    await expect(index.getByRole('heading', { name: 'الفهرس' })).toBeVisible();
+    await expectModalTitleIcon(index, 'book-open-text');
+    await index.getByRole('button', { name: /سورة الفاتحة/ }).tap();
+    await expect(index).toHaveCount(0);
+
+    const ratingHeading = page.getByRole('heading', { name: 'تقييم السورة الفاتحة', exact: true });
+    const rating = page.locator('.app-modal.dialog-harmonized').filter({ has: ratingHeading });
+    await page.locator('.swiper-slide-active #tour-surah-name').tap();
+    await expect(rating).toBeVisible();
+    await expectModalTitleIcon(rating, 'chart-column');
+    await rating.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await expect(rating).toHaveCount(0);
+
+    const settings = await openSettings(page);
+    const { modal: stats } = await openSettingsChild(
+        page, settings, 'tools', 'قوة الحفظ', 'إحصائيات قوة الحفظ', 'chart-column',
+    );
+    await stats.getByRole('button', { name: /^تقييم السورة\./ }).first().tap();
+    await expect(rating).toBeVisible();
+    await expectModalTitleIcon(rating, 'chart-column');
+    await rating.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await closeSettingsChild(stats, settings);
+});

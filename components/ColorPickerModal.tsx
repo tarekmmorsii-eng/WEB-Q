@@ -1,4 +1,4 @@
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React from 'react';
 import { X, Check, Sun, Moon, Contrast, Palette } from 'lucide-react';
 import clsx from 'clsx';
@@ -36,7 +36,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSe
             >
                 <div className="relative flex items-center justify-center px-14 py-3">
                     <h2 className="modal-branded-title dialog-heading justify-center text-center text-lg font-medium">
-                        <SettingsDialogIcon icon={Palette} />
+                        <ModalTitleIcon icon={Palette} />
                         <span className="min-w-0 [overflow-wrap:anywhere]">{t.chooseColor}</span>
                     </h2>
                     <button

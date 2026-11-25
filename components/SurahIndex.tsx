@@ -7,11 +7,10 @@ import { LocationData, VerseBookmark } from '../types';
 import { Translations } from '../i18n/translations';
 import { X, Clock, BookOpenText } from 'lucide-react';
 import clsx from 'clsx';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 
 interface SurahIndexProps {
   isOpen: boolean;
-  fromSettings?: boolean;
   onClose: () => void;
   onSelectPage: (page: number) => void;
   pageBookmarks: LocationData[];
@@ -27,7 +26,7 @@ interface SurahIndexProps {
 type Tab = 'surah' | 'juz' | 'bookmarks';
 
 const SurahIndex: React.FC<SurahIndexProps> = ({
-  isOpen, fromSettings, onClose, onSelectPage,
+  isOpen, onClose, onSelectPage,
   pageBookmarks, verseBookmarks, history,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
   currentPage
@@ -418,13 +417,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
         {/* Header */}
         <div className="sticky top-0 bg-[var(--bg-card)] z-10 border-b border-[var(--border-primary)] p-4 flex justify-between items-center shadow-sm">
           <div className="flex items-center gap-3">
-            {fromSettings ? <SettingsDialogIcon icon={BookOpenText} /> : (
-              <img
-                src="/mushaf_logo_v2.png?v=10"
-                alt="Logo"
-                className="w-10 h-10 rounded-full border border-[var(--dialog-line)]"
-              />
-            )}
+            <ModalTitleIcon icon={BookOpenText} />
             <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.indexTitle}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">

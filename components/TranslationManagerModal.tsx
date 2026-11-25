@@ -1,6 +1,5 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 /**
  * TranslationManagerModal
  * واجهة مدير التحميلات - إدارة ترجمات اللغات
@@ -30,7 +29,6 @@ interface TranslationManagerModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentLanguage: string;
-    fromSettings?: boolean;
 }
 
 // واجهة عنصر اللغة في القائمة
@@ -62,7 +60,6 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
     isOpen,
     onClose,
     currentLanguage,
-    fromSettings = false
 }) => {
     const t: any = translations[currentLanguage as Language] || translations.ar;
     const [storedTranslations, setStoredTranslations] = useState<Map<string, StoredTranslation>>(new Map());
@@ -336,9 +333,8 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2">
-                        {!fromSettings && <Globe size={22} className="dialog-accent" />}
                         <h2 className="modal-branded-title text-lg font-bold text-slate-800 dark:text-slate-100">
-                            {fromSettings ? <SettingsDialogIcon icon={Globe} /> : <ModalLogo />}
+                            <ModalTitleIcon icon={Globe} />
                             {t.manageTranslations || 'Download Translation & Word Meanings'}
                         </h2>
                     </div>

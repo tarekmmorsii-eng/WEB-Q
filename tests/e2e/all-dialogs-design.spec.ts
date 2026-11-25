@@ -11,11 +11,12 @@ async function openSection(settings: Locator, id: string) {
  return content;
 }
 
-async function expectSettingsHeader(panel: Locator, iconName: string) {
- const icon = panel.locator('.settings-dialog-icon');
+async function expectFunctionalHeader(panel: Locator, iconName: string) {
+ const icon = panel.locator('.modal-title-icon');
  await expect(icon).toHaveAttribute('aria-hidden', 'true');
  await expect(icon.locator(`:scope > svg.lucide-${iconName}`)).toBeVisible();
  await expect(panel.locator('.modal-title-logo, .library-logo')).toHaveCount(0);
+ await expect(icon.locator('..').locator('img[src*="logo"]')).toHaveCount(0);
  return icon;
 }
 
@@ -37,13 +38,13 @@ test.beforeAll(async()=>{
  function App(){const[view,setView]=useState('settings'),[covered,setCovered]=useState(false),[locale,setLocale]=useState('ar');window.setLocale=setLocale;window.calls=[];window.setView=setView;const t=translations[locale];
  return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen usesUnifiedControls covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenMemorization={()=>window.calls.push("stats")} onOpenReminders={()=>window.calls.push("reminders")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
  {covered?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
- {view==='stats'||view==='settings-stats'?<Stats isOpen fromSettings={view==='settings-stats'} ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
- {view==='similar'?<SimilarIndex isOpen fromSettings language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
+ {view==='stats'?<Stats isOpen ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
+ {view==='similar'?<SimilarIndex isOpen language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
  {view==='color'?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
  {view==='calculator'?<Calculator isOpen onClose={()=>setView('none')} currentLanguage="ar" memorizationRatings={[]}/>:null}
- {view==='guide'?<Guide isOpen fromSettings onClose={()=>setView('none')} language="ar"/>:null}
- {view==='index'||view==='settings-index'?<Index isOpen fromSettings={view==='settings-index'} onClose={()=>setView('none')} onSelectSurah={()=>{}} onSelectPage={()=>{}} language="ar" t={t} bookmarks={[]}/>:null}
- {view==='translations'?<Translations isOpen fromSettings onClose={()=>setView('none')} t={t} currentLanguage="ar"/>:null}
+ {view==='guide'?<Guide isOpen onClose={()=>setView('none')} language="ar"/>:null}
+ {view==='index'?<Index isOpen onClose={()=>setView('none')} onSelectSurah={()=>{}} onSelectPage={()=>{}} language="ar" t={t} bookmarks={[]}/>:null}
+ {view==='translations'?<Translations isOpen onClose={()=>setView('none')} t={t} currentLanguage="ar"/>:null}
  {view==='audio'?<Audio isOpen onClose={()=>setView('none')} settings={DEFAULT_SETTINGS} onSave={()=>{}} t={t}/>:null}
  </FeedbackProvider>};createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env':'{}'}});
  script=bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
@@ -78,7 +79,7 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await appearance.getByRole('button',{name:/اختر نمط الألوان/}).click();
  await expect(settings).toHaveAttribute('data-covered','true');
  await expect(settings).not.toBeVisible();
- await expectSettingsHeader(page.locator('.app-modal').last(), 'palette');
+ await expectFunctionalHeader(page.locator('.app-modal').last(), 'palette');
  await page.locator('.app-modal').last().getByRole('button').first().click();
  await expect(settings).toBeVisible();
  await expect(language).toHaveValue('en');
@@ -95,29 +96,26 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await expect(calculatorAction.locator('svg.settings-action-icon.lucide-calculator')).toBeVisible();
  await calculatorAction.click();
  const calculator = page.locator('.app-modal').last();
- const calculatorIcon = await expectSettingsHeader(calculator, 'calculator');
+ const calculatorIcon = await expectFunctionalHeader(calculator, 'calculator');
  await expect(calculator.locator('svg.lucide-calculator')).toHaveCount(1);
  await expectRtlHeaderOrder(calculator, calculatorIcon, 'حاسبة الآيات');
  await calculator.getByRole('button', { name: 'إغلاق', exact: true }).click();
  await expect(settings).toBeVisible();
  await openSection(settings,'appearance');
  await expect(language).toHaveValue('en');
- const settingsIcons: Record<string, string> = {
-  color: 'palette', calculator: 'calculator', guide: 'book-open', 'settings-index': 'book-open-text',
-  translations: 'globe', similar: 'layers', 'settings-stats': 'chart-column',
+ const titleIcons = {
+  settings: null, color: 'palette', calculator: 'calculator', guide: 'book-open', index: 'book-open-text',
+  translations: 'globe', audio: 'sliders-horizontal', similar: 'layers', stats: 'chart-column',
  };
- for(const view of ['settings','color','calculator','guide','index','settings-index','translations','audio','similar','settings-stats']){
+ for(const [view, iconName] of Object.entries(titleIcons)){
   await page.evaluate(view=>(window as any).setView(view),view);
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
-  if (view === 'settings') {
+  if (iconName === null) {
    await expect(panel.locator('.settings-heading-icon svg')).toBeVisible();
-  } else if (settingsIcons[view]) {
-   const icon = await expectSettingsHeader(panel, settingsIcons[view]);
-   if (view === 'similar') await expectRtlHeaderOrder(panel, icon, 'دليل المتشابهات');
   } else {
-   await expect(panel.locator('.modal-title-logo, img[src*="logo"]').first()).toBeVisible();
-   await expect(panel.locator('.settings-dialog-icon')).toHaveCount(0);
+   const icon = await expectFunctionalHeader(panel, iconName);
+   if (view === 'similar') await expectRtlHeaderOrder(panel, icon, 'دليل المتشابهات');
   }
   await expect(overlay).toHaveCSS('background-color','rgba(0, 0, 0, 0.5)');
   await expect(overlay).toHaveCSS('backdrop-filter','blur(4px)');
@@ -132,7 +130,7 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await page.evaluate(()=>(window as any).setView('settings'));
  await (await openSection(settings,'tools')).getByRole('button',{name:'الكلمات',exact:true}).dispatchEvent('click');
  const words=page.locator('[data-words-library]');await expect(words).toBeVisible();
- await expectSettingsHeader(words, 'book-open-text');
+ await expectFunctionalHeader(words, 'book-open-text');
  const parent=page.locator('.app-modal').first();
  await expect(parent).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(parent).toHaveCSS('backdrop-filter','none');

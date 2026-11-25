@@ -1,5 +1,4 @@
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Search, ChevronRight, ChevronLeft, Filter, BookOpen, AlertCircle, Bookmark, Loader2, Layers } from 'lucide-react';
 import clsx from 'clsx';
@@ -322,7 +321,6 @@ const HighlightingText = React.memo(({ text, absoluteAyahNumber, rules: manualRu
 });
 
 interface MutashabihatIndexProps {
-    fromSettings?: boolean;
     isOpen: boolean;
     onClose: () => void;
     mutashabihatData: Mutashabiha[];
@@ -335,7 +333,7 @@ interface MutashabihatIndexProps {
 }
 
 export default function MutashabihatIndex({
-    isOpen, onClose, mutashabihatData, isDarkMode, onNavigateToAyah, initialSurahId, initialAyahId, t, language, fromSettings
+    isOpen, onClose, mutashabihatData, isDarkMode, onNavigateToAyah, initialSurahId, initialAyahId, t, language
 }: MutashabihatIndexProps) {
     const [selectedSurahId, setSelectedSurahId] = useState<number>(1);
 
@@ -616,7 +614,7 @@ export default function MutashabihatIndex({
             {/* Header */}
             <div className="bg-[var(--bg-card)] border-b border-[var(--border-primary)] shadow-sm shrink-0">
                 <div className="modal-standard-header" dir={t.dir}>
-                    {fromSettings ? <SettingsDialogIcon icon={Layers} /> : <ModalLogo />}
+                    <ModalTitleIcon icon={Layers} />
                     <h1 className="min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)]">{t.mutashabihatIndex}</h1>
                     <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close"><X size={24}/></button>
                 </div>

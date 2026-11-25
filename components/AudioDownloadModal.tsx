@@ -1,6 +1,5 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, Download, BookOpen, Lightbulb, Volume2 } from 'lucide-react';
 import clsx from 'clsx';
@@ -25,10 +24,9 @@ interface AudioDownloadModalProps {
     isOpen: boolean;
     onClose: () => void;
     language: string;
-    fromSettings?: boolean;
 }
 
-export default function AudioDownloadModal({ isOpen, onClose, language, fromSettings = false }: AudioDownloadModalProps) {
+export default function AudioDownloadModal({ isOpen, onClose, language }: AudioDownloadModalProps) {
     const t = translations[language as Language] || translations['ar'];
     const isArabic = language === 'ar';
     const { reciters } = useReciters();
@@ -316,7 +314,7 @@ export default function AudioDownloadModal({ isOpen, onClose, language, fromSett
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <div className="min-w-0">
                         <h2 id="audio-download-title" className="modal-branded-title dialog-heading text-xl font-bold">
-                            {fromSettings ? <SettingsDialogIcon icon={Volume2} /> : <ModalLogo />}
+                            <ModalTitleIcon icon={Volume2} />
                             {t.downloadManager}
                         </h2>
                         <p id="audio-download-description" className="dialog-muted mt-1 text-xs">

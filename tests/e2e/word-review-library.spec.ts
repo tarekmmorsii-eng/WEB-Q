@@ -194,14 +194,14 @@ test('word audio plays the local cache and stops on close or unmount', async ({p
 });
 
 
-test('unified library palette, Settings icon and narrow phone layout in both modes', async ({page}) => {
+test('unified library palette, functional icon and narrow phone layout in both modes', async ({page}) => {
     await page.setViewportSize({width:320,height:740});
     await open(page);
     const library=page.locator('[data-words-library]');
     await expect(library.locator('header h2')).toHaveText('الكلمات');
     await expect(library.locator('header small')).toHaveCount(0);
     await expect(library.locator('.words-library-results')).toContainText(/[4٤]/);
-    await expect(library.locator('.settings-dialog-icon > svg.lucide-book-open-text')).toBeVisible();
+    await expect(library.locator('.modal-title-icon > svg.lucide-book-open-text')).toBeVisible();
     await expect(library.locator('.library-logo')).toHaveCount(0);
     for (const dark of [false,true]) {
         await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);

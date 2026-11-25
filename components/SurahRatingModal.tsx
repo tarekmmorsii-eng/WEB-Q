@@ -1,5 +1,4 @@
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState } from 'react';
 import { X, BarChart3, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon } from 'lucide-react';
 import clsx from 'clsx';
@@ -8,7 +7,6 @@ import { SURAHS } from '../constants/surahData';
 
 interface SurahRatingModalProps {
     isOpen: boolean;
-    fromSettings?: boolean;
     onboardingPreview?: boolean;
     onClose: () => void;
     surahNumber: number;
@@ -21,7 +19,6 @@ interface SurahRatingModalProps {
 
 export default function SurahRatingModal({
     isOpen,
-    fromSettings,
     onboardingPreview,
     onClose,
     surahNumber,
@@ -107,7 +104,7 @@ export default function SurahRatingModal({
                 {/* Header */}
                 <div className="text-center mb-3">
                     <h2 className="modal-branded-title text-base font-bold text-[var(--text-primary)] mb-1">
-                        {fromSettings ? <SettingsDialogIcon icon={BarChart3} /> : <ModalLogo />}
+                        <ModalTitleIcon icon={BarChart3} />
                         {t.rateSurah} {surahName}
                     </h2>
                     <p className="dialog-muted text-[10px]">

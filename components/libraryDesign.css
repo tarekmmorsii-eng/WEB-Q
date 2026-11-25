@@ -38,7 +38,7 @@
     background: var(--library-header);
     border-bottom: 1px solid var(--library-border);
 }
-.library-header .settings-dialog-icon { inline-size:40px; block-size:40px; }
+.library-header .modal-title-icon { inline-size:40px; block-size:40px; }
 .library-design .library-header h2 { min-width: 0; flex: 1; font-size: 20px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .library-header h2 small { display: block; color: var(--library-muted); font-size: 12px; font-weight: 400; }
 .library-design button, .library-design input, .library-design select { font-family: inherit; }
@@ -92,7 +92,7 @@
 .library-bulk-confirm p { line-height:1.8; margin-bottom:16px; }
 .library-bulk-confirm > div { display:flex; flex-wrap:wrap; gap:8px; }
 .library-design .library-bulk-confirm button { padding:8px 12px; border:1px solid var(--dialog-edge); border-radius:9px; background:var(--dialog-subtle); }
-@media(max-width:420px) { .library-design .library-header { gap:6px; padding-inline:10px; } .library-design .library-header h2 { font-size:16px; } .library-header .settings-dialog-icon { inline-size:32px; block-size:32px; } }
+@media(max-width:420px) { .library-design .library-header { gap:6px; padding-inline:10px; } .library-design .library-header h2 { font-size:16px; } .library-header .modal-title-icon { inline-size:32px; block-size:32px; } }
 
 /* Keep destructive actions toward the center, away from the edge close button. */
 .library-design .library-header-actions .library-header-delete { margin-inline-end:24px; }

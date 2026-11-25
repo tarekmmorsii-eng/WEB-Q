@@ -1,13 +1,12 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
-import SettingsDialogIcon from './SettingsDialogIcon';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useRef } from 'react';
 import { X, Send, Bug, ImagePlus, MessageSquare } from 'lucide-react';
 import { useFeedback } from '../contexts/FeedbackContext';
 import { translations, Language } from '../i18n/translations';
 import { getFeedbackFormText } from '../i18n/feedbackFormText';
 import { FeedbackScreenshot, prepareFeedbackScreenshot, usesNativeFeedbackImages, chooseNativeFeedbackScreenshot } from '../services/feedbackScreenshot';
-const FeedbackModal = ({ fromSettings }: { fromSettings?: boolean }) => {
+const FeedbackModal = () => {
     const { isOpen, closeFeedback, initialType, contextData, language } = useFeedback();
     const t = translations[language as Language] || translations['ar'];
     const copy = getFeedbackFormText(language);
@@ -165,8 +164,7 @@ const FeedbackModal = ({ fromSettings }: { fromSettings?: boolean }) => {
             >
                 {/* Header */}
                 <div className="shrink-0 bg-[var(--bg-secondary)] px-6 py-4 border-b border-[var(--border-primary)] flex justify-between items-center">
-                    <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">{fromSettings ? <SettingsDialogIcon icon={MessageSquare} /> : <ModalLogo />}
-                        {!fromSettings && <MessageSquare size={20} className="dialog-accent" />}
+                    <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalTitleIcon icon={MessageSquare} />
                         {t.sendFeedback}
                     </h3>
                     <button onClick={closeFeedback} disabled={isSubmitting} aria-label={copy.close} className="modal-standard-close transition-colors">

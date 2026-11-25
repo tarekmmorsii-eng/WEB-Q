@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { X, Sparkles, MoveRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { X, PlayCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
 import clsx from 'clsx';
+import ModalTitleIcon from './ModalTitleIcon';
 
 import { Translations } from '../i18n/translations';
 
@@ -47,19 +48,8 @@ export default function TourWelcomeModal({ isOpen, onStart, onClose, t }: TourWe
                 <div className="absolute top-0 left-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
                 <div className="absolute bottom-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
-                {/* Logo Section */}
-                <div className="relative mb-6 group">
-                    <div className="absolute inset-0 bg-amber-500/20 blur-xl rounded-full animate-pulse-slow"></div>
-                    <div className="relative w-24 h-24 bg-[var(--bg-card)] rounded-full p-1 shadow-lg ring-4 ring-amber-600/20 transition-transform duration-500 group-hover:scale-110">
-                        <img
-                            src="/final_logo.png"
-                            alt="Logo"
-                            className="w-full h-full rounded-full object-cover"
-                        />
-                    </div>
-                    <div className="absolute -bottom-2 -right-2 bg-amber-500 text-white p-1.5 rounded-full shadow-lg animate-bounce-slow">
-                        <Sparkles size={16} fill="currentColor" />
-                    </div>
+                <div className="mb-6">
+                    <ModalTitleIcon icon={PlayCircle} />
                 </div>
 
                 {/* Content */}
