@@ -3,10 +3,14 @@ import {
     Play, Pause, X, Loader2,
     Settings as SettingsIcon, 
     Square, SkipBack, SkipForward, 
-    Repeat, Gauge 
+    Repeat, Gauge, Mic
 } from 'lucide-react';
 import { useReciters } from '../hooks/useReciters';
+import type { Reciter } from '../hooks/useReciters';
 import { Language, translations } from '../i18n/translations';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations } from '../services/personalRecitations';
+import type { LocalReciter } from '../services/personalRecitations';
 import clsx from 'clsx';
 import './floatingAudioPlayer.css';
 
@@ -20,6 +24,7 @@ interface FloatingAudioPlayerProps {
     isPaused: boolean;
     onTogglePlay: () => void;
     onOpenSettings: () => void;
+    onOpenPersonalRecitations?: () => void;
     onStop: () => void;
     onNext: () => void;
     onPrevious: () => void;
@@ -44,6 +49,7 @@ export default function FloatingAudioPlayer({
     isPaused,
     onTogglePlay,
     onOpenSettings,
+    onOpenPersonalRecitations,
     onStop,
     onNext,
     onPrevious,
@@ -57,8 +63,36 @@ export default function FloatingAudioPlayer({
     onInteraction
 }: FloatingAudioPlayerProps) {
     const { reciters, loading } = useReciters();
+    const [localReciters, setLocalReciters] = useState<LocalReciter[]>([]);
     const t = translations[currentLanguage] || translations.ar;
+    const recordingText = personalRecitationText(currentLanguage);
     const isRTL = t.dir === 'rtl';
+
+    useEffect(() => {
+        if (!isOpen) return;
+        let revision = 0;
+        const refresh = () => {
+            const request = ++revision;
+            void listLocalReciters().then(readers => {
+                if (request === revision) setLocalReciters(readers);
+            }).catch(error => {
+                if (request === revision) console.warn('Could not read saved reciters', error);
+            });
+        };
+        const unsubscribe = subscribeLocalRecitations(refresh);
+        refresh();
+        return () => {
+            revision++;
+            unsubscribe();
+        };
+    }, [isOpen]);
+
+    const allReciters: Reciter[] = [
+        { id: OWN_RECITER_ID, name: recordingText.ownReader },
+        ...localReciters.filter(reader => reader.id !== OWN_RECITER_ID),
+        ...reciters,
+    ];
+    const getReciterName = (reader: Reciter) => isLocalReciter(reader.id) ? reader.name : t.reciters?.[reader.id] || reader.name;
 
     // State for sticky behavior
     const [isSticky, setIsSticky] = useState(false);
@@ -92,8 +126,8 @@ export default function FloatingAudioPlayer({
 
     const showControls = isPlaying;
     const playerHidden = !isUiVisible && (consolidatedControls || (isPlaying && !isPaused));
-    const reciter = reciters.find(r => r.id === selectedReciterId);
-    const reciterName = reciter ? t.reciters?.[reciter.id] || reciter.name : '';
+    const reciter = allReciters.find(reader => reader.id === selectedReciterId);
+    const reciterName = reciter ? getReciterName(reciter) : '';
     const playerContext = [reciterName, currentContext].filter(Boolean).join(' • ');
     const compactButton = 'flex h-11 min-w-0 items-center justify-center rounded-xl hover:bg-[var(--bg-secondary)]';
     const compactClose = `${compactButton} text-red-600 hover:text-red-700`;
@@ -130,8 +164,8 @@ export default function FloatingAudioPlayer({
             )}
         >
             <div className={consolidatedControls
-                ? clsx('recitation-dock-content', !showControls && 'grid grid-cols-[44px_minmax(0,1fr)_44px_44px] items-center')
-                : clsx("flex items-center gap-3 w-full justify-between", isRTL ? "flex-row-reverse" : "flex-row")}>
+                ? clsx('recitation-dock-content', !showControls && 'recitation-dock-setup', !showControls && onOpenPersonalRecitations && 'recitation-dock-setup--with-library')
+                : clsx('flex items-center w-full justify-between', !showControls && onOpenPersonalRecitations ? 'gap-1.5 md:gap-3' : 'gap-3', isRTL ? 'flex-row-reverse' : 'flex-row')}>
                 
                 {showControls ? (
                     /* --- FULL CONTROL BAR VIEW --- */
@@ -212,12 +246,15 @@ export default function FloatingAudioPlayer({
                     <>
                         {consolidatedControls ? compactPlay : <button
                             onClick={onTogglePlay}
+                            aria-label={t.playAyah}
                             className="flex-shrink-0 w-9 h-9 md:w-11 md:h-11 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shadow-md"
                         >
                             <Play fill="currentColor" size={18} md:size={22} className={isRTL ? "mr-0.5" : "ml-0.5 md:ml-1"} />
                         </button>}
 
-                        <div className={consolidatedControls ? 'min-w-0 flex items-center px-1' : 'flex-1 min-w-[140px] md:min-w-[180px] flex items-center px-1'}>
+                        <div className={clsx('flex items-center px-1', consolidatedControls
+                            ? 'min-w-0'
+                            : ['flex-1 md:min-w-[180px]', onOpenPersonalRecitations ? 'min-w-[108px]' : 'min-w-[140px]'])}>
                             {loading ? (
                                 <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500">
                                     <Loader2 className="animate-spin" size={14} md:size={16} />
@@ -245,14 +282,31 @@ export default function FloatingAudioPlayer({
                                         paddingLeft: consolidatedControls ? undefined : (isRTL ? '1.5rem md:2rem' : '0.5rem')
                                     }}
                                 >
-                                    {reciters.map(r => (
-                                        <option key={r.id} value={r.id} className="bg-slate-800 text-white text-xs md:text-sm" disabled={r.disabled}>
-                                            {t.reciters && t.reciters[r.id] ? t.reciters[r.id] : r.name}
+                                    {allReciters.map(reader => (
+                                        <option
+                                            key={reader.id}
+                                            value={reader.id}
+                                            className="bg-slate-800 text-white text-xs md:text-sm"
+                                            disabled={reader.disabled}
+                                        >
+                                            {getReciterName(reader)}
                                         </option>
                                     ))}
                                 </select>
                             )}
                         </div>
+
+                        {onOpenPersonalRecitations && (
+                            <button
+                                type="button"
+                                onClick={onOpenPersonalRecitations}
+                                aria-label={recordingText.library}
+                                title={recordingText.library}
+                                className={consolidatedControls ? compactButton : 'p-1.5 md:p-2 text-amber-500 hover:bg-white/5 rounded-full transition-colors'}
+                            >
+                                <Mic size={18} aria-hidden="true" />
+                            </button>
+                        )}
 
                         <button onClick={onOpenSettings} aria-label={t.recitationSettings} title={t.recitationSettings} className={consolidatedControls ? compactButton : 'p-1.5 md:p-2 text-amber-500 hover:bg-white/5 rounded-full transition-colors'}>
                             <SettingsIcon size={18} md:size={20} />

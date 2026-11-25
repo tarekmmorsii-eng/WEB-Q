@@ -1,0 +1,219 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Download, Mic, Share2, Upload } from 'lucide-react';
+import { SURAHS } from '../constants/surahData';
+import { notesDirection } from '../i18n/ayahToolsText';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import { type Language, translations } from '../i18n/translations';
+import {
+    createRecitationPackage,
+    readRecitationPackage,
+    RECITATION_READER_NAME_MAX_LENGTH,
+    saveRecitationPackage,
+    type RecitationImport,
+} from '../services/personalRecitationPackage';
+import { canShareRecitation, saveRecitationFile, shareRecitationFile } from '../services/personalRecitationSharing';
+import { listOwnRecitations, type RecitationVerse } from '../services/personalRecitations';
+import AyahDialogButton from './AyahDialogButton';
+import ModalTitleIcon from './ModalTitleIcon';
+
+const NAME_KEY = 'mushaf-recitation-export-name';
+const fieldStyle = 'dialog-field min-h-11 w-full rounded-lg border px-3 py-2';
+const buttonStyle = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const primaryStyle = `${buttonStyle} dialog-action--primary`;
+
+export default function PersonalRecitationsModal({ language, initialVerse, onClose }: {
+    language: Language;
+    initialVerse?: RecitationVerse;
+    onClose: () => void;
+}) {
+    const t = personalRecitationText(language);
+    const [own, setOwn] = useState<RecitationVerse[] | null>(null);
+    const [surah, setSurah] = useState(initialVerse?.surah ?? 1);
+    const [start, setStart] = useState(String(initialVerse?.ayah ?? 1));
+    const [end, setEnd] = useState(String(initialVerse?.ayah ?? SURAHS[0].ayahCount));
+    const [author, setAuthor] = useState(() => {
+        try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; }
+    });
+    const [prepared, setPrepared] = useState<File | null>(null);
+    const [pendingImport, setPendingImport] = useState<RecitationImport | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const [status, setStatus] = useState('');
+    const input = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        let mounted = true;
+        listOwnRecitations().then(verses => {
+            if (!mounted) return;
+            setOwn(verses);
+            const first = verses[0];
+            if (!initialVerse && first) {
+                setSurah(first.surah);
+                setEnd(String(SURAHS[first.surah - 1].ayahCount));
+            }
+        }).catch(() => {
+            if (!mounted) return;
+            setOwn([]);
+            setError(t.storageError);
+        });
+        return () => { mounted = false; };
+    }, [initialVerse, t.storageError]);
+
+    const surahs = own ? [...new Set(own.map(verse => verse.surah))] : [];
+    const ayahCount = SURAHS[surah - 1].ayahCount;
+    const startNumber = Number(start);
+    const endNumber = Number(end);
+    const rangeValid = Number.isInteger(startNumber) && Number.isInteger(endNumber)
+        && startNumber >= 1 && startNumber <= endNumber && endNumber <= ayahCount;
+    const available = own?.filter(verse => verse.surah === surah && verse.ayah >= startNumber && verse.ayah <= endNumber).length ?? 0;
+    const countText = (count: number) => count.toLocaleString(language);
+
+    const changeExport = () => {
+        setPrepared(null);
+        setError('');
+        setStatus('');
+    };
+
+    const prepare = async () => {
+        setBusy(true);
+        changeExport();
+        try {
+            const file = await createRecitationPackage(author, {
+                startSurah: surah, startAyah: startNumber, endSurah: surah, endAyah: endNumber,
+            });
+            try { localStorage.setItem(NAME_KEY, author.trim()); } catch { /* The file remains usable. */ }
+            setPrepared(file);
+        } catch {
+            setError(t.exportError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const send = async (action: (file: File) => Promise<void>) => {
+        if (!prepared) return;
+        setBusy(true);
+        setError('');
+        try {
+            await action(prepared);
+        } catch (cause) {
+            const message = cause instanceof Error ? cause.message : '';
+            if (!(cause instanceof DOMException && cause.name === 'AbortError') && !/cancel/i.test(message)) {
+                setError(t.shareError);
+            }
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const openImport = async (file: File | undefined) => {
+        if (!file) return;
+        setPendingImport(null);
+        setError('');
+        setStatus('');
+        setBusy(true);
+        try {
+            setPendingImport(await readRecitationPackage(file));
+        } catch {
+            setError(t.invalidFile);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const confirmImport = async () => {
+        if (!pendingImport) return;
+        setError('');
+        setBusy(true);
+        try {
+            await saveRecitationPackage(pendingImport);
+            setPendingImport(null);
+            setStatus(t.imported);
+        } catch {
+            setError(t.importError);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <div dir={notesDirection(language)} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
+            onKeyDown={event => { if (event.key === 'Escape' && !busy) onClose(); }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="personal-recitation-title" data-personal-recitations
+                className="modal-size-large flex flex-col border border-[var(--dialog-line)]">
+                <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
+                    <h2 id="personal-recitation-title" className="modal-branded-title dialog-heading text-lg font-bold"><ModalTitleIcon icon={Mic} />{t.library}</h2>
+                    <AyahDialogButton language={language} label={t.close} disabled={busy} onClick={onClose} />
+                </header>
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
+                    <section aria-labelledby="recitation-import-title" className="space-y-3">
+                        <h3 id="recitation-import-title" className="font-bold">{t.import}</h3>
+                        <input ref={input} type="file" className="hidden" data-testid="recitation-import-file" onChange={event => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = '';
+                            void openImport(file);
+                        }} />
+                        {pendingImport ? (
+                            <div className="dialog-surface-subtle space-y-2 rounded-lg border border-[var(--dialog-line)] p-3">
+                                <p className="break-words font-semibold" dir="auto">{pendingImport.authorName}</p>
+                                <p className="text-sm">{t.verseCount(countText(pendingImport.verseCount))}</p>
+                                <div className="flex flex-wrap gap-2">
+                                    <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>{t.confirmImport}</button>
+                                    <button type="button" className={buttonStyle} disabled={busy} onClick={() => setPendingImport(null)}>{t.cancel}</button>
+                                </div>
+                            </div>
+                        ) : (
+                            <button type="button" className={buttonStyle} disabled={busy} onClick={() => input.current?.click()}><Upload size={17} />{t.chooseFile}</button>
+                        )}
+                    </section>
+                    <section aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
+                        <h3 id="recitation-export-title" className="font-bold">{t.export}</h3>
+                        {own?.length ? (
+                            <form className="space-y-3" onSubmit={event => { event.preventDefault(); void prepare(); }}>
+                                <label className="block space-y-1 text-sm">
+                                    <span>{t.author}</span>
+                                    <input dir="auto" className={fieldStyle} required disabled={busy} value={author} maxLength={RECITATION_READER_NAME_MAX_LENGTH}
+                                        onChange={event => { setAuthor(event.target.value); changeExport(); }} />
+                                </label>
+                                <label className="block space-y-1 text-sm">
+                                    <span>{t.surah}</span>
+                                    <select className={fieldStyle} disabled={busy} value={surah} onChange={event => {
+                                        const next = Number(event.target.value);
+                                        setSurah(next);
+                                        setStart('1');
+                                        setEnd(String(SURAHS[next - 1].ayahCount));
+                                        changeExport();
+                                    }}>
+                                        {surahs.map(number => <option key={number} value={number}>{translations[language]?.surahNames?.[number - 1] ?? SURAHS[number - 1].name}</option>)}
+                                    </select>
+                                </label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <label className="space-y-1 text-sm"><span>{t.firstAyah}</span>
+                                        <input type="number" required min={1} max={ayahCount} className={fieldStyle} disabled={busy} value={start}
+                                            onChange={event => { setStart(event.target.value); changeExport(); }} />
+                                    </label>
+                                    <label className="space-y-1 text-sm"><span>{t.lastAyah}</span>
+                                        <input type="number" required min={1} max={ayahCount} className={fieldStyle} disabled={busy} value={end}
+                                            onChange={event => { setEnd(event.target.value); changeExport(); }} />
+                                    </label>
+                                </div>
+                                <p className="dialog-muted text-sm" aria-live="polite">{rangeValid ? available ? `${t.available} ${countText(available)}` : t.noRecordings : t.badRange}</p>
+                                {prepared ? (
+                                    <div className="flex flex-wrap gap-2" role="group" aria-label={t.ready}>
+                                        {canShareRecitation(prepared) && <button type="button" className={primaryStyle} disabled={busy} onClick={() => send(shareRecitationFile)}><Share2 size={17} />{t.share}</button>}
+                                        <button type="button" className={buttonStyle} disabled={busy} onClick={() => send(saveRecitationFile)}><Download size={17} />{t.download}</button>
+                                    </div>
+                                ) : (
+                                    <button type="submit" className={primaryStyle} disabled={busy || !author.trim() || !rangeValid || !available}>{t.prepare}</button>
+                                )}
+                            </form>
+                        ) : own && <p className="text-sm">{t.noOwnRecordings}</p>}
+                    </section>
+                    {busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
+                    {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
+                    {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
+                </div>
+            </section>
+        </div>
+    );
+}

@@ -9,9 +9,14 @@ import com.getcapacitor.*;
 import com.getcapacitor.annotation.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 @CapacitorPlugin(name = "AyahFiles")
 public class AyahFilesPlugin extends Plugin {
+    private static final int MAX_RECITATION_CHUNK = 512 * 1024;
+    private static final long MAX_RECITATION_FILE = 256L * 1024 * 1024;
+    private static final long RECITATION_CACHE_AGE = 48L * 60 * 60 * 1000;
+
     @PluginMethod public void prepareFile(PluginCall call) {
         String name=call.getString("name", ""), encoded=call.getString("base64", "");
         if(!name.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,99}") || encoded.length()>28000000) {
@@ -45,6 +50,128 @@ public class AyahFilesPlugin extends Plugin {
         intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TITLE,"mushaf-notes.txt");
         startActivityForResult(call,intent,"backupCreated");
+    }
+
+    private File recitationDirectory() {
+        return new File(getContext().getCacheDir(), "recitation-share");
+    }
+
+    private File recitationFile(String token) throws IOException {
+        if (!token.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
+            throw new IOException("Invalid export token");
+        }
+        File[] files = new File(recitationDirectory(), token).listFiles(File::isFile);
+        if (files == null || files.length != 1) throw new IOException("Export file not found");
+        return files[0];
+    }
+
+    @PluginMethod public void openRecitationFile(PluginCall call) {
+        String name = call.getString("name", "");
+        if (!name.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,80}\\.mushaf-recitation")) {
+            call.reject("Invalid export file name");
+            return;
+        }
+        try {
+            File root = recitationDirectory();
+            File[] oldExports = root.listFiles(File::isDirectory);
+            if (oldExports != null) {
+                for (File old : oldExports) {
+                    if (System.currentTimeMillis() - old.lastModified() <= RECITATION_CACHE_AGE) continue;
+                    File[] files = old.listFiles(File::isFile);
+                    if (files != null) for (File file : files) file.delete();
+                    old.delete();
+                }
+            }
+            String token = UUID.randomUUID().toString();
+            File directory = new File(root, token);
+            if (!directory.mkdirs()) throw new IOException("Could not open export directory");
+            File file = new File(directory, name);
+            if (!file.createNewFile()) throw new IOException("Could not open export file");
+            JSObject result = new JSObject();
+            result.put("token", token);
+            call.resolve(result);
+        } catch (IOException error) {
+            call.reject("Could not open export file", error);
+        }
+    }
+
+    @PluginMethod public void writeRecitationChunk(PluginCall call) {
+        String encoded = call.getString("base64", "");
+        try {
+            if (encoded.length() > ((MAX_RECITATION_CHUNK + 2) / 3) * 4) throw new IOException("Chunk too large");
+            byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+            File file = recitationFile(call.getString("token", ""));
+            if (bytes.length == 0 || bytes.length > MAX_RECITATION_CHUNK || file.length() + bytes.length > MAX_RECITATION_FILE) {
+                throw new IOException("Invalid export size");
+            }
+            try (FileOutputStream output = new FileOutputStream(file, true)) {
+                output.write(bytes);
+            }
+            call.resolve();
+        } catch (IOException | IllegalArgumentException error) {
+            call.reject("Could not write export file", error);
+        }
+    }
+
+    @PluginMethod public void finishRecitationFile(PluginCall call) {
+        try {
+            File file = recitationFile(call.getString("token", ""));
+            int size = call.getInt("size", 0);
+            if (size <= 0 || file.length() != size) throw new IOException("Incomplete export file");
+            JSObject result = new JSObject();
+            result.put("url", Uri.fromFile(file).toString());
+            call.resolve(result);
+        } catch (IOException error) {
+            call.reject("Could not finish export file", error);
+        }
+    }
+
+    @PluginMethod public void discardRecitationFile(PluginCall call) {
+        try {
+            File file = recitationFile(call.getString("token", ""));
+            if (file.delete()) file.getParentFile().delete();
+        } catch (IOException ignored) {
+            // A temporary file can already have been cleared by the system.
+        }
+        call.resolve();
+    }
+
+    @PluginMethod public void saveRecitationFile(PluginCall call) {
+        try {
+            File file = recitationFile(call.getString("token", ""));
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/octet-stream");
+            intent.putExtra(Intent.EXTRA_TITLE, file.getName());
+            startActivityForResult(call, intent, "recitationFileCreated");
+        } catch (IOException error) {
+            call.reject("Could not open export file", error);
+        }
+    }
+
+    @ActivityCallback private void recitationFileCreated(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        Uri uri = data == null ? null : data.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || uri == null) {
+            JSObject response = new JSObject();
+            response.put("saved", false);
+            call.resolve(response);
+            return;
+        }
+        try (InputStream input = new FileInputStream(recitationFile(call.getString("token", "")));
+             OutputStream output = getContext().getContentResolver().openOutputStream(uri, "wt")) {
+            if (output == null) throw new IOException("No output stream");
+            byte[] buffer = new byte[64 * 1024];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+        } catch (IOException error) {
+            call.reject("Could not save export file", error);
+            return;
+        }
+        JSObject response = new JSObject();
+        response.put("saved", true);
+        call.resolve(response);
     }
 
     @ActivityCallback private void backupCreated(PluginCall call,ActivityResult result) {

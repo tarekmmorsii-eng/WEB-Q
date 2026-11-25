@@ -6,6 +6,8 @@ import{StickyNote,Share2}from'lucide-react';
 import{ayahToolsText,notesDirection}from'../i18n/ayahToolsText';
 import{translations,Language}from'../i18n/translations';
 import{RECITERS_LIST}from'../services/reciterService';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import { isLocalReciter, listLocalReciters, OWN_RECITER_ID } from '../services/personalRecitations';
 import{NOTE_MAX_LENGTH,getAyahNote,saveAyahNote}from'../services/ayahNotes';
 import{VerseShareContent,loadVerseShareContent,formatVerseShare,prepareVerseAudio,shareVerse}from'../services/ayahSharing';
 import{Capacitor,registerPlugin}from'@capacitor/core';
@@ -70,12 +72,21 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
  const[includeAudio,setIncludeAudio]=useState(false),[audioLoading,setAudioLoading]=useState(false),[audioError,setAudioError]=useState(''),[includeNote,setIncludeNote]=useState(false);
  const t=ayahToolsText(language),dictionary=translations[language as Language]||translations.en;
  const[note,setNote]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[status,setStatus]=useState('');
+ const [importedReader, setImportedReader] = useState<{ id: string; name: string }>();
  const[content,setContent]=useState<VerseShareContent|null>(null),[audio,setAudio]=useState<File|null>(null);
  const[include,setInclude]=useState({explanation:true,similar:true,words:true});
  const live=useRef(true),audioAbort=useRef<AbortController|null>(null);
  const noteWrites=useRef<Promise<void>>(Promise.resolve()),noteRevision=useRef(0);
  const groupsKey=JSON.stringify(groups.map(g=>[g.id,g.sourceAyah.surahNumber,g.sourceAyah.ayahNumber,...g.similarAyahs.map(a=>`${a.surahNumber}:${a.ayahNumber}`)]));
  useEffect(()=>{live.current=true;return()=>{live.current=false;audioAbort.current?.abort()}},[]);
+ useEffect(() => {
+  if (mode !== 'share' || !isLocalReciter(reciter) || reciter === OWN_RECITER_ID) return;
+  let active = true;
+  listLocalReciters().then(readers => {
+   if (active) setImportedReader(readers.find(reader => reader.id === reciter));
+  }).catch(() => {});
+  return () => { active = false; };
+ }, [mode, reciter]);
  useEffect(()=>{
   let cancelled=false;setLoaded(false);setError('');setStatus('');setAudio(null);setContent(null);
   noteRevision.current++;
@@ -107,7 +118,9 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
   return()=>{cancelled=true;controller.abort()};
  },[mode,includeAudio,surah,ayah,reciter]);
  const preview=content?[formatVerseShare(content,language,include),includeNote&&savedNote?`${t.notes}\n${savedNote}`:''].filter(Boolean).join('\n\n'):'';
- const reader=dictionary.reciters?.[reciter]||RECITERS_LIST.find(r=>r.id===reciter)?.name||reciter;
+ const reader = reciter === OWN_RECITER_ID ? personalRecitationText(language).ownReader
+  : isLocalReciter(reciter) ? (importedReader?.id === reciter ? importedReader.name : personalRecitationText(language).library)
+  : dictionary.reciters?.[reciter] || RECITERS_LIST.find(r => r.id === reciter)?.name || reciter;
  const share=(kind:'text'|'audio')=>void run(async()=>{
   const result=await shareVerse(kind==='text'?preview:'',kind==='audio'?audio||undefined:undefined,language);
   if(!live.current)return;

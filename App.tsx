@@ -38,6 +38,8 @@ const MemorizationStats = lazy(() => import('./components/MemorizationStats'));
 import Toast from './components/Toast';
 const Settings = lazy(() => import('./components/Settings'));
 const AyahOptionsModal = lazy(() => import('./components/AyahOptionsModal'));
+const RecordAyahModal = lazy(() => import('./components/RecordAyahModal'));
+const PersonalRecitationsModal = lazy(() => import('./components/PersonalRecitationsModal'));
 const SurahRatingModal = lazy(() => import('./components/SurahRatingModal'));
 const MutashabihatModal = lazy(() => import('./components/MutashabihatModal'));
 const MutashabihatIndex = lazy(() => import('./components/MutashabihatIndex'));
@@ -68,9 +70,11 @@ import { TOTAL_PAGES } from './constants';
 import { SURAHS } from './constants/surahData';
 import ColorPickerModal from './components/ColorPickerModal';
 import { translations, Language } from './i18n/translations';
+import { personalRecitationText } from './i18n/personalRecitationText';
 import { readingControlsText } from './i18n/readingControlsText';
 import { readingViewText } from './i18n/readingViewText';
 import { HIGH_CONTRAST_THEME_ID, THEMES, getThemeById } from './constants/themes';
+import { isLocalReciter, type RecitationVerse } from './services/personalRecitations';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
 import { applyDialogTheme } from './utils/dialogTheme';
@@ -265,6 +269,14 @@ export default function App() {
     onAudioError: (msg: string) => {
       setToastMessage(msg);
       setPlayingAyahId(null);
+    },
+    onMissingRecording: (globalAyahNumber: number) => {
+      const verse = getAyahFromGlobalNumber(globalAyahNumber);
+      if (!verse) return;
+      const language = settings.language as Language;
+      const surahName = translations[language]?.surahNames?.[verse.surahNumber - 1] || SURAHS[verse.surahNumber - 1].name;
+      setPlayingAyahId(null);
+      setToastMessage(personalRecitationText(language).missing(surahName, verse.ayahNumber.toLocaleString(language)));
     }
   });
 
@@ -539,11 +551,6 @@ export default function App() {
   const isColorPickerOpen = settingsThemePicker !== null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTopRequest, setSettingsTopRequest] = useState(0);
-  useEffect(() => {
-    if (Capacitor.getPlatform() === 'android') {
-      void nativeSystemBars.setSettingsBackEnabled({ enabled: isSettingsOpen }).catch(() => {});
-    }
-  }, [isSettingsOpen]);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
   // ⭐ مركز إشعارات Push الخارجية
@@ -645,6 +652,15 @@ export default function App() {
   const [playingAyahId, setPlayingAyahId] = useState<string | null>(null);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
+  const [recordingVerse, setRecordingVerse] = useState<RecitationVerse | null>(null);
+  const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse } | null>(null);
+  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations);
+  const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen;
+  useEffect(() => {
+    if (Capacitor.getPlatform() === 'android') {
+      void nativeSystemBars.setSettingsBackEnabled({ enabled: interceptNativeBack }).catch(() => {});
+    }
+  }, [interceptNativeBack]);
   const [isTranslationManagerOpen, setIsTranslationManagerOpen] = useState(false);
 
   // Advanced Audio Settings
@@ -788,8 +804,10 @@ export default function App() {
       const globalNum = getGlobalAyahNumber(surah, ayah);
       if (globalNum > 0) {
           closeAudioPlayer();
-          setPlayingAyahId(`${surah}-${ayah}`);
-          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate);
+          const highlight = () => setPlayingAyahId(`${surah}-${ayah}`);
+          const local = isLocalReciter(selectedReciterId);
+          if (!local) highlight();
+          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate, undefined, local ? highlight : undefined);
           setPlayingAyahId(null);
       }
   };
@@ -819,7 +837,7 @@ export default function App() {
 
       // Handle navigation to start page if necessary
       const targetStartPage = getAyahPageSync(currentSettings.startSurah, currentSettings.startAyah);
-      if (targetStartPage && targetStartPage !== currentPageRef.current) {
+      if (!isLocalReciter(activeId) && targetStartPage && targetStartPage !== currentPageRef.current) {
           isAudioNavigatingRef.current = true;
           skipSurahResetRef.current = true; // ⭐ تخطي إعادة الضبط عند التنقل البرمجي
           setCurrentPage(targetStartPage);
@@ -1446,6 +1464,14 @@ export default function App() {
     return true;
   };
 
+  const closeRecitationDialogRef = useRef<() => boolean>(() => false);
+  closeRecitationDialogRef.current = () => {
+    if (personalRecitations) setPersonalRecitations(null);
+    else if (recordingVerse) setRecordingVerse(null);
+    else return false;
+    return true;
+  };
+
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
     isReadingOnboarding,
@@ -1546,6 +1572,10 @@ export default function App() {
     window.addEventListener('click', initTrap);
 
     const handleBack = (fromHistory: boolean) => {
+      if (closeRecitationDialogRef.current()) {
+        if (fromHistory) window.history.pushState({ indexOpen: false }, '');
+        return;
+      }
       const current = stateRef.current;
       if (current.isReadingOnboarding) {
         finishReadingOnboarding();
@@ -1592,6 +1622,7 @@ export default function App() {
     const handlePopState = () => handleBack(true);
     const handleNativeSettingsBack = () => {
       if (stateRef.current.isSettingsOpen) handleBack(false);
+      else closeRecitationDialogRef.current();
     };
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('mushaf-settings-back', handleNativeSettingsBack);
@@ -3026,7 +3057,7 @@ export default function App() {
   const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex && !showOnboardingPage :
     showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
-    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
+    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen && !isRecitationDialogOpen;
   const readingLabels = readingViewText(settings.language);
   const controlLabels = readingControlsText(settings.language as Language);
   const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
@@ -3604,7 +3635,7 @@ export default function App() {
             <Settings
               isOpen
               usesUnifiedControls={supportsUnifiedReadingControls}
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || preparingSettingsTour || isTourActive || isReadingOnboarding}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || isRecitationDialogOpen || preparingSettingsTour || isTourActive || isReadingOnboarding}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -3641,6 +3672,7 @@ export default function App() {
               highlightOffline={highlightOffline}
               onOpenShare={handleOpenShare}
               onOpenAudioDownload={() => setIsAudioDownloadOpen(true)}
+              onOpenPersonalRecitations={() => setPersonalRecitations({})}
               onOpenTranslationManager={() => setIsTranslationManagerOpen(true)}
             />
           </Suspense>
@@ -3752,6 +3784,10 @@ export default function App() {
               ayahNumber={ratingModalData.ayah}
               currentRating={getAyahRating(ratingModalData.surah, ratingModalData.ayah)}
               onPlay={() => handlePlaySingleAyah(ratingModalData.surah, ratingModalData.ayah)}
+              onRecord={() => {
+                closeAudioPlayer();
+                setRecordingVerse({ surah: ratingModalData.surah, ayah: ratingModalData.ayah });
+              }}
               onRate={(r) => handleSaveRating(r)}
               onBookmark={() => {
                 if (pageData) {
@@ -3790,6 +3826,28 @@ export default function App() {
             </Suspense>
           )
         }
+
+        {recordingVerse && (
+          <Suspense fallback={null}>
+            <ReadingDialogScale>
+              <RecordAyahModal key={`${recordingVerse.surah}:${recordingVerse.ayah}`} {...recordingVerse} language={settings.language as Language}
+                onClose={() => setRecordingVerse(null)}
+                onShare={() => {
+                  setPersonalRecitations({ initialVerse: recordingVerse });
+                  setRecordingVerse(null);
+                }} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
+
+        {personalRecitations && (
+          <Suspense fallback={null}>
+            <ReadingDialogScale>
+              <PersonalRecitationsModal language={settings.language as Language} initialVerse={personalRecitations.initialVerse}
+                onClose={() => setPersonalRecitations(null)} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
 
         {
           surahRatingModalData && (
@@ -3906,6 +3964,7 @@ export default function App() {
             currentLanguage={settings.language as Language}
             selectedReciterId={selectedReciterId}
             onSelectReciter={setSelectedReciterId}
+            onOpenPersonalRecitations={() => setPersonalRecitations({})}
             isPlaying={ayahAudio.isPlayingSeq || playingAyahId !== null}
             isPaused={ayahAudio.isPaused}
             currentContext={(() => {

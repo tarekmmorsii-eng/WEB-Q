@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
 import {
     Bell, BookOpen, BookOpenText, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Headphones,
-    HelpCircle, Loader2, NotebookPen, Palette, Settings as SettingsIcon, Shield, StickyNote, Volume2, X,
+    HelpCircle, Loader2, Mic, NotebookPen, Palette, Settings as SettingsIcon, Shield, StickyNote, Volume2, X,
     AlarmClock, BarChart3, Bookmark, Globe, Inbox, Save, Search, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -11,6 +11,7 @@ import { usePushNotifications } from '../hooks/usePushNotifications';
 import { DAY_THEME_ID, HIGH_CONTRAST_THEME_ID, NIGHT_THEME_ID, getThemeById, getThemeDisplayName } from '../constants/themes';
 import { translations, LANGUAGE_NAMES, type Language } from '../i18n/translations';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import { personalRecitationText } from '../i18n/personalRecitationText';
 import { readingViewText } from '../i18n/readingViewText';
 import type { AppSettings, BottomBarSettings } from '../types';
 import HowToUseGuide from './HowToUseGuide';
@@ -44,6 +45,7 @@ interface SettingsProps {
     notificationUnreadCount?: number;
     onOpenMutashabihat?: () => void;
     onOpenColorPicker: (themeId: string, onApply: (themeId: string) => void) => void;
+    onOpenPersonalRecitations?: () => void;
     onTogglePageBookmark?: () => void;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -112,7 +114,7 @@ export default function Settings({
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, startAtTopRequest = 0, highlightOffline = false,
-    onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
+    onOpenShare, onOpenAudioDownload, onOpenTranslationManager, onOpenPersonalRecitations,
 }: SettingsProps) {
     const [localSettings, setLocalSettings] = useState<AppSettings>(settings);
     const [section, setSection] = useState<Section | null>(null);
@@ -238,6 +240,7 @@ export default function Settings({
         { icon: BookOpen, label: t.similarVersesAlert, onClick: onOpenMutashabihat },
         { icon: BarChart3, label: t.memorizationStats, onClick: onOpenMemorization },
         { icon: Calculator, label: t.verseCalculatorTitle, onClick: () => setShowVerseCalculator(true) },
+        { icon: Mic, label: personalRecitationText(currentLanguage).library, onClick: onOpenPersonalRecitations },
         ...(!usesUnifiedControls && !settings.bottomBar.showIndex ? [{ icon: BookOpenText, label: t.index, onClick: onOpenIndex }] : []),
         ...(!settings.bottomBar.showSearch && (!usesUnifiedControls || settings.bottomBar.showSideMenu === false)
             ? [{ icon: Search, label: t.search, onClick: onOpenSearch }] : []),

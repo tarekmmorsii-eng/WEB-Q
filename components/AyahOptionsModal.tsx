@@ -4,7 +4,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } f
 import TajweedModal from './TajweedModal';
 import JuzOneTajweedModal from './JuzOneTajweedModal';
 import { isJuzOne, tajweedTrialEnabled } from '../services/juzOneTajweed';
-import { AudioLines, Bookmark, BookOpen, Check, ListChecks, Play, ScrollText, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
+import { AudioLines, Bookmark, BookOpen, Check, ListChecks, Mic, Play, ScrollText, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 import { getTranslation } from '../services/translationStorageService';
@@ -13,6 +13,8 @@ import { TRANSLATION_EDITIONS } from '../utils/translationMapper';
 import type { Mutashabiha } from '../types';
 import { getAyahNote } from '../services/ayahNotes';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import { hasOwnRecitation } from '../services/personalRecitations';
 const AyahToolsModal=lazy(()=>import('./AyahToolsModal'));
 const EMPTY_SIMILAR:Mutashabiha[]=[];
 
@@ -30,6 +32,7 @@ interface AyahOptionsModalProps {
     hasMutashabihat?: boolean;
     onOpenMutashabihat?: () => void;
     onPlay?: () => void;
+    onRecord?: () => void;
     tafsir?: string;
     onOpenTranslationManager?: () => void;
     selectedReciterId?: string;
@@ -120,6 +123,7 @@ export default function AyahOptionsModal({
     hasMutashabihat,
     onOpenMutashabihat,
     onPlay,
+    onRecord,
     tafsir,
     onOpenTranslationManager,
     selectedReciterId='husary',
@@ -132,6 +136,16 @@ export default function AyahOptionsModal({
     const [translatedText, setTranslatedText] = useState<string | null>(null);
     const [tools,setTools]=useState<'notes'|'share'|null>(null);
     const [hasNote,setHasNote]=useState(false);
+    const [hasRecording, setHasRecording] = useState(false);
+    useEffect(() => {
+        if (!isOpen || !onRecord) return;
+        let active = true;
+        setHasRecording(false);
+        hasOwnRecitation(surahNumber, ayahNumber).then(exists => {
+            if (active) setHasRecording(exists);
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [isOpen, surahNumber, ayahNumber, Boolean(onRecord)]);
     useEffect(()=>{let cancelled=false;setHasNote(false);if(isOpen&&!tools)getAyahNote(surahNumber,ayahNumber).then(value=>{if(!cancelled)setHasNote(!!value.trim())}).catch(()=>{});return()=>{cancelled=true}},[isOpen,surahNumber,ayahNumber,tools]);
 
     const t = translations[language as Language] || translations['ar'];
@@ -316,6 +330,14 @@ export default function AyahOptionsModal({
                     >
                         <Play size={16} fill="currentColor" aria-hidden="true" /><span>{t.playAyah}</span>
                     </button>
+
+                    {onRecord && (
+                        <button type="button" data-has-recording={hasRecording} onClick={() => { onRecord(); onClose(); }}
+                            className={actionClass}>
+                            <Mic size={16} aria-hidden="true" />
+                            <span>{hasRecording ? personalRecitationText(language).savedRecording : personalRecitationText(language).recordAyah}</span>
+                        </button>
+                    )}
 
                     <button
                         type="button"
