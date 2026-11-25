@@ -108,6 +108,20 @@ gradle.beforeProject { project ->
         & npm.cmd run build -- --mode tajweed-page4-trial --outDir $webAssets *> $webLog
         if ($LASTEXITCODE -ne 0) { throw "Trial web build failed. See $webLog" }
 
+        $fontUrl = 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p4.woff2'
+        $fontHash = 'FFE75294FC2AA3E10120B7D8380404EBD5ED6BE6F4B4D05DBB395EAB9FB15579'
+        $fontCache = Join-Path $buildRoot 'p4-tajweed-v4.woff2'
+        if (!(Test-Path -LiteralPath $fontCache) -or (Get-FileHash -LiteralPath $fontCache).Hash -ne $fontHash) {
+            & python -B -c 'import sys, urllib.request; from pathlib import Path; Path(sys.argv[2]).write_bytes(urllib.request.urlopen(sys.argv[1], timeout=25).read())' $fontUrl $fontCache
+            if ($LASTEXITCODE -ne 0) { throw 'Could not download the reviewed Page 4 font.' }
+        }
+        if ((Get-FileHash -LiteralPath $fontCache).Hash -ne $fontHash) {
+            throw 'The Page 4 font differs from the reviewed trial font.'
+        }
+        $trialFontDirectory = Join-Path $webAssets 'fonts/tajweed-page4-trial'
+        New-Item -ItemType Directory -Force -Path $trialFontDirectory | Out-Null
+        Copy-Item -LiteralPath $fontCache -Destination (Join-Path $trialFontDirectory 'p4.woff2') -Force
+
         $capacitorFiles = @('capacitor.config.json', 'capacitor.plugins.json') | ForEach-Object {
             Join-Path $androidTemplate "app/src/main/assets/$_"
         }
