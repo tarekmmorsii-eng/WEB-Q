@@ -233,7 +233,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[200]" dir={t.dir}><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
+        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[200]" dir={t.dir}><div className="app-modal-panel modal-size-large bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
             {/* Header */}
             <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -265,11 +265,12 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                     </div>
 
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="modal-standard-close transition-colors"
+                        className="modal-standard-close"
                         aria-label={t.close}
                     >
-                        <X size={24} />
+                        <X size={22} />
                     </button>
                 </div>
             </header>
@@ -277,7 +278,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
             {/* Main Content Area */}
             <main
                 ref={scrollContainerRef}
-                className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 custom-scrollbar relative"
+                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 md:p-8 custom-scrollbar relative"
             >
                 {/* Mobile Tabs */}
                 <div className="flex md:hidden items-center p-1 bg-[var(--bg-secondary)] rounded-xl mb-6 sticky top-0 z-30">
@@ -473,19 +474,23 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                 {/* Bottom Spacer */}
                 <div className="h-20" />
             </main>
+        </div>
 
-            {/* Lightbox / Image Viewer */}
-            {selectedImage && (
-                <div
-                    className="fixed inset-0 z-[300] bg-black flex flex-col animate-in fade-in duration-300 touch-none"
+        {/* Lightbox / Image Viewer */}
+        {selectedImage && (
+            <div className="app-modal dialog-harmonized fixed inset-0 z-[300] flex animate-in fade-in duration-300">
+                <section
+                    className="modal-size-large flex w-full flex-col bg-[var(--bg-card)] touch-none"
+                    role="dialog" aria-modal="true" aria-label={selectedImage.title || guide.olderScreenshots}
+                    data-guide-image-viewer
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
                 >
                     {/* Lightbox Header - Counter and Title Centered */}
-                    <div className="flex items-center justify-between p-4 md:p-6 bg-black/50 border-b border-white/10">
-                        <div className="flex-1 hidden md:block">
-                            <h2 className="text-white text-xl font-bold truncate">
+                    <div className="dialog-surface-subtle flex shrink-0 items-center justify-between gap-2 p-3 md:p-4 border-b border-[var(--border-primary)]">
+                        <div className="min-w-0 flex-1 hidden md:block">
+                            <h2 className="dialog-heading text-lg font-bold truncate">
                                 {selectedImage.title}
                             </h2>
                         </div>
@@ -494,7 +499,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         <div className="flex items-center gap-2">
                             <ModalTitleIcon icon={Images} />
                             <div className="flex flex-col items-center gap-1">
-                                <p lang={guideLanguage} dir="auto" className="text-white text-xs text-center">{guide.olderScreenshots}</p>
+                                <p lang={guideLanguage} dir="auto" className="dialog-muted text-xs text-center">{guide.olderScreenshots}</p>
                                 <span dir="ltr" className="rounded-full bg-[var(--dialog-surface)] px-4 py-1 text-[var(--dialog-ink)] font-bold text-sm">
                                     {guideImages.findIndex(i => i.id === selectedImage.id) + 1} / {guideImages.length}
                                 </span>
@@ -503,17 +508,18 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                         <div className="flex-1 flex justify-end">
                             <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); setSelectedImage(null); }}
                                 aria-label={t.close}
-                                className="dialog-action p-3 rounded-full transition-all transform hover:scale-110 shadow-lg"
+                                className="modal-standard-close"
                             >
-                                <X size={28} />
+                                <X size={22} />
                             </button>
                         </div>
                     </div>
 
                     {/* Image Player Body - Fit to Screen */}
-                    <div className="flex-1 relative group flex items-center justify-center p-2 md:p-8 overflow-hidden">
+                    <div className="flex-1 min-h-0 relative flex items-center justify-center p-2 md:p-8 overflow-hidden bg-black">
                         {/* Navigation Buttons (Mushaf Style: Next on Left, Prev on Right) */}
                         <button
                             className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 dialog-action p-5 rounded-full transition-all disabled:opacity-40 z-10"
@@ -542,11 +548,11 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                         </button>
                     </div>
 
-                    {/* Mobile Navigation - Fixed at bottom (Mushaf Style) */}
-                    <div className="md:hidden flex items-center justify-between p-4 gap-4 border-t border-white/10 bg-black/90 backdrop-blur-md">
+                    {/* Mobile Navigation (Mushaf Style) */}
+                    <div className="dialog-surface-subtle md:hidden flex shrink-0 items-center justify-between p-3 gap-3 border-t border-[var(--border-primary)]">
                         {/* NEXT on LEFT */}
                         <button
-                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl dialog-action dialog-action--primary font-black transition-all active:scale-95 shadow-lg"
+                            className="flex-1 min-w-0 flex items-center justify-center gap-2 py-3 rounded-2xl dialog-action dialog-action--primary font-bold transition-all active:scale-95"
                             onClick={navigateNext}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === guideImages.length - 1}
                         >
@@ -556,7 +562,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                         {/* PREV on RIGHT */}
                         <button
-                            className="flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl dialog-action font-bold transition-all active:scale-95"
+                            className="flex-1 min-w-0 flex items-center justify-center gap-2 py-3 rounded-2xl dialog-action font-bold transition-all active:scale-95"
                             onClick={navigatePrev}
                             disabled={guideImages.findIndex(i => i.id === selectedImage.id) === 0}
                         >
@@ -564,8 +570,9 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
                             <span>{t.previous}</span>
                         </button>
                     </div>
-                </div>
-            )}
-        </div></div>
+                </section>
+            </div>
+        )}
+        </div>
     );
 }

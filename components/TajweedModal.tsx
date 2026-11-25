@@ -33,7 +33,7 @@ export default function TajweedModal({ surahNumber, ayahNumber, onBack, onClose,
     const segments = result?.key === key ? result.segments : null;
     const rules = [...new Set(segments?.flatMap(s => s.rule ? [s.rule] : []) || [])];
     return <div className="app-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-        <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="tajweed-title" dir={ar ? 'rtl' : 'ltr'} className="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl" onKeyDown={e => {
+        <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="tajweed-title" dir={ar ? 'rtl' : 'ltr'} className="modal-size-large w-full min-h-0 flex flex-col rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl" onKeyDown={e => {
             if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
             if (e.key === 'Tab') {
                 const items = [...(dialog.current?.querySelectorAll<HTMLElement>('button, a, summary') || [])].filter(item => {
@@ -45,10 +45,9 @@ export default function TajweedModal({ surahNumber, ayahNumber, onBack, onClose,
                 if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
             }
         }}>
-            <header className="p-4 border-b border-[var(--border-primary)] flex items-center justify-between gap-3">
-                <AyahDialogButton kind="back" language={language} onClick={onBack}/>
+            <header className="p-4 border-b border-[var(--border-primary)] flex shrink-0 items-center justify-between gap-3">
                 <div className="min-w-0 flex-1"><h2 id="tajweed-title" className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={AudioLines} />{ar ? 'أحكام التجويد' : 'Tajweed rules'}</h2><p className="text-sm opacity-70">{SURAHS[surahNumber - 1]?.name} · {ayahNumber}</p></div>
-                <AyahDialogButton kind="close" language={language} onClick={onClose}/>
+                <AyahDialogButton language={language} onClick={onBack}/>
             </header>
             {key === '2:22' && <div dir="rtl" style={{ padding: 12, borderBottom: '1px solid var(--border-primary)', flexShrink: 0 }}>
                 <p style={{ fontSize: 14, marginBottom: 8 }}>مقارنة النموذجين — اختر طريقة العرض</p>

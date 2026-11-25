@@ -3272,7 +3272,7 @@ export default function App() {
                 </div>
               </div>
             ) : currentReadingPanel === 'more' ? (
-              <ReadingControlsPanel label={controlLabels.more} backLabel={t.previous} isRTL={isRTL}
+              <ReadingControlsPanel label={controlLabels.more} closeLabel={t.close}
                 onBack={returnToReadingControls} onAction={closeMorePanel}
                 headerAction={
                   <button type="button" className="unified-reading-panel-shortcut"
@@ -3319,7 +3319,7 @@ export default function App() {
               </ReadingControlsPanel>
             ) : currentReadingPanel === 'zoom' ? (
               <ReadingControlsPanel label={`${readingLabels.size} · ${Math.round(readingFontSize / FIRST_ENLARGED_READING_SIZE * 100)}%`}
-                backLabel={t.close} isRTL={isRTL} onBack={returnToReadingControls}>
+                closeLabel={t.close} onBack={returnToReadingControls}>
                 <div className="unified-reading-row">
                   <ReadingControlAction action="zoom-in" label={readingLabels.increase} icon={<Plus />}
                     disabled={readingFontSize >= MAX_READING_SIZE} onClick={() => resizeEnlargedReading(readingFontSize + 2)} />

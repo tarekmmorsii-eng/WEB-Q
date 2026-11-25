@@ -634,7 +634,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-notification-manager>
-            <div className="bg-[var(--bg-card)] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="modal-size-large bg-[var(--bg-card)] rounded-lg shadow-xl w-full overflow-hidden flex flex-col">
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between gap-2 p-4 border-b border-[var(--border-primary)]">
                     <div className="flex items-center gap-2">
@@ -660,12 +660,12 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                         aria-label={t.close}
                         className="modal-standard-close"
                     >
-                        <X size={24} className="dialog-muted" />
+                        <X size={22} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-4">
+                <div className="flex-1 min-h-0 overflow-y-auto p-4">
                     {!showAddForm ? (
                         <>
                             {/* Notifications List */}
@@ -1540,14 +1540,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             {/* Battery Optimization Custom Modal */}
             {showBatteryModal && (
                 <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
-                    <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95">
+                    <div className="modal-size-small bg-[var(--bg-card)] w-full rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95">
                         <button
                             type="button"
                             onClick={() => setShowBatteryModal(false)}
                             aria-label={t.close}
                             className="modal-standard-close absolute top-3 end-3"
                         >
-                            <X size={20} className="dialog-muted" />
+                            <X size={22} />
                         </button>
                         
                         <h3 className="modal-branded-title flex-col text-xl font-bold text-center text-[var(--text-primary)] mb-2">
@@ -1626,14 +1626,14 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             {/*
             showTokenPopup && fcmToken && (
                 <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
-                    <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95" style={{ direction: isArabic ? 'rtl' : 'ltr' }}>
+                    <div className="modal-size-small bg-[var(--bg-card)] w-full rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95" style={{ direction: isArabic ? 'rtl' : 'ltr' }}>
                         <button
                             type="button"
                             onClick={() => setShowTokenPopup(false)}
                             aria-label={t.close}
                             className="modal-standard-close absolute top-3 end-3"
                         >
-                            <X size={20} className="dialog-muted" />
+                            <X size={22} />
                         </button>
 
                         <h3 className="modal-branded-title flex-col text-xl font-bold text-center text-[var(--text-primary)] mb-2">

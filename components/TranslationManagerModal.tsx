@@ -326,12 +326,12 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
             <div
-                className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-[95vw] max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
+                className="modal-size-large bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full flex flex-col overflow-hidden"
                 dir={t.dir}
                 style={{ fontFamily: "'Almarai', sans-serif" }}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
+                <div className="flex shrink-0 items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2">
                         <h2 className="modal-branded-title text-lg font-bold text-slate-800 dark:text-slate-100">
                             <ModalTitleIcon icon={Globe} />
@@ -341,9 +341,9 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                     <button
                         type="button" aria-label={t.close}
                         onClick={onClose}
-                        className="modal-standard-close transition-colors"
+                        className="modal-standard-close"
                     >
-                        <X size={20} aria-hidden="true" />
+                        <X size={22} aria-hidden="true" />
                     </button>
                 </div>
 

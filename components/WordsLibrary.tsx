@@ -108,12 +108,12 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
         if (!audioVisible) { audioRequest.current++; setLoadingWord(null); stopAudio(); }
     }, [audioVisible, stopAudio]);
 
-    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel words-library library-design">
+    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel modal-size-large words-library library-design">
         <header className="words-library-header library-header">
             <ModalTitleIcon icon={BookOpenText} /><h2>{text.wordsTitle}</h2>
             <div className="library-header-actions">
                 <button type="button" className="library-danger library-header-delete" aria-label={bulk.deleteAllWords} title={bulk.deleteAllWords} disabled={busy||!words.length} onClick={()=>void run(async()=>{await dismissKeyboard();setDeleteAll(true)})}><DeleteIcon size={20}/></button>
-                <button className="library-close" aria-label={text.closeWords} disabled={busy} onClick={() => void run(async () => { stopWordAudio(); await dismissKeyboard(); onClose(); })}><X size={20} /></button>
+                <button className="library-close modal-standard-close" aria-label={text.closeWords} disabled={busy} onClick={() => void run(async () => { stopWordAudio(); await dismissKeyboard(); onClose(); })}><X size={20} /></button>
             </div>
         </header>
         <div className="words-library-controls">
@@ -156,6 +156,6 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
                 </article>;
             })}
         </main>
-        {deleteAll&&<LibraryDeleteAllDialog title={bulk.deleteAllWords} message={bulk.wordsWarning} confirmLabel={text.confirmDelete} cancelLabel={text.cancel} busy={busy} error={error?text[error]:undefined} onCancel={()=>setDeleteAll(false)} onConfirm={()=>void run(()=>{stopWordAudio();clearWordReviews();setRemoved(null);setDeleting(null);setEditing(null);setDeleteAll(false)})}/>}
+        {deleteAll&&<LibraryDeleteAllDialog title={bulk.deleteAllWords} message={bulk.wordsWarning} confirmLabel={text.confirmDelete} cancelLabel={text.cancel} closeLabel={locale.close} busy={busy} error={error?text[error]:undefined} onCancel={()=>setDeleteAll(false)} onConfirm={()=>void run(()=>{stopWordAudio();clearWordReviews();setRemoved(null);setDeleting(null);setEditing(null);setDeleteAll(false)})}/>}
     </div></div>;
 }

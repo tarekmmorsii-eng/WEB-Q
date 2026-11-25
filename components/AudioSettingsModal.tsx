@@ -75,7 +75,7 @@ export default function AudioSettingsModal({
                 aria-modal="true"
                 aria-labelledby="audio-settings-title"
                 className={clsx(
-                    'flex w-full max-w-md flex-col border border-[var(--dialog-line)]',
+                    'modal-size-large flex w-full flex-col border border-[var(--dialog-line)]',
                     isRTL ? "font-arabic" : ""
                 )}
                 dir={isRTL ? "rtl" : "ltr"}
@@ -87,7 +87,7 @@ export default function AudioSettingsModal({
                         {t.recitationSettings}
                     </h2>
                     <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
-                        <X size={18} aria-hidden="true" />
+                        <X size={20} aria-hidden="true" />
                     </button>
                 </header>
 

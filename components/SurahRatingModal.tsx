@@ -99,14 +99,19 @@ export default function SurahRatingModal({
         >
             <div
                 data-reading-onboarding-surah-menu={onboardingPreview || undefined}
-                className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)]"
+                className="modal-size-small w-full rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)]"
             >
                 {/* Header */}
                 <div className="text-center mb-3">
-                    <h2 className="modal-branded-title text-base font-bold text-[var(--text-primary)] mb-1">
-                        <ModalTitleIcon icon={BarChart3} />
-                        {t.rateSurah} {surahName}
-                    </h2>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                        <h2 className="modal-branded-title flex-1 text-base font-bold text-[var(--text-primary)]">
+                            <ModalTitleIcon icon={BarChart3} />
+                            {t.rateSurah} {surahName}
+                        </h2>
+                        <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
+                            <X size={22} />
+                        </button>
+                    </div>
                     <p className="dialog-muted text-[10px]">
                         {t.rateEntireSurah}
                     </p>
@@ -274,15 +279,6 @@ export default function SurahRatingModal({
                         <p className="dialog-status dialog-status--error text-[9px] mt-1 text-center">{errorMessage}</p>
                     )}
                 </div>
-
-                {/* Close Button */}
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="dialog-action w-full rounded-md py-1 text-[10px] font-medium"
-                >
-                    {t.close}
-                </button>
             </div>
         </div>
     );

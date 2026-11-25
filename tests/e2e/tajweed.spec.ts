@@ -26,17 +26,19 @@ async function open(page: any, response: any = fixture) {
 test('opens from ayah menu, preserves source text and returns to existing actions', async ({ page }) => {
     await open(page);
     await expect(page.getByTestId('tajweed-verse')).toHaveText(fixture.verses[0].text_uthmani_tajweed.replace(/<[^>]*>/g, ''));
-    await page.getByRole('button', { name: 'رجوع' }).focus();
+    const close = page.getByRole('button', { name: 'إغلاق', exact: true });
+    await expect(close).toHaveCount(1);
+    await close.focus();
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator('summary').last()).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'رجوع' })).toBeFocused();
+    await expect(close).toBeFocused();
     await page.locator('summary').filter({ hasText: 'مدّ بسبب الهمز' }).click();
     await expect(page.getByText('فئة مشتركة في المصدر', { exact: false })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-    await expect(page.getByRole('button', { name: 'رجوع' })).toBeInViewport();
+    await expect(close).toBeInViewport();
     await page.screenshot({ path: 'artifacts/tajweed-integrated-mobile.png' });
-    await page.getByRole('button', { name: 'رجوع' }).click();
+    await close.click();
     await expect(page.getByRole('button', { name: 'أحكام التجويد', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /تفسير/ })).toBeVisible();
 });

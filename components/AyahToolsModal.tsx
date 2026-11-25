@@ -12,14 +12,59 @@ import{Capacitor,registerPlugin}from'@capacitor/core';
 import{useReadingUiScale}from'./ReadingUiScale';
 import type{Mutashabiha}from'../types';
 
-const readNotesViewport=()=>Capacitor.getPlatform()==='android'?{height:window.innerHeight,top:0}:{height:window.visualViewport?.height||window.innerHeight,top:window.visualViewport?.offsetTop||0};
+const readNotesViewport=()=>{
+ const visual=Capacitor.getPlatform()==='android'?null:window.visualViewport;
+ return {height:visual?.height||window.innerHeight,top:visual?.offsetTop||0,width:window.innerWidth};
+};
+const keyboardHeightThreshold=80;
 const notesKeyboard=registerPlugin<{hideKeyboard():Promise<void>}>('MushafSystemBars');
 
 interface Props{mode:'notes'|'share';surah:number;ayah:number;language:string;reciter:string;explanation?:string;groups:Mutashabiha[];onBack:()=>void;onClose:()=>void}
 export default function AyahToolsModal({mode,surah,ayah,language,reciter,explanation,groups,onBack,onClose}:Props){
  const scale=useReadingUiScale();
  const[viewport,setViewport]=useState(readNotesViewport);
- useEffect(()=>{const update=()=>setViewport(readNotesViewport());window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);window.addEventListener('resize',update);update();return()=>{window.visualViewport?.removeEventListener('resize',update);window.visualViewport?.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
+ const restingViewport=useRef(viewport);
+ const notePanel=useRef<HTMLElement>(null),noteHeader=useRef<HTMLElement>(null),noteComposer=useRef<HTMLElement>(null);
+ const notePlacement=useRef<{top:number;requiredHeight:number}|null>(null);
+ useEffect(()=>{
+  if(mode!=='notes')return;
+  const update=()=>{
+   const next=readNotesViewport();
+   const active=document.activeElement;
+   const typing=active instanceof HTMLTextAreaElement&&notePanel.current?.contains(active);
+   const widthChanged=next.width!==restingViewport.current.width;
+   if(next.height>restingViewport.current.height||(widthChanged&&!typing))restingViewport.current=next;
+   setViewport(next);
+  };
+  window.visualViewport?.addEventListener('resize',update);
+  window.visualViewport?.addEventListener('scroll',update);
+  window.addEventListener('resize',update);
+  update();
+  return()=>{
+   window.visualViewport?.removeEventListener('resize',update);
+   window.visualViewport?.removeEventListener('scroll',update);
+   window.removeEventListener('resize',update);
+  };
+ },[mode]);
+ const keyboardReduced=mode==='notes'&&restingViewport.current.height-viewport.height>=keyboardHeightThreshold;
+ const rememberNotePlacement=()=>{
+  if(keyboardReduced||!notePanel.current||!noteHeader.current||!noteComposer.current)return;
+  notePlacement.current={
+   top:notePanel.current.getBoundingClientRect().top,
+   requiredHeight:noteHeader.current.getBoundingClientRect().height+noteComposer.current.getBoundingClientRect().height
+  };
+ };
+ let keyboardLayer:React.CSSProperties|undefined,keyboardPanel:React.CSSProperties|undefined;
+ if(keyboardReduced){
+  const style=getComputedStyle(document.documentElement);
+  const safeTop=16+(parseFloat(style.getPropertyValue('--android-status-bar-height'))||0);
+  const safeBottom=16+(parseFloat(style.getPropertyValue('--android-navigation-bar-height'))||0);
+  const placement=notePlacement.current;
+  // Keep the usual top edge unless moving it is needed to expose the editor and save action.
+  const topGap=placement?Math.max(safeTop,Math.min(placement.top-viewport.top,viewport.height-safeBottom-placement.requiredHeight)):safeTop;
+  keyboardLayer={height:viewport.height/scale,top:viewport.top/scale,bottom:'auto',paddingTop:topGap/scale,alignItems:'flex-start'};
+  keyboardPanel={maxHeight:Math.max(0,viewport.height-topGap-safeBottom)/scale,overflowY:'auto'};
+ }
  const[savedNote,setSavedNote]=useState(''),[confirmDelete,setConfirmDelete]=useState(false);
  const[shared,setShared]=useState({text:false,audio:false});
  const[includeAudio,setIncludeAudio]=useState(false),[audioLoading,setAudioLoading]=useState(false),[audioError,setAudioError]=useState(''),[includeNote,setIncludeNote]=useState(false);
@@ -70,12 +115,11 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
   const next={...shared,[kind]:true};setShared(next);if(next.text&&next.audio)onClose();
  },t.shareError);
  const button='dialog-action rounded-lg px-3 py-2 min-h-11 font-bold disabled:opacity-40';
- return <div data-ayah-tools={mode} className="app-modal dialog-harmonized fixed inset-0 z-[1100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir={notesDirection(language)} style={mode==='notes'?{height:viewport.height/scale,top:viewport.top/scale,bottom:'auto',padding:8/scale,paddingTop:24/scale,alignItems:'flex-start'}:undefined}>
-  <section style={mode==='notes'?{maxWidth:'28rem',maxHeight:Math.min(560,(viewport.height-40)/scale),overflow:'hidden'}:undefined} className="bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-primary)] rounded-xl shadow-xl w-full max-w-xl max-h-[90dvh] min-h-0 flex flex-col overflow-hidden">
-   <header className="flex items-center justify-between gap-2 p-3 border-b border-[var(--border-primary)] shrink-0">
-    <AyahDialogButton kind="back" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onBack)}/>
+ return <div data-ayah-tools={mode} data-notes-keyboard={keyboardReduced||undefined} className="app-modal dialog-harmonized fixed inset-0 z-[1100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir={notesDirection(language)} style={keyboardLayer}>
+  <section ref={notePanel} style={keyboardPanel} className="modal-size-small bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-primary)] rounded-xl shadow-xl w-full min-h-0 flex flex-col overflow-hidden">
+   <header ref={noteHeader} className="flex items-center justify-between gap-2 p-3 border-b border-[var(--border-primary)] shrink-0">
     <h2 className="dialog-heading modal-branded-title font-bold text-center text-sm min-w-0"><ModalTitleIcon icon={mode==='notes'?NotebookPen:Share2} />{mode==='notes'?t.notes:t.share} · {surah}:{ayah}</h2>
-    <AyahDialogButton kind="close" language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onClose)}/>
+    <AyahDialogButton language={language} disabled={busy&&mode==='notes'} onClick={()=>leave(onBack)}/>
    </header>
    <div className="p-4 overflow-y-auto min-h-0 flex-1 space-y-3" style={{overscrollBehavior:'contain'}}>
     {error&&<p role="alert" className="text-sm font-semibold whitespace-pre-wrap">{error}</p>}
@@ -100,9 +144,9 @@ export default function AyahToolsModal({mode,surah,ayah,language,reciter,explana
      <button type="button" className={`${button} w-full`} disabled={busy||!audio||!includeAudio} onClick={()=>share('audio')}><Share2 size={16} className="inline"/> {t.shareAudio}{shared.audio?' ✓':''}</button>
     </>}
    </div>
-   {mode==='notes'&&<footer data-note-composer className="shrink-0 border-t border-[var(--border-primary)] p-2 space-y-2">
+   {mode==='notes'&&<footer ref={noteComposer} data-note-composer className="shrink-0 border-t border-[var(--border-primary)] p-2 space-y-2">
     <span className="sr-only">{t.editNote}</span>
-    <textarea aria-label={t.notes} placeholder={t.placeholder} value={note} onChange={e=>{const value=e.target.value;setNote(value);setStatus('');setError('')}} maxLength={NOTE_MAX_LENGTH} disabled={!loaded||busy} rows={3} className="w-full p-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-base" style={{resize:'none',maxHeight:viewport.height/(scale*4)}}/>
+    <textarea aria-label={t.notes} placeholder={t.placeholder} value={note} onFocus={rememberNotePlacement} onChange={e=>{const value=e.target.value;setNote(value);setStatus('');setError('')}} maxLength={NOTE_MAX_LENGTH} disabled={!loaded||busy} rows={3} className="w-full p-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-base" style={{resize:'none',maxHeight:keyboardReduced?viewport.height/(scale*4):undefined}}/>
     <button type="button" className={`${button} dialog-action--primary w-full`} disabled={!loaded||busy} onClick={()=>void run(async()=>{await persist();await closeAfterKeyboard(onClose)})}><StickyNote size={16} className="inline"/> {t.save}</button>
     <p role="status" aria-live="polite" className="text-sm font-bold min-h-5">{status===t.saved?`✓ ${t.saved}`:busy?t.busy:''}</p>
    </footer>}

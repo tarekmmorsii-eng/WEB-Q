@@ -87,19 +87,16 @@ export default function HelpModal({ isOpen, onClose, language }: HelpModalProps)
             />
 
             {/* Modal Content */}
-            <div className="relative w-full max-w-4xl bg-[var(--bg-card)] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh] md:h-[600px] border border-[var(--border-primary)] ring-1 ring-black/5">
+            <div className="modal-size-large relative w-full bg-[var(--bg-card)] rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-[var(--border-primary)] ring-1 ring-black/5">
 
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 z-50 p-2 bg-[var(--bg-secondary)] opacity-50 hover:opacity-100 text-[var(--text-primary)] rounded-full transition-all duration-200 shadow-sm"
-                    aria-label="Close"
-                >
-                    <X size={20} />
-                </button>
+                <div className="flex shrink-0 justify-end px-4" dir={t.dir}>
+                    <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
+                        <X size={22} />
+                    </button>
+                </div>
 
                 {/* Swiper Container */}
-                <div className="w-full h-full">
+                <div className="relative w-full flex-1 min-h-0">
                     <Swiper
                         modules={[Navigation, Pagination, A11y, Autoplay]}
                         spaceBetween={0}

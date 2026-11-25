@@ -1,24 +1,14 @@
 .settings-dialog.app-modal.fixed.inset-0 {
-    --settings-gap: 16px;
-    --settings-safe-top: max(env(safe-area-inset-top, 0px), var(--android-status-bar-height, 0px));
-    --settings-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
     --settings-accent: var(--dialog-accent);
     --settings-tint: var(--dialog-selected);
     --settings-canvas: var(--dialog-subtle);
     --settings-line: var(--dialog-line);
     --settings-muted: var(--dialog-muted);
-    padding-top: calc(var(--settings-gap) + var(--settings-safe-top));
-    padding-right: max(var(--settings-gap), env(safe-area-inset-right, 0px));
-    padding-bottom: calc(var(--settings-gap) + var(--settings-safe-bottom));
-    padding-left: max(var(--settings-gap), env(safe-area-inset-left, 0px));
 }
 
 .settings-dialog.app-modal > .settings-window:not(.fixed) {
     display: flex;
     flex-direction: column;
-    max-width: 30rem;
-    max-height: 90vh;
-    max-height: min(90dvh, calc(100dvh - 2 * var(--settings-gap) - var(--settings-safe-top) - var(--settings-safe-bottom)));
     border: 1px solid var(--settings-line);
     border-radius: 22px;
     background: var(--settings-canvas);
@@ -51,7 +41,7 @@
     font-size: .75rem;
 }
 
-.settings-dialog :is(.settings-heading-icon, .settings-section-icon, .settings-close) {
+.settings-dialog :is(.settings-heading-icon, .settings-section-icon) {
     display: grid;
     flex: none;
     place-items: center;
@@ -66,15 +56,6 @@
 }
 
 .settings-dialog .settings-heading-icon svg { inline-size: 21px; block-size: 21px; }
-
-.settings-dialog .settings-close {
-    inline-size: 44px;
-    block-size: 44px;
-    border-radius: 12px;
-    color: var(--settings-muted);
-}
-
-.settings-dialog .settings-close svg { inline-size: 21px; block-size: 21px; }
 
 .settings-dialog .settings-scroll {
     display: grid;
@@ -248,22 +229,22 @@
 .settings-dialog .settings-cancel.dialog-action--danger { color: var(--dialog-danger); }
 
 .settings-dialog .settings-confirm {
-    padding: 12px;
-    border-block-start: 1px solid var(--settings-line);
+    padding: 16px;
+    border: 1px solid var(--settings-line);
     background: var(--bg-card);
 }
 
-.settings-dialog .settings-confirm :is(h2, h3, p) { margin-block-end: 8px; }
+.settings-dialog .settings-confirm h3 { font-weight: 700; }
 .settings-dialog .settings-confirm .settings-actions { padding: 0; border: 0; background: transparent; }
 
-.settings-dialog :is(.settings-section-button, .settings-action-row, .settings-close, .settings-switch, .settings-save, .settings-cancel, select):focus-visible {
+.settings-dialog :is(.settings-section-button, .settings-action-row, .settings-switch, .settings-save, .settings-cancel, select):focus-visible {
     outline: 2px solid var(--settings-accent);
     outline-offset: -2px;
 }
 .settings-dialog .settings-save:focus-visible { outline-color: var(--dialog-on-primary); }
 
 @media (hover: hover) {
-    .settings-dialog :is(.settings-section-button, .settings-action-row, .settings-close, .settings-cancel):hover { background: var(--settings-tint); }
+    .settings-dialog :is(.settings-section-button, .settings-action-row, .settings-cancel):hover { background: var(--settings-tint); }
     .settings-dialog .settings-save:not(:disabled):hover { background: var(--dialog-primary-hover); }
 }
 

@@ -1,6 +1,7 @@
 import ModalTitleIcon from './ModalTitleIcon';
-import { Shield } from 'lucide-react';
+import { Shield, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { translations, type Language } from '../i18n/translations';
 import { getPrivacyContributionText } from '../i18n/privacyContributionText';
 import { applyMeasurementChoice } from '../services/measurementConsent';
 
@@ -51,11 +52,18 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
         setChoice(next); setEditing(false); setError(false); setRetryChoice(null);
         window.dispatchEvent(new CustomEvent('measurement-choice-changed', { detail: next }));
     };
+    const close = () => {
+        if (choice) setEditing(false);
+        else void save(age || 'unknown', false);
+    };
     if (!ready || (choice && !editing)) return null;
     return <div className="app-modal dialog-harmonized fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
-        <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="w-full max-w-md max-h-[90dvh] min-h-0 flex flex-col overflow-hidden rounded-2xl bg-[var(--dialog-surface)] text-[var(--dialog-ink)] shadow-xl">
+        <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="modal-size-large flex flex-col overflow-hidden rounded-2xl bg-[var(--dialog-surface)] text-[var(--dialog-ink)] shadow-xl">
+            <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
+                <h2 id="measurement-title" className="modal-branded-title text-xl font-bold"><ModalTitleIcon icon={Shield} />{copy.title}</h2>
+                <button type="button" className="modal-standard-close" aria-label={(translations[language as Language] || translations.en).close} onClick={close} disabled={saving}><X aria-hidden="true" /></button>
+            </header>
             <div data-age-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-6 pb-4">
-            <h2 id="measurement-title" className="modal-branded-title text-xl font-bold mb-3"><ModalTitleIcon icon={Shield} />{copy.title}</h2>
             <label htmlFor="measurement-age" className="block mb-2">{copy.age}</label>
             <select autoFocus disabled={saving} id="measurement-age" value={age} onChange={e => { setAge(e.target.value as Age); setRetryChoice(null); setError(false); }} className="w-full dialog-field border rounded-lg p-3 mb-4">
                 <option value="" disabled>{copy.select}</option>

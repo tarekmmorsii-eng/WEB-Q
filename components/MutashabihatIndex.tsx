@@ -610,7 +610,7 @@ export default function MutashabihatIndex({
     const currentSurah = SURAHS.find(s => s.number === selectedSurahId);
 
     return (
-        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[110]"><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in duration-300" dir={t.dir}>
+        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[110]"><div className="app-modal-panel modal-size-large bg-[var(--bg-card)] flex flex-col animate-in fade-in duration-300" dir={t.dir}>
             {/* Header */}
             <div className="bg-[var(--bg-card)] border-b border-[var(--border-primary)] shadow-sm shrink-0">
                 <div className="modal-standard-header" dir={t.dir}>

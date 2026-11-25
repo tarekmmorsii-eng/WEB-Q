@@ -237,7 +237,10 @@ test('word header clears every occurrence only after confirmation and keeps othe
  await page.getByLabel('السورة',{exact:true}).selectOption('41');await expect(page.locator('[data-word-review-key]')).toHaveCount(1);
  await header.getByRole('button',{name:'حذف كل الكلمات',exact:true}).click();
  const dialog=page.getByRole('alertdialog');await expect(dialog).toContainText('حتى المخفية بالتصفية');
- await dialog.getByRole('button',{name:'إلغاء',exact:true}).click();await expect(page.locator('[data-word-review-key]')).toHaveCount(1);
+ await expect(dialog).toHaveClass(/\bmodal-size-small\b/);
+ await dialog.getByRole('button',{name:'إغلاق',exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ await expect(page.locator('[data-word-review-key]')).toHaveCount(1);
  expect(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('mushaf-word-review-v1')!)).length)).toBe(4);
  await header.getByRole('button',{name:'حذف كل الكلمات',exact:true}).click();await dialog.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();
  await expect(page.locator('[data-word-review-key]')).toHaveCount(0);expect(await page.evaluate(()=>localStorage.getItem('mushaf-word-review-v1'))).toBe('{}');

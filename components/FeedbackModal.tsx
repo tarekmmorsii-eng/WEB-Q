@@ -158,7 +158,7 @@ const FeedbackModal = () => {
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div
-                className="w-full max-w-md max-h-[90dvh] flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)] overflow-hidden transform scale-100 transition-all"
+                className="modal-size-large w-full flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)] overflow-hidden transform scale-100 transition-all"
                 dir={t.dir === 'rtl' ? 'rtl' : 'ltr'}
                 role="dialog" aria-modal="true" aria-labelledby="feedback-title"
             >
@@ -167,8 +167,8 @@ const FeedbackModal = () => {
                     <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalTitleIcon icon={MessageSquare} />
                         {t.sendFeedback}
                     </h3>
-                    <button onClick={closeFeedback} disabled={isSubmitting} aria-label={copy.close} className="modal-standard-close transition-colors">
-                        <X size={20} />
+                    <button type="button" onClick={closeFeedback} disabled={isSubmitting} aria-label={copy.close} className="modal-standard-close">
+                        <X size={22} />
                     </button>
                 </div>
 

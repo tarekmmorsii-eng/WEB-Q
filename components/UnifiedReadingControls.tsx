@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Download, Headphones } from 'lucide-react';
+import { Download, Headphones, X } from 'lucide-react';
 import { useOfflineManager } from '../hooks/useOfflineManager';
 import type { Language } from '../i18n/translations';
 import './unifiedReadingControls.css';
@@ -77,29 +77,26 @@ export function ReadingDownloadAction({ language, label, native, onClick }: {
 
 interface PanelProps {
     label: string;
-    backLabel: string;
-    isRTL: boolean;
+    closeLabel: string;
     onBack: () => void;
     onAction?: () => void;
     headerAction?: ReactNode;
     children: ReactNode;
 }
 
-export function ReadingControlsBackButton({ label, isRTL, onBack }: {
+export function ReadingControlsCloseButton({ label, onClose }: {
     label: string;
-    isRTL: boolean;
-    onBack: () => void;
+    onClose: () => void;
 }) {
-    const BackIcon = isRTL ? ChevronRight : ChevronLeft;
     return (
-        <button type="button" id="reading-controls-back" className="reading-controls-back"
-            aria-label={label} title={label} onClick={onBack}>
-            <BackIcon size={20} aria-hidden="true" />
+        <button type="button" id="reading-controls-back" className="modal-standard-close"
+            aria-label={label} title={label} onClick={onClose}>
+            <X aria-hidden="true" />
         </button>
     );
 }
 
-export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, onAction, headerAction, children }: PanelProps) {
+export function ReadingControlsPanel({ label, closeLabel, onBack, onAction, headerAction, children }: PanelProps) {
     return (
         <section aria-label={label} onClick={onAction && (event => {
             if (event.target instanceof Element && event.target.closest('button:enabled:not(#reading-controls-back)')) {
@@ -107,7 +104,7 @@ export function ReadingControlsPanel({ label, backLabel, isRTL, onBack, onAction
             }
         })}>
             <div className="unified-reading-panel-heading">
-                <ReadingControlsBackButton label={backLabel} isRTL={isRTL} onBack={onBack} />
+                <ReadingControlsCloseButton label={closeLabel} onClose={onBack} />
                 <span>{label}</span>
                 {headerAction}
             </div>

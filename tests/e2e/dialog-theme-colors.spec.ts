@@ -94,7 +94,7 @@ async function openReader(page: Page, baseURL: string | undefined, theme: string
         .toBeVisible({ timeout: 30000 });
 }
 
-async function openSettings(page: Page) {
+async function openReadingMore(page: Page) {
     const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
     await expect.poll(() => dock.evaluate(element => {
         if (element.getAttribute('data-reading-panel') === 'more') return true;
@@ -105,6 +105,11 @@ async function openSettings(page: Page) {
         }
         return false;
     }), { timeout: 15000 }).toBe(true);
+    return dock;
+}
+
+async function openSettings(page: Page) {
+    const dock = await openReadingMore(page);
     await dock.locator('[data-reading-action="settings-shortcut"]').tap();
     const settings = page.locator('[data-settings-dialog]');
     await expect(settings).toBeVisible({ timeout: 15000 });
@@ -136,12 +141,15 @@ async function openSettingsChild(page: Page, settings: Locator, section: string,
 
 async function expectSettingsChildColors(modal: Locator, heading: Locator, surface: RGB, monochrome: boolean, label: string) {
     const panel = modal.locator(':scope > div').filter({ has: heading });
+    await expect(panel).toHaveClass(/\bmodal-size-large\b/);
     await expect.poll(async () => (await renderedColors(panel)).background, { message: `${label} panel background` }).toEqual(surface);
     await expectReadable(heading, `${label} heading`, monochrome);
 }
 
 async function closeSettingsChild(modal: Locator, settings: Locator) {
-    await modal.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    const close = modal.getByRole('button', { name: 'إغلاق', exact: true });
+    await expect(close).toHaveClass(/\bmodal-standard-close\b/);
+    await close.tap();
     await expect(modal).toHaveCount(0);
     await expect(settings).toBeVisible();
 }
@@ -154,6 +162,7 @@ for (const { id, dark, monochrome } of themes) {
             JSON.parse(localStorage.getItem('quran_app_settings') || '{}').gesturePinchZoom);
         const settings = await openSettings(page);
         const settingsPanel = settings.locator('.settings-window');
+        await expect(settingsPanel).toHaveClass(/\bmodal-size-large\b/);
         await expect.poll(() => settingsPanel.evaluate(element => Boolean(element.closest('.dialog-harmonized')))).toBe(true);
         const { background: canvas } = await renderedColors(settingsPanel);
         const { background: surface } = await renderedColors(settings.locator('[data-settings-section-button="appearance"]'));
@@ -211,6 +220,7 @@ for (const { id, dark, monochrome } of themes) {
         await expect(ayah).toBeVisible({ timeout: 15000 });
         await expectModalTitleIcon(ayah, 'list-checks');
         const ayahPanel = ayah.locator(':scope > div').first();
+        await expect(ayahPanel).toHaveClass(/\bmodal-size-small\b/);
         expect((await renderedColors(ayahPanel)).background).toEqual(surface);
         await expectReadable(ayah.getByText('تقييم الحفظ', { exact: true }), 'Ayah neutral subtitle', monochrome);
         const primary = ayah.locator('.dialog-action--primary');
@@ -296,11 +306,19 @@ for (const { id, dark, monochrome } of themes) {
     });
 }
 
-test('the reading index and both surah rating entry points show functional title icons', async ({ page, baseURL }) => {
+test('search and the reading index share the large preset and both surah rating entry points use the small preset', async ({ page, baseURL }) => {
     test.setTimeout(120000);
     await openReader(page, baseURL, 'wheat-paper');
 
-    const dock = page.locator('#navigation-bar[data-unified-controls="true"]');
+    const dock = await openReadingMore(page);
+    await dock.locator('[data-reading-action="search"]').tap();
+    const search = page.locator('[data-search-panel]');
+    await expect(search).toHaveClass(/\bmodal-size-large\b/);
+    await expect.poll(async () => (await search.boundingBox())?.y).toBeCloseTo(16, 0);
+    const searchBounds = (await search.boundingBox())!;
+    await search.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await expect(search).toHaveCount(0);
+
     await expect.poll(() => dock.evaluate(element => {
         if (element.getAttribute('data-controls-visible') === 'true') return true;
         document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -311,6 +329,12 @@ test('the reading index and both surah rating entry points show functional title
     await indexAction.tap();
     const index = page.locator('[data-reading-index]');
     await expect(index.getByRole('heading', { name: 'الفهرس' })).toBeVisible();
+    await expect(index).toHaveClass(/\bmodal-size-large\b/);
+    await expect.poll(async () => {
+        const bounds = await index.boundingBox();
+        if (!bounds) return Infinity;
+        return Math.max(...(['x', 'y', 'width', 'height'] as const).map(key => Math.abs(bounds[key] - searchBounds[key])));
+    }).toBeLessThan(1);
     await expectModalTitleIcon(index, 'book-open-text');
     await index.getByRole('button', { name: /سورة الفاتحة/ }).tap();
     await expect(index).toHaveCount(0);
@@ -319,6 +343,7 @@ test('the reading index and both surah rating entry points show functional title
     const rating = page.locator('.app-modal.dialog-harmonized').filter({ has: ratingHeading });
     await page.locator('.swiper-slide-active #tour-surah-name').tap();
     await expect(rating).toBeVisible();
+    await expect(rating.locator('.modal-size-small')).toBeVisible();
     await expectModalTitleIcon(rating, 'chart-column');
     await rating.getByRole('button', { name: 'إغلاق', exact: true }).tap();
     await expect(rating).toHaveCount(0);

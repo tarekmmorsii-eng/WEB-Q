@@ -247,14 +247,14 @@ export default function Settings({
                 event.stopPropagation();
                 if (!closeChild()) onClose();
             }}>
-            <div className="settings-window w-full min-h-0 overflow-hidden shadow-2xl">
+            <div className="settings-window modal-size-large overflow-hidden shadow-2xl">
                 <header className="settings-header" inert={confirmClose}>
                     <span className="settings-heading-icon"><Settings2 size={22} aria-hidden="true" /></span>
                     <div className="settings-heading-copy">
                         <h2 id="settings-title">{t.settingsTitle}</h2>
                         {hasUpdate && <small>{t.tinyUpdate}</small>}
                     </div>
-                    <button type="button" className="settings-close" aria-label={t.close} onClick={requestClose}>
+                    <button type="button" className="settings-close modal-standard-close" aria-label={t.close} onClick={requestClose}>
                         <X size={22} aria-hidden="true" />
                     </button>
                 </header>
@@ -453,28 +453,37 @@ export default function Settings({
                         <button type="button" className="settings-save" onClick={handleSave}>{t.save}</button>
                     </div>
                 )}
-                {confirmClose && (
-                    <section className="settings-confirm" role="alertdialog" aria-modal="true"
+            </div>
+
+            {confirmClose && (
+                <div className="app-modal dialog-harmonized fixed inset-0 z-[200] flex">
+                    <section className="settings-confirm modal-size-small" role="alertdialog" aria-modal="true"
                         aria-labelledby="settings-confirm-title" data-settings-confirm>
-                        <h3 id="settings-confirm-title" className="modal-branded-title">
-                            <ModalTitleIcon icon={Save} />{labels.saveBeforeClosing}
-                        </h3>
+                        <header className="flex items-center justify-between gap-2 mb-2">
+                            <h3 id="settings-confirm-title" className="modal-branded-title">
+                                <ModalTitleIcon icon={Save} />{labels.saveBeforeClosing}
+                            </h3>
+                            <button type="button" className="modal-standard-close" aria-label={t.close} onClick={() => setConfirmClose(false)}><X aria-hidden="true" /></button>
+                        </header>
                         <div className="settings-actions">
                             <button type="button" className="settings-cancel" autoFocus onClick={() => setConfirmClose(false)}>{labels.keepEditing}</button>
                             <button type="button" className="settings-cancel dialog-action--danger" onClick={onClose}>{labels.discard}</button>
                             <button type="button" className="settings-save" onClick={handleSave}>{labels.saveAndClose}</button>
                         </div>
                     </section>
-                )}
-            </div>
+                </div>
+            )}
 
             {showPushConsentModal && (
                 <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4"
                     role="alertdialog" aria-modal="true" aria-labelledby="settings-push-title">
-                    <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-[var(--border-primary)]">
-                        <h3 id="settings-push-title" className="modal-branded-title text-lg font-bold">
-                            <ModalTitleIcon icon={Bell} />{t.pushNotifConsentTitle}
-                        </h3>
+                    <div className="modal-size-small bg-[var(--bg-card)] rounded-2xl shadow-2xl p-6 border border-[var(--border-primary)]">
+                        <header className="flex items-center justify-between gap-2">
+                            <h3 id="settings-push-title" className="modal-branded-title text-lg font-bold">
+                                <ModalTitleIcon icon={Bell} />{t.pushNotifConsentTitle}
+                            </h3>
+                            <button type="button" className="modal-standard-close" aria-label={t.close} onClick={() => setShowPushConsentModal(false)}><X aria-hidden="true" /></button>
+                        </header>
                         <p className="mt-2 text-sm leading-relaxed">{t.pushNotifConsentBody}</p>
                         <div className="settings-actions mt-3">
                             <button type="button" className="settings-cancel" onClick={() => setShowPushConsentModal(false)}>

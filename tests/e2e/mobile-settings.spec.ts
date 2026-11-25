@@ -144,7 +144,7 @@ test('platform Back collapses the active section and protects a draft until disc
     await openReader(page, baseURL);
     const settings = await openSettings(page);
     const actions = settings.locator('[data-settings-actions]');
-    const confirmation = settings.locator('[data-settings-confirm]');
+    const confirmation = page.locator('[data-settings-confirm]');
     const platformBack = () => page.evaluate(() => {
         window.dispatchEvent(new CustomEvent('backButtonCloseModal', { detail: { modalType: 'settings' } }));
     });
@@ -157,6 +157,16 @@ test('platform Back collapses the active section and protects a draft until disc
     await expect(sectionButton(settings, 'reading')).toHaveAttribute('aria-expanded', 'false');
     await expect(actions).toBeVisible();
     await expect(confirmation).toBeHidden();
+
+    await platformBack();
+    await expect(confirmation).toBeVisible();
+    await expect(confirmation).toHaveClass(/\bmodal-size-small\b/);
+    const confirmationClose = confirmation.getByRole('button', { name: 'إغلاق', exact: true });
+    await expect(confirmationClose).toHaveCount(1);
+    await expect(confirmationClose).toHaveClass(/\bmodal-standard-close\b/);
+    await confirmationClose.tap();
+    await expect(confirmation).toBeHidden();
+    await expect(actions).toBeVisible();
 
     await platformBack();
     await expect(confirmation).toBeVisible();

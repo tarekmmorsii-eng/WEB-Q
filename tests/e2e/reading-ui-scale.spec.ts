@@ -126,23 +126,34 @@ test('verse similarities scroll to the end and have no report entry, normal and 
 });
 
 
-test('ayah child windows share close/back controls and return to verse options',async({page})=>{
- await page.setViewportSize({width:390,height:844});await open(page);
- const buttons=page.locator('[data-ayah-dialog-button]');
- await expect(page.locator('[data-ayah-dialog-button="close"]')).toHaveCount(1);
- await expect(page.locator('[data-ayah-dialog-button="back"]')).toHaveCount(0);
- await page.getByRole('button',{name:'مشاركة الآية',exact:true}).click();
- const share=page.locator('[data-ayah-tools="share"]');await expect(share).toBeVisible();
- const signature=await share.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})));
- await share.locator('[data-ayah-dialog-button="back"]').click();
- await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();const notes=page.locator('[data-ayah-tools="notes"]');await expect(notes).toBeVisible();
- expect(await notes.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await notes.locator('[data-ayah-dialog-button="back"]').click();
- await page.getByRole('button',{name:/تفسير الآية/}).click();const tafsir=page.locator('[data-tafsir-panel]');await expect(tafsir).toBeVisible();
- expect(await tafsir.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await tafsir.locator('[data-ayah-dialog-button="back"]').click();await expect(tafsir).toHaveCount(0);
- await page.getByRole('button',{name:/عرض المتشابهات/}).click();const similar=page.locator('[data-mutashabihat-panel]');await expect(similar).toBeVisible();
- expect(await similar.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await similar.locator('[data-ayah-dialog-button="back"]').click();await expect(page.getByRole('button',{name:'ملاحظاتي',exact:true})).toBeVisible();
- await page.locator('[data-ayah-dialog-button="close"]').click();await expect(buttons).toHaveCount(0);
+test('each ayah child closes one layer through the same unframed control', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const closes = page.getByRole('button', { name: 'إغلاق', exact: true });
+    const notesAction = page.getByRole('button', { name: 'ملاحظاتي', exact: true });
+    const children = [
+        { action: /^مشاركة الآية$/, panel: '[data-ayah-tools="share"]' },
+        { action: /^ملاحظاتي$/, panel: '[data-ayah-tools="notes"]' },
+        { action: /تفسير الآية/, panel: '[data-tafsir-panel]' },
+        { action: /عرض المتشابهات/, panel: '[data-mutashabihat-panel]' },
+    ];
+    await expect(closes).toHaveCount(1);
+    for (const { action, panel } of children) {
+        await page.getByRole('button', { name: action }).click();
+        const child = page.locator(panel);
+        await expect(child).toBeVisible();
+        const close = child.getByRole('button', { name: 'إغلاق', exact: true });
+        await expect(closes).toHaveCount(1);
+        await expect(close).toHaveClass(/\bmodal-standard-close\b/);
+        await expect(close.locator('svg.lucide-x')).toBeVisible();
+        await page.mouse.move(1, 1);
+        await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(child.getByRole('button', { name: 'رجوع', exact: true })).toHaveCount(0);
+        await close.click();
+        await expect(child).toHaveCount(0);
+        await expect(notesAction).toBeVisible();
+    }
+    await closes.click();
+    await expect(closes).toHaveCount(0);
+    await expect(notesAction).toHaveCount(0);
 });

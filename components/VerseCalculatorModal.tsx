@@ -167,19 +167,19 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col border border-[var(--border-primary)]">
+            <div className="modal-size-small bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full flex flex-col border border-[var(--border-primary)]">
                 {/* Header */}
                 <div className="bg-[var(--bg-secondary)] p-4 border-b border-[var(--border-primary)] flex justify-between items-center shrink-0">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                         <ModalTitleIcon icon={Calculator} />
                         <h2 className="min-w-0 flex-1 text-lg font-bold text-[var(--text-primary)]">{t.title}</h2>
                     </div>
-                    <button type="button" onClick={onClose} aria-label={trans.close} className="modal-standard-close transition-colors">
-                        <X size={24} />
+                    <button type="button" onClick={onClose} aria-label={trans.close} className="modal-standard-close">
+                        <X size={22} />
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6 overflow-y-auto">
+                <div className="flex-1 min-h-0 p-6 space-y-6 overflow-y-auto overscroll-contain">
                     {/* Mode Toggle */}
                     <div className="flex p-1 bg-[var(--bg-secondary)] rounded-xl relative shrink-0">
                         <button

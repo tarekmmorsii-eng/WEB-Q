@@ -331,7 +331,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
             className="search-dialog app-modal dialog-harmonized fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center p-4"
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div data-search-panel className="bg-[var(--bg-card)] rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
+            <div data-search-panel className="modal-size-large bg-[var(--bg-card)] rounded-xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between p-4 border-b border-[var(--border-primary)] shrink-0">
                     <h2 className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
@@ -339,11 +339,12 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
                         {t.search}
                     </h2>
                     <button
+                        type="button"
                         onClick={closeSearch}
                         aria-label={t.close}
                         className="modal-standard-close"
                     >
-                        <X size={24} />
+                        <X size={22} />
                     </button>
                 </div>
 

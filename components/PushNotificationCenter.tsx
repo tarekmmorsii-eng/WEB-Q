@@ -61,7 +61,7 @@ export default function PushNotificationCenter({
       className="app-modal fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
       style={{ direction: isRTL ? 'rtl' : 'ltr' }}
     >
-      <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden border border-[var(--border-primary)]">
+      <div className="modal-size-large bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
         {/* Header */}
         <div className="bg-purple-50 dark:bg-purple-900/20 border-b border-purple-200 dark:border-purple-800/30 p-4 flex justify-between items-center shrink-0">
           <div className="flex items-center gap-3">
@@ -78,10 +78,12 @@ export default function PushNotificationCenter({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 hover:bg-purple-100 dark:hover:bg-purple-800/40 rounded-full transition-colors"
+            aria-label={t.close}
+            className="modal-standard-close"
           >
-            <X size={20} className="text-purple-600 dark:text-purple-400" />
+            <X size={22} />
           </button>
         </div>
 

@@ -1,6 +1,6 @@
 import AyahDialogButton from './AyahDialogButton';
 import ModalTitleIcon from './ModalTitleIcon';
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import TajweedModal from './TajweedModal';
 import JuzOneTajweedModal from './JuzOneTajweedModal';
 import { isJuzOne, tajweedTrialEnabled } from '../services/juzOneTajweed';
@@ -126,6 +126,8 @@ export default function AyahOptionsModal({
     shareMutashabihat=EMPTY_SIMILAR
 }: AyahOptionsModalProps) {
     const [showTafsir, setShowTafsir] = useState(false);
+    const dialogPanel = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => { dialogPanel.current?.scrollTo(0, 0); }, [showTafsir]);
     const [showTajweed, setShowTajweed] = useState(false);
     const [translatedText, setTranslatedText] = useState<string | null>(null);
     const [tools,setTools]=useState<'notes'|'share'|null>(null);
@@ -185,7 +187,7 @@ export default function AyahOptionsModal({
     }, [isOpen]);
 
     if (!isOpen) return null;
-    if(tools)return <Suspense fallback={<div role="status" className="app-modal dialog-harmonized fixed inset-0 z-[70] flex items-center justify-center bg-black/60"><div className="max-w-[280px] px-4 py-3 text-center">{t.loading}</div></div>}><AyahToolsModal mode={tools} surah={surahNumber} ayah={ayahNumber} language={language} reciter={selectedReciterId} explanation={language==='ar'?tafsir:translatedText||undefined} groups={shareMutashabihat} onBack={()=>setTools(null)} onClose={onClose}/></Suspense>;
+    if(tools)return <Suspense fallback={<div role="status" className="app-modal dialog-harmonized fixed inset-0 z-[70] flex items-center justify-center bg-black/60"><div className="modal-size-small px-4 py-3 text-center">{t.loading}</div></div>}><AyahToolsModal mode={tools} surah={surahNumber} ayah={ayahNumber} language={language} reciter={selectedReciterId} explanation={language==='ar'?tafsir:translatedText||undefined} groups={shareMutashabihat} onBack={()=>setTools(null)} onClose={onClose}/></Suspense>;
     if (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber) && showTajweed) return <JuzOneTajweedModal surahNumber={surahNumber} ayahNumber={ayahNumber} language={language} onBack={() => setShowTajweed(false)} onClose={onClose} />;
     if (import.meta.env.DEV && showTajweed) return <TajweedModal surahNumber={surahNumber} ayahNumber={ayahNumber} language={language} onBack={() => setShowTajweed(false)} onClose={onClose} />;
 
@@ -222,10 +224,12 @@ export default function AyahOptionsModal({
             onClick={handleBackdropClick}
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div data-reading-onboarding-ayah-menu={onboardingPreview || undefined}
-                className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
+            <div ref={dialogPanel} data-reading-onboarding-ayah-menu={!showTafsir && onboardingPreview || undefined}
+                data-tafsir-panel={showTafsir || undefined}
+                className="modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
+                {!showTafsir && <>
                 {/* Header */}
-                <div className="mb-3 flex items-start gap-2">
+                <header className="mb-3 flex shrink-0 items-start gap-2">
                     <div className="min-w-0 flex-1 text-center">
                     <h2 className="dialog-heading modal-branded-title text-base font-bold mb-1"><ModalTitleIcon icon={ListChecks} />
                         {t.ayahOptions.replace('{ayah}', (() => {
@@ -237,9 +241,10 @@ export default function AyahOptionsModal({
                     </h2>
                     <p className="dialog-muted text-[10px]">{t.rateMemorization}</p>
                     </div>
-                    <AyahDialogButton kind="close" language={language} label={t.close} onClick={onClose}/>
-                </div>
+                    <AyahDialogButton language={language} label={t.close} onClick={onClose}/>
+                </header>
 
+                <div className="min-h-0 overflow-y-auto">
                 {/* Rating Buttons */}
                 <div className="flex justify-between items-center gap-2 mb-3 px-1">
                     <div className="flex flex-col items-center gap-1">
@@ -316,13 +321,7 @@ export default function AyahOptionsModal({
 
                     {hasTafsirContent && (
                         <button
-                            onClick={event => {
-                                // A scaled dialog may have scrolled to reach this action.
-                                // Start its nested tafsir screen at the heading and close button.
-                                event.currentTarget.closest('[data-reading-dialog="panel"]')
-                                    ?.querySelector<HTMLElement>(':scope > .fixed > div')?.scrollTo(0, 0);
-                                setShowTafsir(!showTafsir);
-                            }}
+                            onClick={() => setShowTafsir(true)}
                             className={actionClass}
                         >
                             <span className="text-sm">📜</span>
@@ -347,23 +346,22 @@ export default function AyahOptionsModal({
                     </button>
                     {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && <button onClick={() => setShowTajweed(true)} className={actionClass}>{language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}</button>}
                 </div>
+                </div>
+                </>}
 
-                {/* Tafsir / Translation Overlay Panel */}
-                {showTafsir && (
-                    <div data-tafsir-panel className="absolute inset-0 bg-[var(--bg-card)] rounded-xl z-20 flex flex-col p-3 animate-in slide-in-from-bottom-5 duration-300">
-                        <div className="flex justify-between items-center mb-2">
-                            <AyahDialogButton kind="back" language={language} onClick={()=>setShowTafsir(false)}/>
+                {showTafsir && <>
+                        <header className="flex shrink-0 justify-between items-center gap-2 mb-2">
                             <h3 className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalTitleIcon icon={BookOpen} />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');
                                 return ayahNumber.toString();
                             })()}</span></h3>
-                            <AyahDialogButton kind="close" language={language} label={t.close} onClick={()=>{setShowTafsir(false);onClose();}}/>
-                        </div>
+                            <AyahDialogButton language={language} label={t.close} onClick={() => setShowTafsir(false)}/>
+                        </header>
                         <div
                             className={clsx(
-                                "flex-1 overflow-y-auto text-[var(--text-primary)] leading-relaxed text-sm pb-2 px-1",
+                                "min-h-0 flex-1 overflow-y-auto text-[var(--text-primary)] leading-relaxed text-sm pb-2 px-1",
                                 language === 'ar' ? "text-right" : translationDir === 'rtl' ? "text-right" : "text-left"
                             )}
                             dir={language === 'ar' ? 'rtl' : translationDir}
@@ -399,8 +397,7 @@ export default function AyahOptionsModal({
                             )}
                         </div>
 
-                    </div>
-                )}
+                </>}
             </div>
         </div>
     );

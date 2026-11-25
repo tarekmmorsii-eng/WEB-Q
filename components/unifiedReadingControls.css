@@ -184,7 +184,6 @@ html[data-android-system-bars] .unified-reading-controls {
     font-weight: 700;
 }
 
-.reading-controls-back,
 .unified-reading-panel-shortcut {
     --reading-back-accent: var(--accent-color, #9b562b);
     --reading-back-surface: var(--bg-card, #fffaf2);
@@ -198,12 +197,10 @@ html[data-android-system-bars] .unified-reading-controls {
     color: color-mix(in srgb, var(--reading-back-accent) 72%, var(--text-primary, #302014));
 }
 
-.reading-controls-back:active,
 .unified-reading-panel-shortcut:active {
     background: color-mix(in srgb, var(--reading-back-accent) 15%, var(--reading-back-surface));
 }
 
-.reading-controls-back:focus-visible,
 .unified-reading-panel-shortcut:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -2px;

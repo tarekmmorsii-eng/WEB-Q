@@ -75,7 +75,7 @@ export default function JuzOneTajweedModal({ surahNumber, ayahNumber, language, 
     if (comparison) return <TajweedModal surahNumber={surahNumber} ayahNumber={ayahNumber} language={language} onBack={() => setComparison(false)} onClose={onClose} />;
     const uncertain = verse?.words.reduce((n, w) => n + w.marks.filter(m => m.start === null || !verse.definitions[m.cls]).length, 0) || 0;
     return <div className="app-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-        <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="juz-tajweed-title" dir="rtl" lang="ar" className="w-full max-w-xl flex flex-col rounded-2xl bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl" style={{ maxHeight: '92dvh', minHeight: 0 }} onKeyDown={e => {
+        <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="juz-tajweed-title" dir="rtl" lang="ar" className="modal-size-large w-full min-h-0 flex flex-col rounded-2xl bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xl" onKeyDown={e => {
             if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
             if (e.key === 'Tab') {
                 const items = [...(dialog.current?.querySelectorAll<HTMLElement>('button, a[href], summary') || [])].filter(el => el.getClientRects().length > 0);
@@ -84,10 +84,9 @@ export default function JuzOneTajweedModal({ surahNumber, ayahNumber, language, 
                 else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
             }
         }}>
-            <header className="p-3 border-b border-[var(--border-primary)] flex items-center justify-between gap-2">
-                <AyahDialogButton kind="back" language={language} onClick={onBack}/>
+            <header className="p-3 border-b border-[var(--border-primary)] flex shrink-0 items-center justify-between gap-2">
                 <div className="min-w-0 flex-1"><h2 id="juz-tajweed-title" className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={AudioLines} />أحكام التجويد</h2><p className="text-sm">{SURAHS[surahNumber - 1]?.name} · {ayahNumber} — تجربة الجزء الأول</p></div>
-                <AyahDialogButton kind="close" language={language} onClick={onClose}/>
+                <AyahDialogButton language={language} onClick={onBack}/>
             </header>
             <div className="overflow-y-auto min-h-0 p-3" style={{ overflowWrap: 'anywhere' }}>
                 <p className="text-sm leading-relaxed mb-3">تجربة تعليمية ببيانات QuranHub. تعرض العلامات المتاحة، ولم تُعتمد حصرًا لجميع الأحكام. أحكام الوقف والوصل تُبيّن داخل كل بطاقة.</p>

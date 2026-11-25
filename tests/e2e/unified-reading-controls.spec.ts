@@ -75,13 +75,16 @@ async function simulateAndroidNavigation(page: Page) {
     }, androidNavigationInset);
 }
 
-async function backArrowStyle(page: Page) {
-    const back = toolbar(page).locator('button.reading-controls-back');
-    await expect(back.locator('svg.lucide-chevron-right')).toBeVisible();
-    return back.evaluate(button => {
+async function panelCloseStyle(page: Page) {
+    const close = toolbar(page).locator('#reading-controls-back');
+    await expect(close).toHaveAccessibleName('إغلاق');
+    await expect(close.locator('svg.lucide-x')).toBeVisible();
+    await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(close).toHaveCSS('border-top-width', '0px');
+    return close.evaluate(button => {
         const { width, height, borderRadius, color } = getComputedStyle(button);
-        const arrow = button.querySelector('svg')!.getBoundingClientRect();
-        return { width, height, borderRadius, color, arrowWidth: arrow.width, arrowHeight: arrow.height };
+        const icon = button.querySelector('svg')!.getBoundingClientRect();
+        return { width, height, borderRadius, color, iconWidth: icon.width, iconHeight: icon.height };
     });
 }
 
@@ -253,7 +256,7 @@ test('tapping the text or margin toggles the single overlay without shifting the
 
     await action(page, 'practice').tap();
     await expectAndroidDock(page);
-    const practiceBack = await backArrowStyle(page);
+    const practiceClose = await panelCloseStyle(page);
     await toolbar(page).locator('#tour-btn-TOGGLE_FIRST_WORD').tap();
     const firstOption = toolbar(page).locator('#tour-dropdown-TOGGLE_FIRST_WORD [data-practice-option]').first();
     await expect(firstOption).toBeVisible();
@@ -270,7 +273,7 @@ test('tapping the text or margin toggles the single overlay without shifting the
 
     await openMore(page);
     await expectAndroidDock(page);
-    expect(await backArrowStyle(page)).toEqual(practiceBack);
+    expect(await panelCloseStyle(page)).toEqual(practiceClose);
     await expect(action(page, 'settings')).toBeVisible();
     await expect(action(page, 'theme')).toBeVisible();
     await expect(action(page, 'zoom')).toBeVisible();
@@ -282,6 +285,7 @@ test('tapping the text or margin toggles the single overlay without shifting the
     await action(page, 'zoom').tap();
     await expect(toolbar(page)).toHaveAttribute('data-reading-panel', 'zoom');
     await expectAndroidDock(page);
+    expect(await panelCloseStyle(page)).toEqual(practiceClose);
     await action(page, 'original').tap();
     await expectMainActions(page);
     await expect.poll(() => readingGeometry(page)).toEqual(initial);

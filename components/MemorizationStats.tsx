@@ -86,7 +86,7 @@ export default function MemorizationStats({ isOpen, onClose, ratings, onNavigate
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200" style={{ fontFamily: "'Almarai', sans-serif" }}>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col relative">
+            <div className="modal-size-large bg-white dark:bg-slate-900 rounded-2xl shadow-xl overflow-hidden flex flex-col relative">
 
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-800 dialog-surface-subtle">
@@ -206,15 +206,19 @@ export default function MemorizationStats({ isOpen, onClose, ratings, onNavigate
                     </div>
                 </div>
 
+            </div>
                 {/* Confirmation Modal Overlay */}
                 {showConfirm && (
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-in fade-in duration-200">
-                        <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-2xl max-w-sm w-full border border-gray-200 dark:border-slate-700 animate-in zoom-in-95">
+                    <div className="app-modal dialog-harmonized fixed inset-0 z-50 flex animate-in fade-in duration-200">
+                        <div role="alertdialog" aria-modal="true" aria-labelledby="stats-clear-title" className="modal-size-small bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 animate-in zoom-in-95">
+                            <div className="flex justify-end">
+                                <button type="button" className="modal-standard-close" aria-label={t.close} onClick={() => setShowConfirm(false)}><X aria-hidden="true" /></button>
+                            </div>
                             <div className="flex flex-col items-center text-center">
                                 <div className="w-16 h-16 dialog-surface-subtle rounded-full flex items-center justify-center mb-4">
                                     <AlertTriangle size={32} className="dialog-status dialog-status--error" />
                                 </div>
-                                <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
+                                <h3 id="stats-clear-title" className="text-xl font-bold text-slate-800 dark:text-white mb-2">
                                     {t.confirmClearTitle}
                                 </h3>
                                 <p className="dialog-muted mb-6">
@@ -238,7 +242,6 @@ export default function MemorizationStats({ isOpen, onClose, ratings, onNavigate
                         </div>
                     </div>
                 )}
-            </div>
         </div>
     );
 }

@@ -351,16 +351,15 @@ export default function MutashabihatModal({
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
             <div data-mutashabihat-panel
-                className="w-full max-w-3xl rounded-2xl shadow-2xl border border-[var(--border-primary)] p-6 relative animate-in zoom-in-95 duration-200 max-h-[85vh] overflow-x-hidden overflow-y-auto bg-[var(--bg-card)]"
+                className="modal-size-large w-full rounded-2xl shadow-2xl border border-[var(--border-primary)] p-6 relative animate-in zoom-in-95 duration-200 overflow-x-hidden overflow-y-auto bg-[var(--bg-card)]"
             >
-                <div className="mb-6 mt-2">
+                <header className="sticky top-0 z-10 mb-6 bg-[var(--bg-card)] py-2">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                        <AyahDialogButton kind="back" language={language || 'ar'} onClick={onBack || onClose}/>
-                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)] justify-center"><ModalTitleIcon icon={Layers} />{t.similarVersesAlert}</h2>
-                        <AyahDialogButton kind="close" language={language || 'ar'} label={t.close} onClick={onClose}/>
+                        <h2 className="modal-branded-title min-w-0 flex-1 text-xl font-bold text-[var(--text-primary)]"><ModalTitleIcon icon={Layers} />{t.similarVersesAlert}</h2>
+                        <AyahDialogButton language={language || 'ar'} label={t.close} onClick={onBack || onClose}/>
                     </div>
                     <p className="dialog-muted text-center text-sm">{t.similarVersesDescription}</p>
-                </div>
+                </header>
 
                 {/* Source Ayah */}
                 <div className="dialog-surface-subtle mb-6 p-5 border border-[var(--border-primary)] rounded-2xl">
@@ -642,13 +641,6 @@ export default function MutashabihatModal({
                     </div>
                 )}
 
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="dialog-action w-full mt-6 py-3 font-bold"
-                >
-                    {t.close}
-                </button>
             </div>
         </div>
     );

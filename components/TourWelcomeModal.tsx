@@ -40,7 +40,7 @@ export default function TourWelcomeModal({ isOpen, onStart, onClose, t }: TourWe
             {/* Modal Container */}
             <div
                 className={clsx(
-                    "relative w-full max-w-lg bg-[var(--bg-card)] backdrop-blur-xl rounded-3xl shadow-2xl border border-[var(--border-primary)] p-8 flex flex-col items-center text-center transform transition-all duration-700 cubic-bezier(0.34, 1.56, 0.64, 1)",
+                    "modal-size-small relative bg-[var(--bg-card)] backdrop-blur-xl rounded-3xl shadow-2xl border border-[var(--border-primary)] p-8 flex flex-col items-center text-center transform transition-all duration-700 cubic-bezier(0.34, 1.56, 0.64, 1)",
                     isVisible ? "scale-100 translate-y-0 opacity-100" : "scale-90 translate-y-10 opacity-0"
                 )}
             >
@@ -48,6 +48,9 @@ export default function TourWelcomeModal({ isOpen, onStart, onClose, t }: TourWe
                 <div className="absolute top-0 left-0 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
                 <div className="absolute bottom-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
+                <button type="button" className="modal-standard-close absolute end-2 top-2" aria-label={t.close} title={t.tourSkipAction} onClick={onClose}>
+                    <X aria-hidden="true" />
+                </button>
                 <div className="mb-6">
                     <ModalTitleIcon icon={PlayCircle} />
                 </div>
@@ -81,13 +84,6 @@ export default function TourWelcomeModal({ isOpen, onStart, onClose, t }: TourWe
                         <CheckCircle2 size={20} className="group-hover/btn:scale-110 transition-transform" />
                     </button>
 
-                    <button
-                        onClick={onClose}
-                        className="w-full py-3 bg-transparent text-[var(--text-primary)] opacity-50 hover:opacity-100 font-medium text-sm transition-colors flex items-center justify-center gap-1 hover:bg-[var(--bg-primary)] hover:bg-opacity-10 rounded-xl"
-                    >
-                        <span>{t.tourSkipAction}</span>
-                        <X size={16} />
-                    </button>
                 </div>
             </div>
         </div>

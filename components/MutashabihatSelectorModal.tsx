@@ -57,15 +57,15 @@ export default function MutashabihatSelectorModal({
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" dir={t.dir}>
-            <div className="bg-[var(--bg-card)] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-[var(--border-primary)]">
-                <div className="modal-standard-header border-b border-[var(--border-primary)]">
+            <div className="modal-size-small flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)]">
+                <div className="modal-standard-header shrink-0 border-b border-[var(--border-primary)]">
                     <h3 className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={Layers} />{t.addSimilarAyah}</h3>
                     <button type="button" onClick={onClose} className="modal-standard-close ms-auto" aria-label={t.close}>
                         <X size={20} />
                     </button>
                 </div>
 
-                <div className="p-6">
+                <div className="min-h-0 overflow-y-auto p-6">
                     {/* Surah Selection */}
                     <div className="mb-4">
                         <label htmlFor={surahFieldId} className="block text-sm font-bold text-[var(--text-primary)] mb-2">

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import { ViewMode } from '../types';
-import { ReadingControlsBackButton } from './UnifiedReadingControls';
+import { ReadingControlsCloseButton } from './UnifiedReadingControls';
 import { readingPracticeModeLabel, readingPracticeOptions } from './readingPracticeOptions';
 import './readingPracticePanel.css';
 
@@ -59,7 +59,7 @@ export default function ReadingPracticePanel({
     return (
         <section className="reading-practice-panel" data-reading-practice-panel="true" aria-labelledby="reading-practice-title">
             <header className="reading-practice-heading">
-                <ReadingControlsBackButton label={t.previous} isRTL={isRTL} onBack={handleBack} />
+                <ReadingControlsCloseButton label={t.close} onClose={handleBack} />
                 <div className="reading-practice-heading-text">
                     {openMode !== null && <span className="reading-practice-context">{practiceLabel}</span>}
                     <h2 ref={headingRef} id="reading-practice-title" tabIndex={-1}>

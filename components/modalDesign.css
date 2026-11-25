@@ -24,9 +24,12 @@
     --accent-color: #f59e0b;
 }
 .app-modal.fixed.inset-0 {
-    padding: 16px;
-    padding-top: calc(16px + var(--android-status-bar-height, 0px));
-    padding-bottom: calc(16px + var(--android-navigation-bar-height, 0px));
+    --modal-scale: var(--reading-ui-scale, 1);
+    --modal-safe-top: max(env(safe-area-inset-top, 0px), var(--android-status-bar-height, 0px));
+    --modal-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
+    padding-block: calc((16px + var(--modal-safe-top)) / var(--modal-scale)) calc((16px + var(--modal-safe-bottom)) / var(--modal-scale));
+    padding-left: calc(max(16px, env(safe-area-inset-left, 0px)) / var(--modal-scale));
+    padding-right: calc(max(16px, env(safe-area-inset-right, 0px)) / var(--modal-scale));
     align-items: center;
     justify-content: center;
     background-color: rgb(0 0 0 / .5);
@@ -59,7 +62,27 @@
     border: 1px solid var(--border-primary);
 }
 .app-modal-panel > :is(header, div:first-child) { flex-shrink: 0; }
-.app-modal:has(> [data-search-panel]) { align-items: flex-start; }
+.app-modal.fixed.inset-0:has(> .modal-size-large) { align-items: flex-start; }
+
+.app-modal > :is(div, section).modal-size-large:not(.absolute, .fixed) {
+    inline-size: 100%;
+    max-inline-size: calc(42rem / var(--modal-scale, 1));
+    block-size: 100%;
+    max-block-size: min(100%, calc(90dvh / var(--modal-scale, 1)));
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.app-modal > :is(div, section).modal-size-small:not(.absolute, .fixed),
+.app-modal .modal-size-small {
+    inline-size: 100%;
+    max-inline-size: calc(22rem / var(--modal-scale, 1));
+    max-block-size: min(100%, calc(24rem / var(--modal-scale, 1)));
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
 .app-modal :is(.bg-white, .dark\:bg-slate-800, .dark\:bg-slate-900) { background-color: var(--bg-card); }
 .app-modal :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100) { background-color: var(--bg-secondary); }
@@ -99,8 +122,24 @@
 
 .modal-standard-header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--bg-secondary); }
 .modal-standard-header .modal-title-icon { inline-size:40px; block-size:40px; }
-.modal-standard-close { width:44px; height:44px; flex-shrink:0; padding:8px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:var(--text-secondary); }
-.modal-standard-close:hover { background:var(--border-primary); }
+.app-modal .modal-standard-close, .unified-reading-controls .modal-standard-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--dialog-muted, var(--text-secondary, var(--text-primary)));
+}
+.modal-standard-close svg { inline-size: 21px; block-size: 21px; }
+.modal-standard-close:disabled { opacity: .4; }
+.modal-standard-close:focus-visible { outline: 2px solid var(--dialog-accent, var(--accent-color)); outline-offset: -2px; }
 
 /* This dialog scrolls its entire surface; the shared clipping rule must not
    override its vertical scroll container. Keep the existing scaled height cap. */
@@ -194,7 +233,7 @@
 .dialog-harmonized .dialog-status--warning { --dialog-status-ink: var(--dialog-rating-medium); }
 .dialog-harmonized .dialog-status--error { --dialog-status-ink: var(--dialog-danger); }
 
-.dialog-harmonized :is(.dialog-action, [data-ayah-dialog-button]) {
+.dialog-harmonized .dialog-action {
     border: 1px solid var(--dialog-edge);
     background-color: var(--dialog-subtle);
     color: var(--dialog-ink);
@@ -207,7 +246,7 @@
     background-color: var(--dialog-primary);
     color: var(--dialog-on-primary);
 }
-.dialog-harmonized :is(.dialog-action--danger, [data-ayah-dialog-button='close']) { color: var(--dialog-danger); }
+.dialog-harmonized .dialog-action--danger { color: var(--dialog-danger); }
 .dialog-harmonized .dialog-selection:is([aria-pressed='true'], [aria-selected='true'], [data-selected='true']) {
     border-color: var(--dialog-accent);
     background-color: var(--dialog-selected);
@@ -228,13 +267,16 @@
     box-shadow: inset 0 0 0 1px var(--dialog-rating-ink);
 }
 .dialog-harmonized .dialog-rating-label { color: var(--dialog-ink); }
-.dialog-harmonized :is(.dialog-action, .dialog-selection, .dialog-rating, [data-ayah-dialog-button], .modal-standard-close, input, select, textarea):focus-visible {
+.dialog-harmonized :is(.dialog-action, .dialog-selection, .dialog-rating, input, select, textarea):focus-visible {
     outline: 2px solid var(--dialog-accent);
     outline-offset: 2px;
 }
 
 @media (hover: hover) {
-    .dialog-harmonized :is(.dialog-action, .dialog-rating, [data-ayah-dialog-button], .modal-standard-close):not(:disabled):hover {
+    .app-modal .modal-standard-close:not(:disabled):hover {
+        background-color: var(--dialog-selected, var(--bg-secondary));
+    }
+    .dialog-harmonized :is(.dialog-action, .dialog-rating):not(:disabled):hover {
         background-color: var(--dialog-pressed);
     }
     .dialog-harmonized .dialog-action--primary:not(:disabled):hover {

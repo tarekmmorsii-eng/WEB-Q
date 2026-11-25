@@ -1,7 +1,7 @@
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, Download, BookOpen, Lightbulb, Volume2 } from 'lucide-react';
+import { X, CheckCircle, Download, BookOpen, FileX, Lightbulb, Volume2 } from 'lucide-react';
 import clsx from 'clsx';
 import { SURAHS } from '../constants/surahData';
 import { useReciters } from '../hooks/useReciters';
@@ -308,7 +308,7 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
         >
             <div role="dialog" aria-modal={!showConfirmDelete} aria-labelledby="audio-download-title"
                 aria-describedby="audio-download-description" inert={showConfirmDelete}
-                className="relative flex w-full max-w-md flex-col border border-[var(--dialog-line)] animate-in zoom-in-95 duration-200">
+                className="modal-size-large relative flex w-full flex-col border border-[var(--dialog-line)] animate-in zoom-in-95 duration-200">
                 
                 {/* Header */}
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
@@ -523,22 +523,25 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
 
             {/* Custom Confirmation Modal */}
             {showConfirmDelete && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                <div className="app-modal dialog-harmonized fixed inset-0 z-50 flex">
                     <div data-audio-cache-confirm role="alertdialog" aria-modal="true" aria-labelledby="audio-cache-confirm-title"
                         aria-describedby="audio-cache-confirm-description"
-                        className="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-[var(--dialog-line)] bg-[var(--dialog-surface)] shadow-2xl animate-scale-in">
-                        <div className="p-6 text-center">
-                            <div className="dialog-status dialog-status--error dialog-surface-subtle mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-[var(--dialog-line)]">
-                                <X size={24} aria-hidden="true" />
-                            </div>
-                            <h3 id="audio-cache-confirm-title" className="dialog-heading mb-2 text-lg font-bold">
+                        className="modal-size-small flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--dialog-line)] bg-[var(--dialog-surface)] shadow-2xl animate-scale-in">
+                        <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
+                            <h3 id="audio-cache-confirm-title" className="modal-branded-title dialog-heading text-lg font-bold">
+                                <ModalTitleIcon icon={FileX} />
                                 {t.confirmDeletion}
                             </h3>
+                            <button type="button" aria-label={t.close} onClick={() => setShowConfirmDelete(false)} className="modal-standard-close">
+                                <X size={20} aria-hidden="true" />
+                            </button>
+                        </header>
+                        <div className="min-h-0 overflow-y-auto p-6 text-center">
                             <p id="audio-cache-confirm-description" className="dialog-muted text-sm">
                                 {t.confirmDeleteCacheMsg}
                             </p>
                         </div>
-                        <div className="flex gap-2 border-t border-[var(--dialog-line)] p-3">
+                        <div className="flex shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3">
                             <button
                                 type="button"
                                 onClick={() => setShowConfirmDelete(false)}

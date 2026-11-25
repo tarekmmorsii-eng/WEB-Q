@@ -104,7 +104,7 @@ export default function InAppNotificationsModal({
             <div
                 className={clsx(
                     "bg-[var(--bg-card)] rounded-2xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]",
-                    "max-w-md max-h-[85vh] animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+                    "modal-size-large animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
                 )}
             >
                 {/* Header */}
@@ -138,7 +138,7 @@ export default function InAppNotificationsModal({
                         aria-label={t.close}
                         className="modal-standard-close"
                     >
-                        <X size={20} />
+                        <X size={22} />
                     </button>
                 </div>
 

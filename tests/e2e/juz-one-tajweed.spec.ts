@@ -12,8 +12,8 @@ async function bundle(mode: string) {
         window.service=service;
         function App(){const[open,setOpen]=React.useState(true);const[ayah,setAyah]=React.useState(22);return <><button onClick={()=>setOpen(true)}>Open</button><button onClick={()=>setAyah(141)}>Last</button><button onClick={()=>setAyah(142)}>Outside</button><button onClick={()=>setAyah(22)}>Sample</button><AyahOptionsModal isOpen={open} onClose={()=>setOpen(false)} surahNumber={2} ayahNumber={ayah} language="ar" currentRating={null} onRate={()=>{}} onBookmark={()=>{}} isBookmarked={false} tafsir="تفسير تجريبي"/></>}
         createRoot(document.getElementById('root')).render(<App/>);
-    `, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', define: { 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': JSON.stringify(mode) } });
-    return r.outputFiles[0].text;
+    `, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, outdir: 'out', format: 'iife', define: { 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': JSON.stringify(mode) } });
+    return r.outputFiles.find(file => file.path.endsWith('.js'))!.text;
 }
 test.beforeAll(async () => { trial = await bundle('tajweed-trial'); production = await bundle('production'); });
 async function mount(page: any, raw = fixture, script = trial) {
@@ -44,7 +44,10 @@ test('word and whole-verse views retain exact source text, overlap and stop cont
     await expect(page.getByTestId('word-details-1')).toContainText('تعذّر تثبيت');
     await expect(page.getByTestId('word-details-23')).toContainText('عند الوقف');
     await expect(page.getByTestId('word-details-5').locator('article')).toHaveCount(4);
-    await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+    const close = page.getByRole('button', { name: 'إغلاق', exact: true });
+    await expect(close).toHaveCount(1);
+    await expect(close.locator('svg.lucide-x')).toBeVisible();
+    await close.click();
     await expect(page.getByRole('button', { name: /تفسير/ })).toBeVisible();
 });
 
@@ -102,15 +105,16 @@ test('offline error, timeout and close cancellation', async ({ page }) => {
 test('keyboard focus remains inside the dialog and legacy comparison remains separate', async ({ page }) => {
     await mount(page); await open(page);
     await expect(page.getByTestId('juz-tajweed-verse')).toBeVisible();
-    await page.getByRole('button', { name: 'رجوع', exact: true }).focus();
+    const close = page.getByRole('button', { name: 'إغلاق', exact: true });
+    await close.focus();
     await page.keyboard.press('Shift+Tab');
     await expect(page.getByRole('button', { name: 'فتح النموذجين السابقين للمقارنة' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'رجوع', exact: true })).toBeFocused();
+    await expect(close).toBeFocused();
     await page.getByRole('button', { name: 'فتح النموذجين السابقين للمقارنة' }).click();
     await expect(page.getByText('مقارنة النموذجين — اختر طريقة العرض')).toBeVisible();
     await page.getByRole('button', { name: 'الجديد: QuranHub' }).click();
     await expect(page.getByRole('heading', { name: 'تجربة QuranHub — البقرة ٢٢' })).toBeVisible();
-    await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+    await close.click();
     await expect(page.getByTestId('juz-tajweed-verse')).toBeVisible();
 });

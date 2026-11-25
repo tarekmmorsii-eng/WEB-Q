@@ -94,13 +94,41 @@ test('saved note dialog stays over Quran until keyboard settles; failure does no
  await page.evaluate(()=>{delete (window as any).finishKeyboard});await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await expect(page.getByRole('button',{name:'حفظ الملاحظة',exact:true})).toBeDisabled();await expect.poll(()=>page.evaluate(()=>typeof(window as any).finishKeyboard)).toBe('function');await page.evaluate(()=>(window as any).finishKeyboard());await expect(page.locator('[data-ayah-tools]')).toHaveCount(0);
 });
 
-test('note dialog top remains fixed when keyboard reduces viewport',async({page})=>{
- await open(page);await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();const panel=page.locator('[data-ayah-tools] section');const top=(await panel.boundingBox())!.y;
- await page.getByRole('textbox').focus();await page.setViewportSize({width:390,height:430});await expect.poll(async()=>Math.abs((await panel.boundingBox())!.y-top)).toBeLessThan(2);
+test('note dialog holds its position when there is room and keeps its editor above the keyboard', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 740 });
+ await open(page);
+ await page.getByRole('button', { name: 'ملاحظاتي', exact: true }).click();
+ const dialog = page.locator('[data-ayah-tools="notes"]');
+ const panel = dialog.locator('section.modal-size-small');
+ const note = dialog.getByRole('textbox', { name: 'ملاحظاتي', exact: true });
+ await expect(note).toBeEnabled();
+ const position = async () => (await panel.boundingBox())!;
+ await expect.poll(async () => {
+  const { y, height } = await position();
+  return Math.abs(y + height / 2 - 370);
+ }).toBeLessThan(2);
+ const originalTop = (await position()).y;
+ await note.focus();
+ await expect(note).toBeFocused();
+
+ await page.setViewportSize({ width: 390, height: 540 });
+ await expect(dialog).toHaveAttribute('data-notes-keyboard', 'true');
+ await expect.poll(async () => Math.abs((await position()).y - originalTop)).toBeLessThan(2);
+
+ await page.setViewportSize({ width: 390, height: 430 });
+ await expect.poll(async () => (await position()).y).toBeLessThan(originalTop - 2);
+ expect((await position()).y).toBeGreaterThanOrEqual(15);
+ await expect(dialog.getByRole('button', { name: 'إغلاق', exact: true })).toBeInViewport({ ratio: 1 });
+ await expect(note).toBeInViewport({ ratio: 1 });
+ await expect(dialog.getByRole('button', { name: 'حفظ الملاحظة', exact: true })).toBeInViewport({ ratio: 1 });
+
+ await page.setViewportSize({ width: 390, height: 740 });
+ await expect(dialog).not.toHaveAttribute('data-notes-keyboard', 'true');
+ await expect.poll(async () => Math.abs((await position()).y - originalTop)).toBeLessThan(2);
 });
 test('note button check reflects saved and deleted notes',async({page})=>{
  await open(page);await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();await page.getByRole('textbox').fill('علامة');await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await page.getByRole('button',{name:'Open verse',exact:true}).click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','true');await expect(page.locator('[data-note-check]')).toHaveCount(1);
- await page.getByRole('button',{name:/ملاحظاتي/}).click();await page.getByRole('button',{name:'حذف الملاحظة',exact:true}).click();await page.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();await page.getByRole('button',{name:'رجوع',exact:true}).click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');
+ await page.getByRole('button',{name:/ملاحظاتي/}).click();await page.getByRole('button',{name:'حذف الملاحظة',exact:true}).click();await page.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();await page.locator('[data-ayah-tools="notes"]').getByRole('button',{name:'إغلاق',exact:true}).click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');
 });
 
 test('Android ignores transient visual viewport double keyboard inset',async({page})=>{
@@ -167,7 +195,10 @@ test('notes header exports all notes despite filtering and bulk delete requires 
  await expect.poll(()=>page.evaluate(()=>(window as any).shareCalls.at(-1)?.text)).toBe(text);
  expect(await page.evaluate(async()=>((window as any).notes.listAyahNotes()).then((v:any)=>v.length))).toBe(3);
  await header.getByRole('button',{name:'حذف كل الملاحظات',exact:true}).click();const dialog=page.getByRole('alertdialog');await expect(dialog).toContainText('حتى المخفية بالتصفية');
- await dialog.getByRole('button',{name:'إلغاء',exact:true}).click();expect(await page.evaluate(async()=>((window as any).notes.listAyahNotes()).then((v:any)=>v.length))).toBe(3);
+ await expect(dialog).toHaveClass(/\bmodal-size-small\b/);
+ await dialog.getByRole('button',{name:'إغلاق',exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ expect(await page.evaluate(async()=>((window as any).notes.listAyahNotes()).then((v:any)=>v.length))).toBe(3);
  await header.getByRole('button',{name:'حذف كل الملاحظات',exact:true}).click();await dialog.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();
  await expect(root.locator('[data-note-key]')).toHaveCount(0);await expect.poll(()=>page.evaluate(async()=>((window as any).notes.listAyahNotes()).then((v:any)=>v.length))).toBe(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('mushaf-word-review-v1')!))).toEqual({sentinel:'words remain'});
