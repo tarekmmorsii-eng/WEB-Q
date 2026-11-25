@@ -77,8 +77,13 @@ async function openSettings(page: Page) {
 }
 
 async function expectPickerFits(picker: Locator) {
-    await expect(picker.locator('..')).toHaveClass(/\bapp-modal--bottom-sheet\b/);
-    await expect.poll(() => picker.evaluate(panel => innerHeight - panel.getBoundingClientRect().bottom)).toBeCloseTo(16, 0);
+    await expect(picker.locator('..')).toHaveClass(/\bapp-modal--notes-aligned\b/);
+    await expect.poll(() => picker.evaluate(panel => {
+        const { y, height } = panel.getBoundingClientRect();
+        const available = innerHeight - 32;
+        const referenceTop = 16 + Math.max(0, Math.min((available - 344) / 2, available - height));
+        return Math.abs(y - referenceTop);
+    })).toBeLessThan(1);
     await expect.poll(() => picker.evaluate(panel => {
         const overlay = panel.closest('.app-modal')!;
         return [panel, overlay].map(element => ({
@@ -140,7 +145,27 @@ test('the color picker preview fits short phones and only Apply saves the select
     const morning = { id: 'morning-sun', background: '#FDF6E3', text: '#344950', accent: '#0A5870' };
     await page.setViewportSize(phone);
     await openReader(page, baseURL, classic.id);
+
+    await reader(page).locator('.ayah-separator-container[data-surah="2"][data-ayah="17"]').tap();
+    const ayahOptions = page.locator('.app-modal--notes-aligned > .modal-size-small');
+    await ayahOptions.getByRole('button', { name: 'ملاحظاتي', exact: true }).tap();
+    const notes = page.locator('[data-ayah-tools="notes"]');
+    await expect(notes.getByRole('textbox')).toBeEnabled();
+    const notesTop = (await notes.locator('section').boundingBox())!.y;
+    const expectAtNotesTop = (panel: Locator) => expect.poll(async () =>
+        Math.abs(((await panel.boundingBox())?.y ?? Infinity) - notesTop),
+    { message: 'Opening top edge matches the resting Ayah Notes window' }).toBeLessThanOrEqual(1);
+    await notes.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+    await expectAtNotesTop(ayahOptions);
+    await ayahOptions.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+
     const settings = await openSettings(page);
+    await settings.locator('[data-settings-section-button="tools"]').tap();
+    await settings.getByRole('button', { name: 'حاسبة الآيات', exact: true }).tap();
+    const calculator = page.locator('[data-verse-calculator]');
+    await expectAtNotesTop(calculator);
+    await calculator.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+
     const appearance = settings.locator('[data-settings-section-button="appearance"]');
     await appearance.tap();
     const picker = page.locator('[data-color-picker]');
@@ -161,6 +186,7 @@ test('the color picker preview fits short phones and only Apply saves the select
     await expect(apply).toHaveAccessibleName('تطبيق');
     await expectPreview(classic);
     await expectPickerFits(picker);
+    await expectAtNotesTop(picker);
     const naturalHeight = (await picker.boundingBox())!.height;
     await page.setViewportSize({ width: 384, height: 932 });
     await expectPickerFits(picker);

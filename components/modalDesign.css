@@ -84,7 +84,9 @@
     overscroll-behavior: contain;
 }
 
-.app-modal.fixed.inset-0.app-modal--bottom-sheet {
+.app-modal.fixed.inset-0.app-modal--notes-aligned {
+    /* The initial My Notes panel is centered and about 344px tall at the regular text size. */
+    --notes-reference-height: min(21.5rem, calc(24rem / var(--modal-scale)));
     flex-direction: column;
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -92,15 +94,20 @@
     overscroll-behavior: contain;
 }
 
-.app-modal.app-modal--bottom-sheet > .modal-size-small:not(.absolute, .fixed) {
+.app-modal--notes-aligned::before {
+    content: '';
+    /* Give the panel the Notes top edge, then yield space if its content needs more room. */
+    flex: 0 1 max(0px, calc((100% - var(--notes-reference-height)) / 2));
+}
+
+.app-modal.app-modal--notes-aligned > .modal-size-small:not(.absolute, .fixed) {
     flex: none;
-    margin-block-start: auto;
     max-block-size: none;
     overflow: visible;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .app-modal.app-modal--bottom-sheet > .modal-size-small:not(.absolute, .fixed) {
+    .app-modal.app-modal--notes-aligned > .modal-size-small:not(.absolute, .fixed) {
         animation: app-modal-sheet-enter 180ms ease-out both;
     }
 }

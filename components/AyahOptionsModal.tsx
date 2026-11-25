@@ -222,7 +222,7 @@ export default function AyahOptionsModal({
     return (
         <div
             ref={dialogBackdrop}
-            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', showTafsir ? 'items-center justify-center' : 'app-modal--bottom-sheet')}
+            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', showTafsir ? 'items-center justify-center' : 'app-modal--notes-aligned')}
             onClick={handleBackdropClick}
             style={{
                 fontFamily: "'Almarai', sans-serif",

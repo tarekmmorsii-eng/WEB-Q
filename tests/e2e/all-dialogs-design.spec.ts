@@ -38,17 +38,22 @@ async function expectRtlHeaderOrder(panel: Locator, icon: Locator, title: string
  expect(titleBox!.x).toBeGreaterThanOrEqual(closeBox!.x + closeBox!.width - 1);
 }
 
-async function expectPresetGeometry(panel: Locator, preset: 'small' | 'large', viewport: { width: number; height: number }, top = 16, sheet = false) {
+function notesAlignedTop(height: number, panelHeight: number) {
+ const available = height - 32;
+ return 16 + Math.max(0, Math.min((available - 344) / 2, available - panelHeight));
+}
+
+async function expectPresetGeometry(panel: Locator, preset: 'small' | 'large', viewport: { width: number; height: number }, top = 16, matchesNotes = false) {
  const { width, height } = viewport;
  const large = preset === 'large';
  const expectedWidth = Math.min(width - 32, large ? 672 : 352);
  const availableHeight = height - top - 16;
- const heightCap = Math.min(availableHeight, large ? height * 0.9 : sheet ? availableHeight : 384);
+ const heightCap = Math.min(availableHeight, large ? height * 0.9 : matchesNotes ? availableHeight : 384);
  await expect(panel).toHaveClass(new RegExp(`\\bmodal-size-${preset}\\b`));
  await expect.poll(async () => {
   const box = await panel.boundingBox();
   if (!box) return Infinity;
-  const expectedY = large ? top : sheet ? height - 16 - box.height : top + (availableHeight - box.height) / 2;
+  const expectedY = large ? top : matchesNotes ? notesAlignedTop(height, box.height) : top + (availableHeight - box.height) / 2;
   return Math.max(Math.abs(box.width - expectedWidth), Math.abs(box.x - (width - box.width) / 2),
    Math.abs(box.y - expectedY), large ? Math.abs(box.height - heightCap) : box.height - heightCap);
  }, { message: `${preset} dialog width, alignment and height cap` }).toBeLessThan(1);
@@ -71,11 +76,11 @@ async function expectUnframedHeaderClose(panel: Locator) {
 
 async function expectCalculatorFits(panel: Locator, height: number) {
  const overlay = panel.locator('..');
- await expect(overlay).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+ await expect(overlay).toHaveClass(/\bapp-modal--notes-aligned\b/);
  await expect.poll(async () => {
   const box = (await panel.boundingBox())!;
-  return box.y + box.height;
- }).toBeCloseTo(height - 16, 0);
+  return Math.abs(box.y - notesAlignedTop(height, box.height));
+ }).toBeLessThan(1);
  await expect.poll(() => panel.evaluate(element => {
   const layout = [element.parentElement!, element, ...element.querySelectorAll('[data-verse-calculator-fields], [data-verse-calculator-result], [data-verse-calculator-stats]')];
   return Math.max(...layout.flatMap(node => [node.scrollHeight - node.clientHeight, node.scrollWidth - node.clientWidth]));
@@ -205,9 +210,9 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   await page.evaluate(view=>(window as any).setView(view),view);
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
-  const sheet = view === 'color' || view === 'calculator';
-  const preset = sheet ? 'small' : 'large';
-  if (sheet) await expect(overlay).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+  const matchesNotes = view === 'color' || view === 'calculator';
+  const preset = matchesNotes ? 'small' : 'large';
+  if (matchesNotes) await expect(overlay).toHaveClass(/\bapp-modal--notes-aligned\b/);
   if (iconName === null) {
    await expect(panel.locator('.settings-heading-icon svg')).toBeVisible();
   } else {
@@ -222,11 +227,11 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   else await expect(panel).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
   const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(15);expect(box!.y).toBeGreaterThanOrEqual(15);expect(box!.x+box!.width).toBeLessThanOrEqual(375);expect(box!.y+box!.height).toBeLessThanOrEqual(829);
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-  await expectPresetGeometry(panel, preset, phone, 16, sheet);
+  await expectPresetGeometry(panel, preset, phone, 16, matchesNotes);
   await expectUnframedHeaderClose(panel);
   if(view==='settings')await page.screenshot({path:`artifacts/dialog-settings-${dark?'dark':'light'}.png`});
   await page.setViewportSize(desktop);
-  await expectPresetGeometry(panel, preset, desktop, 16, sheet);
+  await expectPresetGeometry(panel, preset, desktop, 16, matchesNotes);
   await page.setViewportSize(phone);
   if (view === 'index') {
    await page.evaluate(() => document.documentElement.style.setProperty('--android-status-bar-height', '24px'));

@@ -108,7 +108,7 @@
 }
 
 @media (max-height: 500px) and (min-width: 500px) {
-    .app-modal.app-modal--bottom-sheet > .verse-calculator-panel.modal-size-small { max-inline-size: 29rem; }
+    .app-modal.app-modal--notes-aligned > .verse-calculator-panel.modal-size-small { max-inline-size: 29rem; }
     .verse-calculator-content {
         grid-template-areas: 'modes summary' 'fields summary';
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

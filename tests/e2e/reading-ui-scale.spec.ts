@@ -79,7 +79,7 @@ for(const width of [320,711])test(`verse options, tafsir and related screens sca
     if (width === 711) {
         await page.setViewportSize({ width: 640, height: 360 });
         const sheet = panel.locator('..');
-        await expect(sheet).toHaveClass(/\bapp-modal--bottom-sheet\b/);
+        await expect(sheet).toHaveClass(/\bapp-modal--notes-aligned\b/);
         await expect.poll(() => sheet.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
         const bookmark = panel.locator('[data-ayah-bookmark]');
         await bookmark.scrollIntoViewIfNeeded();

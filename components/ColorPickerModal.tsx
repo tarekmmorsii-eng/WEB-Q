@@ -32,7 +32,7 @@ export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onAp
     ];
 
     return (
-        <div className="app-modal app-modal--bottom-sheet dialog-harmonized fixed inset-0 z-[60] flex" dir={t.dir}
+        <div className="app-modal app-modal--notes-aligned dialog-harmonized fixed inset-0 z-[60] flex" dir={t.dir}
             onClick={event => { if (event.target === event.currentTarget) onClose(); }}
             onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
             <div data-color-picker className="modal-size-small color-picker" role="dialog" aria-modal="true" aria-labelledby="color-picker-title">

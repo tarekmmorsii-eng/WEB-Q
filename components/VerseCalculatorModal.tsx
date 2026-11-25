@@ -175,7 +175,7 @@ export default function VerseCalculatorModal({ isOpen, onClose, currentLanguage,
     ] : [];
 
     return (
-        <div className="app-modal app-modal--bottom-sheet dialog-harmonized fixed inset-0 z-[110] flex animate-in fade-in duration-200">
+        <div className="app-modal app-modal--notes-aligned dialog-harmonized fixed inset-0 z-[110] flex animate-in fade-in duration-200">
             <div className="modal-size-small verse-calculator-panel w-full border border-[var(--border-primary)]"
                 role="dialog" aria-modal="true" aria-label={t.title} dir={trans.dir} data-verse-calculator>
                 <header className="verse-calculator-header">
