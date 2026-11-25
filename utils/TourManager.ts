@@ -1,11 +1,12 @@
 import { Translations } from "../i18n/translations";
 import { Capacitor } from '@capacitor/core';
 const isNative = Capacitor.isNativePlatform();
+const mushafTourTarget = (anchor: string) => `.swiper-slide-active [data-mushaf-tour="${anchor}"], #tour-${anchor}`;
 
 // Helper function to hide/show the line under the ayah number
 const toggleAyahUnderline = (show: boolean) => {
     // Target the specific element for Ayah 1 in Fatiha (or generic if needed)
-    const wrapper = document.getElementById('tour-ayah-number');
+    const wrapper = document.querySelector(mushafTourTarget('ayah-number'));
     const underlineElement = wrapper ? wrapper.querySelector('.mutashabihat-line-indicator') : null;
     if (underlineElement) {
         (underlineElement as HTMLElement).style.display = show ? '' : 'none';
@@ -14,7 +15,7 @@ const toggleAyahUnderline = (show: boolean) => {
 
 // Helper function to simulate clicking colors for Ayah 1
 const cycleAyahColors = () => {
-    const wrapper = document.getElementById('tour-ayah-number');
+    const wrapper = document.querySelector(mushafTourTarget('ayah-number'));
     if (!wrapper) return;
 
     const borderGroup = wrapper.querySelector('.ayah-border-group');
@@ -48,7 +49,7 @@ const cycleAyahColors = () => {
 
 // Helper function to animate mutashabihat lines for Ayah 1
 const cycleMutashabihatColors = () => {
-    const wrapper = document.getElementById('tour-ayah-number');
+    const wrapper = document.querySelector(mushafTourTarget('ayah-number'));
     if (!wrapper) return;
 
     const indicatorGroup = wrapper.querySelector('.mutashabihat-line-indicator');
@@ -186,7 +187,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
                 }
             },
             {
-                element: '#tour-surah-name',
+                element: mushafTourTarget('surah-name'),
                 popover: {
                     title: t.tourSurahNameTitle,
                     description: t.tourSurahNameDesc,
@@ -198,7 +199,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
                 }
             },
             {
-                element: '#tour-ayah-number',
+                element: mushafTourTarget('ayah-number'),
                 popover: {
                     title: t.tourAyahNumberTitle,
                     description: `
@@ -233,7 +234,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
                 }
             },
             {
-                element: '#tour-ayah-number',
+                element: mushafTourTarget('ayah-number'),
                 popover: {
                     title: t.tourAyahColorsTitle,
                     description: `
@@ -288,7 +289,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
                 }
             },
             {
-                element: '#tour-ayah-number',
+                element: mushafTourTarget('ayah-number'),
                 popover: {
                     title: t.tourMutashabihatTitle,
                     description: `
@@ -340,7 +341,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
 
                     // 2. Ensure Ayah Number is back to normal text/border (handled by cleanup above)
                     // But we need to make sure the underline is VISIBLE (it was hidden in prev step)
-                    const wrapper = document.getElementById('tour-ayah-number');
+                    const wrapper = document.querySelector(mushafTourTarget('ayah-number'));
                     const underlineElement = wrapper ? wrapper.querySelector('.mutashabihat-line-indicator') : null;
                     if (underlineElement) {
                         (underlineElement as HTMLElement).style.display = '';
@@ -358,7 +359,7 @@ const loadAndStartTour = async (t: Translations, stepIndex: number, onExit?: () 
                 }
             },
             {
-                element: '#tour-word-long-press',
+                element: mushafTourTarget('word-long-press'),
                 popover: {
                     title: t.tourLongPressTitle,
                     description: t.tourLongPressDesc,

@@ -2,7 +2,6 @@ import DeleteIcon from './DeleteIcon';
 import React, { useState } from 'react';
 import { JUZ_SECTIONS, JUZ_START_PAGES } from '../constants';
 import { SURAHS } from '../constants/surahData';
-import { getSurahStartPage, getJuzForPage } from '../services/quranService';
 import { LocationData, VerseBookmark } from '../types';
 import { Translations } from '../i18n/translations';
 import { X, Clock, BookOpenText } from 'lucide-react';
@@ -15,7 +14,6 @@ interface SurahIndexProps {
   onSelectPage: (page: number) => void;
   pageBookmarks: LocationData[];
   verseBookmarks: VerseBookmark[];
-  history: LocationData[];
   onRemovePageBookmark: (page: number) => void;
   onRemoveVerseBookmark: (id: string) => void;
   t: Translations;
@@ -25,37 +23,81 @@ interface SurahIndexProps {
 
 type Tab = 'surah' | 'juz' | 'bookmarks';
 
+type SurahIndexEntry =
+  | { type: 'juz'; juz: number; page: number }
+  | { type: 'surah'; surah: (typeof SURAHS)[number]; page: number };
+
+const surahsWithJuz: SurahIndexEntry[] = [];
+let lastJuzAdded = 0;
+SURAHS.forEach((surah, index) => {
+  const previousSurahPage = index > 0 ? SURAHS[index - 1].startPage : 0;
+  for (let juzIndex = lastJuzAdded; juzIndex < JUZ_START_PAGES.length; juzIndex++) {
+    const page = JUZ_START_PAGES[juzIndex];
+    if (page > previousSurahPage && page <= surah.startPage) {
+      surahsWithJuz.push({ type: 'juz', juz: juzIndex + 1, page });
+      lastJuzAdded = juzIndex + 1;
+    }
+  }
+  surahsWithJuz.push({ type: 'surah', surah, page: surah.startPage });
+});
+
+const HISTORY_KEY = 'quran_history';
+
+function readHistory(): LocationData[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      return saved.filter(item => item && typeof item.page === 'number' &&
+        typeof item.surahName === 'string' && typeof item.juz === 'number');
+    }
+  } catch {
+    // History may be unavailable in this browser or have invalid stored data.
+  }
+  return [];
+}
+
 const SurahIndex: React.FC<SurahIndexProps> = ({
   isOpen, onClose, onSelectPage,
-  pageBookmarks, verseBookmarks, history,
+  pageBookmarks, verseBookmarks,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
   currentPage
 }) => {
   const isRTL = t.dir === 'rtl';
 
-  // Helper to convert to Arabic numerals using toLocaleString
-  const toArabic = (n: number | string) => {
-    if (!isRTL) return n.toString();
-    const num = typeof n === 'string' ? parseInt(n) : n;
-    if (isNaN(num)) return n.toString();
-    
-    // Use specific locales for different RTL languages if needed
-    if (language === 'ur') return num.toLocaleString('ur-PK');
-    if (language === 'fa') return num.toLocaleString('fa-IR');
-    return num.toLocaleString('ar-EG');
-  };
   const [activeTab, setActiveTab] = useState<Tab>('surah');
+  const [history, setHistory] = useState(readHistory);
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
+  const recordPageVisit = React.useEffectEvent((page: number, pageLabel: string) => {
+    const item: LocationData = {
+      page,
+      surahName: `${pageLabel} ${page}`,
+      juz: 1,
+      timestamp: Date.now()
+    };
+    const next = [item, ...history.filter(visit => visit.page !== page)].slice(0, 3);
+    setHistory(next);
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    } catch {
+      // The current session can still show history when storage is unavailable.
+    }
+  });
+
+  React.useEffect(() => {
+    recordPageVisit(currentPage, t.page);
+  }, [currentPage, t.page]);
 
   React.useEffect(() => {
     if (isOpen && (activeTab === 'surah' || activeTab === 'juz') && scrollContainerRef.current) {
       // Find the currently active surah, juz, or section item
-      setTimeout(() => {
+      const scrollTimer = setTimeout(() => {
         const activeItem = scrollContainerRef.current?.querySelector('.active-index-item');
         if (activeItem) {
           activeItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }, 100);
+      return () => clearTimeout(scrollTimer);
     }
   }, [isOpen, activeTab, currentPage]);
 
@@ -92,11 +134,12 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
 
   if (!isOpen) return null;
 
-  const fullSurahList = Array.from({ length: 114 }, (_, i) => {
-    const num = i + 1;
-    const name = t.surahNames[i] || `${t.surah} ${num}`;
-    return { number: num, name };
-  });
+  const format = isRTL ? new Intl.NumberFormat(language === 'ur' ? 'ur-PK' : language === 'fa' ? 'fa-IR' : 'ar-EG') : null;
+  const toArabic = (n: number | string) => {
+    if (!format) return n.toString();
+    const num = typeof n === 'string' ? parseInt(n) : n;
+    return isNaN(num) ? n.toString() : format.format(num);
+  };
 
   const HizbIcon = ({ type }: { type: string }) => {
     return (
@@ -120,30 +163,10 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
     switch (activeTab) {
       case 'surah':
 
-        // Build a list that includes juz headers interleaved with surahs
-        const surahsWithJuz: Array<{ type: 'juz' | 'surah'; juz?: number; surah?: typeof SURAHS[0]; page?: number }> = [];
-        let lastJuzAdded = 0;
-
-        SURAHS.forEach((surah, index) => {
-          // Check if any juz starts before or at this surah's start page
-          // but after the previous surah's start page
-          const prevSurahPage = index > 0 ? SURAHS[index - 1].startPage : 0;
-
-          for (let juzIndex = lastJuzAdded; juzIndex < 30; juzIndex++) {
-            const juzStartPage = JUZ_START_PAGES[juzIndex];
-            if (juzStartPage > prevSurahPage && juzStartPage <= surah.startPage) {
-              surahsWithJuz.push({ type: 'juz', juz: juzIndex + 1, page: juzStartPage });
-              lastJuzAdded = juzIndex + 1;
-            }
-          }
-
-          surahsWithJuz.push({ type: 'surah', surah, page: surah.startPage });
-        });
-
         // Find the index of the currently active item
         let activeIdx = -1;
         for (let i = surahsWithJuz.length - 1; i >= 0; i--) {
-          if (surahsWithJuz[i].page! <= currentPage) {
+          if (surahsWithJuz[i].page <= currentPage) {
             activeIdx = i;
             break;
           }
@@ -159,7 +182,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                   <button
                     key={`juz-${item.juz}`}
                     onClick={() => {
-                      onSelectPage(item.page!);
+                      onSelectPage(item.page);
                       onClose();
                     }}
                     aria-current={isActive ? 'location' : undefined}
@@ -170,14 +193,14 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     )}
                   >
                     {/* Juz Name */}
-                    <span className="dialog-heading font-bold text-base" style={{ fontFamily: "'Almarai', sans-serif" }}>{t.juz} {toArabic(item.juz!)}</span>
+                    <span className="dialog-heading font-bold text-base" style={{ fontFamily: "'Almarai', sans-serif" }}>{t.juz} {toArabic(item.juz)}</span>
                     {/* Page Number */}
-                    <span className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>{toArabic(item.page!)}</span>
+                    <span className="dialog-muted text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>{toArabic(item.page)}</span>
                   </button>
                 );
               }
 
-              const surah = item.surah!;
+              const surah = item.surah;
               return (
                 <button
                   key={surah.number}

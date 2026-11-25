@@ -15,11 +15,7 @@ import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
 import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Minus, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Virtual } from 'swiper/modules';
-import 'swiper/css/virtual';
 import type { Swiper as SwiperClass } from 'swiper';
-import 'swiper/css';
 
 import clsx from 'clsx';
 import Header from './components/Header';
@@ -29,6 +25,7 @@ import ReadingOnboarding, { type ReadingOnboardingStage } from './components/Rea
 import ReadingOnboardingWordPreview from './components/ReadingOnboardingWordPreview';
 import { readingPracticeModeLabel } from './components/readingPracticeOptions';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
+import MushafPager from './components/MushafPager';
 import EnlargedReadingView, { clampReadingSize, FIRST_ENLARGED_READING_SIZE, MAX_READING_SIZE } from './components/EnlargedReadingView';
 import { ReadingUiScaleProvider, ReadingDialogScale } from './components/ReadingUiScale';
 import SurahIndex from './components/SurahIndex';
@@ -60,8 +57,8 @@ import FullscreenExitButton from './components/FullscreenExitButton';
 import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
-import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
-import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
+import { ViewMode, LocationData, VerseBookmark, Ayah, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
+import { fetchPage, getCachedPage, getAyahPage, getAyahPageSync } from './services/quranService';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
 import { TOTAL_PAGES } from './constants';
@@ -151,15 +148,6 @@ const DEFAULT_ALARM_NOTIFICATIONS: NotificationItem[] = [
   },
 ];
 
-// --- STABLE SWIPER CONFIGURATION ---
-const SWIPER_MODULES: any[] = [Virtual];
-
-// Full page list for the virtualized pager. Swiper's Virtual module mounts only
-// a small window of slides around the active one, so swiping renders ONLY the
-// single newly-entering page (not a 3-slide recenter). Stable module-level
-// reference so it's never recreated.
-const ALL_PAGES: number[] = Array.from({ length: TOTAL_PAGES }, (_, i) => i + 1);
-
 // Run a (heavy, non-critical) task off the startup critical path. Used to keep
 // large background JSON loads from blocking first paint / interactivity.
 const runWhenIdle = (cb: () => void, fallbackDelay = 2500) => {
@@ -199,17 +187,12 @@ const ModalMonitor: React.FC<{
   const { isOpen: isFeedbackOpen } = useFeedback();
 
   useEffect(() => {
-    // If any modal local state is true OR the feedback context state is true
-    const isAnyModalOpen = modals.some(m => !!m) || isFeedbackOpen;
-    if (isAnyModalOpen) {
-      onCloseAudio();
-    }
+    if (isFeedbackOpen || modals.some(Boolean)) onCloseAudio();
+  }, [modals, isFeedbackOpen, onCloseAudio]);
 
-    // ⭐ New: Specifically close prayer mode only when Feedback opens (as requested)
-    if (isFeedbackOpen && onClosePrayerMode) {
-      onClosePrayerMode();
-    }
-  }, [modals, isFeedbackOpen, onCloseAudio, onClosePrayerMode]);
+  useEffect(() => {
+    if (isFeedbackOpen) onClosePrayerMode?.();
+  }, [isFeedbackOpen, onClosePrayerMode]);
 
   return null;
 };
@@ -474,11 +457,17 @@ export default function App() {
     };
   }, []);
 
-  const [currentPage, setCurrentPage] = useState<number>(() => {
+  const [currentPage, commitCurrentPage] = useState<number>(() => {
     const saved = localStorage.getItem('quran_last_page');
     return saved ? parseInt(saved, 10) : 1;
   });
-  const [pageData, setPageData] = useState<PageData | null>(null);
+  const currentPageRef = useRef(currentPage);
+  const setCurrentPage = useCallback((page: number) => {
+    currentPageRef.current = page;
+    commitCurrentPage(page);
+  }, []);
+  const [pageDataReady, setPageDataReady] = useState(false);
+  const pageData = useMemo(() => pageDataReady ? getCachedPage(currentPage) : null, [currentPage, pageDataReady]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -503,19 +492,18 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('quran_last_page', currentPage.toString());
+  }, [currentPage]);
 
-    // Fetch page data for bookmark functions
-    fetchPage(currentPage).then(data => {
-      setPageData(data);
+  useEffect(() => {
+    if (pageData) return;
+    let cancelled = false;
+    fetchPage(currentPage).then(() => {
+      if (!cancelled) setPageDataReady(true);
     }).catch(err => {
       console.error('Error fetching page data for bookmarks:', err);
     });
-  }, [currentPage]);
-
-  const currentPageRef = useRef(currentPage);
-  useEffect(() => {
-    currentPageRef.current = currentPage;
-  }, [currentPage]);
+    return () => { cancelled = true; };
+  }, [currentPage, pageData]);
 
   const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
   const isReadingOnboarding = readingOnboardingStage !== null;
@@ -769,12 +757,17 @@ export default function App() {
      localStorage.setItem('selected_reciter_id', selectedReciterId);
   }, [selectedReciterId]);
 
+  const { stopAudio } = ayahAudio;
   const closeAudioPlayer = useCallback(() => {
     audioDockAwaitingPlayback.current = false;
-    ayahAudio.stopAudio();
+    stopAudio();
     setAudioModeActive(false);
     setPlayingAyahId(null);
-  }, [ayahAudio]);
+  }, [stopAudio]);
+
+  const closePrayerMode = useCallback(() => {
+    setSettings(previous => previous.prayerMode ? { ...previous, prayerMode: false } : previous);
+  }, []);
 
   const activateAudioMode = useCallback(() => {
     setAudioModeActive(true);
@@ -933,7 +926,6 @@ export default function App() {
 
   const [pageBookmarks, setPageBookmarks] = useState<LocationData[]>([]);
   const [verseBookmarks, setVerseBookmarks] = useState<VerseBookmark[]>([]);
-  const [history, setHistory] = useState<LocationData[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [memorizationRatings, setMemorizationRatings] = useState<MemorizationRating[]>([]);
   const [surahRatings, setSurahRatings] = useState<SurahRating[]>([]);
@@ -2361,14 +2353,12 @@ export default function App() {
     try {
       const savedPageBookmarks = localStorage.getItem('quran_page_bookmarks');
       const savedVerseBookmarks = localStorage.getItem('quran_verse_bookmarks');
-      const savedHistory = localStorage.getItem('quran_history');
       const savedNotifications = localStorage.getItem('quran_notifications');
       const savedMemorizationRatings = localStorage.getItem('quran_memorization_ratings');
       const savedSurahRatings = localStorage.getItem('quran_surah_ratings');
 
       if (savedPageBookmarks) setPageBookmarks(JSON.parse(savedPageBookmarks));
       if (savedVerseBookmarks) setVerseBookmarks(JSON.parse(savedVerseBookmarks));
-      if (savedHistory) setHistory(JSON.parse(savedHistory));
       // 🔄 Hard Reset: مسح المنبهات القديمة وإعادة الحقن عند تغير الإصدار
       const savedAlarmsVersion = localStorage.getItem('quran_alarms_version');
       if (savedAlarmsVersion && parseInt(savedAlarmsVersion) < ALARMS_VERSION) {
@@ -2401,10 +2391,6 @@ export default function App() {
     setVerseBookmarks(data);
     localStorage.setItem('quran_verse_bookmarks', JSON.stringify(data));
   };
-  const saveHistory = (data: LocationData[]) => {
-    setHistory(data);
-    localStorage.setItem('quran_history', JSON.stringify(data));
-  };
   const saveNotifications = (data: NotificationItem[]) => {
     setNotifications(data);
     localStorage.setItem('quran_notifications', JSON.stringify(data));
@@ -2426,31 +2412,11 @@ export default function App() {
     localStorage.removeItem('quran_surah_ratings');
   };
 
-  // Sync History and Scroll position - Simplified to be super fast
   useEffect(() => {
     if (mainRef.current) {
       mainRef.current.scrollTop = 0;
     }
-
-    // Only update history metadata without heavy fetching
-    const historyItem: LocationData = {
-      page: currentPage,
-      surahName: `${t.page} ${currentPage}`, // Simplified name to avoid fetching
-      juz: 1, // Placeholder, can be updated if metadata is available
-      timestamp: Date.now()
-    };
-
-    setHistory(prev => {
-      const filtered = prev.filter(h => h.page !== currentPage);
-      return [historyItem, ...filtered].slice(0, 3);
-    });
-
-    const currentHistory = [historyItem, ...history.filter(h => h.page !== currentPage)].slice(0, 3);
-    localStorage.setItem('quran_history', JSON.stringify(currentHistory));
-
-    // Essential: stop the global loading state so the Swiper can be displayed
-    setLoading(false);
-  }, [currentPage, t.page]);
+  }, [currentPage]);
 
   const handleSetMode = (newMode: ViewMode, specificState?: number, showModeToast = true) => {
     // Throttle toggles to prevent layout thrashing (fix for "strange screen" on rapid clicks)
@@ -2567,7 +2533,6 @@ export default function App() {
   const navigateReadingPage = (page: number) => {
     const nextPage = Math.max(1, Math.min(TOTAL_PAGES, page));
     if (nextPage === currentPageRef.current) return;
-    currentPageRef.current = nextPage;
     setCurrentPage(nextPage);
     if (mainRef.current) mainRef.current.scrollTop = 0;
     (window as any).playPageFlipSound?.();
@@ -2858,14 +2823,7 @@ export default function App() {
     handleUiInteraction();
   }, [handleUiInteraction]);
 
-  // Stable ref so slideChange callback never needs to recreate
-  // (currentPageRef moved to top of component)
-
-  // Independent page numbers for each slide — prevents cross-slide content flashing
-  // Virtual pager: Swiper drives the active page. activeIndex (0-based) maps
-  // directly to page (1-based). Swiping mounts only the newly-entering slide,
-  // so there is no per-swipe 3-page recenter burst.
-  const handleActiveIndexChange = useCallback((swiper: any) => {
+  const handleActiveIndexChange = useCallback((swiper: SwiperClass) => {
     if (!swiper || swiper.destroyed || resizingPagerRef.current) return;
     const newPage = swiper.activeIndex + 1;
     if (newPage === currentPageRef.current) return;
@@ -2874,7 +2832,6 @@ export default function App() {
     // page immediately, but defer the (expensive, whole-App) state update into
     // a transition. This keeps the gesture responsive and lets React coalesce
     // back-to-back flips instead of re-rendering the whole tree for each one.
-    currentPageRef.current = newPage;
     startTransition(() => {
       setCurrentPage(newPage);
     });
@@ -2886,7 +2843,7 @@ export default function App() {
     if (typeof (window as any).playPageFlipSound === 'function') {
       (window as any).playPageFlipSound();
     }
-  }, []);
+  }, [setCurrentPage]);
 
   // ── Flip-transition signals for the renderer's perf scheduler ──────────────
   // These do NOT touch React state on purpose: setSwipeActive mutates a tiny
@@ -2898,7 +2855,7 @@ export default function App() {
     setSwipeActive(true);
   }, []);
 
-  const handleSlideTransitionEnd = useCallback((swiper: any) => {
+  const handleSlideTransitionEnd = useCallback((swiper: SwiperClass) => {
     setSwipeActive(false);
     handleActiveIndexChange(swiper);
   }, [handleActiveIndexChange]);
@@ -2919,7 +2876,7 @@ export default function App() {
   // a no-op (no feedback loop).
   useEffect(() => {
     const s = swiperRef.current;
-    if (s && !s.destroyed && s.activeIndex !== currentPage - 1) {
+    if (currentPage === currentPageRef.current && s && !s.destroyed && s.activeIndex !== currentPage - 1) {
       s.slideTo(currentPage - 1, 0, false);
     }
   }, [currentPage]);
@@ -2949,22 +2906,8 @@ export default function App() {
     };
   }, []);
 
-  // Single source of truth for a page slide's content (used by every virtual
-  // slide). NOTE: isActive is a CONSTANT (not p === currentPage) on purpose.
-  // When it tracked currentPage, BOTH the entering and leaving page re-rendered
-  // their hundreds of glyphs on every flip — that rebuild was the ~290ms freeze
-  // (line-fit measured 0ms / cached, so it was never the cause). All isActive
-  // does is tag a few tour element IDs (each word/surah-name lives on exactly
-  // one page, so the IDs are unique anyway) and gate font pre-warming — and
-  // warming from ALL mounted slides is actually better. A constant keeps every
-  // page's props identical across a flip, so React.memo skips the rebuild.
-  //
-  // All handler props below are wrapped in useStableCallback so their identity
-  // NEVER changes across renders. Without this, every App re-render (which
-  // happens on every flip via setCurrentPage) would hand fresh function
-  // identities to the page renderer, busting React.memo and forcing ALL mounted
-  // pages to re-render their hundreds of glyphs every flip — the root cause of
-  // the flip freeze and the inability to flip quickly.
+  // Keep the slide factory stable across navigation, toolbar and modal updates.
+  // The virtual renderer tracks active-slide changes directly from Swiper.
   const stableOnRateAyah = useStableCallback(handleRateAyah);
   const stableOnRateSurah = useStableCallback(handleRateSurah);
   const stableOnAyahClickForAudio = useStableCallback(handleAyahClickForAudio);
@@ -2982,12 +2925,13 @@ export default function App() {
     }
   );
 
-  const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>, onboardingSample = false) => (
+  const renderPageSlide = useCallback((p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>, onboardingSample = false) => (
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
       isPageBookmarked={pageBookmarks.some(bookmark => bookmark.page === p)}
-      isActive={onboardingSample || p === currentPage}
+      isActive={onboardingSample || enlargedFontSize !== undefined}
+      virtualPager={!onboardingSample && enlargedFontSize === undefined}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
       highContrast={currentTheme.id === HIGH_CONTRAST_THEME_ID}
@@ -3018,7 +2962,27 @@ export default function App() {
       onAyahClickForAudio={stableOnAyahClickForAudio}
       {...(enlargedFontSize !== undefined ? { readingFontSize: enlargedFontSize, readingGestureRef } : {})}
     />
-  );
+  ), [
+    settings.language, settings.defaultFontSize, settings.enableWordLongPressAudio,
+    settings.colorStopSigns, settings.prayerMode, settings.showMutashabihatIndicators,
+    settings.showWordMeanings, settings.wordMeaningsSource, currentTheme,
+    viewMode, toggleState, memorizationRatings, surahRatings, pageBookmarks, verseBookmarks,
+    highlightedAyah, actualMutashabihatData, resetCounter, audioModeActive, playingAyahId,
+    stableOnRateAyah, stableOnRateSurah, stableOnOpenMutashabihat,
+    stableOnDeleteSimilarAyah, stableOnAddSimilarAyah, stableOnAyahClickForAudio,
+  ]);
+
+  const monitoredModals = useMemo(() => [
+    isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
+    isColorPickerOpen, isSettingsOpen, isMutashabihatIndexOpen,
+    isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
+    isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, Boolean(activeAlarm),
+  ], [
+    isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
+    isColorPickerOpen, isSettingsOpen, isMutashabihatIndexOpen,
+    isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
+    isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, activeAlarm,
+  ]);
 
   const showOnboardingIndex = readingOnboardingStage === 'index-open';
   const showOnboardingPage = readingOnboardingStage !== null && onboardingPageStages.has(readingOnboardingStage);
@@ -3072,16 +3036,7 @@ export default function App() {
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
     <FeedbackProvider language={settings.language}>
-      <ModalMonitor 
-        modals={[
-          isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
-          isColorPickerOpen, isSettingsOpen, isMutashabihatIndexOpen,
-          isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
-          isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
-        ]} 
-        onCloseAudio={closeAudioPlayer} 
-        onClosePrayerMode={() => setSettings(prev => ({ ...prev, prayerMode: false }))}
-      />
+      <ModalMonitor modals={monitoredModals} onCloseAudio={closeAudioPlayer} onClosePrayerMode={closePrayerMode} />
       <div
         data-mushaf-viewport
         className={clsx(
@@ -3206,38 +3161,15 @@ export default function App() {
               ) : (
                 <div className="min-h-full flex flex-col flex-1 transition-colors duration-500 quran-swiper-container w-full h-full">
                   {swiperReady && (
-                    <Swiper
+                    <MushafPager
                       key={`swiper-mushaf-${settings.language}`}
-                      dir="rtl"
-                      modules={SWIPER_MODULES}
+                      pageRef={currentPageRef}
+                      isLandscapeMode={isLandscapeMode}
                       onSwiper={handleOnSwiper}
-                      onSlideChangeTransitionStart={handleSlideTransitionStart}
-                      onSliderFirstMove={handleSlideTransitionStart}
-                      onTransitionEnd={handleSlideTransitionEnd}
-                      onTouchEnd={(swiper) => {
-                        requestAnimationFrame(() => {
-                          if (!swiper.destroyed && !swiper.animating) handleSlideTransitionEnd(swiper);
-                        });
-                      }}
-                      virtual={{ enabled: true, addSlidesBefore: 2, addSlidesAfter: 2 }}
-                      initialSlide={Math.max(0, currentPage - 1)}
-                      updateOnWindowResize={false}
-                      resizeObserver={false}
-                      speed={260}
-                      className="w-full h-full flex-1"
-                      resistance={true}
-                      resistanceRatio={0.85}
-                      touchAngle={35}
-                      touchMoveStopPropagation={false}
-                      simulateTouch={true}
-                      style={{ touchAction: isLandscapeMode ? 'pan-y' : 'pan-x' }}
-                    >
-                      {ALL_PAGES.map((p) => (
-                        <SwiperSlide key={p} virtualIndex={p - 1} className="w-full h-full flex items-start justify-center">
-                          {renderPageSlide(p)}
-                        </SwiperSlide>
-                      ))}
-                    </Swiper>
+                      onFlipStart={handleSlideTransitionStart}
+                      onFlipEnd={handleSlideTransitionEnd}
+                      renderPage={renderPageSlide}
+                    />
                   )}
                 </div>
               )}
@@ -3541,7 +3473,6 @@ export default function App() {
           onSelectPage={(p) => { setIsSettingsOpen(false); setCurrentPage(p); }}
           pageBookmarks={pageBookmarks}
           verseBookmarks={verseBookmarks}
-          history={history}
           onRemovePageBookmark={(page) => savePageBookmarks(pageBookmarks.filter(b => b.page !== page))}
           onRemoveVerseBookmark={(id) => saveVerseBookmarks(verseBookmarks.filter(b => b.id !== id))}
           t={t}

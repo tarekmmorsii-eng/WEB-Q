@@ -1,11 +1,10 @@
 import { PageData, Ayah, Surah } from '../types';
 import { JUZ_START_PAGES } from '../constants';
 
-const CACHE_PREFIX = 'quran_page_simple_v2_';
-
 // Cache for the full Quran data
 let fullQuranData: { surahs: SurahWithAyahs[] } | null = null;
 let ayahsByPage: { [page: number]: Ayah[] } | null = null;
+let quranDataRequest: Promise<void> | null = null;
 
 // Extended Surah interface to include ayahs structure from API
 interface SurahWithAyahs extends Surah {
@@ -110,9 +109,7 @@ export const getSurahsForPages = async (startPage: number, endPage: number, lang
   return `${names.slice(0, 3).join('، ')} ... ${names[names.length - 1]}`;
 };
 
-const loadQuranData = async () => {
-  if (fullQuranData) return;
-
+const fetchQuranData = async () => {
   try {
     const response = await fetch('/quran.json');
     if (!response.ok) throw new Error('Failed to load local Quran data');
@@ -157,28 +154,24 @@ const loadQuranData = async () => {
   }
 };
 
+const loadQuranData = async () => {
+  if (fullQuranData) return;
+  if (!quranDataRequest) {
+    quranDataRequest = fetchQuranData().finally(() => { quranDataRequest = null; });
+  }
+  await quranDataRequest;
+};
+
+export const getCachedPage = (pageNumber: number): PageData | null => {
+  const ayahs = ayahsByPage?.[pageNumber];
+  if (!ayahs) return null;
+  return { number: pageNumber, ayahs, surahs: extractSurahs(ayahs) };
+};
+
 export const fetchPage = async (pageNumber: number): Promise<PageData> => {
-  // 1. Check Local Storage (Offline capability for visited pages)
-  // Although we have the full JSON, parsing it might take a ms.
-  // We can still use the per-page cache for micro-optimizations,
-  // but loading from memory (ayahsByPage) is extremely fast.
-
-  // We will load the full data once.
-  if (!ayahsByPage) {
-    await loadQuranData();
-  }
-
-  if (ayahsByPage && ayahsByPage[pageNumber]) {
-    const pageAyahs = ayahsByPage[pageNumber];
-
-    const pageData: PageData = {
-      number: pageNumber,
-      ayahs: pageAyahs,
-      surahs: extractSurahs(pageAyahs)
-    };
-
-    return pageData;
-  }
+  if (!ayahsByPage) await loadQuranData();
+  const page = getCachedPage(pageNumber);
+  if (page) return page;
 
   throw new Error(`Page ${pageNumber} not found locally`);
 };

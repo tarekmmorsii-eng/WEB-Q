@@ -4,11 +4,19 @@ import { MUTASHABIHAT_DATA_FULL, buildAyahRuleMap } from '../constants/mutashabi
 import { calculateMutashabihatSimilarity, getHighestSimilarity, sortBySimilarity } from './similarityCalculator';
 import { getAyahText } from './ayahTextHelper';
 
+const PROCESSING_SLICE_MS = 12;
+
+function yieldToInput(): Promise<void> {
+    const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    return scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
+}
+
 /**
  * تحويل البيانات الخام من JSON إلى format معالج مع حساب التشابه
  */
 export async function processMutashabihatData(rawData: any): Promise<Mutashabiha[]> {
     const processed: Mutashabiha[] = [];
+    let deadline = performance.now() + PROCESSING_SLICE_MS;
 
     // Case 1: New Flat Array Structure (from the book)
     if (Array.isArray(rawData)) {
@@ -23,6 +31,12 @@ export async function processMutashabihatData(rawData: any): Promise<Mutashabiha
 
             const similarAyahs: AyahReference[] = [];
             for (const sim of entry.similarAyahs) {
+                // Awaiting cached verse text only yields to microtasks. Give
+                // input and rendering a turn while computing the full index.
+                if (performance.now() >= deadline) {
+                    await yieldToInput();
+                    deadline = performance.now() + PROCESSING_SLICE_MS;
+                }
                 let simText = sim.text || "";
                 if (!simText) {
                     simText = await getAyahText(sim.surahNumber, sim.ayahNumber);
@@ -57,6 +71,10 @@ export async function processMutashabihatData(rawData: any): Promise<Mutashabiha
                 for (const mutItem of mut.muts) {
                     const mutArray = Array.isArray(mutItem.ayah) ? mutItem.ayah : [mutItem.ayah];
                     for (const mutAbsolute of mutArray) {
+                        if (performance.now() >= deadline) {
+                            await yieldToInput();
+                            deadline = performance.now() + PROCESSING_SLICE_MS;
+                        }
                         const similarAyahInfo = absoluteToSurahAyah(mutAbsolute);
                         const similarText = await getAyahText(similarAyahInfo.surahNumber, similarAyahInfo.ayahNumber);
                         const similarity = calculateMutashabihatSimilarity(sourceText, similarText);
@@ -87,6 +105,27 @@ export async function processMutashabihatData(rawData: any): Promise<Mutashabiha
     return processed;
 }
 
+const groupsByAyah = new WeakMap<Mutashabiha[], Map<string, Mutashabiha[]>>();
+
+function buildGroupIndex(groups: Mutashabiha[]): Map<string, Mutashabiha[]> {
+    const index = new Map<string, Mutashabiha[]>();
+    const seenKeys = new Set<string>();
+    for (const group of groups) {
+        seenKeys.clear();
+        for (const reference of [group.sourceAyah, ...group.similarAyahs]) {
+            const { surahNumber, ayahNumber } = reference;
+            if (typeof surahNumber !== 'number' || typeof ayahNumber !== 'number') continue;
+            seenKeys.add(`${surahNumber}:${ayahNumber}`);
+        }
+        for (const key of seenKeys) {
+            const matches = index.get(key);
+            if (matches) matches.push(group);
+            else index.set(key, [group]);
+        }
+    }
+    return index;
+}
+
 /**
  * البحث عن جميع المتشابهات لآية معينة - يدعم الآيات التي لها أكثر من موضع تشابه
  */
@@ -95,12 +134,14 @@ export function findAllMutashabihatForAyah(
     ayahNumber: number,
     mutashabihat: Mutashabiha[]
 ): Mutashabiha[] {
-    if (!mutashabihat) return [];
-    return mutashabihat.filter(
-        (mut) =>
-            (mut.sourceAyah.surahNumber === surahNumber && mut.sourceAyah.ayahNumber === ayahNumber) ||
-            mut.similarAyahs.some(s => s.surahNumber === surahNumber && s.ayahNumber === ayahNumber)
-    );
+    if (!mutashabihat?.length || !Number.isFinite(surahNumber) || !Number.isFinite(ayahNumber)) return [];
+    // The application replaces the array when custom groups are added or removed.
+    let index = groupsByAyah.get(mutashabihat);
+    if (!index) {
+        index = buildGroupIndex(mutashabihat);
+        groupsByAyah.set(mutashabihat, index);
+    }
+    return index.get(`${surahNumber}:${ayahNumber}`)?.slice() ?? [];
 }
 
 /**
@@ -213,6 +254,7 @@ export function getMergedMutashabihaForAyah(
 
 // Note: PROCESSED_MUTASHABIHAT is now async and will be initialized in App.tsx
 let cachedProcessedMutashabihat: Mutashabiha[] | null = null;
+let pendingProcessedMutashabihat: Promise<Mutashabiha[]> | null = null;
 
 // Helper to parse "Surah:Ayah" string to absolute ID
 const parseRef = (ref: string): AyahReference | null => {
@@ -286,7 +328,13 @@ export function parseMutashabihatText(text: string, sourceIdPrefix: string = 'ge
  */
 export async function getProcessedMutashabihat(): Promise<Mutashabiha[]> {
     if (cachedProcessedMutashabihat && cachedProcessedMutashabihat.length > 0) return cachedProcessedMutashabihat;
+    pendingProcessedMutashabihat ??= loadProcessedMutashabihat().finally(() => {
+        pendingProcessedMutashabihat = null;
+    });
+    return pendingProcessedMutashabihat;
+}
 
+async function loadProcessedMutashabihat(): Promise<Mutashabiha[]> {
     let allMutashabihat: Mutashabiha[] = [];
 
     console.log("⏳ Loading mutashabihat...");

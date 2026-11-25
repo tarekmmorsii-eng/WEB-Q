@@ -30,13 +30,12 @@ import { subscribeSwipeActive, isSwipeActive } from '../utils/swipeStore';
 // --- Constants ---
 const CENTERED_SURAHS = new Set([112, 113, 114, 110, 108, 107, 111, 106, 101, 89, 88, 80, 55, 53, 13]);
 
-// --- Font pre-warming ---
-// Each Mushaf page has its OWN ~150KB QCF v2 font (pN-v2). The page's glyphs
-// (PUA codepoints) are INVISIBLE until that page's font is decoded, so turning
-// to a page whose font isn't warm causes a ~0.5s blank delay. We decode the
-// fonts for a window of upcoming/previous pages AHEAD of time so the swap is
-// instant on swipe. This touches NOTHING about layout/data — only font decode.
-const warmedFontPages = new Set<number>();
+// QPC uses a separate font per page. Never treat an unregistered family as
+// decoded: FontFaceSet.check() also returns true for nonexistent families.
+const fontReadyPages = new Set<number>();
+const pageFontRequests = new Map<number, Promise<boolean>>();
+const FONT_GATE_TIMEOUT = 4000;
+
 const ensurePageFontStyle = (p: number) => {
     const fontName = `p${p}-v2`;
     const styleId = `font-v2-p${p}`;
@@ -49,62 +48,20 @@ const ensurePageFontStyle = (p: number) => {
         document.head.appendChild(style);
     }
 };
-const ensurePageFontWarm = (p: number) => {
-    if (p < 1 || p > 604 || typeof document === 'undefined') return;
+const requestPageFont = (p: number): Promise<boolean> => {
+    if (fontReadyPages.has(p)) return Promise.resolve(true);
+    const pending = pageFontRequests.get(p);
+    if (pending) return pending;
     ensurePageFontStyle(p);
-    if (warmedFontPages.has(p)) return;
-    warmedFontPages.add(p);
-    // Trigger an actual decode now (registered @font-face required first).
-    const fonts = (document as any).fonts;
-    if (fonts?.load) {
-        fonts.load(`1em 'p${p}-v2'`).catch(() => { /* ignore */ });
-    }
-};
+    if (!document.fonts?.load) return Promise.resolve(false);
 
-// --- Cold-jump font gate ---
-// A direct jump (page-number search, surah index, bookmark, history, deep
-// link) lands on a page whose ~150KB font has never been fetched. The page's
-// text is PUA codepoints that render as garbage glyphs in any fallback font,
-// so with font-display:swap the user saw ~seconds of mojibake until the real
-// font decoded. We keep the loading spinner on screen until THIS page's font
-// is actually decoded (fonts.load resolves), so the first paint of the page
-// is already in the correct Mushaf font. A safety timeout unblocks the render
-// if the font never arrives (font-display:block then shows blank, never
-// garbage). Covers ALL cold jumps since every navigation path renders here.
-const fontReadyPages = new Map<number, true>(); // decoded-once pages: re-jumps skip the gate
-const FONT_GATE_TIMEOUT = 4000;
-
-const requestPageFont = (p: number, onReady: () => void) => {
-    if (typeof document === 'undefined') { onReady(); return; }
-    ensurePageFontStyle(p);
-    const fontName = `p${p}-v2`;
-    let done = false;
-    const finish = (decoded: boolean) => {
-        if (done) return;
-        done = true;
-        // Only cache "ready" on a real decode; a timeout release must not
-        // poison the map, or a later jump would skip the gate prematurely.
-        if (decoded) fontReadyPages.set(p, true);
-        onReady();
-    };
-    const fonts = (document as any).fonts;
-    if (fonts?.load) {
-        fonts.load(`1em '${fontName}'`).then(() => finish(true)).catch(() => finish(false));
-    } else {
-        finish(false);
-    }
-    // Safety valve: never trap the user on the spinner if the font stalls.
-    setTimeout(() => finish(false), FONT_GATE_TIMEOUT);
-};
-
-// Synchronous readiness probe. fonts.check() answers instantly whether this
-// family is already decoded, so warm pages (swipes back to a visited page)
-// commit synchronously with ZERO spinner flash — the gate only engages for
-// genuinely cold fonts. Falls back to our records when the API is missing.
-const isPageFontReady = (p: number): boolean => {
-    const fonts = (document as any).fonts;
-    if (fonts?.check) return fonts.check(`1em 'p${p}-v2'`);
-    return fontReadyPages.has(p);
+    const request = document.fonts.load(`1em 'p${p}-v2'`).then(faces => {
+        if (!faces.length) return false;
+        fontReadyPages.add(p);
+        return true;
+    }).catch(() => false).finally(() => pageFontRequests.delete(p));
+    pageFontRequests.set(p, request);
+    return request;
 };
 
 // --- Processed-page cache ---
@@ -175,6 +132,25 @@ interface PageV2 {
 
 interface MushafDataV2 {
     [key: string]: PageV2;
+}
+
+const rawPages: MushafDataV2 = {};
+const pageDataRequests = new Map<number, Promise<PageV2>>();
+
+function requestPageData(page: number, priority: 'auto' | 'low' = 'auto'): Promise<PageV2> {
+    if (rawPages[page]) return Promise.resolve(rawPages[page]);
+    const pending = pageDataRequests.get(page);
+    if (pending) return pending;
+
+    const request = fetch(`/data/v2/pages/${page}.json`, { priority }).then(async response => {
+        if (!response.ok) throw new Error(`Page ${page}: HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data?.lines) throw new Error(`Invalid data for page ${page}`);
+        rawPages[page] = data;
+        return data as PageV2;
+    }).finally(() => pageDataRequests.delete(page));
+    pageDataRequests.set(page, request);
+    return request;
 }
 
 // Adapted Internal Type
@@ -362,6 +338,7 @@ interface QPCV2PageRendererProps {
     showWordMeanings?: boolean;
     wordMeaningsSource?: 'siraj' | 'new';
     isActive?: boolean;
+    virtualPager?: boolean;
     resetCounter?: number;
     audioModeActive?: boolean;
     playingAyahId?: string | null;
@@ -398,6 +375,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     showWordMeanings = true,
     wordMeaningsSource = 'siraj',
     isActive = true,
+    virtualPager = false,
     resetCounter = 0,
     audioModeActive = false,
     playingAyahId = null,
@@ -436,28 +414,36 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // scheduleFitRef holds the latest fit scheduler so the swipe-end subscription
     // callback can trigger a deferred fit without depending on effect closures.
     const scheduleFitRef = useRef<(() => void) | null>(null);
+    const fitWaitingForSwipeRef = useRef(false);
     useEffect(() => {
-        return subscribeSwipeActive((v) => {
+        swipeActiveRef.current = isSwipeActive();
+        let idle: number | undefined;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const cancel = () => {
+            if (idle !== undefined) window.cancelIdleCallback?.(idle);
+            clearTimeout(timer);
+            idle = undefined;
+        };
+        const unsubscribe = subscribeSwipeActive((v) => {
             swipeActiveRef.current = v;
-            if (v || !scheduleFitRef.current) return; // mid-flip: do nothing
+            cancel();
+            if (v || !fitWaitingForSwipeRef.current) return;
             const slide = linesContainerRef.current?.closest('.swiper-slide');
             if (slide ? slide.classList.contains('swiper-slide-active') : isActiveRef.current) {
-                // The now-visible page: fit it right away so the user sees it
-                // correctly aligned the instant the flip lands.
-                scheduleFitRef.current();
+                scheduleFitRef.current?.();
             } else {
-                // A neighbour page: pre-fit it in IDLE time so it's cached and
-                // ready (free replay) when the user swipes to it. Running it
-                // eagerly here, together with the active page, was what caused
-                // the per-flip freeze — all neighbours measuring at once.
-                const ric = (window as any).requestIdleCallback;
-                if (typeof ric === 'function') {
-                    ric(scheduleFitRef.current, { timeout: 1000 });
+                const fit = () => scheduleFitRef.current?.();
+                if (window.requestIdleCallback) {
+                    idle = window.requestIdleCallback(fit, { timeout: 1000 });
                 } else {
-                    setTimeout(scheduleFitRef.current, 300);
+                    timer = setTimeout(fit, 300);
                 }
             }
         });
+        return () => {
+            unsubscribe();
+            cancel();
+        };
     }, []);
 
     const t = translations[language as Language] || translations.ar;
@@ -465,8 +451,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
     // --- State ---
     const [pageData, setPageData] = useState<AdaptedPage | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    const [errorPage, setErrorPage] = useState<number | null>(null);
+    const pageRootRef = useRef<HTMLDivElement>(null);
 
     // Feature States
     const { activeWord, playWordAudio } = useWordByWordAudio();
@@ -496,42 +482,24 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
     const wordReviews = useWordReviews();
     const [selectedWordMeaning, setSelectedWordMeaning] = useState<{ word: string, meaning: string, x: number, y: number, isFallback?: boolean, review: WordReview } | null>(null);
-    const [wbwTranslationData, setWbwTranslationData] = useState<any>(null);
     const languageDataVersion = useLanguageDataVersion(language);
     // ⭐ Ref لضمان الوصول لأحدث بيانات WbW في معالجات الأحداث (حل مشكلة Closure القديم)
     const wbwDataRef = useRef<any>(null);
 
     // ⭐ تحميل بيانات معاني الكلمات المترجمة من IndexedDB عند تغيير اللغة
     useEffect(() => {
+        wbwDataRef.current = null;
         if (language === 'ar') {
             // العربية تستخدم الملف المدمج __ma3anyData
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
             return;
         }
         let cancelled = false;
         getWbwData(language).then(result => {
             if (cancelled) return;
-            if (result?.data) {
-                setWbwTranslationData(result.data);
-                wbwDataRef.current = result.data;
-                console.log(`✅ WbW translation data loaded for ${language}: ${Object.keys(result.data).length} ayahs`);
-                // تشخيص: طباعة أول 3 مفاتيح للتأكد من البنية
-                const sampleKeys = Object.keys(result.data).slice(0, 3);
-                sampleKeys.forEach(key => {
-                    const positions = Object.keys(result.data[key]);
-                    console.log(`  📖 Key "${key}": ${positions.length} words, sample:`, result.data[key][positions[0]]);
-                });
-            } else {
-                setWbwTranslationData(null);
-                wbwDataRef.current = null;
-                console.warn(`⚠️ No WbW data found in IndexedDB for language: ${language}`);
-            }
+            wbwDataRef.current = result?.data ?? null;
         }).catch(err => {
             if (cancelled) return;
             console.warn('⚠️ Failed to load WbW data:', err);
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
         });
         return () => { cancelled = true; };
     }, [language, languageDataVersion]);
@@ -741,9 +709,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         // A virtual pager mounts seven expensive pages. Resizing all seven
         // blocks WebView's first correctly sized frame; Android displays the
         // previous raster stretched into the new surface while JS is busy.
-        const slide = isReadingView ? null : document.querySelector<HTMLElement>(
-            `.swiper-slide[data-swiper-slide-index="${pageNumber - 1}"]`
-        );
+        const slide = isReadingView ? null : pageRootRef.current?.closest('.swiper-slide');
         const handleResize = () => {
             if (slide && !slide.classList.contains('swiper-slide-active')) return;
             const isMobile = window.matchMedia(
@@ -788,10 +754,14 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
         // Catch up deferred pages when Swiper activates them, before a user
         // sees their text. Standalone/enlarged renderers keep normal resizing.
+        let wasActive = slide?.classList.contains('swiper-slide-active');
         const activeObserver = slide ? new MutationObserver(() => {
-            if (!slide.classList.contains('swiper-slide-active')) return;
-            handleResize();
-            scheduleFitRef.current?.();
+            const active = slide.classList.contains('swiper-slide-active');
+            if (active && !wasActive) {
+                handleResize();
+                scheduleFitRef.current?.();
+            }
+            wasActive = active;
         }) : null;
         if (slide) activeObserver?.observe(slide, { attributes: true, attributeFilter: ['class'] });
         return () => {
@@ -930,154 +900,41 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         return result;
     };
 
-    // --- Synchronous cache update (runs before browser paint) ---
-    // When pageNumber changes and data is in cache, update pageData BEFORE the browser paints.
-    // This prevents the 3-slide carousel from showing stale content when jumping to center.
-    // Prevent stale content flashes
-    // GATED on font readiness: serving a page whose font is still cold would
-    // paint its PUA codepoints in a fallback font (garbage glyphs) — the exact
-    // cold-jump bug. When the font isn't decoded yet we skip the sync serve and
-    // let the async effect gate on the font instead.
-    React.useLayoutEffect(() => {
-        const cachedRaw = (window as any).qpcV2Cache?.[pageNumber.toString()];
-        if (cachedRaw && isPageFontReady(pageNumber)) {
-            const fullData = (window as any).qpcV2Cache;
-            const processed = processPageData(cachedRaw, pageNumber, fullData, showWordMeanings, wordMeaningsSource);
-            setPageData(processed);
-            setLoading(false);
+    // --- Synchronous cache update ---
+    // Returning to a cached page can commit before paint. Fresh pages keep
+    // their spinner until both page data and their own QPC font are ready.
+    useLayoutEffect(() => {
+        const raw = rawPages[pageNumber];
+        if (raw && fontReadyPages.has(pageNumber)) {
+            setPageData(processPageData(raw, pageNumber, rawPages, showWordMeanings, wordMeaningsSource));
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pageNumber, showWordMeanings, wordMeaningsSource]);
 
-    // --- Data & Font Fetching (async, for non-cached pages) ---
-
     useEffect(() => {
-        let isMounted = true;
-
-        const loadContent = async () => {
-            const isCached = !!(window as any).qpcV2Cache?.[pageNumber.toString()];
-            // If data was already processed by useLayoutEffect, only handle font injection
-            if (isCached && isPageFontReady(pageNumber)) {
-                // Font injection only — data already set by useLayoutEffect
-                ensurePageFontStyle(pageNumber);
-                return; // Skip entire async loading path
-            }
-            // Data cached but FONT still cold (e.g. JS memory cache from a previous
-            // session's prefetch, font evicted): fall through to the gated path
-            // below so the spinner still covers the font decode.
-            setLoading(true);
-            setError(false);
-
-            try {
-                // 1. Load Page Data on-demand (only what's needed)
-                let rawPage = null;
-                let fullData: MushafDataV2 | null = null;
-
-                // Check Memory Cache — process SYNCHRONOUSLY if cached
-                if ((window as any).qpcV2Cache && (window as any).qpcV2Cache[pageNumber.toString()]) {
-                    fullData = (window as any).qpcV2Cache;
-                    rawPage = fullData[pageNumber.toString()];
-                    // Same cold-font gate as the fetch path: warm fonts commit
-                    // immediately (swipes), cold fonts hold the spinner.
-                    const gate = isPageFontReady(pageNumber)
-                        ? null
-                        : new Promise<void>((resolve) => requestPageFont(pageNumber, resolve));
-                    const processedData = processPageData(rawPage, pageNumber, fullData || undefined, showWordMeanings, wordMeaningsSource);
-                    if (gate) await gate;
-                    if (isMounted) {
-                        setPageData(processedData);
-                        setLoading(false);
-                    }
-                } else {
-                    // Try Fetching specific page JSON (Fast: ~40KB)
-                    try {
-                        // Kick the page-font fetch off IN PARALLEL with the data
-                        // fetch (register @font-face + fonts.load immediately), so
-                        // the font download overlaps instead of starting after.
-                        const gate = isPageFontReady(pageNumber)
-                            ? null
-                            : new Promise<void>((resolve) => requestPageFont(pageNumber, resolve));
-
-                        const res = await fetch(`/data/v2/pages/${pageNumber}.json`);
-                        if (res.ok) {
-                            rawPage = await res.json();
-
-                            if (!rawPage) {
-                                if (isMounted) { setError(true); setLoading(false); }
-                                return;
-                            }
-                            const processedData = processPageData(rawPage, pageNumber, (window as any).qpcV2Cache || undefined, showWordMeanings, wordMeaningsSource);
-                            // Hold the spinner until the FONT (not just the data)
-                            // is decoded — this is the cold-jump gate.
-                            if (gate) await gate;
-                            if (!isMounted) return;
-                            // Commit cache + state in ONE synchronous block AFTER
-                            // the gate: storing the raw JSON earlier would flip
-                            // isPageInCache while pageData still holds the previous
-                            // page, and a re-render in that window would paint the
-                            // old page's glyphs under the NEW page's font family.
-                            if (!(window as any).qpcV2Cache) (window as any).qpcV2Cache = {};
-                            (window as any).qpcV2Cache[pageNumber.toString()] = rawPage;
-                            fullData = (window as any).qpcV2Cache;
-                            setPageData(processedData);
-                            setLoading(false);
-                        } else {
-                            if (isMounted) { setError(true); setLoading(false); }
-                        }
-                    } catch (err) {
-                        console.error("Failed to fetch page data / فشل في تحميل بيانات الصفحة", err);
-                        if (isMounted) { setError(true); setLoading(false); }
-                    }
-                }
-
-                // 2. Inject and Load Font using FontFace API (faster than <style> injection)
-                // Unified through the shared helper (block display-policy).
-                ensurePageFontStyle(pageNumber);
-
-                // 3. Prefetch neighboring pages (JSON data + fonts) in background
-                // Use setTimeout to not block current page render
-                setTimeout(() => {
-                    [pageNumber - 1, pageNumber + 1, pageNumber + 2].forEach(p => {
-                        if (p > 0 && p <= 604) {
-                            // Prefetch JSON data
-                            if (!(window as any).qpcV2Cache?.[p.toString()]) {
-                                fetch(`/data/v2/pages/${p}.json`, { priority: 'low' } as any)
-                                    .then(r => r.ok ? r.json() : null)
-                                    .then(data => {
-                                        if (data) {
-                                            if (!(window as any).qpcV2Cache) (window as any).qpcV2Cache = {};
-                                            (window as any).qpcV2Cache[p.toString()] = data;
-                                        }
-                                    })
-                                    .catch(() => { });
-                            }
-
-                            // Prefetch font
-                            const neighborStyleId = `font-v2-p${p}`;
-                            if (!document.getElementById(neighborStyleId)) {
-                                const nStyle = document.createElement('style');
-                                nStyle.id = neighborStyleId;
-                                nStyle.textContent = `@font-face { font-family: 'p${p}-v2'; src: url('/fonts/v2/p${p}.woff2') format('woff2'); font-display: block; }`;
-                                document.head.appendChild(nStyle);
-                                new FontFace(`p${p}-v2`, `url('/fonts/v2/p${p}.woff2')`).load().catch(() => { });
-                            }
-                        }
-                    });
-                }, 300); // 300ms delay — after current page render
-
-            } catch (err) {
-                if (isMounted) {
-                    console.error("Load failed:", err);
-                    setError(true);
-                    setLoading(false);
-                }
-            }
+        if (pageData?.pageNumber === pageNumber) return;
+        let cancelled = false;
+        setErrorPage(null);
+        const fontTimer = fontReadyPages.has(pageNumber) ? undefined : setTimeout(() => {
+            if (!cancelled) setErrorPage(pageNumber);
+        }, FONT_GATE_TIMEOUT);
+        const font = requestPageFont(pageNumber).then(ready => {
+            clearTimeout(fontTimer);
+            if (!ready) throw new Error(`Font unavailable for page ${pageNumber}`);
+        });
+        Promise.all([requestPageData(pageNumber), font]).then(([raw]) => {
+            if (cancelled) return;
+            setPageData(processPageData(raw, pageNumber, rawPages, showWordMeanings, wordMeaningsSource));
+            setErrorPage(null);
+        }).catch(err => {
+            if (cancelled) return;
+            console.error('Failed to load Mushaf page:', err);
+            setErrorPage(pageNumber);
+        });
+        return () => {
+            cancelled = true;
+            clearTimeout(fontTimer);
         };
-
-        loadContent();
-
-        return () => { isMounted = false; };
-    }, [pageNumber]);
+    }, [pageData?.pageNumber, pageNumber, showWordMeanings, wordMeaningsSource]);
 
     // --- Ayah Mapping (from V1) ---
     // Helper to generate IDs
@@ -1495,47 +1352,6 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         });
     }, [mode, pageData, revealedIndices, isDarkMode, toggleState, deviceType, orientation, ayahWordMap, randomMasks, isReadingView]);
 
-    // --- Prefetching Neighbor Pages ---
-    useEffect(() => {
-        if (!isActive || loading || error) return;
-
-        const prefetch = async (p: number) => {
-            if (p < 1 || p > 604) return;
-            if ((window as any).qpcV2Cache && (window as any).qpcV2Cache[p.toString()]) return;
-
-            try {
-                const res = await fetch(`/data/v2/pages/${p}.json`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (!(window as any).qpcV2Cache) (window as any).qpcV2Cache = {};
-                    (window as any).qpcV2Cache[p.toString()] = data;
-                }
-            } catch (e) { /* ignore prefetch errors */ }
-        };
-
-        // Prefetch next and prev in background - FASTER for quick swiping
-        const timer = setTimeout(() => {
-            // High priority neighbors
-            prefetch(pageNumber + 1);
-            prefetch(pageNumber - 1);
-            // Extended neighbors for fast momentum
-            prefetch(pageNumber + 2);
-            prefetch(pageNumber - 2);
-        }, 100); // Only 100ms delay to be ready for fast swipes
-
-        return () => clearTimeout(timer);
-    }, [pageNumber, loading, error, isActive]);
-
-    // --- Font Injection (V2) ---
-    useEffect(() => {
-        // Unified: block (never garbage) + reuse the shared helper.
-        ensurePageFontStyle(pageNumber);
-        const fonts = (document as any).fonts;
-        if (fonts?.load && !warmedFontPages.has(pageNumber)) {
-            fonts.load(`1em 'p${pageNumber}-v2'`).catch(() => { /* ignore */ });
-        }
-    }, [pageNumber]);
-
     // --- Styling Helpers ---
     const containerStyles = useMemo<React.CSSProperties>(() => {
         const isTabLandscape = deviceType === 'tablet' && orientation === 'landscape';
@@ -1634,6 +1450,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.code === 'Space') {
+                if (virtualPager && !pageRootRef.current?.closest('.swiper-slide-active')) return;
                 // Prevent interception if an input field is focused
                 const activeElement = document.activeElement;
                 const isInput = activeElement?.tagName === 'INPUT' ||
@@ -1649,7 +1466,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [revealNextHidden]);
+    }, [revealNextHidden, virtualPager]);
 
     // Line Height
     // خُفّض ارتفاع السطر قليلاً للموبايل والتابلت (من 1.1 إلى 1.05) ليتسع
@@ -1675,7 +1492,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                     onClick={() => onRateSurah?.(line.surahNumber || 1)}
                     currentRating={surahRating}
                     isUnified={isUnified}
-                    isActive={isActive}
+                    isActive={isActive && !virtualPager}
+                    virtualPager={virtualPager}
                 />
             </div>
         );
@@ -1739,9 +1557,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         const container = linesContainerRef.current;
         if (!container) return;
 
-        let raf = 0;                 // pending rAF id (0 = none)
-        let fitScheduled = false;    // guard: at most one rAF fit per frame
-        let needsRefit = false;      // a trigger fired mid-flight → one more pass
+        let raf = 0;
 
         const settingsKey = `${deviceType}|${orientation}|${fontSizeClass}`;
         if (fitCacheGen !== settingsKey) {
@@ -1751,6 +1567,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         const cacheKey = `${settingsKey}|p${pageNumber}`;
 
         const fitLines = () => {
+            raf = 0;
             // Auto-fit applies in BOTH portrait and landscape: in portrait lines
             // are fixed-height/overflow-hidden; in landscape they scroll, yet a
             // line wider than the viewport still gets clipped at the edge. Scaling
@@ -1769,6 +1586,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             // we treat it as a miss and re-measure instead of trusting stale data.
             const cached = fitCache.get(cacheKey);
             if (cached && cached.lineCount === lines.length) {
+                fitWaitingForSwipeRef.current = false;
                 lines.forEach((line) => {
                     const lineIdx = Number(line.getAttribute('data-line-index'));
                     // احترم الإصلاح اليدوي: لا نلمس هذه الأسطر، نترك React inline
@@ -1785,35 +1603,15 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                         line.style.transformOrigin = '';
                     }
                 });
-                fitScheduled = false;
-                if (needsRefit) {
-                    needsRefit = false;
-                    scheduleFit();
-                }
                 return;
             }
 
-            // ===== DEFER COLD MEASUREMENT while it would harm the user =====
-            // Two situations where measuring now is wrong or wasteful, never both
-            // corrupting the cache:
-            //
-            // 1) A flip transition is running (swipeActiveRef). The measurement
-            //    forces a synchronous layout reflow; doing it mid-flip is exactly
-            //    what freezes the animation. The cached replay above already keeps
-            //    already-visited pages fitted for free (writes only, no reflow), so
-            //    deferring ONLY the cold measurement costs nothing visible — when
-            //    the flip ends the scheduler is nudged (see subscribeSwipeActive)
-            //    and this runs against a fully settled page.
-            // 2) This slide is currently paint-skipped by content-visibility:auto
-            //    (off-screen, non-active). Layout is NOT computed for skipped
-            //    content, so widths read as the placeholder (0), and we would cache
-            //    a corrupt fit. Wait until the page is actually rendered. We detect
-            //    this via checkVisibility when available; if the API is missing we
-            //    fall through and measure normally.
+            // Cache misses read layout. Retry only this pending work at swipe end.
             if (swipeActiveRef.current) {
-                fitScheduled = false;
-                return; // re-triggered on swipe end via scheduleFitRef nudge
+                fitWaitingForSwipeRef.current = true;
+                return;
             }
+            fitWaitingForSwipeRef.current = false;
 
             // ===== PHASE 1: READ — gather every line's measurement in one pass
             // with NO style write interleaved. The OLD code wrote transform then
@@ -1879,57 +1677,16 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             // Cache the resolved fit so the next visit (or a carousel re-render
             // of an already-aligned page) replays it write-only.
             storeFitCache(cacheKey, { byLineIdx, lineCount: lines.length });
-
-            // Release the per-frame guard AFTER running. If another trigger
-            // landed while we were pending/running, give it exactly one more
-            // pass — this is what keeps the post-font re-measure (visual parity)
-            // while never running more than once per animation frame.
-            fitScheduled = false;
-            if (needsRefit) {
-                needsRefit = false;
-                scheduleFit();
-            }
         };
 
-        // Unified scheduler. This effect used to fire fitLines from THREE
-        // separate triggers (mount rAF, font-ready rAF, settle timer) plus a raw
-        // `resize` listener that fired on every tick — each one a full forced
-        // reflow. Now every trigger goes through scheduleFit, which collapses
-        // concurrent triggers into a single fit per animation frame (the guard)
-        // while still guaranteeing one extra pass if a trigger lands mid-flight
-        // (needsRefit) — so the post-font re-measure is never lost.
         const scheduleFit = () => {
-            if (fitScheduled) {
-                needsRefit = true;
-                return;
-            }
-            fitScheduled = true;
-            cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(fitLines);
+            if (!raf) raf = requestAnimationFrame(fitLines);
         };
 
         // Expose the latest scheduler so the swipe-end subscription (outside this
         // effect) can nudge a deferred cold measurement to run once the flip ends.
         scheduleFitRef.current = scheduleFit;
-
-        scheduleFit();   // was: requestAnimationFrame(fitLines)
-
-        // Re-fit once THIS page's own font is ready (targeted, not the global
-        // document.fonts.ready — that re-fires on every font load during swipes
-        // and caused repeated forced reflows).
-        const fonts = (document as any).fonts;
-        if (fonts?.load) {
-            const alreadyDecoded = isPageFontReady(pageNumber);
-            fonts.load(`1em '${fontName}'`)
-                .then(() => {
-                    // The pre-font pass measured against the fallback font; drop
-                    // that cached entry so the re-fit measures the true glyph
-                    // widths and stores the correct transforms.
-                    if (!alreadyDecoded) fitCache.delete(cacheKey);
-                    scheduleFit();   // was: requestAnimationFrame(fitLines)
-                })
-                .catch(() => { });
-        }
+        scheduleFit();
 
         // Debounced resize. A live drag fires `resize` dozens of times per
         // second; the old code reflowed on each. Now we coalesce into one fit
@@ -1971,7 +1728,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             widthObserver.disconnect();
             clearTimeout(resizeTimer);
             window.removeEventListener('resize', onResize);
-            scheduleFitRef.current = null; // effect torn down — drop the stale nudge handle
+            scheduleFitRef.current = null;
+            fitWaitingForSwipeRef.current = false;
         };
     }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView]);
 
@@ -1980,77 +1738,78 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         setSelectedWordMeaning(null);
     }, [pageNumber]);
 
-    // Pre-decode upcoming page fonts so swiping doesn't freeze.
-    // Each page has its own ~150KB font; decoding it the first time you land on
-    // a page blocks the main thread (the "freeze on swipe"). We warm a window
-    // AHEAD of time, but carefully to avoid the past startup regression:
-    //   - ONLY the active page schedules warming (not all 5 buffered slides),
-    //   - deferred to idle (never blocks first paint or the swipe gesture).
-    // TWO tiers (this is the fix for the swipe freeze):
-    //   - URGENT ±1/±2/±3 with a SHORT idle timeout (~100ms) so the very next
-    //     few swipes land on an already-decoded font even during fast
-    //     consecutive paging. The old single tier used a 1500ms timeout, so
-    //     mid-swipe the next page's font was usually still cold -> ~0.5s blank.
-    //   - BACKGROUND ±4..±7 with a longer timeout to absorb momentum swipes.
+    // Swiper already owns activity. Observe its active class so moving between
+    // mounted pages does not rebuild their words just to advance prefetching.
     useEffect(() => {
-        if (!isActive) return;
-        let cancelled = false;
+        const slide = virtualPager ? pageRootRef.current?.closest('.swiper-slide') : null;
+        let queue: number[] = [];
         let timer: ReturnType<typeof setTimeout>;
-        let idleId: number | undefined;
-        const queue = Array.from({ length: 7 }, (_, i) => [pageNumber + i + 1, pageNumber - i - 1])
-            .flat().filter(p => p >= 1 && p <= 604 && !warmedFontPages.has(p));
-        const ric = (window as any).requestIdleCallback;
+        let idle: number | undefined;
+        let active = false;
+
         const schedule = (delay: number) => {
-            if (cancelled || !queue.length) return;
+            if (!active || !queue.length) return;
             timer = setTimeout(() => {
-                if (typeof ric === 'function') idleId = ric(step, { timeout: 500 });
+                if (window.requestIdleCallback) idle = window.requestIdleCallback(step, { timeout: 500 });
                 else step();
             }, delay);
         };
         const step = () => {
-            idleId = undefined;
-            if (cancelled) return;
-            // Idle callbacks with a timeout may fire during an active gesture.
-            // Never start a burst of font decodes in the middle of that gesture.
+            idle = undefined;
+            if (!active) return;
             if (isSwipeActive()) { schedule(80); return; }
-            const next = queue.shift();
-            if (next !== undefined) ensurePageFontWarm(next);
-            schedule(queue.length && Math.abs(queue[0] - pageNumber) > 3 ? 200 : 40);
+            const next = queue.shift()!;
+            if (Math.abs(next - pageNumber) <= 2) void requestPageData(next, 'low').catch(() => {});
+            void requestPageFont(next);
+            schedule(Math.abs(queue[0] - pageNumber) > 3 ? 200 : 40);
         };
-        schedule(60);
-        return () => {
-            cancelled = true;
+        const stop = () => {
+            active = false;
             clearTimeout(timer);
-            if (idleId !== undefined) (window as any).cancelIdleCallback?.(idleId);
+            if (idle !== undefined) window.cancelIdleCallback?.(idle);
+            idle = undefined;
         };
-    }, [isActive, pageNumber]);
+        const update = () => {
+            const visible = slide ? slide.classList.contains('swiper-slide-active') : isActive;
+            if (!visible) {
+                stop();
+            } else if (!active) {
+                active = true;
+                queue = Array.from({ length: 7 }, (_, i) => [pageNumber + i + 1, pageNumber - i - 1])
+                    .flat().filter(p => p >= 1 && p <= 604 && (!fontReadyPages.has(p) ||
+                        (Math.abs(p - pageNumber) <= 2 && !rawPages[p])));
+                schedule(60);
+            }
+        };
+        const observer = slide ? new MutationObserver(update) : null;
+        if (slide) observer?.observe(slide, { attributes: true, attributeFilter: ['class'] });
+        update();
+        return () => {
+            observer?.disconnect();
+            stop();
+        };
+    }, [isActive, pageNumber, virtualPager]);
 
-    // Final check: is this page in our global memory cache?
-    const isPageInCache = !!(window as any).qpcV2Cache?.[pageNumber.toString()];
-
-    // Only show spinner if we have NO data for this page AND it's not in memory cache.
-    // This effectively makes cached pages load INSTANTLY with zero flicker.
-    // Font-readiness join: with cold fonts (direct jumps) we keep the spinner
-    // even when the JSON is cached — rendering PUA codepoints in a fallback
-    // font is the garbage-glyph bug this whole gate exists to prevent.
-    const fontReady = isPageFontReady(pageNumber);
-    if ((!pageData || pageData.pageNumber !== pageNumber) && (!isPageInCache || !fontReady)) return (
-        <div className="flex flex-col h-full items-center justify-center min-h-[400px]">
-            <div className="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4" />
-            <p className="text-amber-800/60 dark:text-amber-200/60 text-sm font-bold tracking-widest">{t.loading}</p>
-        </div>
-    );
-    if (error || !pageData) return (
-        <div className="flex flex-col h-full items-center justify-center min-h-[400px]">
-            <WifiOff size={48} className="text-red-400 mb-4" />
-            <p className="text-slate-600 dark:text-slate-400">{t.dataError}</p>
-        </div>
-    );
+    if (!pageData || pageData.pageNumber !== pageNumber) {
+        if (errorPage === pageNumber) return (
+            <div ref={pageRootRef} className="flex flex-col h-full items-center justify-center min-h-[400px]">
+                <WifiOff size={48} className="text-red-400 mb-4" />
+                <p className="text-slate-600 dark:text-slate-400">{t.dataError}</p>
+            </div>
+        );
+        return (
+            <div ref={pageRootRef} className="flex flex-col h-full items-center justify-center min-h-[400px]">
+                <div className="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mb-4" />
+                <p className="text-amber-800/60 dark:text-amber-200/60 text-sm font-bold tracking-widest">{t.loading}</p>
+            </div>
+        );
+    }
 
     const isSpecialPage = pageNumber === 1 || pageNumber === 2;
 
     const renderContent = () => (
         <div
+            ref={pageRootRef}
             data-device-type={deviceType}
             data-orientation={orientation}
             translate="no"
@@ -2220,7 +1979,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         return (
                                             <React.Fragment key={wIdx}>
                                                 <span
-                                                    id={isActive && word.surah === 1 && word.ayah === 2 && word.word === 1 ? 'tour-word-long-press' : undefined}
+                                                    id={!virtualPager && isActive && word.surah === 1 && word.ayah === 2 && word.word === 1 ? 'tour-word-long-press' : undefined}
+                                                    data-mushaf-tour={virtualPager && word.surah === 1 && word.ayah === 2 && word.word === 1 ? 'word-long-press' : undefined}
                                                     data-word-surah={word.surah}
                                                     data-word-ayah={word.ayah}
                                                     data-word-position={isReadingView ? word.word : undefined}
@@ -2428,7 +2188,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                                 const decoration = verseDecorations.get(`${word.surah}-${word.ayah}`);
                                                                 return (
                                                                     <AyahSeparator
-                                                                        id={isActive && word.surah === 1 && word.ayah === 1 ? 'tour-ayah-number' : undefined}
+                                                                        id={!virtualPager && isActive && word.surah === 1 && word.ayah === 1 ? 'tour-ayah-number' : undefined}
+                                                                        data-mushaf-tour={virtualPager && word.surah === 1 && word.ayah === 1 ? 'ayah-number' : undefined}
                                                                         surahNumber={word.surah}
                                                                         ayahNumber={word.ayah}
                                                                         accentColor={accentColor}
