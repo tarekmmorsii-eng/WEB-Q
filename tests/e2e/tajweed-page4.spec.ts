@@ -12,8 +12,7 @@ test.use({
 
 const fontUrlPattern = /^https:\/\/verses\.quran\.foundation\/fonts\/quran\/hafs\/v4\/colrv1\/woff2\/p(\d+)\.woff2$/;
 const tajweedAction = 'tajweed-juz1-font';
-// The audio sequence counts the preceding standalone stop sign as an entry.
-const wordAudioUrl = 'https://audio.qurancdn.com/wbw/002_022_022.mp3';
+const wordAudioUrl = 'https://audio.qurancdn.com/wbw/002_022_021.mp3';
 const wordPhrase = 'أَندَادًا';
 const meaningText = 'أمثالًا وشركاء';
 const errorText = 'تعذّر تحميل خط التجويد. حاول مرة أخرى.';
