@@ -118,6 +118,21 @@ public class AyahVoiceRecorderPlugin extends Plugin {
     }
 
     @PluginMethod
+    public synchronized void getInputLevel(PluginCall call) {
+        double level = 0;
+        if (recorder != null && call.getString("id", "").equals(activeId)) {
+            try {
+                level = Math.max(0, Math.min(1, recorder.getMaxAmplitude() / 32768.0));
+            } catch (RuntimeException ignored) {
+                // Reading the meter is optional and must not interfere with recording.
+            }
+        }
+        JSObject result = new JSObject();
+        result.put("level", level);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public synchronized void stop(PluginCall call) {
         if (recorder == null || !call.getString("id", "").equals(activeId)) {
             call.reject("Recording stopped before it could be saved", INTERRUPTED);

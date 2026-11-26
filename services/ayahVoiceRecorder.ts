@@ -3,6 +3,7 @@ import type { PluginListenerHandle } from '@capacitor/core';
 
 export const AYAH_RECORDING_LIMIT_MS = 15 * 60 * 1000;
 const AUDIO_BIT_RATE = 64_000;
+const INPUT_NOISE_FLOOR = 0.015;
 const MIME_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
 let recordingSequence = 0;
 
@@ -17,12 +18,14 @@ export class AyahVoiceRecordingError extends Error {
 interface Recording {
     stop(): Promise<Blob>;
     cancel(): void;
+    getInputLevel(): Promise<number>;
 }
 
 const nativeRecorder = registerPlugin<{
     start(options: { id: string }): Promise<void>;
     stop(options: { id: string }): Promise<{ audio: string; mimeType: string }>;
     cancel(options: { id: string }): Promise<void>;
+    getInputLevel(options: { id: string }): Promise<{ level: number }>;
     addListener(event: 'interrupted', listener: (event: { id: string }) => void): Promise<PluginListenerHandle>;
 }>('AyahVoiceRecorder');
 
@@ -38,11 +41,17 @@ function bridgeError(error: unknown): AyahVoiceRecordingError {
     return new AyahVoiceRecordingError('failed');
 }
 
+function normalizeInputLevel(peak: number): number {
+    return Number.isFinite(peak) && peak >= INPUT_NOISE_FLOOR ? Math.min(1, peak) : 0;
+}
+
 async function startNativeRecording(signal: AbortSignal, onInterrupted: () => void): Promise<Recording> {
     const options = { id: `${Date.now()}-${++recordingSequence}` };
     let listener: PluginListenerHandle | undefined;
     let started = false;
+    let measuring = false;
     const dispose = () => {
+        measuring = false;
         signal.removeEventListener('abort', cancel);
         void listener?.remove().catch(() => {});
         listener = undefined;
@@ -54,12 +63,16 @@ async function startNativeRecording(signal: AbortSignal, onInterrupted: () => vo
     signal.addEventListener('abort', cancel, { once: true });
     try {
         listener = await nativeRecorder.addListener('interrupted', event => {
-            if (event.id === options.id) onInterrupted();
+            if (event.id === options.id) {
+                measuring = false;
+                onInterrupted();
+            }
         });
         checkAborted(signal);
         started = true;
         await nativeRecorder.start(options);
         checkAborted(signal);
+        measuring = true;
     } catch (error) {
         dispose();
         checkAborted(signal);
@@ -68,6 +81,7 @@ async function startNativeRecording(signal: AbortSignal, onInterrupted: () => vo
 
     return {
         async stop() {
+            measuring = false;
             try {
                 const { audio, mimeType } = await nativeRecorder.stop(options);
                 checkAborted(signal);
@@ -84,7 +98,56 @@ async function startNativeRecording(signal: AbortSignal, onInterrupted: () => vo
             }
         },
         cancel,
+        async getInputLevel() {
+            if (!measuring || signal.aborted) return 0;
+            try {
+                const { level } = await nativeRecorder.getInputLevel(options);
+                return measuring && !signal.aborted ? normalizeInputLevel(level) : 0;
+            } catch {
+                measuring = false;
+                return 0;
+            }
+        },
     };
+}
+
+function createWebInputMeter(stream: MediaStream) {
+    if (typeof AudioContext !== 'function') return undefined;
+    let context: AudioContext | undefined;
+    const close = () => {
+        if (context && context.state !== 'closed') void context.close().catch(() => {});
+        context = undefined;
+    };
+    try {
+        context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        const samples = new Float32Array(analyser.fftSize);
+        const silentOutput = context.createGain();
+        silentOutput.gain.value = 0;
+        context.createMediaStreamSource(stream).connect(analyser);
+        analyser.connect(silentOutput);
+        silentOutput.connect(context.destination);
+        if (context.state === 'suspended') void context.resume().catch(() => {});
+        return {
+            read() {
+                if (context?.state !== 'running') return 0;
+                try {
+                    analyser.getFloatTimeDomainData(samples);
+                } catch {
+                    close();
+                    return 0;
+                }
+                let peak = 0;
+                for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+                return normalizeInputLevel(peak);
+            },
+            close,
+        };
+    } catch {
+        close();
+        return undefined;
+    }
 }
 
 async function startWebRecording(signal: AbortSignal, onInterrupted: () => void): Promise<Recording> {
@@ -118,6 +181,8 @@ async function startWebRecording(signal: AbortSignal, onInterrupted: () => void)
     const chunks: Blob[] = [];
     let stopRequested = false;
     let cancelled = false;
+    let disposed = false;
+    const meter = createWebInputMeter(stream);
     let resolveRecording!: (audio: Blob) => void;
     let rejectRecording!: (error: AyahVoiceRecordingError) => void;
     const completion = new Promise<Blob>((resolve, reject) => {
@@ -128,7 +193,10 @@ async function startWebRecording(signal: AbortSignal, onInterrupted: () => void)
     void completion.catch(() => {});
 
     const dispose = () => {
+        if (disposed) return;
+        disposed = true;
         signal.removeEventListener('abort', cancel);
+        meter?.close();
         release();
     };
     const cancel = () => {
@@ -178,6 +246,10 @@ async function startWebRecording(signal: AbortSignal, onInterrupted: () => void)
             return completion;
         },
         cancel,
+        async getInputLevel() {
+            if (disposed || signal.aborted || stopRequested || recorder.state !== 'recording') return 0;
+            return meter?.read() ?? 0;
+        },
     };
 }
 

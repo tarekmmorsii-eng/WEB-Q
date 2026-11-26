@@ -33,6 +33,63 @@ interface Capture {
 }
 
 const button = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 font-bold disabled:opacity-50';
+const meterBarWeights = [0.35, 0.6, 0.45, 0.75, 1, 0.65, 0.85, 0.55, 0.35];
+const meterNoiseFloor = 0.02;
+
+function MicInputMeter({ recording, labels }: {
+    recording: NonNullable<Capture['recording']>;
+    labels: ReturnType<typeof ayahVoiceRecorderText>;
+}) {
+    const [level, setLevel] = useState(0);
+    const [inputReceived, setInputReceived] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        let hasInput = false;
+        let previousSampleHadInput = false;
+        let timer: ReturnType<typeof setTimeout>;
+
+        const sample = async () => {
+            let input = 0;
+            try {
+                input = await recording.getInputLevel();
+            } catch {
+                // A meter failure must not interrupt the recording.
+            }
+            if (!active) return;
+            const percent = Number.isFinite(input) && input >= meterNoiseFloor ? Math.round(Math.min(1, input) * 100) : 0;
+            setLevel(percent);
+            if (percent > 0 && previousSampleHadInput && !hasInput) {
+                hasInput = true;
+                setInputReceived(true);
+            }
+            previousSampleHadInput = percent > 0;
+            timer = setTimeout(() => { void sample(); }, 100);
+        };
+
+        timer = setTimeout(() => { void sample(); }, 0);
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [recording]);
+
+    const amplitude = 22 * Math.sqrt(level / 100);
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg px-2 py-1 dialog-status dialog-status--error">
+            <p role="status" className="text-xs font-bold">
+                {labels.recording} {inputReceived ? labels.inputReceived : labels.waitingForInput}
+            </p>
+            <div role="meter" aria-label={labels.micLevel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}
+                data-testid="ayah-recording-meter" className="flex h-6 shrink-0 items-center gap-1">
+                {meterBarWeights.map((weight, index) => (
+                    <span key={index} aria-hidden="true" className="w-1 rounded-full bg-current motion-safe:transition-[height] motion-safe:duration-100"
+                        style={{ height: 2 + amplitude * weight }} />
+                ))}
+            </div>
+        </div>
+    );
+}
 
 function isDocumentHidden() {
     return document.visibilityState === 'hidden';
@@ -80,6 +137,7 @@ export default function RecordAyahModal({
     const busy = phase !== 'idle';
     const isWriting = phase === 'saving' || phase === 'deleting';
     const isCapturing = phase === 'starting' || phase === 'recording' || phase === 'stopping';
+    const recording = phase === 'recording' ? capture.current?.recording : undefined;
 
     useEffect(() => {
         if (!displaysAyahText) return;
@@ -253,12 +311,12 @@ export default function RecordAyahModal({
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1100] flex" dir={notesDirection(language)}>
-            <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-size-small flex flex-col border border-[var(--dialog-line)]" data-testid="ayah-recording-dialog">
+            <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-size-small ayah-recording-modal flex flex-col border border-[var(--dialog-line)]" data-testid="ayah-recording-dialog">
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <h2 id={titleId} className="modal-branded-title dialog-heading text-sm font-bold"><ModalTitleIcon icon={Mic} />{t.title}</h2>
                     <AyahDialogButton language={language} disabled={isWriting} onClick={close} />
                 </header>
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
+                <div className="ayah-recording-body min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4" data-testid="ayah-recording-scroll-body">
                     <div className="flex flex-wrap items-center justify-between gap-x-3">
                         <p className="text-sm font-bold">{surahName} <bdi>{verse}</bdi></p>
                         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
@@ -285,7 +343,6 @@ export default function RecordAyahModal({
                     ))}
                     {error && <p role="alert" className="dialog-status dialog-status--error text-sm">{error}</p>}
                     {phase === 'starting' && <p role="status" className="dialog-status text-sm">{t.starting}</p>}
-                    {phase === 'recording' && <p role="status" className="dialog-status dialog-status--error text-sm font-bold">{t.recording}</p>}
                     {phase === 'stopping' && <p role="status" className="dialog-status text-sm">{t.finishing}</p>}
                     {!loaded && !error && <p role="status" className="dialog-status text-sm">{t.loading}</p>}
                     {status && <p role="status" className="dialog-status dialog-status--success text-sm font-bold">{status}</p>}
@@ -293,30 +350,30 @@ export default function RecordAyahModal({
                     {!isCapturing && savedUrl && <div className="space-y-2">
                         <p className="text-sm font-bold">{t.savedAudio}</p>
                         <audio controls preload="metadata" src={savedUrl} ref={savedPlayer} aria-label={t.savedAudio} onPlay={() => draftPlayer.current?.pause()} className="w-full" data-testid="ayah-recording-saved-audio" />
-                        {!draft && !busy && !confirmDelete && <div className="flex flex-wrap gap-2">
-                            {onShare && <button type="button" className={button} onClick={onShare} data-testid="ayah-recording-share"><Share2 size={16} />{t.share}</button>}
-                            <button type="button" className={`${button} dialog-action--danger`} onClick={() => setConfirmDelete(true)}><DeleteIcon size={16} />{t.delete}</button>
-                        </div>}
-                    </div>}
-
-                    {confirmDelete && <div className="dialog-surface-subtle space-y-2 rounded-lg border border-[var(--dialog-line)] p-3">
-                        <p className="text-sm">{t.confirmDelete}</p>
-                        <div className="flex flex-wrap gap-2">
-                            <button type="button" className={`${button} dialog-action--danger`} disabled={busy} onClick={() => void remove()}>{t.delete}</button>
-                            <button type="button" className={button} disabled={busy} onClick={() => setConfirmDelete(false)}>{common.cancel}</button>
-                        </div>
                     </div>}
 
                     {!isCapturing && draftUrl && <div className="space-y-2">
                         <p className="text-sm font-bold">{t.draftAudio}</p>
                         <audio controls preload="metadata" src={draftUrl} ref={draftPlayer} aria-label={t.draftAudio} onPlay={() => savedPlayer.current?.pause()} className="w-full" data-testid="ayah-recording-draft-audio" />
-                        <div className="flex flex-wrap gap-2">
-                            <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>
-                            <button type="button" className={button} disabled={busy} onClick={() => { setDraft(null); setError(''); }}>{t.discard}</button>
-                        </div>
                     </div>}
                 </div>
-                <footer className="grid shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3">
+                <footer className="ayah-recording-footer grid shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3 text-sm leading-snug" data-testid="ayah-recording-footer">
+                    {recording && <MicInputMeter recording={recording} labels={t} />}
+                    {confirmDelete && <div className="space-y-2">
+                        <p>{t.confirmDelete}</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button type="button" className={`${button} dialog-action--danger`} disabled={busy} onClick={() => void remove()}>{t.delete}</button>
+                            <button type="button" className={button} disabled={busy} onClick={() => setConfirmDelete(false)}>{common.cancel}</button>
+                        </div>
+                    </div>}
+                    {saved && !draft && !busy && !confirmDelete && <div className="grid auto-cols-fr grid-flow-col gap-2">
+                        {onShare && <button type="button" className={button} onClick={onShare} data-testid="ayah-recording-share"><Share2 className="shrink-0" size={16} />{t.share}</button>}
+                        <button type="button" className={`${button} dialog-action--danger`} onClick={() => setConfirmDelete(true)}><DeleteIcon size={16} />{t.delete}</button>
+                    </div>}
+                    {!isCapturing && draft && <div className="grid grid-cols-2 gap-2">
+                        <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>
+                        <button type="button" className={button} disabled={busy} onClick={() => { setDraft(null); setError(''); }} data-testid="ayah-recording-discard">{t.discard}</button>
+                    </div>}
                     {onSaveAndNext && (phase === 'recording' || (!isCapturing && draft)) && (
                         <button type="button" className={`${button} dialog-action--primary w-full`} disabled={isWriting}
                             onClick={() => void (phase === 'recording' ? stop(true) : save(draft, true))} data-testid="ayah-recording-save-and-next">

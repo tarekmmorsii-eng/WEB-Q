@@ -3,12 +3,15 @@ import type { Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import postcss from 'postcss';
+import tailwindcss from 'tailwindcss';
 
 const testOrigin = 'http://127.0.0.1/ayah-recorder-harness';
 const quranPath = resolve('public/quran.json');
-const fatiha: string[] = JSON.parse(readFileSync(quranPath, 'utf8')).data.surahs[0].ayahs
-    .map(({ text }: { text: string }) => text);
+const quran = JSON.parse(readFileSync(quranPath, 'utf8')).data.surahs as Array<{ ayahs: Array<{ text: string }> }>;
+const fatiha = quran[0].ayahs.map(({ text }) => text);
 let script: string;
+let styles: string;
 
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
 
@@ -20,6 +23,7 @@ test.beforeAll(async () => {
                 import { createRoot } from 'react-dom/client';
                 import RecordAyahModal from './components/RecordAyahModal';
                 import { getRecitationAudio, OWN_RECITER_ID } from './services/personalRecitations';
+                import { SURAHS } from './constants/surahData';
 
                 const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
                 const createTransaction = IDBDatabase.prototype.transaction;
@@ -46,13 +50,14 @@ test.beforeAll(async () => {
                 };
                 function App() {
                     const [open, setOpen] = useState(true);
-                    const [{ ayah, autoStart }, setVerse] = useState({ ayah: window.initialAyah, autoStart: false });
+                    const { surah, ayah: initialAyah, language } = window.initialVerse;
+                    const [{ ayah, autoStart }, setVerse] = useState({ ayah: initialAyah, autoStart: false });
                     const [showAyahText, setShowAyahText] = useState(true);
                     return <><button onClick={() => setOpen(true)}>Open recorder</button>
-                        {open && <RecordAyahModal key={ayah} surah={1} ayah={ayah} language="en"
+                        {open && <RecordAyahModal key={ayah} surah={surah} ayah={ayah} language={language}
                             onClose={() => setOpen(false)} autoStart={autoStart} showAyahText={showAyahText}
                             onShowAyahTextChange={setShowAyahText}
-                            onSaveAndNext={ayah < 7 ? () => setVerse({ ayah: ayah + 1, autoStart: true }) : undefined} />}
+                            onSaveAndNext={ayah < SURAHS[surah - 1].ayahCount ? () => setVerse({ ayah: ayah + 1, autoStart: true }) : undefined} />}
                     </>;
                 }
                 createRoot(document.getElementById('root')).render(<App />);
@@ -67,16 +72,25 @@ test.beforeAll(async () => {
         define: { 'import.meta.env': '{}' },
     });
     script = result.outputFiles[0].text;
+    const utilities = await postcss([tailwindcss(resolve('tailwind.config.js'))]).process(
+        '@tailwind base; @tailwind components; @tailwind utilities;',
+        { from: undefined },
+    );
+    styles = utilities.css + readFileSync(resolve('components/modalDesign.css'), 'utf8');
 });
 
-async function openHarness(page: Page, initialAyah = 2) {
-    await page.route(testOrigin, route => route.fulfill({ contentType: 'text/html', body: '<div id="root"></div>' }));
+async function openHarness(page: Page, ayah = 2, surah = 1, language = 'en') {
+    await page.route(testOrigin, route => route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div>',
+    }));
     await page.route('http://127.0.0.1/quran.json', route => route.fulfill({ contentType: 'application/json', path: quranPath }));
     await page.goto(testOrigin);
-    await page.evaluate(ayah => Reflect.set(window, 'initialAyah', ayah), initialAyah);
+    await page.evaluate(verse => Reflect.set(window, 'initialVerse', verse), { ayah, surah, language });
+    await page.addStyleTag({ content: styles });
     await page.addScriptTag({ content: script });
     await expect(page.getByTestId('ayah-recording-start')).toBeEnabled();
-    await expect(page.getByTestId('ayah-recording-verse-text')).toHaveText(fatiha[initialAyah - 1]);
+    await expect(page.getByTestId('ayah-recording-verse-text')).toHaveText(quran[surah - 1].ayahs[ayah - 1].text);
 }
 
 const getFingerprint = (page: Page, ayah = 2, surah = 1) =>
@@ -219,4 +233,94 @@ test('a failed save and next keeps the current verse and leaves its old recordin
     await page.getByTestId('ayah-recording-save-and-next').click();
     await expect(page.getByTestId('ayah-recording-dialog')).toContainText('1:3');
     expect(await getFingerprint(page)).toBeTruthy();
+});
+
+test('the live meter responds to microphone samples and stops when the take ends', async ({ page }) => {
+    await page.addInitScript(() => {
+        const microphone = { level: 0, reads: 0 };
+        Reflect.set(window, 'testMicrophoneSignal', microphone);
+        AnalyserNode.prototype.getFloatTimeDomainData = function (samples) {
+            microphone.reads++;
+            for (let index = 0; index < samples.length; index++) {
+                samples[index] = index % 2 ? microphone.level : -microphone.level;
+            }
+        };
+    });
+    const getReads = () => page.evaluate(() => Reflect.get(window, 'testMicrophoneSignal').reads);
+    const setLevel = (level: number) => page.evaluate(value => {
+        Reflect.get(window, 'testMicrophoneSignal').level = value;
+    }, level);
+
+    await openHarness(page);
+    const meter = page.getByTestId('ayah-recording-meter');
+    const tallestBar = () => meter.locator('span[aria-hidden="true"]').evaluateAll(bars =>
+        Math.max(...bars.map(bar => bar.getBoundingClientRect().height)),
+    );
+    await expect(meter).toHaveCount(0);
+    await page.getByTestId('ayah-recording-start').click();
+    await expect(meter).toBeVisible();
+    await expect.poll(getReads).toBeGreaterThan(0);
+    await expect(meter).toHaveAttribute('aria-valuenow', '0');
+    await expect(page.getByRole('status')).toContainText('Waiting for sound');
+    const silentHeight = await tallestBar();
+
+    await setLevel(0.25);
+    await expect.poll(async () => Number(await meter.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+    await expect.poll(tallestBar).toBeGreaterThan(silentHeight);
+    await expect(page.getByRole('status')).toContainText('Microphone picked up sound');
+    await setLevel(0);
+    await expect(meter).toHaveAttribute('aria-valuenow', '0');
+    await expect.poll(tallestBar).toBe(silentHeight);
+
+    await page.getByTestId('ayah-recording-stop').click();
+    await expect(page.getByTestId('ayah-recording-draft-audio')).toBeVisible();
+    await expect(meter).toHaveCount(0);
+    const finalReads = await getReads();
+    // Allow time for any remaining meter interval to tick.
+    await page.waitForTimeout(300);
+    expect(await getReads()).toBe(finalReads);
+});
+
+test('save, replace and discard stay in view while a long verse scrolls on a short phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 });
+    await openHarness(page, 282, 2, 'ar');
+    await page.addStyleTag({ content: ':root { --android-status-bar-height: 24px; --android-navigation-bar-height: 24px; }' });
+    const dialog = page.getByTestId('ayah-recording-dialog');
+    const body = dialog.getByTestId('ayah-recording-scroll-body');
+    const footer = dialog.getByTestId('ayah-recording-footer');
+    const save = footer.getByTestId('ayah-recording-save');
+    const saveAndNext = footer.getByTestId('ayah-recording-save-and-next');
+    const discard = footer.getByTestId('ayah-recording-discard');
+
+    async function checkFixedActions(saveLabel: string, nextLabel: string) {
+        await expect(save).toHaveText(saveLabel);
+        await expect(saveAndNext).toHaveText(nextLabel);
+        await expect(discard).toHaveText('تجاهل التسجيل الجديد');
+        await body.evaluate(element => { element.scrollTop = 0; });
+        const initialFooter = await footer.boundingBox();
+        await expect(save).toBeInViewport({ ratio: 1 });
+        await expect(saveAndNext).toBeInViewport({ ratio: 1 });
+        await expect(discard).toBeInViewport({ ratio: 1 });
+
+        const scrollTop = await body.evaluate(element => {
+            element.scrollTop = element.scrollHeight;
+            return element.scrollTop;
+        });
+        expect(scrollTop).toBeGreaterThan(0);
+        expect(await footer.boundingBox()).toEqual(initialFooter);
+        await expect(save).toBeInViewport({ ratio: 1 });
+        await expect(saveAndNext).toBeInViewport({ ratio: 1 });
+        await expect(discard).toBeInViewport({ ratio: 1 });
+    }
+
+    await captureDraft(page);
+    await checkFixedActions('حفظ التسجيل', 'حفظ ثم البدء في الآية التالية');
+    await save.click();
+    await expect(dialog.getByTestId('ayah-recording-saved-audio')).toBeVisible();
+
+    await captureDraft(page);
+    await checkFixedActions('استبدال التسجيل المحفوظ', 'استبدال التسجيل ثم البدء في الآية التالية');
+    await discard.click();
+    await expect(dialog.getByTestId('ayah-recording-draft-audio')).toHaveCount(0);
+    await expect(dialog.getByTestId('ayah-recording-saved-audio')).toBeVisible();
 });
