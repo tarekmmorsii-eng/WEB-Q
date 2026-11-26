@@ -76,6 +76,7 @@ import { readingControlsText } from './i18n/readingControlsText';
 import { readingViewText } from './i18n/readingViewText';
 import { HIGH_CONTRAST_THEME_ID, THEMES, getThemeById } from './constants/themes';
 import { isLocalReciter, type RecitationVerse } from './services/personalRecitations';
+import { listenForIncomingRecitation, type IncomingRecitationImport } from './services/personalRecitationIncoming';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
 import { applyDialogTheme } from './utils/dialogTheme';
@@ -655,10 +656,20 @@ export default function App() {
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
   const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
   const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
+  const [incomingRecitation, setIncomingRecitation] = useState<IncomingRecitationImport>();
+  const lastIncomingRecitationId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (incomingRecitation) return;
+    return listenForIncomingRecitation(result => {
+      setIncomingRecitation(result);
+    }, lastIncomingRecitationId.current);
+  }, [incomingRecitation]);
   const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
     try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
   });
-  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations);
+  const externalImport = !recordingVerse && !personalRecitations && !showSplash && !showLanguageSelection && !measurementVisible
+    ? incomingRecitation : undefined;
+  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations || externalImport);
   const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen;
   useEffect(() => {
     if (Capacitor.getPlatform() === 'android') {
@@ -1469,6 +1480,10 @@ export default function App() {
   };
 
   const closeRecitationDialogRef = useRef<() => boolean>(() => false);
+  const closeIncomingRecitation = () => {
+    lastIncomingRecitationId.current = incomingRecitation?.id;
+    setIncomingRecitation(undefined);
+  };
   const closeRecording = () => {
     if (recordingVerse && personalRecitations) {
       setPersonalRecitations({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah } });
@@ -1478,6 +1493,7 @@ export default function App() {
   closeRecitationDialogRef.current = () => {
     if (recordingVerse) closeRecording();
     else if (personalRecitations) setPersonalRecitations(null);
+    else if (externalImport) closeIncomingRecitation();
     else return false;
     return true;
   };
@@ -3860,16 +3876,16 @@ export default function App() {
           </Suspense>
         )}
 
-        {personalRecitations && !recordingVerse && (
+        {(personalRecitations || externalImport) && !recordingVerse && (
           <Suspense fallback={null}>
             <ReadingDialogScale>
-              <PersonalRecitationsModal language={settings.language as Language} initialVerse={personalRecitations.initialVerse}
-                focusExport={personalRecitations.focusExport}
-                onOpenRecording={verse => {
+              <PersonalRecitationsModal key={externalImport?.id ?? 'library'} language={settings.language as Language}
+                initialVerse={personalRecitations?.initialVerse} focusExport={personalRecitations?.focusExport} externalImport={externalImport}
+                onOpenRecording={externalImport ? undefined : verse => {
                   closeAudioPlayer();
                   setRecordingVerse(verse);
                 }}
-                onClose={() => setPersonalRecitations(null)} />
+                onClose={externalImport ? closeIncomingRecitation : () => setPersonalRecitations(null)} />
             </ReadingDialogScale>
           </Suspense>
         )}

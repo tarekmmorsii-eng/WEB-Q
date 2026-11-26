@@ -23,10 +23,11 @@ const fieldStyle = 'dialog-field min-h-11 w-full rounded-lg border px-3 py-2';
 const buttonStyle = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const primaryStyle = `${buttonStyle} dialog-action--primary`;
 
-export default function PersonalRecitationsModal({ language, initialVerse, focusExport = false, onOpenRecording, onClose }: {
+export default function PersonalRecitationsModal({ language, initialVerse, focusExport = false, externalImport, onOpenRecording, onClose }: {
     language: Language;
     initialVerse?: RecitationVerse;
     focusExport?: boolean;
+    externalImport?: { id: string; preview?: RecitationImport };
     onOpenRecording?: (verse: RecitationVerse) => void;
     onClose: () => void;
 }) {
@@ -43,12 +44,21 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     });
     const [prepared, setPrepared] = useState<RecitationShareFile | null>(null);
     const [pendingImport, setPendingImport] = useState<RecitationImport | null>(null);
+    const [externalFallback, setExternalFallback] = useState<{ id: string; preview: RecitationImport }>();
+    const [externalFeedback, setExternalFeedback] = useState<{ id: string; outcome: 'imported' | 'invalid' | 'saveError' }>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
     const input = useRef<HTMLInputElement>(null);
     const exportSection = useRef<HTMLElement>(null);
+    const importSection = useRef<HTMLElement>(null);
+    const scrollBody = useRef<HTMLDivElement>(null);
     const mounted = useRef(false);
+    const externalId = externalImport?.id;
+    const externalOutcome = externalFeedback?.id === externalId ? externalFeedback?.outcome : undefined;
+    const externalImported = externalOutcome === 'imported';
+    const fallbackPreview = externalFallback?.id === externalId ? externalFallback?.preview : undefined;
+    const importPreview = externalId ? externalImport?.preview ?? fallbackPreview : pendingImport;
 
     useEffect(() => {
         mounted.current = true;
@@ -78,8 +88,15 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     }, [initialVerse, t.storageError]);
 
     useEffect(() => {
-        if (focusExport && own?.length) exportSection.current?.scrollIntoView({ block: 'start' });
-    }, [focusExport, own]);
+        if (!externalId && focusExport && own?.length) exportSection.current?.scrollIntoView({ block: 'start' });
+    }, [externalId, focusExport, own]);
+
+    useEffect(() => {
+        if (externalId) {
+            scrollBody.current?.scrollTo({ top: 0 });
+            importSection.current?.focus({ preventScroll: true });
+        }
+    }, [externalId, externalImported]);
 
     const hasRecordings = Boolean(own?.length);
     const surahs = own ? [...new Set(own.map(verse => verse.surah))] : [];
@@ -145,34 +162,87 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     };
 
     const openImport = async (file: File | undefined) => {
-        if (!file) return;
-        setPendingImport(null);
-        setError('');
-        setStatus('');
+        if (!file || busy || externalImport?.preview || externalImported) return;
+        if (externalId) {
+            setExternalFallback(undefined);
+            setExternalFeedback(undefined);
+        } else {
+            setPendingImport(null);
+            setError('');
+            setStatus('');
+        }
         setBusy(true);
         try {
-            setPendingImport(await readRecitationPackage(file));
+            const preview = await readRecitationPackage(file);
+            if (externalId) setExternalFallback({ id: externalId, preview });
+            else setPendingImport(preview);
         } catch {
-            setError(t.invalidFile);
+            if (externalId) setExternalFeedback({ id: externalId, outcome: 'invalid' });
+            else setError(t.invalidFile);
         } finally {
             setBusy(false);
         }
     };
 
     const confirmImport = async () => {
-        if (!pendingImport) return;
-        setError('');
+        if (!importPreview || busy || externalImported) return;
+        if (externalId) setExternalFeedback(undefined);
+        else setError('');
         setBusy(true);
         try {
-            await saveRecitationPackage(pendingImport);
-            setPendingImport(null);
-            setStatus(t.imported);
+            await saveRecitationPackage(importPreview);
+            if (externalId) {
+                setExternalFallback(previous => previous?.id === externalId ? undefined : previous);
+                setExternalFeedback({ id: externalId, outcome: 'imported' });
+            } else {
+                setPendingImport(null);
+                setStatus(t.imported);
+            }
         } catch {
-            setError(t.importError);
+            if (externalId) setExternalFeedback({ id: externalId, outcome: 'saveError' });
+            else setError(t.importError);
         } finally {
             setBusy(false);
         }
     };
+
+    const importPanel = (
+        <section ref={importSection} aria-labelledby="recitation-import-title" tabIndex={externalId ? -1 : undefined}
+            data-testid={externalId ? 'recitation-external-import' : undefined}
+            className={externalId ? 'space-y-3 outline-none' : 'space-y-3 border-t border-[var(--dialog-line)] pt-4'}>
+            <h3 id="recitation-import-title" className="font-bold">{externalId ? t.incoming : t.import}</h3>
+            {externalImported ? (
+                <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{t.imported}</p>
+            ) : (
+                <>
+                    {externalId && !importPreview && externalOutcome !== 'invalid' && !busy && (
+                        <p role="alert" className="dialog-status dialog-status--error text-sm">{t.incomingFileError}</p>
+                    )}
+                    {(externalOutcome === 'invalid' || externalOutcome === 'saveError') && (
+                        <p role="alert" className="dialog-status dialog-status--error text-sm">
+                            {externalOutcome === 'invalid' ? t.invalidFile : t.importError}
+                        </p>
+                    )}
+                    {importPreview ? (
+                        <div className="dialog-surface-subtle space-y-2 rounded-lg border border-[var(--dialog-line)] p-3">
+                            <p className="break-words font-semibold" dir="auto">{importPreview.authorName}</p>
+                            <p className="text-sm">{t.verseCount(countText(importPreview.verseCount))}</p>
+                            <div className="flex flex-wrap gap-2">
+                                <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>{t.confirmImport}</button>
+                                <button type="button" className={buttonStyle} disabled={busy} onClick={externalId ? onClose : () => setPendingImport(null)}>{t.cancel}</button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex flex-wrap gap-2">
+                            <button type="button" className={buttonStyle} disabled={busy} onClick={() => input.current?.click()}><Upload size={17} />{t.chooseFile}</button>
+                            {externalId && <button type="button" className={buttonStyle} disabled={busy} onClick={onClose}>{t.cancel}</button>}
+                        </div>
+                    )}
+                    {externalId && busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
+                </>
+            )}
+        </section>
+    );
 
     return (
         <div dir={notesDirection(language)} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
@@ -183,7 +253,13 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                     <h2 id="personal-recitation-title" className="modal-branded-title dialog-heading text-lg font-bold"><ModalTitleIcon icon={Mic} />{t.library}</h2>
                     <AyahDialogButton language={language} label={t.close} disabled={busy} onClick={onClose} />
                 </header>
-                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
+                <div ref={scrollBody} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
+                    <input ref={input} type="file" hidden data-testid="recitation-import-file" onChange={event => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = '';
+                        void openImport(file);
+                    }} />
+                    {externalId && importPanel}
                     <section aria-labelledby="own-recitations-title" className="space-y-3">
                         <h3 id="own-recitations-title" className="font-bold">{t.myRecordings}</h3>
                         {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
@@ -274,27 +350,8 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                             )}
                         </form>
                     </section>}
-                    <section aria-labelledby="recitation-import-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
-                        <h3 id="recitation-import-title" className="font-bold">{t.import}</h3>
-                        <input ref={input} type="file" className="hidden" data-testid="recitation-import-file" onChange={event => {
-                            const file = event.currentTarget.files?.[0];
-                            event.currentTarget.value = '';
-                            void openImport(file);
-                        }} />
-                        {pendingImport ? (
-                            <div className="dialog-surface-subtle space-y-2 rounded-lg border border-[var(--dialog-line)] p-3">
-                                <p className="break-words font-semibold" dir="auto">{pendingImport.authorName}</p>
-                                <p className="text-sm">{t.verseCount(countText(pendingImport.verseCount))}</p>
-                                <div className="flex flex-wrap gap-2">
-                                    <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>{t.confirmImport}</button>
-                                    <button type="button" className={buttonStyle} disabled={busy} onClick={() => setPendingImport(null)}>{t.cancel}</button>
-                                </div>
-                            </div>
-                        ) : (
-                            <button type="button" className={buttonStyle} disabled={busy} onClick={() => input.current?.click()}><Upload size={17} />{t.chooseFile}</button>
-                        )}
-                    </section>
-                    {busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
+                    {!externalId && importPanel}
+                    {!externalId && busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
                     {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
                     {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
                 </div>
