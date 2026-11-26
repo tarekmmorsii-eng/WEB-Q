@@ -1,0 +1,60 @@
+.app-modal.fixed.inset-0.tour-welcome-overlay {
+    align-items: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.app-modal > .tour-welcome-panel.modal-size-small:not(.absolute, .fixed) {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    max-block-size: none;
+    overflow: visible;
+    overflow-wrap: anywhere;
+}
+
+.tour-welcome-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+}
+
+.tour-welcome-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.tour-welcome-title span { display: block; color: var(--accent-color); font-size: .875rem; }
+.tour-welcome-copy { display: grid; gap: 8px; font-size: .9375rem; line-height: 1.55; }
+
+.tour-welcome-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    font-size: .8125rem;
+    line-height: 1.4;
+}
+
+.tour-welcome-note svg, .tour-welcome-start svg { flex: none; }
+
+.tour-welcome-start {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding: 5px 8px;
+    border-radius: 11px;
+    font-weight: 700;
+}
+
+@media (max-height: 420px) {
+    .app-modal > .tour-welcome-panel.modal-size-small:not(.absolute, .fixed) { gap: 8px; padding: 10px; }
+    .tour-welcome-copy { gap: 6px; }
+}
+
+@media (max-height: 360px) and (min-width: 500px) {
+    .app-modal > .tour-welcome-panel.modal-size-small:not(.absolute, .fixed) { max-inline-size: 29rem; }
+    .tour-welcome-copy { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+}
