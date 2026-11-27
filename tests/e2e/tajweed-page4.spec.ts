@@ -76,7 +76,7 @@ async function expectPageFont(page: Page, pageNumber: number, tajweed: boolean) 
     }), expectedFamily)).toEqual({ families: [expectedFamily], loaded: true });
 }
 
-test('the first-Juz Tajweed switch retries, preserves word interactions, and stops at Page 21', async ({ page, request }) => {
+test('the Tajweed switch retries, preserves word interactions, and reaches the final page', async ({ page, request }) => {
     test.setTimeout(180_000);
     const appURL = process.env.TAJWEED_JUZ1_APP_URL;
     test.skip(!appURL, 'Set TAJWEED_JUZ1_APP_URL to a tajweed-juz1-font-trial build.');
@@ -121,7 +121,7 @@ test('the first-Juz Tajweed switch retries, preserves word interactions, and sto
         fontAttempts.set(pageNumber, attempts);
         const headers = { 'Access-Control-Allow-Origin': '*' };
         if (pageNumber === 4 && attempts === 1) return route.fulfill({ status: 503, headers });
-        if (pageNumber < 1 || pageNumber > 21) return route.abort();
+        if (pageNumber < 1 || pageNumber > 604) return route.abort();
         if (fixtureDirectory) {
             const body = await readFile(join(fixtureDirectory, `p${pageNumber}.woff2`));
             return route.fulfill({ body, contentType: 'font/woff2', headers });
@@ -175,11 +175,13 @@ test('the first-Juz Tajweed switch retries, preserves word interactions, and sto
     }
     await openMore(page);
     await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
-    await goToPage(page, 22);
-    await expectPageFont(page, 22, false);
-    await openMore(page);
-    await expect(switchButton).toHaveCount(0);
-    expect(fontAttempts.has(22)).toBe(false);
+    for (const pageNumber of [22, 60, 107, 307, 475, 604]) {
+        await goToPage(page, pageNumber);
+        await expectPageFont(page, pageNumber, true);
+        await openMore(page);
+        await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
+        expect(fontAttempts.has(pageNumber)).toBe(true);
+    }
 
     await goToPage(page, 21);
     await expectPageFont(page, 21, true);

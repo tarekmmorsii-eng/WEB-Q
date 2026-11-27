@@ -1,10 +1,12 @@
+param([switch]$PrepareFontsOnly)
+
 $ErrorActionPreference = 'Stop'
 
 $trialRoot = Split-Path -Parent $PSScriptRoot
 $commonGitDir = & git -C $trialRoot rev-parse --path-format=absolute --git-common-dir
 if ($LASTEXITCODE -ne 0) { throw 'Cannot locate the shared repository.' }
 $workspaceRoot = Split-Path -Parent $commonGitDir
-if ($workspaceRoot -eq $trialRoot) { throw 'Build the Juz 1 Tajweed trial from its separate worktree.' }
+if ($workspaceRoot -eq $trialRoot) { throw 'Build the Tajweed trial from its separate worktree.' }
 
 $androidRoot = Join-Path $trialRoot 'android'
 $buildRoot = Join-Path $trialRoot 'artifacts/tajweed-page4-build'
@@ -14,11 +16,71 @@ $trialModules = Join-Path $trialRoot 'node_modules'
 $gradleCache = Join-Path $workspaceRoot '.gradle-user-home'
 $androidCache = Join-Path $workspaceRoot '.android-user-home'
 $debugKey = Join-Path $androidCache 'debug.keystore'
-foreach ($requiredPath in @($androidTemplate, $sharedModules, $gradleCache, $debugKey)) {
-    if (-not (Test-Path -LiteralPath $requiredPath)) {
-        throw "Missing local build dependency: $requiredPath"
-    }
-}
+$fontManifestPath = Join-Path $trialRoot 'constants/juzOneTajweedFontIntegrity.json'
+$fontCacheDirectory = Join-Path $buildRoot 'fonts/v4'
+$trialPages = 1..604
+
+$prepareFonts = @'
+import base64
+import hashlib
+import json
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+manifest_path, cache_dir = map(Path, sys.argv[1:])
+manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+pages = range(1, 605)
+if set(manifest) != {str(page) for page in pages}:
+    sys.exit('The reviewed font manifest must contain exactly pages 1–604.')
+for page in pages:
+    if not re.fullmatch(r'sha256-[A-Za-z0-9+/]{43}=', manifest[str(page)]):
+        sys.exit(f'Missing or invalid reviewed font checksum for page {page}.')
+cache_dir.mkdir(parents=True, exist_ok=True)
+
+def verify(page, content):
+    digest = base64.b64encode(hashlib.sha256(content).digest()).decode('ascii')
+    if f'sha256-{digest}' != manifest[str(page)]:
+        raise ValueError(f'Font for page {page} differs from the reviewed font.')
+
+def prepare(page):
+    destination = cache_dir / f'p{page}.woff2'
+    if destination.exists():
+        verify(page, destination.read_bytes())
+        return False
+
+    url = f'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/{destination.name}'
+    for attempt in range(3):
+        try:
+            with urlopen(url, timeout=25) as response:
+                content = response.read(1024 * 1024)
+            break
+        except HTTPError as error:
+            if attempt == 2 or error.code not in (408, 429, 500, 502, 503, 504):
+                raise RuntimeError(f'Could not download the reviewed font for page {page}.') from error
+        except (OSError, IncompleteRead) as error:
+            if attempt == 2:
+                raise RuntimeError(f'Could not download the reviewed font for page {page}.') from error
+        time.sleep(2 ** attempt)
+
+    verify(page, content)
+    temporary = destination.with_suffix('.tmp')
+    try:
+        temporary.write_bytes(content)
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return True
+
+with ThreadPoolExecutor(max_workers=6) as executor:
+    downloaded = sum(executor.map(prepare, pages))
+print(f'Verified {len(pages)} reviewed fonts ({downloaded} downloaded).')
+'@
 
 New-Item -ItemType Directory -Force -Path $buildRoot | Out-Null
 $buildLock = [IO.File]::Open((Join-Path $buildRoot 'build.lock'), 'OpenOrCreate', 'Write', 'None')
@@ -27,6 +89,16 @@ $createdReleaseProperties = $false
 $previousEnvironment = @{}
 
 try {
+    & python -B -c $prepareFonts $fontManifestPath $fontCacheDirectory
+    if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the reviewed Tajweed fonts.' }
+    if ($PrepareFontsOnly) { return }
+
+    foreach ($requiredPath in @($androidTemplate, $sharedModules, $gradleCache, $debugKey)) {
+        if (-not (Test-Path -LiteralPath $requiredPath)) {
+            throw "Missing local build dependency: $requiredPath"
+        }
+    }
+
     if (-not (Test-Path -LiteralPath $trialModules)) {
         New-Item -ItemType Junction -Path $trialModules -Target $sharedModules | Out-Null
     }
@@ -108,56 +180,23 @@ gradle.beforeProject { project ->
         & npm.cmd run build -- --mode tajweed-juz1-font-trial --outDir $webAssets *> $webLog
         if ($LASTEXITCODE -ne 0) { throw "Trial web build failed. See $webLog" }
 
-        $fontManifestPath = Join-Path $trialRoot 'constants/juzOneTajweedFontIntegrity.json'
-        $fontManifest = Get-Content -Raw -LiteralPath $fontManifestPath | ConvertFrom-Json
-        $trialPages = 1..21
-        if (@($fontManifest.PSObject.Properties).Count -ne $trialPages.Count) {
-            throw 'The reviewed font manifest must contain exactly pages 1–21.'
-        }
-
-        $fontCacheDirectory = Join-Path $buildRoot 'fonts/v4'
         $trialFontDirectory = Join-Path $webAssets 'fonts/tajweed-juz1-font-trial'
-        New-Item -ItemType Directory -Force -Path $fontCacheDirectory, $trialFontDirectory | Out-Null
-        $downloadFont = @'
-import base64
-import hashlib
-import sys
-import urllib.request
-from pathlib import Path
+        New-Item -ItemType Directory -Force -Path $trialFontDirectory | Out-Null
+        $cachedFonts = $trialPages | ForEach-Object { Join-Path $fontCacheDirectory "p$_.woff2" }
+        Copy-Item -LiteralPath $cachedFonts -Destination $trialFontDirectory -Force
 
-url, destination, expected = sys.argv[1:]
-with urllib.request.urlopen(url, timeout=25) as response:
-    content = response.read()
-integrity = 'sha256-' + base64.b64encode(hashlib.sha256(content).digest()).decode('ascii')
-if integrity != expected:
-    sys.exit('Downloaded font differs from the reviewed font.')
-with Path(destination).open('xb') as font:
-    font.write(content)
-'@
-
-        $fontDigest = [Security.Cryptography.SHA256]::Create()
+        $savedPythonPath = $env:PYTHONPATH
         try {
-            foreach ($trialPage in $trialPages) {
-                $expectedIntegrity = $fontManifest.PSObject.Properties[[string]$trialPage].Value
-                if ($expectedIntegrity -cnotmatch '\Asha256-[A-Za-z0-9+/]{43}=\z') {
-                    throw "Missing or invalid reviewed font checksum for page $trialPage."
-                }
-                $fontName = "p$trialPage.woff2"
-                $fontCache = Join-Path $fontCacheDirectory $fontName
-                if (-not (Test-Path -LiteralPath $fontCache)) {
-                    $fontUrl = "https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/$fontName"
-                    & python -B -c $downloadFont $fontUrl $fontCache $expectedIntegrity
-                    if ($LASTEXITCODE -ne 0) { throw "Could not download the reviewed font for page $trialPage." }
-                }
-                $fontBytes = [IO.File]::ReadAllBytes($fontCache)
-                $actualIntegrity = 'sha256-' + [Convert]::ToBase64String($fontDigest.ComputeHash($fontBytes))
-                if ($actualIntegrity -cne $expectedIntegrity) {
-                    throw "Cached font for page $trialPage differs from the reviewed font."
-                }
-                [IO.File]::WriteAllBytes((Join-Path $trialFontDirectory $fontName), $fontBytes)
+            $fontAuditDependencies = Join-Path $buildRoot 'font-audit-deps'
+            if (Test-Path -LiteralPath $fontAuditDependencies) {
+                $env:PYTHONPATH = (@($fontAuditDependencies, $savedPythonPath) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
             }
+            & python -B 'scripts/build-tajweed-wasla-font.py' 'public/fonts/v2/p60.woff2' (Join-Path $trialFontDirectory 'p60-tajweed-wasla-v2.woff2')
+            if ($LASTEXITCODE -ne 0) { throw 'Could not build the local V2 wasla color font for page 60.' }
+            & python -B 'scripts/build-tajweed-word-slot-font.py' 'public/fonts/v2/p475.woff2' (Join-Path $fontCacheDirectory 'p475.woff2') (Join-Path $trialFontDirectory 'p475-tajweed-word-slots-v4.woff2')
+            if ($LASTEXITCODE -ne 0) { throw 'Could not build the corrected Tajweed word font for page 475.' }
         } finally {
-            $fontDigest.Dispose()
+            $env:PYTHONPATH = $savedPythonPath
         }
 
         $capacitorFiles = @('capacitor.config.json', 'capacitor.plugins.json') | ForEach-Object {
@@ -166,14 +205,14 @@ with Path(destination).open('xb') as font:
         Copy-Item -LiteralPath $capacitorFiles -Destination $nativeAssets -Force
 
         $nativeLog = Join-Path $buildRoot 'android-build.log'
-        & (Join-Path $androidRoot 'gradlew.bat') -p $androidRoot -g $gradleCache -I $initPath -PpageFourTajweedTrial=true :app:assembleBetaDebug --offline *> $nativeLog
+        & (Join-Path $androidRoot 'gradlew.bat') -p $androidRoot -g $gradleCache -I $initPath -PtajweedTrial=true :app:assembleBetaDebug --offline *> $nativeLog
         if ($LASTEXITCODE -ne 0) { throw "Trial Android build failed. See $nativeLog" }
     } finally {
         Pop-Location
     }
 
     $apk = Join-Path $buildRoot 'gradle/app/outputs/apk/beta/debug/app-beta-arm64-v8a-debug.apk'
-    $packageOutput = Join-Path $workspaceRoot 'APK/mushaf-tajweed-juz1-font-trial-arm64.apk'
+    $packageOutput = Join-Path $workspaceRoot 'APK/mushaf-beta-tajweed-full-trial-arm64.apk'
     Copy-Item -LiteralPath $apk -Destination $packageOutput -Force
     Write-Output $packageOutput
 } finally {

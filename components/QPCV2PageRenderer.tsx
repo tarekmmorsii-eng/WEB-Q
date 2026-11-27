@@ -24,12 +24,22 @@ import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
 import { formatNumber } from '../utils/quranUtils';
 import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
-import { isJuzOneTajweedPage, juzOneTajweedDarkPalette, juzOneTajweedFontName } from '../services/juzOneTajweedFont';
+import {
+    isTajweedFontTrialPage, juzOneTajweedDarkPalette, juzOneTajweedFontName,
+    tajweedSlotTrialFont, tajweedWaslaDarkPalette, tajweedWaslaTrialFont,
+} from '../services/juzOneTajweedFont';
 import { LINE_STYLE_OVERRIDES } from '../constants/lineOverrides';
 import { subscribeSwipeActive, isSwipeActive } from '../utils/swipeStore';
 
 // --- Constants ---
 const CENTERED_SURAHS = new Set([112, 113, 114, 110, 108, 107, 111, 106, 101, 89, 88, 80, 55, 53, 13]);
+
+// Keep the reviewed pause marks and word hit targets aligned with the local positions.
+const TAJWEED_WORD_FONT_POSITIONS: Readonly<Partial<Record<number, readonly string[]>>> = {
+    60: ['3:78:23'],
+    307: ['19:38:5'],
+    475: ['40:77:4', '40:77:5'],
+};
 
 // --- Font pre-warming ---
 // Each Mushaf page has its OWN ~150KB QCF v2 font (pN-v2). The page's glyphs
@@ -409,8 +419,10 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     readingGestureRef
 }) => {
     const isReadingView = readingFontSize !== undefined;
-    const useTajweedFont = showJuzOneTajweed && isJuzOneTajweedPage(pageNumber);
-    const fontName = useTajweedFont ? juzOneTajweedFontName(pageNumber) : `p${pageNumber}-v2`;
+    const useTajweedFont = showJuzOneTajweed && isTajweedFontTrialPage(pageNumber);
+    const originalFontName = `p${pageNumber}-v2`;
+    const fontName = useTajweedFont ? juzOneTajweedFontName(pageNumber) : originalFontName;
+    const tajweedWordFontPositions = useTajweedFont ? TAJWEED_WORD_FONT_POSITIONS[pageNumber] : undefined;
     // Force a local reference to ensure we use the latest prop value in closures
     const audioEnabledRef = useRef<boolean>(enableWordLongPressAudio);
     useEffect(() => {
@@ -1922,8 +1934,11 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         // and caused repeated forced reflows).
         const fonts = (document as any).fonts;
         if (fonts?.load) {
-            const alreadyDecoded = useTajweedFont || isPageFontReady(pageNumber);
-            fonts.load(`1em '${fontName}'`)
+            const needsOriginalFont = !useTajweedFont || tajweedWordFontPositions !== undefined;
+            if (needsOriginalFont) ensurePageFontStyle(pageNumber);
+            const alreadyDecoded = !needsOriginalFont || isPageFontReady(pageNumber);
+            // The V4 face is ready before the switch; V2 widths also matter on the two mixed pages.
+            fonts.load(`1em '${needsOriginalFont ? originalFontName : fontName}'`)
                 .then(() => {
                     // The pre-font pass measured against the fallback font; drop
                     // that cached entry so the re-fit measures the true glyph
@@ -1976,7 +1991,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             window.removeEventListener('resize', onResize);
             scheduleFitRef.current = null; // effect torn down — drop the stale nudge handle
         };
-    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName, useTajweedFont]);
+    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName, useTajweedFont, originalFontName, tajweedWordFontPositions]);
 
     // Clear meaning on page change
     useEffect(() => {
@@ -2220,6 +2235,13 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const shouldHide = isHidden(idx, wIdx) && !word.isEnd;
                                         const wordId = getId(idx, wIdx);
                                         const review = !word.isEnd ? wordReviews[wordReviewKey(word.surah, word.ayah, word.word)] : undefined;
+                                        const useWordFontOverride = tajweedWordFontPositions !== undefined
+                                            && !word.isEnd && tajweedWordFontPositions.includes(`${word.surah}:${word.ayah}:${word.word}`);
+                                        // The fixed gray ink must disappear along with the rest of a hidden word.
+                                        const waslaFont = useWordFontOverride && pageNumber === 60 && !shouldHide
+                                            ? tajweedWaslaTrialFont
+                                            : undefined;
+                                        const correctedSlotFont = useWordFontOverride && pageNumber === 475 ? tajweedSlotTrialFont : undefined;
 
                                         return (
                                             <React.Fragment key={wIdx}>
@@ -2240,6 +2262,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             : "hover:text-amber-600 outline-none"
                                                     )}
                                                     style={{
+                                                        fontFamily: waslaFont ?? correctedSlotFont ?? (useWordFontOverride ? originalFontName : undefined),
+                                                        fontPalette: waslaFont ? (isDarkMode ? tajweedWaslaDarkPalette : 'normal') : undefined,
                                                         fontSize: isSpecialPage ? '1.5rem' : fontSizeClass,
                                                         lineHeight: '1.2',
                                                         flexShrink: line.isCentered ? 0 : 1,
@@ -2447,7 +2471,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             })()}
                                                         </span>
                                                     ) : (
-                                                        <span dangerouslySetInnerHTML={{
+                                                        // A color font's palette can paint even when the text color is transparent.
+                                                        <span style={useTajweedFont && shouldHide ? { visibility: 'hidden' } : undefined} dangerouslySetInnerHTML={{
                                                             __html: (() => {
                                                                 const text = word.text || '';
                                                                 if (shouldHide) return text;

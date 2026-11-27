@@ -62,7 +62,7 @@ import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
 import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
 import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
-import { isJuzOneTajweedPage, JUZ_ONE_TAJWEED_FONT_TRIAL, loadJuzOneTajweedFont } from './services/juzOneTajweedFont';
+import { isTajweedFontTrialPage, JUZ_ONE_TAJWEED_FONT_TRIAL, loadJuzOneTajweedFont } from './services/juzOneTajweedFont';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
 import { TOTAL_PAGES } from './constants';
@@ -534,7 +534,7 @@ export default function App() {
   }, [settings.language]);
 
   useEffect(() => {
-    if (!JUZ_ONE_TAJWEED_FONT_TRIAL || juzOneTajweed !== 'on' || isReadingOnboarding || !isJuzOneTajweedPage(currentPage)) return;
+    if (!JUZ_ONE_TAJWEED_FONT_TRIAL || juzOneTajweed !== 'on' || isReadingOnboarding || !isTajweedFontTrialPage(currentPage)) return;
     let active = true;
     void prepareTajweedPage(currentPage).catch(() => {
       if (!active || currentPageRef.current !== currentPage) return;
@@ -542,7 +542,7 @@ export default function App() {
       showTajweedLoadError();
     });
     for (const adjacentPage of [currentPage - 1, currentPage + 1]) {
-      if (isJuzOneTajweedPage(adjacentPage)) void prepareTajweedPage(adjacentPage).catch(() => {});
+      if (isTajweedFontTrialPage(adjacentPage)) void prepareTajweedPage(adjacentPage).catch(() => {});
     }
     return () => { active = false; };
   }, [currentPage, isReadingOnboarding, juzOneTajweed, prepareTajweedPage, showTajweedLoadError]);
@@ -3073,7 +3073,7 @@ export default function App() {
       setJuzOneTajweed('off');
       return;
     }
-    if (juzOneTajweed === 'loading' || !isJuzOneTajweedPage(currentPage)) return;
+    if (juzOneTajweed === 'loading' || !isTajweedFontTrialPage(currentPage)) return;
 
     setJuzOneTajweed('loading');
     try {
@@ -3325,7 +3325,7 @@ export default function App() {
                 }>
                 <div className="unified-reading-more">
                   {showAllControl}
-                  {JUZ_ONE_TAJWEED_FONT_TRIAL && isJuzOneTajweedPage(currentPage) && !isReadingOnboarding && (
+                  {JUZ_ONE_TAJWEED_FONT_TRIAL && isTajweedFontTrialPage(currentPage) && !isReadingOnboarding && (
                     <ReadingControlAction action="tajweed-juz1-font"
                       label={juzOneTajweed === 'loading'
                         ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
