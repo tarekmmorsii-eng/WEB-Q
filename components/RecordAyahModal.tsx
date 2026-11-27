@@ -126,7 +126,7 @@ export default function RecordAyahModal({
     const [draft, setDraft] = useState<Blob | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [error, setError] = useState('');
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState<'saved' | 'deleted' | ''>('');
     const [localShowAyahText, setLocalShowAyahText] = useState(true);
     const [verseText, setVerseText] = useState<{ verse: string; text: string | null }>();
     const savedUrl = useAudioUrl(saved);
@@ -277,7 +277,7 @@ export default function RecordAyahModal({
             if (version !== context.current) return;
             setSaved(audio);
             setDraft(null);
-            setStatus(t.saved);
+            setStatus('saved');
             onSaved?.();
             if (advance) onSaveAndNext?.();
         } catch {
@@ -300,7 +300,7 @@ export default function RecordAyahModal({
             if (version !== context.current) return;
             setSaved(null);
             setConfirmDelete(false);
-            setStatus(t.deleted);
+            setStatus('deleted');
         } catch {
             if (version === context.current) setError(t.deleteError);
         } finally {
@@ -341,34 +341,38 @@ export default function RecordAyahModal({
                             {currentVerseText === undefined ? t.loadingAyahText : t.ayahTextUnavailable}
                         </p>
                     ))}
-                    {error && <p role="alert" className="dialog-status dialog-status--error text-sm">{error}</p>}
+                    {error && !confirmDelete && <p role="alert" className="dialog-status dialog-status--error text-sm">{error}</p>}
                     {phase === 'starting' && <p role="status" className="dialog-status text-sm">{t.starting}</p>}
                     {phase === 'stopping' && <p role="status" className="dialog-status text-sm">{t.finishing}</p>}
                     {!loaded && !error && <p role="status" className="dialog-status text-sm">{t.loading}</p>}
-                    {status && <p role="status" className="dialog-status dialog-status--success text-sm font-bold">{status}</p>}
+                    {status === 'saved' && <p role="status" className="dialog-status dialog-status--success text-sm font-bold">{t.saved}</p>}
 
-                    {!isCapturing && savedUrl && <div className="space-y-2">
+                    {!isCapturing && saved && savedUrl && <div className="space-y-2">
                         <p className="text-sm font-bold">{t.savedAudio}</p>
                         <audio controls preload="metadata" src={savedUrl} ref={savedPlayer} aria-label={t.savedAudio} onPlay={() => draftPlayer.current?.pause()} className="w-full" data-testid="ayah-recording-saved-audio" />
                     </div>}
 
-                    {!isCapturing && draftUrl && <div className="space-y-2">
+                    {!isCapturing && draft && draftUrl && <div className="space-y-2">
                         <p className="text-sm font-bold">{t.draftAudio}</p>
                         <audio controls preload="metadata" src={draftUrl} ref={draftPlayer} aria-label={t.draftAudio} onPlay={() => savedPlayer.current?.pause()} className="w-full" data-testid="ayah-recording-draft-audio" />
                     </div>}
                 </div>
                 <footer className="ayah-recording-footer grid shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3 text-sm leading-snug" data-testid="ayah-recording-footer">
                     {recording && <MicInputMeter recording={recording} labels={t} />}
+                    {status === 'deleted' && <p role="status" className="dialog-status dialog-status--success font-bold">{t.deleted}</p>}
                     {confirmDelete && <div className="space-y-2">
                         <p>{t.confirmDelete}</p>
+                        {error && <p role="alert" className="dialog-status dialog-status--error">{error}</p>}
                         <div className="grid grid-cols-2 gap-2">
-                            <button type="button" className={`${button} dialog-action--danger`} disabled={busy} onClick={() => void remove()}>{t.delete}</button>
-                            <button type="button" className={button} disabled={busy} onClick={() => setConfirmDelete(false)}>{common.cancel}</button>
+                            <button type="button" className={`${button} dialog-action--danger`} disabled={busy} onClick={() => void remove()}>
+                                {phase === 'deleting' ? t.deleting : t.confirmDeleteAction}
+                            </button>
+                            <button type="button" className={button} disabled={busy} onClick={() => { setConfirmDelete(false); setError(''); }}>{common.cancel}</button>
                         </div>
                     </div>}
                     {saved && !draft && !busy && !confirmDelete && <div className="grid auto-cols-fr grid-flow-col gap-2">
                         {onShare && <button type="button" className={button} onClick={onShare} data-testid="ayah-recording-share"><Share2 className="shrink-0" size={16} />{t.share}</button>}
-                        <button type="button" className={`${button} dialog-action--danger`} onClick={() => setConfirmDelete(true)}><DeleteIcon size={16} />{t.delete}</button>
+                        <button type="button" className={`${button} dialog-action--danger`} onClick={() => { setError(''); setConfirmDelete(true); }}><DeleteIcon size={16} />{t.delete}</button>
                     </div>}
                     {!isCapturing && draft && <div className="grid grid-cols-2 gap-2">
                         <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>

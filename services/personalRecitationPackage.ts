@@ -1,14 +1,17 @@
 import {
     MAX_RECITATION_BYTES,
     getRecitationAuthorId,
+    importedReciterId,
     isRecitationAuthorId,
+    listReciterRecitations,
     mergeImportedRecitations,
     readOwnRecitations,
     recitationAudioType,
     recitationOrdinal,
     type LocalReciter,
-    type RecitationRange,
+    type RecitationSelection,
     type RecitationRecording,
+    type RecitationVerse,
 } from './personalRecitations';
 import { recitationExportFileStem } from './personalRecitationNames';
 
@@ -76,9 +79,9 @@ async function matchesAudioContainer(audio: Blob): Promise<boolean> {
     }
 }
 
-export async function createRecitationPackage(authorName: string, range?: RecitationRange, language = 'en'): Promise<File> {
+export async function createRecitationPackage(authorName: string, selection?: RecitationSelection, language = 'en'): Promise<File> {
     const name = validateReaderName(authorName);
-    const recordings = await readOwnRecitations(range);
+    const recordings = await readOwnRecitations(selection);
     if (!recordings.length) throw new Error('No recordings in range');
     const manifest: PackageManifest = {
         authorId: await getRecitationAuthorId(),
@@ -155,4 +158,14 @@ export function saveRecitationPackage(parsed: RecitationImport): Promise<LocalRe
     const source = validated.get(parsed);
     if (!source) return Promise.reject(new Error('Recording package has not been validated'));
     return mergeImportedRecitations(source.authorId, source.authorName, source.createdAt, source.recordings);
+}
+
+export function getRecitationPackageVerses(parsed: RecitationImport): RecitationVerse[] {
+    return validated.get(parsed)?.recordings.map(({ surah, ayah }) => ({ surah, ayah })) ?? [];
+}
+
+export function listStoredVersesForRecitationPackage(parsed: RecitationImport): Promise<RecitationVerse[]> {
+    const source = validated.get(parsed);
+    if (!source) return Promise.reject(new Error('Recording package has not been validated'));
+    return listReciterRecitations(importedReciterId(source.authorId));
 }

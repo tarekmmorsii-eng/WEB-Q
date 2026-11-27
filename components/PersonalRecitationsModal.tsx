@@ -1,21 +1,25 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Download, Headphones, Mic, Share2, Upload } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Headphones, LoaderCircle, Mic, Share2, Upload } from 'lucide-react';
 import { SURAHS } from '../constants/surahData';
 import { notesDirection } from '../i18n/ayahToolsText';
 import { personalRecitationText } from '../i18n/personalRecitationText';
 import { type Language, translations } from '../i18n/translations';
 import {
     createRecitationPackage,
+    getRecitationPackageVerses,
+    listStoredVersesForRecitationPackage,
     readRecitationPackage,
     RECITATION_READER_NAME_MAX_LENGTH,
     saveRecitationPackage,
     type RecitationImport,
 } from '../services/personalRecitationPackage';
 import { prepareRecitationAudio, RecitationAudioError } from '../services/personalRecitationAudio';
+import { formatRecitationIntervals, groupRecitationCoverage } from '../services/personalRecitationCoverage';
 import { recitationExportFileStem } from '../services/personalRecitationNames';
 import { canShareRecitation, discardRecitationShareFile, saveRecitationFile, shareRecitationFile, type RecitationShareFile } from '../services/personalRecitationSharing';
 import { listOwnRecitations, type RecitationVerse } from '../services/personalRecitations';
 import AyahDialogButton from './AyahDialogButton';
+import ImportedRecitationLibrary from './ImportedRecitationLibrary';
 import ModalTitleIcon from './ModalTitleIcon';
 
 const NAME_KEY = 'mushaf-recitation-export-name';
@@ -23,18 +27,25 @@ const fieldStyle = 'dialog-field min-h-11 w-full rounded-lg border px-3 py-2';
 const buttonStyle = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const primaryStyle = `${buttonStyle} dialog-action--primary`;
 
-export default function PersonalRecitationsModal({ language, initialVerse, focusExport = false, externalImport, onOpenRecording, onClose }: {
+type ImportComparison = {
+    preview: RecitationImport;
+    details: { storedSurahs: Set<number>; newVerseCounts: Map<number, number> } | null;
+};
+
+export default function PersonalRecitationsModal({ language, initialVerse, focusExport = false, externalImport, onOpenRecording, onOpenImportedSurah, onClose }: {
     language: Language;
     initialVerse?: RecitationVerse;
     focusExport?: boolean;
-    externalImport?: { id: string; preview?: RecitationImport };
+    externalImport?: { id: string; preview?: RecitationImport; loading?: boolean };
     onOpenRecording?: (verse: RecitationVerse) => void;
+    onOpenImportedSurah?: (readerId: string, surah: number, firstRecordedAyah: number) => void;
     onClose: () => void;
 }) {
     const t = personalRecitationText(language);
     const [own, setOwn] = useState<RecitationVerse[] | null>(null);
     const [surah, setSurah] = useState(initialVerse?.surah ?? 1);
-    const [scope, setScope] = useState<'surah' | 'range'>(focusExport && initialVerse ? 'range' : 'surah');
+    const [scope, setScope] = useState<'surah' | 'range' | 'surahs'>(focusExport && initialVerse ? 'range' : 'surah');
+    const [selectedSurahs, setSelectedSurahs] = useState<ReadonlySet<number>>(() => new Set());
     const [format, setFormat] = useState<'mushaf' | 'audio'>('mushaf');
     const initialAyah = focusExport ? initialVerse?.ayah : undefined;
     const [start, setStart] = useState(String(initialAyah ?? 1));
@@ -46,6 +57,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const [pendingImport, setPendingImport] = useState<RecitationImport | null>(null);
     const [externalFallback, setExternalFallback] = useState<{ id: string; preview: RecitationImport }>();
     const [externalFeedback, setExternalFeedback] = useState<{ id: string; outcome: 'imported' | 'invalid' | 'saveError' }>();
+    const [importComparison, setImportComparison] = useState<ImportComparison>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
@@ -55,10 +67,38 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const scrollBody = useRef<HTMLDivElement>(null);
     const mounted = useRef(false);
     const externalId = externalImport?.id;
+    const externalLoading = externalImport?.loading === true;
     const externalOutcome = externalFeedback?.id === externalId ? externalFeedback?.outcome : undefined;
     const externalImported = externalOutcome === 'imported';
     const fallbackPreview = externalFallback?.id === externalId ? externalFallback?.preview : undefined;
-    const importPreview = externalId ? externalImport?.preview ?? fallbackPreview : pendingImport;
+    const externalPreview = externalLoading ? undefined : externalImport?.preview ?? fallbackPreview;
+    const importPreview = externalId ? externalPreview : pendingImport;
+    const incomingVerses = useMemo(() => importPreview ? getRecitationPackageVerses(importPreview) : [], [importPreview]);
+    const incomingCoverage = useMemo(() => groupRecitationCoverage(incomingVerses), [incomingVerses]);
+    const comparison = importComparison?.preview === importPreview ? importComparison?.details : undefined;
+
+    useEffect(() => {
+        if (!importPreview || externalImported) {
+            setImportComparison(undefined);
+            return;
+        }
+        let cancelled = false;
+        void listStoredVersesForRecitationPackage(importPreview).then(savedVerses => {
+            if (cancelled) return;
+            const storedSurahs = new Set(savedVerses.map(verse => verse.surah));
+            const storedKeys = new Set(savedVerses.map(verse => `${verse.surah}:${verse.ayah}`));
+            const newVerseCounts = new Map<number, number>();
+            for (const { surah, ayah } of incomingVerses) {
+                if (!storedKeys.has(`${surah}:${ayah}`)) {
+                    newVerseCounts.set(surah, (newVerseCounts.get(surah) ?? 0) + 1);
+                }
+            }
+            setImportComparison({ preview: importPreview, details: { storedSurahs, newVerseCounts } });
+        }).catch(() => {
+            if (!cancelled) setImportComparison({ preview: importPreview, details: null });
+        });
+        return () => { cancelled = true; };
+    }, [externalImported, importPreview, incomingVerses]);
 
     useEffect(() => {
         mounted.current = true;
@@ -68,6 +108,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     useEffect(() => () => { void discardRecitationShareFile(prepared); }, [prepared]);
 
     useEffect(() => {
+        if (externalLoading) return;
         let mounted = true;
         listOwnRecitations().then(verses => {
             if (!mounted) return;
@@ -85,7 +126,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
             setError(t.storageError);
         });
         return () => { mounted = false; };
-    }, [initialVerse, t.storageError]);
+    }, [externalLoading, initialVerse, t.storageError]);
 
     useEffect(() => {
         if (!externalId && focusExport && own?.length) exportSection.current?.scrollIntoView({ block: 'start' });
@@ -96,20 +137,36 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
             scrollBody.current?.scrollTo({ top: 0 });
             importSection.current?.focus({ preventScroll: true });
         }
-    }, [externalId, externalImported]);
+    }, [externalId, externalImported, externalLoading]);
 
     const hasRecordings = Boolean(own?.length);
-    const surahs = own ? [...new Set(own.map(verse => verse.surah))] : [];
+    const ownedSurahCounts = new Map<number, number>();
+    for (const verse of own ?? []) {
+        ownedSurahCounts.set(verse.surah, (ownedSurahCounts.get(verse.surah) ?? 0) + 1);
+    }
+    const surahs = [...ownedSurahCounts.keys()];
     const recordings = own?.filter(verse => verse.surah === surah) ?? [];
     const ayahCount = SURAHS[surah - 1].ayahCount;
     const startNumber = scope === 'surah' ? 1 : Number(start);
     const endNumber = scope === 'surah' ? ayahCount : Number(end);
     const rangeValid = Number.isInteger(startNumber) && Number.isInteger(endNumber)
         && startNumber >= 1 && startNumber <= endNumber && endNumber <= ayahCount;
-    const selectedRecordings = recordings.filter(verse => verse.ayah >= startNumber && verse.ayah <= endNumber);
+    const multipleSurahs = scope === 'surahs';
+    const selectedRecordings = multipleSurahs
+        ? (own ?? []).filter(verse => selectedSurahs.has(verse.surah))
+        : recordings.filter(verse => verse.ayah >= startNumber && verse.ayah <= endNumber);
     const available = selectedRecordings.length;
     const audioIncomplete = format === 'audio' && rangeValid && available < endNumber - startNumber + 1;
+    const canPrepare = !busy && Boolean(author.trim()) && (multipleSurahs || rangeValid) && available > 0 && !audioIncomplete;
     const countText = (count: number) => count.toLocaleString(language);
+    let selectionSummary = t.noRecordings;
+    if (multipleSurahs && !selectedSurahs.size) {
+        selectionSummary = t.chooseSurahs;
+    } else if (!multipleSurahs && !rangeValid) {
+        selectionSummary = t.badRange;
+    } else if (available) {
+        selectionSummary = `${t.available} ${countText(available)}`;
+    }
 
     const changeExport = () => {
         setPrepared(null);
@@ -118,7 +175,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     };
 
     const prepare = async () => {
-        if (busy || !author.trim() || !rangeValid || !available || audioIncomplete) return;
+        if (!canPrepare) return;
         setBusy(true);
         changeExport();
         try {
@@ -127,7 +184,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
             };
             const file = format === 'audio'
                 ? await prepareRecitationAudio(range, recitationExportFileStem(author, language, selectedRecordings))
-                : await createRecitationPackage(author, range, language);
+                : await createRecitationPackage(author, multipleSurahs ? { surahs: [...selectedSurahs] } : range, language);
             if (!mounted.current) {
                 await discardRecitationShareFile(file);
                 return;
@@ -162,7 +219,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     };
 
     const openImport = async (file: File | undefined) => {
-        if (!file || busy || externalImport?.preview || externalImported) return;
+        if (!file || busy || externalLoading || externalImport?.preview || externalImported) return;
         if (externalId) {
             setExternalFallback(undefined);
             setExternalFeedback(undefined);
@@ -211,7 +268,15 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
             data-testid={externalId ? 'recitation-external-import' : undefined}
             className={externalId ? 'space-y-3 outline-none' : 'space-y-3 border-t border-[var(--dialog-line)] pt-4'}>
             <h3 id="recitation-import-title" className="font-bold">{externalId ? t.incoming : t.import}</h3>
-            {externalImported ? (
+            {externalLoading ? (
+                <div className="space-y-3">
+                    <p role="status" className="dialog-status flex items-center gap-2 text-sm">
+                        <LoaderCircle aria-hidden="true" className="shrink-0 motion-safe:animate-spin" size={17} />
+                        {t.loadingIncomingFile}
+                    </p>
+                    <button type="button" className={buttonStyle} onClick={onClose}>{t.cancel}</button>
+                </div>
+            ) : externalImported ? (
                 <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{t.imported}</p>
             ) : (
                 <>
@@ -227,6 +292,26 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                         <div className="dialog-surface-subtle space-y-2 rounded-lg border border-[var(--dialog-line)] p-3">
                             <p className="break-words font-semibold" dir="auto">{importPreview.authorName}</p>
                             <p className="text-sm">{t.verseCount(countText(importPreview.verseCount))}</p>
+                            {incomingCoverage.length > 0 && (
+                                <ul aria-label={t.incomingCoverage}
+                                    className="max-h-52 divide-y divide-[var(--dialog-line)] overflow-y-auto text-sm">
+                                    {incomingCoverage.map(({ surah, intervals }) => {
+                                        const newCount = comparison?.newVerseCounts.get(surah) ?? 0;
+                                        const comparisonLabel = comparison && (
+                                            !comparison.storedSurahs.has(surah) ? t.newIncomingSurah
+                                                : newCount > 0 ? t.newIncomingVerses(countText(newCount)) : t.knownIncomingVerses
+                                        );
+                                        return (
+                                            <li key={surah} className="space-y-1 py-2">
+                                                <p className="font-semibold">{translations[language]?.surahNames?.[surah - 1] ?? SURAHS[surah - 1].name}</p>
+                                                <p>{t.incomingVerses(formatRecitationIntervals(intervals, language))}</p>
+                                                {comparisonLabel && <p className="dialog-muted">{comparisonLabel}</p>}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                            {comparison === null && <p className="dialog-muted text-sm" role="status">{t.incomingComparisonError}</p>}
                             <div className="flex flex-wrap gap-2">
                                 <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>{t.confirmImport}</button>
                                 <button type="button" className={buttonStyle} disabled={busy} onClick={externalId ? onClose : () => setPendingImport(null)}>{t.cancel}</button>
@@ -260,7 +345,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                         void openImport(file);
                     }} />
                     {externalId && importPanel}
-                    <section aria-labelledby="own-recitations-title" className="space-y-3">
+                    {!externalLoading && <section aria-labelledby="own-recitations-title" className="space-y-3">
                         <h3 id="own-recitations-title" className="font-bold">{t.myRecordings}</h3>
                         {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
                         {own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordings}</p>}
@@ -290,8 +375,8 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                 ))}
                             </ul>}
                         </>}
-                    </section>
-                    {hasRecordings && <section ref={exportSection} aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
+                    </section>}
+                    {!externalLoading && hasRecordings && <section ref={exportSection} aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
                         <h3 id="recitation-export-title" className="font-bold">{t.export}</h3>
                         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void prepare(); }}>
                             <label className="block space-y-1 text-sm">
@@ -303,7 +388,11 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                 <legend className="mb-1">{t.exportFormat}</legend>
                                 <label className="flex min-h-10 items-center gap-2">
                                     <input type="radio" data-testid="recitation-export-audio" name="recitation-export-format" checked={format === 'audio'}
-                                        onChange={() => { setFormat('audio'); changeExport(); }} />{t.audioFile}
+                                        onChange={() => {
+                                            setFormat('audio');
+                                            if (multipleSurahs) setScope('surah');
+                                            changeExport();
+                                        }} />{t.audioFile}
                                 </label>
                                 <label className="flex min-h-10 items-center gap-2">
                                     <input type="radio" name="recitation-export-format" checked={format === 'mushaf'}
@@ -321,7 +410,32 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                     <input type="radio" name="recitation-export-scope" checked={scope === 'range'}
                                         onChange={() => { setScope('range'); changeExport(); }} />{t.verseRange}
                                 </label>
+                                {format === 'mushaf' && surahs.length > 1 && <label className="flex min-h-11 items-center gap-2">
+                                    <input type="radio" name="recitation-export-scope" checked={multipleSurahs}
+                                        onChange={() => { setScope('surahs'); changeExport(); }} />{t.multipleSurahs}
+                                </label>}
                             </fieldset>
+                            {multipleSurahs && <fieldset className="min-w-0 text-sm" disabled={busy}>
+                                <legend className="mb-1">{t.surahsToInclude}</legend>
+                                <div className="max-h-52 overflow-y-auto rounded-lg border border-[var(--dialog-line)] px-3">
+                                    {surahs.map(number => (
+                                        <label key={number} className="flex min-h-11 flex-wrap items-center gap-x-2 py-1">
+                                            <input type="checkbox" checked={selectedSurahs.has(number)} onChange={event => {
+                                                const checked = event.target.checked;
+                                                setSelectedSurahs(previous => {
+                                                    const next = new Set(previous);
+                                                    if (checked) next.add(number);
+                                                    else next.delete(number);
+                                                    return next;
+                                                });
+                                                changeExport();
+                                            }} />
+                                            <span>{translations[language]?.surahNames?.[number - 1] ?? SURAHS[number - 1].name}</span>
+                                            <span className="dialog-muted text-xs">{t.recordedCount(countText(ownedSurahCounts.get(number) ?? 0), countText(SURAHS[number - 1].ayahCount))}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </fieldset>}
                             {scope === 'range' && <div className="grid grid-cols-2 gap-2">
                                 <label className="space-y-1 text-sm"><span>{t.firstAyah}</span>
                                     <input type="number" required min={1} max={ayahCount} className={fieldStyle} disabled={busy} value={start}
@@ -333,7 +447,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                 </label>
                             </div>}
                             <p className="dialog-muted text-sm" aria-live="polite">
-                                {rangeValid ? available ? `${t.available} ${countText(available)}` : t.noRecordings : t.badRange}
+                                {selectionSummary}
                                 {audioIncomplete && <span className="block">{t.audioIncomplete}</span>}
                                 {format === 'mushaf' && scope === 'surah' && available > 0 && available < ayahCount && <span className="block">{t.partialSurah}</span>}
                             </p>
@@ -346,14 +460,17 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                     </div>
                                 </div>
                             ) : (
-                                <button type="submit" className={primaryStyle} disabled={busy || !author.trim() || !rangeValid || !available || audioIncomplete}>{t.prepare}</button>
+                                <button type="submit" className={primaryStyle} disabled={!canPrepare}>{t.prepare}</button>
                             )}
                         </form>
                     </section>}
                     {!externalId && importPanel}
+                    {!externalId && !focusExport && (
+                        <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
+                    )}
                     {!externalId && busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
-                    {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
-                    {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
+                    {!externalLoading && error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
+                    {!externalLoading && status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
                 </div>
             </section>
         </div>

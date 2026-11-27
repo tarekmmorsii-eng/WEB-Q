@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
 interface SplashScreenProps {
     onFinish: () => void;
+    loadingMessage?: string;
 }
 
-export default function SplashScreen({ onFinish }: SplashScreenProps) {
+export default function SplashScreen({ onFinish, loadingMessage }: SplashScreenProps) {
     const [isVisible, setIsVisible] = useState(true);
     const [opacity, setOpacity] = useState(1);
     const finishRef = useRef(onFinish);
@@ -69,7 +71,12 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
                 - "80% of the distance" -> We can just use a gap in the gradient or a scaleY
                 Let's use a simple line that spans the gap but has top/bottom margins to equate to roughly 80% length.
             */}
-            <div
+            {loadingMessage ? (
+                <p role="status" dir="auto" className="absolute inset-x-4 top-[calc(50%+110px)] z-20 flex items-center justify-center gap-2 text-center text-sm font-semibold text-amber-200">
+                    <Loader2 size={18} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
+                    <span>{loadingMessage}</span>
+                </p>
+            ) : <div
                 className="absolute left-1/2 -translate-x-1/2 w-[2px] bg-[#ca8a04]/80 animate-in fade-in duration-1000 delay-500 fill-mode-forwards"
                 style={{
                     // Start roughly below the main logo (50% + 110px offset)
@@ -80,7 +87,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
                 }}
             >
                 {/* Visual trick: If we want it strictly "80% of the distance", we can adding scale-y-80 but that scales from center */}
-            </div>
+            </div>}
 
             {/* Bottom Logo: 10% from bottom */}
             <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 z-10 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-forwards">

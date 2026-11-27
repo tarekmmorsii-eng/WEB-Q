@@ -144,6 +144,53 @@ test('discarding a draft or closing mid-take keeps the saved audio and releases 
     expect(await getFingerprint(page)).toBe(previous);
 });
 
+test('a new take uses Save after deletion succeeds and Replace if the saved take survives', async ({ page }) => {
+    await openHarness(page);
+    const footer = page.getByTestId('ayah-recording-footer');
+    const openDelete = footer.getByRole('button', { name: 'Delete saved recording', exact: true });
+    const confirmDelete = footer.getByRole('button', { name: 'Confirm deletion', exact: true });
+    const savedAudio = page.getByTestId('ayah-recording-saved-audio');
+    const save = footer.getByTestId('ayah-recording-save');
+    const saveAndNext = footer.getByTestId('ayah-recording-save-and-next');
+
+    await captureDraft(page);
+    await save.click();
+    await expect(savedAudio).toBeVisible();
+    const previous = await getFingerprint(page);
+    expect(previous).toBeTruthy();
+
+    await openDelete.click();
+    await expect(confirmDelete).toBeVisible();
+    await expect(footer.getByTestId('ayah-recording-start')).toBeDisabled();
+    expect(await getFingerprint(page)).toBe(previous);
+
+    await page.evaluate(() => { (window as any).rejectRecordingWrites = true; });
+    await confirmDelete.click();
+    await expect(footer.getByRole('alert')).toHaveText('The saved recording could not be deleted.');
+    await expect(savedAudio).toBeVisible();
+    expect(await getFingerprint(page)).toBe(previous);
+    await footer.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.evaluate(() => { (window as any).rejectRecordingWrites = false; });
+    await captureDraft(page);
+    await expect(save).toHaveText('Replace saved recording');
+    await expect(saveAndNext).toHaveText('Replace recording, then start recording the next verse');
+    await footer.getByTestId('ayah-recording-discard').click();
+    expect(await getFingerprint(page)).toBe(previous);
+
+    await openDelete.click();
+    await confirmDelete.click();
+    await expect(footer.getByRole('status')).toHaveText('Saved recording deleted.');
+    await expect(savedAudio).toHaveCount(0);
+    expect(await getFingerprint(page)).toBeNull();
+    await captureDraft(page);
+    await expect(save).toHaveText('Save recording');
+    await expect(saveAndNext).toHaveText('Save, then start recording the next verse');
+    expect(await getFingerprint(page)).toBeNull();
+    await save.click();
+    await expect(savedAudio).toBeVisible();
+    expect(await getFingerprint(page)).toBeTruthy();
+});
+
 test('closing while awaiting permission releases tracks returned by the pending microphone request', async ({ page }) => {
     await openHarness(page);
     await page.evaluate(() => { (window as any).microphoneMode = 'pending'; });

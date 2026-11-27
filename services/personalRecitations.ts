@@ -21,6 +21,8 @@ export interface RecitationRange {
     endAyah: number;
 }
 
+export type RecitationSelection = RecitationRange | { surahs: readonly number[] };
+
 export interface RecitationRecording extends RecitationVerse {
     audio: Blob;
     updatedAt: number;
@@ -47,6 +49,10 @@ const changes = new EventTarget();
 
 export function isLocalReciter(id: string): boolean {
     return id.startsWith(LOCAL_PREFIX);
+}
+
+export function importedReciterId(authorId: string): string {
+    return `${LOCAL_PREFIX}${authorId}`;
 }
 
 export function isRecitationAuthorId(id: unknown): id is string {
@@ -115,11 +121,15 @@ async function withStore<T>(
     }
 }
 
-function ownRecordingKeys(range?: RecitationRange): IDBKeyRange {
+function recordingKeys(readerId: string, range?: RecitationRange): IDBKeyRange {
     const first = range ? recitationOrdinal(range.startSurah, range.startAyah) : 1;
     const last = range ? recitationOrdinal(range.endSurah, range.endAyah) : 6236;
     if (first > last) throw new Error('Invalid recording range');
-    return IDBKeyRange.bound([OWN_RECITER_ID, first], [OWN_RECITER_ID, last]);
+    return IDBKeyRange.bound([readerId, first], [readerId, last]);
+}
+
+function ownRecordingKeys(range?: RecitationRange): IDBKeyRange {
+    return recordingKeys(OWN_RECITER_ID, range);
 }
 
 function notify(): void {
@@ -185,8 +195,12 @@ export async function deleteOwnRecitation(surah: number, ayah: number): Promise<
 }
 
 export function listOwnRecitations(): Promise<RecitationVerse[]> {
+    return listReciterRecitations(OWN_RECITER_ID);
+}
+
+export function listReciterRecitations(readerId: string): Promise<RecitationVerse[]> {
     return withStore(RECORDINGS, 'readonly', transaction => {
-        const request = transaction.objectStore(RECORDINGS).getAllKeys(ownRecordingKeys());
+        const request = transaction.objectStore(RECORDINGS).getAllKeys(recordingKeys(readerId));
         return () => (request.result as [string, number][]).flatMap(([, ordinal]) => {
             const verse = getAyahFromGlobalNumber(ordinal);
             return verse ? [{ surah: verse.surahNumber, ayah: verse.ayahNumber }] : [];
@@ -194,10 +208,23 @@ export function listOwnRecitations(): Promise<RecitationVerse[]> {
     });
 }
 
-export function readOwnRecitations(range?: RecitationRange): Promise<RecitationRecording[]> {
+export function readOwnRecitations(selection?: RecitationSelection): Promise<RecitationRecording[]> {
     return withStore(RECORDINGS, 'readonly', transaction => {
-        const request = transaction.objectStore(RECORDINGS).getAll(ownRecordingKeys(range));
-        return () => (request.result as StoredRecording[])
+        let ranges: IDBKeyRange[];
+        if (!selection) {
+            ranges = [ownRecordingKeys()];
+        } else if ('surahs' in selection) {
+            ranges = [...new Set(selection.surahs)].sort((first, second) => first - second).map(surah => {
+                const chapter = SURAHS[surah - 1];
+                if (!Number.isInteger(surah) || !chapter) throw new Error('Invalid recording surah');
+                return ownRecordingKeys({ startSurah: surah, startAyah: 1, endSurah: surah, endAyah: chapter.ayahCount });
+            });
+        } else {
+            ranges = [ownRecordingKeys(selection)];
+        }
+        const store = transaction.objectStore(RECORDINGS);
+        const requests = ranges.map(range => store.getAll(range) as IDBRequest<StoredRecording[]>);
+        return () => requests.flatMap(({ result }) => result)
             .map(({ surah, ayah, audio, updatedAt }) => ({ surah, ayah, audio, updatedAt }));
     });
 }
@@ -229,7 +256,7 @@ export async function mergeImportedRecitations(
     createdAt: number,
     recordings: RecitationRecording[],
 ): Promise<LocalReciter> {
-    const id = `${LOCAL_PREFIX}${authorId}`;
+    const id = importedReciterId(authorId);
     const imported = recordings.map(recording => ({
         ...recording,
         readerId: id,

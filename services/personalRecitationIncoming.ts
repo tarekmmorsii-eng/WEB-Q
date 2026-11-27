@@ -4,11 +4,24 @@ import type { RecitationImport } from './personalRecitationPackage';
 export interface IncomingRecitationImport {
     id: string;
     preview?: RecitationImport;
+    loading?: boolean;
 }
+
+type IncomingSubscription = {
+    dismiss: (id: string) => void;
+    dispose: () => void;
+};
+
+type ActiveImport = {
+    id: string;
+    controller: AbortController;
+    parsing: boolean;
+    closing: boolean;
+};
 
 const incomingRecitation = registerPlugin<{
     addListener(event: 'incomingImport', listener: () => void): Promise<PluginListenerHandle>;
-    getPendingImport(): Promise<{ id?: string; url?: string; error?: boolean }>;
+    getPendingImport(): Promise<{ id?: string; url?: string; error?: boolean; loading?: boolean }>;
     discardPendingImport(options: { id: string }): Promise<void>;
 }>('IncomingRecitation');
 
@@ -26,38 +39,65 @@ async function previewIncomingRecitation(url: string, signal: AbortSignal): Prom
 }
 
 export function listenForIncomingRecitation(
-    onImport: (result: IncomingRecitationImport) => void,
-    lastHandledId?: string,
-): () => void {
-    if (Capacitor.getPlatform() !== 'android') return () => {};
+    onImport: (result: IncomingRecitationImport | undefined) => void,
+): IncomingSubscription {
+    if (Capacitor.getPlatform() !== 'android') return { dismiss() {}, dispose() {} };
 
-    const controller = new AbortController();
-    const { signal } = controller;
-    let delivered = false;
+    let disposed = false;
+    let active: ActiveImport | undefined;
     let requests = Promise.resolve();
     const checkPending = () => {
         requests = requests.then(async () => {
-            if (signal.aborted || delivered) return;
-            const { id, url, error } = await incomingRecitation.getPendingImport();
-            if (!id || signal.aborted) return;
-            if (id === lastHandledId) {
-                await incomingRecitation.discardPendingImport({ id });
+            if (disposed || active?.closing) return;
+            const { id, url, error, loading } = await incomingRecitation.getPendingImport();
+            if (disposed || active?.closing) return;
+            if (!id) {
+                if (active) {
+                    active.controller.abort();
+                    active = undefined;
+                    onImport(undefined);
+                }
                 return;
             }
-
-            const preview = !error && url ? await previewIncomingRecitation(url, signal) : undefined;
-            if (signal.aborted) return;
-            // Keep the native package queued across a WebView reload until the dialog closes.
-            delivered = true;
-            onImport({ id, preview });
+            if (active?.id !== id) {
+                active?.controller.abort();
+                active = { id, controller: new AbortController(), parsing: false, closing: false };
+                onImport({ id, loading: true });
+            }
+            const entry = active;
+            if (loading || entry.parsing || entry.closing) return;
+            entry.parsing = true;
+            const preview = !error && url
+                ? previewIncomingRecitation(url, entry.controller.signal)
+                : Promise.resolve(undefined);
+            void preview.then(parsed => {
+                if (!disposed && active === entry && !entry.closing) onImport({ id, preview: parsed });
+            });
         }).catch(() => {});
     };
 
     const listener = incomingRecitation.addListener('incomingImport', checkPending);
     // Check cold-start files after subscribing, including any staged before WebView startup.
     void listener.then(checkPending, checkPending);
-    return () => {
-        controller.abort();
-        void listener.then(handle => handle.remove()).catch(() => {});
+    return {
+        dismiss(id) {
+            const entry = active;
+            if (disposed || !entry || entry.id !== id || entry.closing) return;
+            entry.closing = true;
+            entry.controller.abort();
+            onImport(undefined);
+            const refresh = () => {
+                if (disposed) return;
+                active = undefined;
+                checkPending();
+            };
+            // Always recheck after the acknowledgement, even if the next native event arrived early.
+            void incomingRecitation.discardPendingImport({ id }).then(refresh, refresh);
+        },
+        dispose() {
+            disposed = true;
+            active?.controller.abort();
+            void listener.then(handle => handle.remove()).catch(() => {});
+        },
     };
 }

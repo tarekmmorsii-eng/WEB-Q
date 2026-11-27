@@ -52,6 +52,7 @@ public class IncomingRecitationPlugin extends Plugin {
         final String id = UUID.randomUUID().toString();
         File file;
         boolean ready;
+        volatile boolean cancelled;
     }
 
     @Override
@@ -107,6 +108,7 @@ public class IncomingRecitationPlugin extends Plugin {
             if (pending.size() >= MAX_PENDING_IMPORTS) return;
             PendingImport entry = new PendingImport();
             pending.addLast(entry);
+            if (pending.peekFirst() == entry) signalPendingChanged();
             worker.execute(() -> stageImport(context, uri, entry));
         }
     }
@@ -127,7 +129,7 @@ public class IncomingRecitationPlugin extends Plugin {
         return new File(context.getCacheDir(), "incoming-recitation");
     }
 
-    private static void copyPackage(Context context, Uri uri, File target) throws IOException {
+    private static void copyPackage(Context context, Uri uri, File target, PendingImport entry) throws IOException {
         int readGrant = context.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
         if (readGrant != PackageManager.PERMISSION_GRANTED) throw new IOException("Missing attachment grant");
 
@@ -148,6 +150,7 @@ public class IncomingRecitationPlugin extends Plugin {
                 byte[] buffer = new byte[64 * 1024];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
+                    if (entry.cancelled) throw new IOException("Attachment dismissed");
                     total += count;
                     if (total > MAX_PACKAGE_BYTES) throw new IOException("Attachment too large");
                     output.write(buffer, 0, count);
@@ -158,28 +161,33 @@ public class IncomingRecitationPlugin extends Plugin {
     }
 
     private static void stageImport(Context context, Uri uri, PendingImport entry) {
+        if (entry.cancelled) return;
         File target = new File(cacheDirectory(context), entry.id + CACHE_EXTENSION);
         File file = null;
         try {
-            copyPackage(context, uri, target);
+            copyPackage(context, uri, target, entry);
             file = target;
         } catch (IOException | RuntimeException ignored) {
             target.delete();
             // Report only the failure status. Provider URIs and names stay out of logs.
         }
         synchronized (LOCK) {
-            entry.file = file;
-            entry.ready = true;
-            if (pending.peekFirst() == entry) signalReady(entry);
+            if (!entry.cancelled) {
+                entry.file = file;
+                entry.ready = true;
+                if (pending.peekFirst() == entry) signalPendingChanged();
+                return;
+            }
         }
+        if (file != null) file.delete();
     }
 
-    private static void signalReady(PendingImport entry) {
+    private static void signalPendingChanged() {
         IncomingRecitationPlugin plugin = receiver.get();
         if (plugin == null) return;
         plugin.getBridge().execute(() -> {
             synchronized (LOCK) {
-                if (receiver.get() != plugin || pending.peekFirst() != entry || !entry.ready) return;
+                if (receiver.get() != plugin) return;
             }
             plugin.notifyListeners(EVENT, new JSObject());
         });
@@ -190,9 +198,10 @@ public class IncomingRecitationPlugin extends Plugin {
         JSObject response = new JSObject();
         synchronized (LOCK) {
             PendingImport entry = pending.peekFirst();
-            if (entry != null && entry.ready) {
+            if (entry != null) {
                 response.put("id", entry.id);
-                if (entry.file == null) response.put("error", true);
+                if (!entry.ready) response.put("loading", true);
+                else if (entry.file == null) response.put("error", true);
                 else response.put("url", Uri.fromFile(entry.file).toString());
             }
         }
@@ -204,11 +213,11 @@ public class IncomingRecitationPlugin extends Plugin {
         File file = null;
         synchronized (LOCK) {
             PendingImport entry = pending.peekFirst();
-            if (entry != null && entry.ready && entry.id.equals(call.getString("id"))) {
+            if (entry != null && entry.id.equals(call.getString("id"))) {
                 pending.removeFirst();
+                entry.cancelled = true;
                 file = entry.file;
-                PendingImport next = pending.peekFirst();
-                if (next != null && next.ready) signalReady(next);
+                signalPendingChanged();
             }
         }
         if (file != null) file.delete();

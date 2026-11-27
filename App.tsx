@@ -657,18 +657,22 @@ export default function App() {
   const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
   const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
   const [incomingRecitation, setIncomingRecitation] = useState<IncomingRecitationImport>();
-  const lastIncomingRecitationId = useRef<string | undefined>(undefined);
+  const incomingSubscription = useRef<ReturnType<typeof listenForIncomingRecitation> | undefined>(undefined);
   useEffect(() => {
-    if (incomingRecitation) return;
-    return listenForIncomingRecitation(result => {
-      setIncomingRecitation(result);
-    }, lastIncomingRecitationId.current);
-  }, [incomingRecitation]);
+    const subscription = listenForIncomingRecitation(setIncomingRecitation);
+    incomingSubscription.current = subscription;
+    return () => {
+      incomingSubscription.current = undefined;
+      subscription.dispose();
+    };
+  }, []);
   const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
     try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
   });
   const externalImport = !recordingVerse && !personalRecitations && !showSplash && !showLanguageSelection && !measurementVisible
     ? incomingRecitation : undefined;
+  const incomingText = personalRecitationText(settings.language);
+  const incomingLoadingLabel = incomingText.loadingIncomingFile;
   const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations || externalImport);
   const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen;
   useEffect(() => {
@@ -689,10 +693,14 @@ export default function App() {
       playbackRate: 1.0,
       useRangeOnly: false  // ← الوضع الافتراضي: تشغيل مستمر (لا يتوقف عند نهاية النطاق)
   });
+  const [importedRecitationPage, setImportedRecitationPage] = useState<number | null>(null);
+  const hasImportedRecitationStart = importedRecitationPage === currentPage;
 
   // Sync audio settings range with current page
   useEffect(() => {
-    if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {
+    if (hasImportedRecitationStart) return;
+    if (importedRecitationPage !== null) setImportedRecitationPage(null);
+    if (pageData?.number === currentPage && pageData.ayahs.length > 0) {
       const firstAyah = pageData.ayahs[0];
       const lastAyah = pageData.ayahs[pageData.ayahs.length - 1];
       
@@ -704,7 +712,7 @@ export default function App() {
         endAyah: lastAyah.numberInSurah || 1,
       }));
     }
-  }, [pageData]);
+  }, [currentPage, hasImportedRecitationStart, importedRecitationPage, pageData]);
 
 
   const handleToggleSpeed = () => {
@@ -803,6 +811,7 @@ export default function App() {
   const closeAudioPlayer = useCallback(() => {
     audioDockAwaitingPlayback.current = false;
     ayahAudio.stopAudio();
+    setImportedRecitationPage(null);
     setAudioModeActive(false);
     setPlayingAyahId(null);
   }, [ayahAudio]);
@@ -845,6 +854,7 @@ export default function App() {
           // For startPagePlayback specifically, if session is active we usually don't want to double start.
           return;
       }
+      if (hasImportedRecitationStart) setHighlightedAyah(null);
 
 
       let startGlobal = getGlobalAyahNumber(currentSettings.startSurah, currentSettings.startAyah);
@@ -864,7 +874,7 @@ export default function App() {
           // If range is not forced, we still start from the selected start but go to the end
           // However, if the user hasn't changed the default start (1:1), 
           // we might want to default to the current page's first ayah for better UX
-          const isDefaultStart = currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
+          const isDefaultStart = !hasImportedRecitationStart && currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
           if (isDefaultStart && pageData && pageData.ayahs && pageData.ayahs.length > 0) {
               const firstAyah = pageData.ayahs[0];
               startGlobal = getGlobalAyahNumber(firstAyah.surah?.number || 1, firstAyah.numberInSurah);
@@ -1481,8 +1491,7 @@ export default function App() {
 
   const closeRecitationDialogRef = useRef<() => boolean>(() => false);
   const closeIncomingRecitation = () => {
-    lastIncomingRecitationId.current = incomingRecitation?.id;
-    setIncomingRecitation(undefined);
+    if (incomingRecitation) incomingSubscription.current?.dismiss(incomingRecitation.id);
   };
   const closeRecording = () => {
     if (recordingVerse && personalRecitations) {
@@ -1874,16 +1883,21 @@ export default function App() {
     setTimeout(() => setHighlightSettingsHelp(false), 1000);
   };
 
-  const handleSearchResultSelect = (page: number, surah: number, ayah: number) => {
+  const navigateToReadingAyah = (page: number, surah: number, ayah: number) => {
+    const highlight = { surah, ayah };
     setIsSettingsOpen(false);
     setCurrentPage(page);
-    setHighlightedAyah({ surah, ayah });
-    setIsSearchOpen(false);
+    setHighlightedAyah(highlight);
 
-    // Auto-clear highlight after 3 seconds for a clean look
     setTimeout(() => {
-      setHighlightedAyah(null);
+      setHighlightedAyah(current => current === highlight ? null : current);
     }, 3000);
+  };
+
+  const handleSearchResultSelect = (page: number, surah: number, ayah: number) => {
+    setImportedRecitationPage(null);
+    navigateToReadingAyah(page, surah, ayah);
+    setIsSearchOpen(false);
   };
 
   const mainRef = useRef<HTMLDivElement>(null);
@@ -2882,9 +2896,33 @@ export default function App() {
   const handleNavigateToSurah = (surahNumber: number) => {
     const surah = SURAHS.find(s => s.number === surahNumber);
     if (surah) {
+      setImportedRecitationPage(null);
       setIsSettingsOpen(false);
       setCurrentPage(surah.startPage);
     }
+  };
+
+  const handleOpenImportedSurah = (readerId: string, surahNumber: number, firstRecordedAyah: number) => {
+    const surah = SURAHS[surahNumber - 1];
+    if (!surah) return;
+
+    ayahAudio.stopAudio();
+    setPlayingAyahId(null);
+    setSelectedReciterId(readerId);
+    navigateToReadingAyah(surah.startPage, surahNumber, 1);
+    setImportedRecitationPage(surah.startPage);
+    setAudioSettings(previous => ({
+      ...previous,
+      startSurah: surahNumber,
+      startAyah: firstRecordedAyah,
+      endSurah: surahNumber,
+      endAyah: surah.ayahCount,
+      useRangeOnly: false,
+    }));
+    setPersonalRecitations(null);
+    setReadingControlsPanel('default');
+    if (useUnifiedReadingControls) audioDockAwaitingPlayback.current = true;
+    openAudioPlayer();
   };
 
   // Swiper handles touch navigation natively, no need for manual touch state.
@@ -3163,6 +3201,7 @@ export default function App() {
 
         {showSplash && (
           <SplashScreen
+            loadingMessage={incomingRecitation ? incomingLoadingLabel : undefined}
             onFinish={() => {
               setShowSplash(false);
               const langSelected = localStorage.getItem('quran_language_selected');
@@ -3197,6 +3236,14 @@ export default function App() {
               // but the tour welcome already has its own logic based on 'hasSeenTour'
             }}
           />
+        )}
+
+        {incomingRecitation && !externalImport && !showSplash && (recordingVerse || personalRecitations) && (
+          <div role="status" dir="auto"
+            className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[1700] mx-auto flex w-fit max-w-[calc(100%_-_2rem)] items-center gap-2 rounded-lg border border-[var(--dialog-line)] bg-[var(--bg-card)] px-3 py-2 text-sm shadow-md">
+            {incomingRecitation.loading && <Loader2 size={16} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />}
+            <span>{incomingRecitation.loading ? incomingLoadingLabel : incomingText.waitingIncomingFile}</span>
+          </div>
         )}
 
         {/* Main Content hidden while splash is showing to prevent flash? Optional. 
@@ -3595,7 +3642,11 @@ export default function App() {
         <SurahIndex
           isOpen={isIndexOpen || showOnboardingIndex}
           onClose={() => setIsIndexOpen(false)}
-          onSelectPage={(p) => { setIsSettingsOpen(false); setCurrentPage(p); }}
+          onSelectPage={p => {
+            setImportedRecitationPage(null);
+            setIsSettingsOpen(false);
+            setCurrentPage(p);
+          }}
           pageBookmarks={pageBookmarks}
           verseBookmarks={verseBookmarks}
           history={history}
@@ -3877,7 +3928,14 @@ export default function App() {
         )}
 
         {(personalRecitations || externalImport) && !recordingVerse && (
-          <Suspense fallback={null}>
+          <Suspense fallback={externalImport ? (
+            <div className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex" role="status">
+              <div className="modal-size-small flex items-center justify-center gap-2 p-4 text-sm" dir="auto">
+                <Loader2 size={18} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
+                <span>{incomingLoadingLabel}</span>
+              </div>
+            </div>
+          ) : null}>
             <ReadingDialogScale>
               <PersonalRecitationsModal key={externalImport?.id ?? 'library'} language={settings.language as Language}
                 initialVerse={personalRecitations?.initialVerse} focusExport={personalRecitations?.focusExport} externalImport={externalImport}
@@ -3885,6 +3943,7 @@ export default function App() {
                   closeAudioPlayer();
                   setRecordingVerse(verse);
                 }}
+                onOpenImportedSurah={externalImport ? undefined : handleOpenImportedSurah}
                 onClose={externalImport ? closeIncomingRecitation : () => setPersonalRecitations(null)} />
             </ReadingDialogScale>
           </Suspense>
@@ -4004,19 +4063,21 @@ export default function App() {
             }}
             currentLanguage={settings.language as Language}
             selectedReciterId={selectedReciterId}
-            onSelectReciter={setSelectedReciterId}
+            onSelectReciter={readerId => {
+                setImportedRecitationPage(null);
+                setSelectedReciterId(readerId);
+            }}
             onOpenPersonalRecitations={() => setPersonalRecitations({})}
             isPlaying={ayahAudio.isPlayingSeq || playingAyahId !== null}
             isPaused={ayahAudio.isPaused}
             currentContext={(() => {
                 const activeAyahNum = ayahAudio.currentGlobalAyah;
-                if (activeAyahNum) {
-                    const dest = getAyahFromGlobalNumber(activeAyahNum);
-                    if (dest) {
-                        const surah = SURAHS.find(s => s.number === dest.surahNumber);
-                        const sName = settings.language === 'ar' ? surah?.name : t.surahNames[dest.surahNumber - 1];
-                        return `${sName} - ${t.verse} ${dest.ayahNumber}`;
-                    }
+                const targetVerse = activeAyahNum ? getAyahFromGlobalNumber(activeAyahNum)
+                    : hasImportedRecitationStart ? { surahNumber: audioSettings.startSurah, ayahNumber: audioSettings.startAyah } : null;
+                if (targetVerse) {
+                    const surah = SURAHS[targetVerse.surahNumber - 1];
+                    const sName = settings.language === 'ar' ? surah?.name : t.surahNames[targetVerse.surahNumber - 1];
+                    return `${sName} - ${t.verse} ${targetVerse.ayahNumber}`;
                 }
 
                 if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {

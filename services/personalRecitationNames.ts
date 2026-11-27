@@ -35,9 +35,11 @@ export function recitationExportFileStem(authorName: string, language: string, r
     let firstOrdinal = recitationOrdinal(first.surah, first.ayah);
     let lastOrdinal = firstOrdinal;
     const ordinals = new Set<number>();
+    const surahs = new Set<number>();
     for (const verse of recordings) {
         const ordinal = recitationOrdinal(verse.surah, verse.ayah);
         ordinals.add(ordinal);
+        surahs.add(verse.surah);
         if (ordinal < firstOrdinal) {
             first = verse;
             firstOrdinal = ordinal;
@@ -52,7 +54,10 @@ export function recitationExportFileStem(authorName: string, language: string, r
     const surah = surahName(first.surah);
     let title: string;
     if (first.surah !== last.surah) {
-        title = `${surah} ${first.ayah} ${arabic ? 'إلى' : 'to'} ${surahName(last.surah)} ${last.ayah}`;
+        const lastSurah = surahName(last.surah);
+        title = contiguous
+            ? `${surah} ${first.ayah} ${arabic ? 'إلى' : 'to'} ${lastSurah} ${last.ayah}`
+            : `${surah} - ${lastSurah} - ${arabic ? `عدد السور ${surahs.size}` : `${surahs.size} surahs`}`;
     } else if (contiguous && ordinals.size === SURAHS[first.surah - 1].ayahCount) {
         title = `${surah} - ${arabic ? 'السورة كاملة' : 'Complete surah'}`;
     } else if (firstOrdinal === lastOrdinal) {
