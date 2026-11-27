@@ -42,7 +42,8 @@ const RECORDINGS = 'recordings';
 const RECORDING_VERSION = 'version-by-verse';
 const READERS = 'readers';
 const METADATA = 'metadata';
-const AUTHOR_ID = 'author-id';
+const LEGACY_AUTHOR_ID = 'author-id';
+const AUTHOR_IDS_BY_NAME = 'author-ids-by-name';
 const LOCAL_PREFIX = 'local:';
 const AUDIO_TYPES = new Set(['audio/mp4', 'audio/webm', 'audio/ogg', 'audio/wav', 'audio/mpeg']);
 const changes = new EventTarget();
@@ -229,19 +230,32 @@ export function readOwnRecitations(selection?: RecitationSelection): Promise<Rec
     });
 }
 
-export function getRecitationAuthorId(): Promise<string> {
+export function getRecitationAuthorId(authorName: string, previousExportName?: string): Promise<string> {
+    const name = authorName.trim().normalize('NFC');
+    const previousName = previousExportName?.trim().normalize('NFC');
     return withStore(METADATA, 'readwrite', transaction => {
         const store = transaction.objectStore(METADATA);
-        const request = store.get(AUTHOR_ID);
+        const legacyId = store.get(LEGACY_AUTHOR_ID);
+        const request = store.get(AUTHOR_IDS_BY_NAME);
         let id: string;
         request.onsuccess = () => {
-            if (isRecitationAuthorId(request.result)) {
-                id = request.result;
-                return;
-            }
             try {
-                id = crypto.randomUUID();
-                store.add(id, AUTHOR_ID);
+                const stored = request.result instanceof Map ? request.result as Map<string, string> : undefined;
+                const ids = stored ?? new Map<string, string>();
+                // The first profile lookup claims the legacy ID only for the
+                // name remembered before the upgrade.
+                if (!stored && previousName && isRecitationAuthorId(legacyId.result)) {
+                    ids.set(previousName, legacyId.result);
+                }
+                const existing = ids.get(name);
+                if (isRecitationAuthorId(existing)) {
+                    id = existing;
+                    if (stored) return;
+                } else {
+                    id = crypto.randomUUID();
+                    ids.set(name, id);
+                }
+                store.put(ids, AUTHOR_IDS_BY_NAME);
             } catch {
                 transaction.abort();
             }

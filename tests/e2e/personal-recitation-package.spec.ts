@@ -151,6 +151,75 @@ test('exports a range across surahs and adds incremental updates to one reader i
     }
 });
 
+test('one sender keeps named readings of the same verse separate and updates a matching name', async ({ page, browser }) => {
+    await openHarness(page);
+    const legacyId = 'b30c323c-de18-4dce-a741-2dacc4840a47';
+    const transfer = await page.evaluate(async legacyId => {
+        const { recordings, packages, audio } = window.recitationFixture;
+        const hafs = 'محمد - حفص';
+        const warsh = 'محمد - ورش';
+        await recordings.saveOwnRecitation(1, 1, audio(101));
+        await new Promise<void>((resolve, reject) => {
+            const request = indexedDB.open('MushafPersonalRecitations');
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const database = request.result;
+                const transaction = database.transaction('metadata', 'readwrite');
+                transaction.objectStore('metadata').add(legacyId, 'author-id');
+                transaction.oncomplete = () => { database.close(); resolve(); };
+                transaction.onabort = () => { database.close(); reject(transaction.error); };
+            };
+        });
+        const packageBytes = async (name: string) => {
+            const file = await packages.createRecitationPackage(name, undefined, 'ar', hafs);
+            return Array.from(new Uint8Array(await file.arrayBuffer()));
+        };
+
+        const first = await packageBytes(hafs);
+        await recordings.saveOwnRecitation(1, 1, audio(202));
+        const second = await packageBytes(warsh);
+        await recordings.saveOwnRecitation(1, 1, audio(303));
+        const update = await packageBytes(`  ${hafs}  `);
+        return { first, second, update };
+    }, legacyId);
+
+    const recipient = await browser.newContext();
+    try {
+        const student = await recipient.newPage();
+        await openHarness(student);
+        const received = await student.evaluate(async ({ first, second, update }) => {
+            const { recordings, packages, readSample } = window.recitationFixture;
+            const add = async (bytes: number[]) => {
+                const file = new Blob([new Uint8Array(bytes)]);
+                return packages.saveRecitationPackage(await packages.readRecitationPackage(file));
+            };
+            const hafs = await add(first);
+            const warsh = await add(second);
+            const before = await readSample(await recordings.getRecitationAudio(hafs.id, 1, 1));
+            const updated = await add(update);
+            return {
+                hafs,
+                warsh,
+                updated,
+                before,
+                hafsClip: await readSample(await recordings.getRecitationAudio(hafs.id, 1, 1)),
+                warshClip: await readSample(await recordings.getRecitationAudio(warsh.id, 1, 1)),
+                readerCount: (await recordings.listLocalReciters()).length,
+            };
+        }, transfer);
+        expect(received.hafs).toEqual({ id: `local:${legacyId}`, name: 'محمد - حفص' });
+        expect(received.warsh.name).toBe('محمد - ورش');
+        expect(received.warsh.id).not.toBe(received.hafs.id);
+        expect(received.updated).toEqual(received.hafs);
+        expect(received.before).toBe(101);
+        expect(received.hafsClip).toBe(303);
+        expect(received.warshClip).toBe(202);
+        expect(received.readerCount).toBe(2);
+    } finally {
+        await recipient.close();
+    }
+});
+
 test('rejects malformed or oversized packages before saving any reader', async ({ page }) => {
     await openHarness(page);
     const result = await page.evaluate(async () => {

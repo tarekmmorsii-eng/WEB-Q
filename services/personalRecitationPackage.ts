@@ -52,12 +52,18 @@ const validated = new WeakMap<RecitationImport, {
     recordings: RecitationRecording[];
 }>();
 
-function validateReaderName(name: unknown): string {
-    if (typeof name !== 'string') throw new Error('Invalid reader name');
+function validReaderName(name: unknown): string | undefined {
+    if (typeof name !== 'string') return undefined;
     const text = name.trim();
     if (!text || text.length > RECITATION_READER_NAME_MAX_LENGTH || /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(text)) {
-        throw new Error('Invalid reader name');
+        return undefined;
     }
+    return text;
+}
+
+function validateReaderName(name: unknown): string {
+    const text = validReaderName(name);
+    if (!text) throw new Error('Invalid reader name');
     return text;
 }
 
@@ -79,12 +85,17 @@ async function matchesAudioContainer(audio: Blob): Promise<boolean> {
     }
 }
 
-export async function createRecitationPackage(authorName: string, selection?: RecitationSelection, language = 'en'): Promise<File> {
+export async function createRecitationPackage(
+    authorName: string,
+    selection?: RecitationSelection,
+    language = 'en',
+    previousExportName?: string,
+): Promise<File> {
     const name = validateReaderName(authorName);
     const recordings = await readOwnRecitations(selection);
     if (!recordings.length) throw new Error('No recordings in range');
     const manifest: PackageManifest = {
-        authorId: await getRecitationAuthorId(),
+        authorId: await getRecitationAuthorId(name, validReaderName(previousExportName)),
         authorName: name,
         createdAt: Date.now(),
         recordings: recordings.map(({ surah, ayah, audio, updatedAt }) => ({
