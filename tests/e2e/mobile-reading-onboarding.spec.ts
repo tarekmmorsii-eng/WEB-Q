@@ -130,6 +130,25 @@ test('a fresh Arabic reader learns the actual mobile controls and tour completio
     await page.getByRole('button', { name: 'المتابعة دون موافقة', exact: true }).tap();
     await expect(page.locator('.swiper-slide-active .mushaf-page-qpc [data-word-surah]').first()).toBeVisible({ timeout: 30000 });
     const initial = await savedReadingState(page);
+    const welcome = page.locator('[data-tour-welcome]');
+    await expect(welcome).toBeVisible();
+    await page.evaluate(() => document.documentElement.style.setProperty('--android-navigation-bar-height', '48px'));
+    for (const viewport of [{ width: 320, height: 400 }, { width: 640, height: 360 }]) {
+        await page.setViewportSize(viewport);
+        await expect.poll(() => welcome.evaluate(panel => {
+            const overlay = panel.parentElement!;
+            const { top, bottom } = panel.getBoundingClientRect();
+            const safeBottom = parseFloat(getComputedStyle(overlay).paddingBottom);
+            return top >= 15 && bottom <= innerHeight - safeBottom + 1
+                && panel.scrollHeight <= panel.clientHeight + 1
+                && overlay.scrollHeight <= overlay.clientHeight + 1;
+        })).toBe(true);
+        for (const item of await welcome.locator('h2, p, button').all()) {
+            await expect(item).toBeInViewport({ ratio: 1 });
+        }
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty('--android-navigation-bar-height'));
+    await page.setViewportSize({ width: 390, height: 780 });
     await page.getByRole('button', { name: 'ابدأ الجولة', exact: true }).tap();
 
     await expectStage(page, 'reveal', 1);
