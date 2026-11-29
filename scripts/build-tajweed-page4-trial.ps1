@@ -1,6 +1,7 @@
 param(
     [switch]$PrepareFontsOnly,
     [string]$OutputPath,
+    [string]$CorrectedFontDirectory,
     [string]$ArabicLabel = 'مصحف المراجعة - تجربة التجويد',
     [string]$EnglishLabel = 'Revision Mushaf - Tajweed trial'
 )
@@ -190,18 +191,32 @@ gradle.beforeProject { project ->
         $cachedFonts = $trialPages | ForEach-Object { Join-Path $fontCacheDirectory "p$_.woff2" }
         Copy-Item -LiteralPath $cachedFonts -Destination $trialFontDirectory -Force
 
-        $savedPythonPath = $env:PYTHONPATH
-        try {
-            $fontAuditDependencies = Join-Path $buildRoot 'font-audit-deps'
-            if (Test-Path -LiteralPath $fontAuditDependencies) {
-                $env:PYTHONPATH = (@($fontAuditDependencies, $savedPythonPath) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
+        if ($CorrectedFontDirectory) {
+            $reviewed = @{
+                'p60-tajweed-wasla-v2.woff2' = 'f4f00035a8a4725b055e2890c0e88ed0316940548809aefaa603bbf42ecf1cea'
+                'p475-tajweed-word-slots-v4.woff2' = '387764a150944f7823972a8e51bc399a6570fa9c8b97b5427bbd85c3dfe83922'
             }
-            & python -B 'scripts/build-tajweed-wasla-font.py' 'public/fonts/v2/p60.woff2' (Join-Path $trialFontDirectory 'p60-tajweed-wasla-v2.woff2')
-            if ($LASTEXITCODE -ne 0) { throw 'Could not build the local V2 wasla color font for page 60.' }
-            & python -B 'scripts/build-tajweed-word-slot-font.py' 'public/fonts/v2/p475.woff2' (Join-Path $fontCacheDirectory 'p475.woff2') (Join-Path $trialFontDirectory 'p475-tajweed-word-slots-v4.woff2')
-            if ($LASTEXITCODE -ne 0) { throw 'Could not build the corrected Tajweed word font for page 475.' }
-        } finally {
-            $env:PYTHONPATH = $savedPythonPath
+            foreach ($name in $reviewed.Keys) {
+                $source = Join-Path $CorrectedFontDirectory $name
+                if ((Get-FileHash -LiteralPath $source).Hash -ne $reviewed[$name]) {
+                    throw "The corrected Tajweed font differs from the reviewed build: $name"
+                }
+                Copy-Item -LiteralPath $source -Destination (Join-Path $trialFontDirectory $name) -Force
+            }
+        } else {
+            $savedPythonPath = $env:PYTHONPATH
+            try {
+                $fontAuditDependencies = Join-Path $buildRoot 'font-audit-deps'
+                if (Test-Path -LiteralPath $fontAuditDependencies) {
+                    $env:PYTHONPATH = (@($fontAuditDependencies, $savedPythonPath) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
+                }
+                & python -B 'scripts/build-tajweed-wasla-font.py' 'public/fonts/v2/p60.woff2' (Join-Path $trialFontDirectory 'p60-tajweed-wasla-v2.woff2')
+                if ($LASTEXITCODE -ne 0) { throw 'Could not build the local V2 wasla color font for page 60.' }
+                & python -B 'scripts/build-tajweed-word-slot-font.py' 'public/fonts/v2/p475.woff2' (Join-Path $fontCacheDirectory 'p475.woff2') (Join-Path $trialFontDirectory 'p475-tajweed-word-slots-v4.woff2')
+                if ($LASTEXITCODE -ne 0) { throw 'Could not build the corrected Tajweed word font for page 475.' }
+            } finally {
+                $env:PYTHONPATH = $savedPythonPath
+            }
         }
 
         $capacitorFiles = @('capacitor.config.json', 'capacitor.plugins.json') | ForEach-Object {
