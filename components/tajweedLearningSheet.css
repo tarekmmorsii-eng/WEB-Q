@@ -1,0 +1,214 @@
+.app-modal.fixed.inset-0.tajweed-learning-backdrop {
+    align-items: flex-end;
+    padding-block-end: var(--modal-safe-bottom);
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    backdrop-filter: none;
+}
+
+.app-modal > .tajweed-learning-sheet {
+    color-scheme: light;
+    --tajweed-green: #216643;
+    --tajweed-green-fill: #eaf3eb;
+    --tajweed-accent-fill: color-mix(in srgb, var(--accent-color) 9%, var(--bg-card));
+    --tajweed-accent-border: color-mix(in srgb, var(--accent-color) 26%, var(--bg-card));
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 520px;
+    border: 1px solid var(--border-primary);
+    border-radius: 20px 20px 0 0;
+}
+
+.dark .tajweed-learning-sheet {
+    color-scheme: dark;
+    --tajweed-green: #a1e3b1;
+    --tajweed-green-fill: #254333;
+}
+
+.tajweed-learning-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-block-end: 1px solid var(--border-primary);
+}
+
+.tajweed-learning-header h2:focus { outline: none; }
+.tajweed-learning-header h2 { line-height: 1.4; }
+.tajweed-learning-header .modal-standard-close { min-inline-size: 44px; min-block-size: 44px; }
+
+.tajweed-learning-content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-block-size: 0;
+    padding: 12px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.tajweed-learning-caption, .tajweed-learning-secondary { color: var(--text-secondary); }
+.tajweed-learning-caption { font-size: 0.75rem; }
+.tajweed-color-guide { display: grid; gap: 4px; }
+.tajweed-color-row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 9px;
+    padding: 7px 8px;
+}
+.tajweed-color-row + .tajweed-color-row { border-block-start: 1px solid var(--border-primary); }
+.tajweed-color-row[data-green="true"] { border-radius: 10px; background: var(--tajweed-green-fill); }
+.tajweed-color-row[data-green="true"] :is(h3, p) { color: var(--tajweed-green); }
+.tajweed-color-row[data-green="true"] button { margin-block-start: 6px; }
+.tajweed-swatch { inline-size: 13px; block-size: 13px; border-radius: 4px; margin-block-start: 5px; }
+.tajweed-swatch.tajweed-frame { border: 1px solid var(--text-primary); }
+
+.tajweed-rule-list, .tajweed-lesson { display: grid; gap: 9px; }
+.tajweed-lesson { gap: 16px; }
+.tajweed-lesson-rule, .tajweed-lesson-examples { display: grid; gap: 8px; }
+.tajweed-lesson-heading { font-size: 0.95rem; line-height: 1.4; font-weight: 700; }
+
+.tajweed-rule-pattern {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+.tajweed-rule-pattern > div {
+    padding: 7px 8px;
+    border: 1px solid var(--border-primary);
+    border-radius: 9px;
+    background: var(--bg-secondary);
+}
+.tajweed-rule-pattern > div:last-child { background: var(--tajweed-green-fill); color: var(--tajweed-green); }
+.tajweed-rule-pattern > div:last-child .tajweed-learning-caption { color: inherit; }
+.tajweed-rule-symbols { font-size: 1.15rem; line-height: 1.4; }
+.tajweed-letter-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+}
+.tajweed-letter-grid li {
+    display: grid;
+    place-items: center;
+    min-block-size: 34px;
+    border-radius: 7px;
+    background: var(--tajweed-green-fill);
+    color: var(--tajweed-green);
+    font-size: 1.25rem;
+}
+.tajweed-mnemonic {
+    padding-inline: 8px;
+    border: 1px solid var(--border-primary);
+    border-radius: 9px;
+}
+.tajweed-mnemonic summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-block-size: 44px;
+    cursor: pointer;
+    list-style: none;
+}
+.tajweed-mnemonic summary::-webkit-details-marker { display: none; }
+.tajweed-mnemonic[open] { padding-block-end: 7px; }
+.tajweed-mnemonic[open] summary svg { transform: rotate(180deg); }
+.tajweed-mnemonic-verse { display: grid; gap: 2px; margin-block-end: 4px; font-weight: 700; }
+.tajweed-rule-list details { border-block-start: 1px solid var(--border-primary); }
+.tajweed-rule-list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 44px;
+    list-style: none;
+    cursor: pointer;
+}
+.tajweed-rule-list summary::-webkit-details-marker { display: none; }
+.tajweed-rule-list details[open] summary svg { transform: rotate(180deg); }
+
+.tajweed-learning-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 6px 9px;
+    border: 1px solid var(--tajweed-accent-border);
+    border-radius: 10px;
+    background: var(--tajweed-accent-fill);
+    color: color-mix(in srgb, var(--accent-color) 75%, var(--text-primary));
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.tajweed-learning-button svg { flex: none; }
+.tajweed-learning-button[data-selected="true"] {
+    background: color-mix(in srgb, var(--accent-color) 22%, var(--bg-card));
+    border-color: var(--accent-color);
+}
+.tajweed-rule-entry { justify-content: flex-start; text-align: start; }
+
+.tajweed-example {
+    padding: 9px;
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+.tajweed-worked-example { display: grid; gap: 6px; }
+.tajweed-worked-example > h4 + .tajweed-learning-caption { margin-block-start: -4px; }
+.tajweed-phrase, .tajweed-practice-verse { text-align: center; font-size: 1.7rem; line-height: 1.9; min-block-size: 1.9em; }
+.tajweed-example-mark {
+    border-radius: 6px;
+    padding-inline: 4px;
+    color: var(--tajweed-green);
+    background: var(--tajweed-green-fill);
+}
+.tajweed-example-next { border-block-end: 1px solid var(--tajweed-green); }
+.tajweed-phrase[data-mode="stop"] .tajweed-example-mark {
+    color: var(--text-primary);
+    background: var(--tajweed-accent-fill);
+}
+.tajweed-phrase[data-mode="stop"] :is(.tajweed-example-next, .tajweed-example-after) { color: var(--text-secondary); }
+.tajweed-phrase[data-mode="stop"] .tajweed-example-next { border-block-end: 0; }
+.tajweed-position {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+.tajweed-position > div {
+    display: grid;
+    place-items: center;
+    gap: 1px;
+    padding: 4px;
+    border-radius: 7px;
+    background: var(--bg-card);
+    text-align: center;
+}
+.tajweed-position > div:first-child { background: var(--tajweed-green-fill); color: var(--tajweed-green); }
+.tajweed-position dt { font-size: 0.75rem; }
+.tajweed-position dd { font-weight: 700; }
+.tajweed-position dd bdi { font-size: 1.2rem; line-height: 1.3; }
+.tajweed-stop-point {
+    justify-self: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--text-primary);
+    background: var(--tajweed-accent-fill);
+    font-size: 0.75rem;
+}
+.tajweed-lesson-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tajweed-lesson-buttons button { font-size: 0.8rem; }
+.tajweed-practice { display: grid; gap: 7px; border-block-start: 1px solid var(--border-primary); padding-block-start: 8px; }
+.tajweed-practice-action { justify-self: start; }
+.tajweed-practice-options { display: grid; gap: 5px; }
+.tajweed-practice-options[data-letters="true"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tajweed-practice-options[data-letters="true"] button { font-size: 1.1rem; }
+.tajweed-practice-options button:disabled { cursor: default; }
+.tajweed-quiz-focus { text-decoration: underline; text-decoration-color: var(--text-secondary); text-underline-offset: 4px; }
+.tajweed-learning-feedback { border-radius: 7px; padding: 5px 8px; background: var(--tajweed-accent-fill); }
+.tajweed-practice-options button[data-correct="true"], .tajweed-learning-feedback[data-correct="true"] {
+    background: var(--tajweed-green-fill);
+    color: var(--tajweed-green);
+}
+.tajweed-practice-options button[data-correct="true"] { border-color: var(--tajweed-green); }

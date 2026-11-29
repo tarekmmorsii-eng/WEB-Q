@@ -14,7 +14,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Minus, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
+import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Minus, Palette, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -24,6 +24,8 @@ import 'swiper/css';
 import clsx from 'clsx';
 import Header from './components/Header';
 import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
+import TajweedLearningSheet, { tajweedLearningBack, type TajweedLearningScreen } from './components/TajweedLearningSheet';
+import { tajweedLearningText } from './i18n/tajweedLearningText';
 import ReadingPracticePanel from './components/ReadingPracticePanel';
 import ReadingOnboarding, { type ReadingOnboardingStage } from './components/ReadingOnboarding';
 import ReadingOnboardingWordPreview from './components/ReadingOnboardingWordPreview';
@@ -520,6 +522,7 @@ export default function App() {
 
   const [juzOneTajweed, setJuzOneTajweed] = useState<'off' | 'loading' | 'on'>('off');
   const [readyTajweedPages, setReadyTajweedPages] = useState<ReadonlySet<number>>(() => new Set());
+  const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
 
   const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
   const isReadingOnboarding = readingOnboardingStage !== null;
@@ -539,6 +542,7 @@ export default function App() {
     void prepareTajweedPage(currentPage).catch(() => {
       if (!active || currentPageRef.current !== currentPage) return;
       setJuzOneTajweed('off');
+      setTajweedLearningScreen(null);
       showTajweedLoadError();
     });
     for (const adjacentPage of [currentPage - 1, currentPage + 1]) {
@@ -566,11 +570,12 @@ export default function App() {
   const isColorPickerOpen = settingsThemePicker !== null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTopRequest, setSettingsTopRequest] = useState(0);
+  const interceptNativeBack = isSettingsOpen || tajweedLearningScreen !== null;
   useEffect(() => {
     if (Capacitor.getPlatform() === 'android') {
-      void nativeSystemBars.setSettingsBackEnabled({ enabled: isSettingsOpen }).catch(() => {});
+      void nativeSystemBars.setSettingsBackEnabled({ enabled: interceptNativeBack }).catch(() => {});
     }
-  }, [isSettingsOpen]);
+  }, [interceptNativeBack]);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
   // ⭐ مركز إشعارات Push الخارجية
@@ -1476,6 +1481,7 @@ export default function App() {
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
     isReadingOnboarding,
+    tajweedLearningScreen,
     isIndexOpen,
     isSearchOpen,
     isSettingsOpen,
@@ -1490,6 +1496,7 @@ export default function App() {
   useEffect(() => {
     stateRef.current = {
       isReadingOnboarding,
+      tajweedLearningScreen,
       isIndexOpen,
       isSearchOpen,
       isSettingsOpen,
@@ -1499,7 +1506,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isReadingOnboarding, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isReadingOnboarding, tajweedLearningScreen, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1579,6 +1586,11 @@ export default function App() {
         if (fromHistory) window.history.pushState({ indexOpen: false }, '');
         return;
       }
+      if (current.tajweedLearningScreen) {
+        setTajweedLearningScreen(tajweedLearningBack[current.tajweedLearningScreen]);
+        if (fromHistory) window.history.pushState({ indexOpen: false }, '');
+        return;
+      }
       const anyModalOpen =
         current.isIndexOpen ||
         current.isSearchOpen ||
@@ -1618,7 +1630,7 @@ export default function App() {
 
     const handlePopState = () => handleBack(true);
     const handleNativeSettingsBack = () => {
-      if (stateRef.current.isSettingsOpen) handleBack(false);
+      if (stateRef.current.isSettingsOpen || stateRef.current.tajweedLearningScreen) handleBack(false);
     };
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('mushaf-settings-back', handleNativeSettingsBack);
@@ -3054,9 +3066,10 @@ export default function App() {
   const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex && !showOnboardingPage :
     showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
-    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen;
+    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen && !tajweedLearningScreen;
   const readingLabels = readingViewText(settings.language);
   const controlLabels = readingControlsText(settings.language as Language);
+  const tajweedLabels = tajweedLearningText(settings.language);
   const sideActionsEnabled = settings.bottomBar.showSideMenu !== false;
   const showOnboardingMore = readingOnboardingStage !== null && onboardingMoreStages.has(readingOnboardingStage);
   const hasHiddenText = viewMode !== ViewMode.SHOW_ALL;
@@ -3140,6 +3153,9 @@ export default function App() {
         }}
       >
         <FeedbackModal />
+        {JUZ_ONE_TAJWEED_FONT_TRIAL && tajweedLearningScreen && (
+          <TajweedLearningSheet screen={tajweedLearningScreen} language={settings.language} onNavigate={setTajweedLearningScreen} />
+        )}
         <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
           requireConfirmation={confirmLanguageDownload}
@@ -3316,7 +3332,7 @@ export default function App() {
               </div>
             ) : currentReadingPanel === 'more' ? (
               <ReadingControlsPanel label={controlLabels.more} closeLabel={t.close}
-                onBack={returnToReadingControls} onAction={closeMorePanel}
+                onBack={returnToReadingControls} onAction={closeMorePanel} keepOpenAction="tajweed-juz1-font"
                 headerAction={
                   <button type="button" className="unified-reading-panel-shortcut"
                     data-reading-action="settings-shortcut" aria-label={t.settings} title={t.settings} onClick={openReadingSettings}>
@@ -3324,16 +3340,24 @@ export default function App() {
                   </button>
                 }>
                 <div className="unified-reading-more">
-                  {showAllControl}
                   {JUZ_ONE_TAJWEED_FONT_TRIAL && isTajweedFontTrialPage(currentPage) && !isReadingOnboarding && (
-                    <ReadingControlAction action="tajweed-juz1-font"
-                      label={juzOneTajweed === 'loading'
-                        ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
-                        : (settings.language === 'ar' ? 'مصحف التجويد' : 'Tajweed Mushaf')}
-                      icon={juzOneTajweed === 'loading' ? <Loader2 className="animate-spin" /> : <BookOpenText />}
-                      active={juzOneTajweed === 'on'} disabled={juzOneTajweed === 'loading'}
-                      onClick={toggleJuzOneTajweed} />
+                    <div className="unified-reading-tajweed">
+                      <ReadingControlAction action="tajweed-juz1-font"
+                        label={juzOneTajweed === 'loading'
+                          ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
+                          : (settings.language === 'ar' ? 'مصحف التجويد' : 'Tajweed Mushaf')}
+                        icon={juzOneTajweed === 'loading' ? <Loader2 className="animate-spin" /> : <BookOpenText />}
+                        active={juzOneTajweed === 'on'} disabled={juzOneTajweed === 'loading'}
+                        onClick={toggleJuzOneTajweed} />
+                      {juzOneTajweed === 'on' && <>
+                        <ReadingControlAction action="tajweed-color-guide" label={tajweedLabels.guide} icon={<Palette />}
+                          onClick={() => setTajweedLearningScreen('guide')} />
+                        <ReadingControlAction action="tajweed-lessons" label={tajweedLabels.catalog} icon={<BookOpen />}
+                          onClick={() => setTajweedLearningScreen('catalog')} />
+                      </>}
+                    </div>
                   )}
+                  {showAllControl}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}
                     onClick={() => openEnlargedReading()} />
                   {themeControl}

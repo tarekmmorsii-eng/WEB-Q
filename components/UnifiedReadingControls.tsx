@@ -80,6 +80,7 @@ interface PanelProps {
     closeLabel: string;
     onBack: () => void;
     onAction?: () => void;
+    keepOpenAction?: string;
     headerAction?: ReactNode;
     children: ReactNode;
 }
@@ -96,12 +97,12 @@ export function ReadingControlsCloseButton({ label, onClose }: {
     );
 }
 
-export function ReadingControlsPanel({ label, closeLabel, onBack, onAction, headerAction, children }: PanelProps) {
+export function ReadingControlsPanel({ label, closeLabel, onBack, onAction, keepOpenAction, headerAction, children }: PanelProps) {
     return (
         <section aria-label={label} onClick={onAction && (event => {
-            if (event.target instanceof Element && event.target.closest('button:enabled:not(#reading-controls-back)')) {
-                onAction();
-            }
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest<HTMLButtonElement>('button:enabled:not(#reading-controls-back)');
+            if (button && (!keepOpenAction || button.dataset.readingAction !== keepOpenAction)) onAction();
         })}>
             <div className="unified-reading-panel-heading">
                 <ReadingControlsCloseButton label={closeLabel} onClose={onBack} />
