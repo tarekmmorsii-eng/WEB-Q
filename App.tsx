@@ -3100,6 +3100,7 @@ export default function App() {
     settings.language, settings.defaultFontSize, settings.enableWordLongPressAudio,
     settings.colorStopSigns, settings.prayerMode, settings.showMutashabihatIndicators,
     settings.showWordMeanings, settings.wordMeaningsSource, currentTheme,
+    juzOneTajweed, readyTajweedPages,
     viewMode, toggleState, memorizationRatings, surahRatings, pageBookmarks, verseBookmarks,
     highlightedAyah, actualMutashabihatData, resetCounter, audioModeActive, playingAyahId,
     stableOnRateAyah, stableOnRateSurah, stableOnOpenMutashabihat,
