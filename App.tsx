@@ -40,6 +40,8 @@ const MemorizationStats = lazy(() => import('./components/MemorizationStats'));
 import Toast from './components/Toast';
 const Settings = lazy(() => import('./components/Settings'));
 const AyahOptionsModal = lazy(() => import('./components/AyahOptionsModal'));
+const RecordAyahModal = lazy(() => import('./components/RecordAyahModal'));
+const PersonalRecitationsModal = lazy(() => import('./components/PersonalRecitationsModal'));
 const SurahRatingModal = lazy(() => import('./components/SurahRatingModal'));
 const MutashabihatModal = lazy(() => import('./components/MutashabihatModal'));
 const MutashabihatIndex = lazy(() => import('./components/MutashabihatIndex'));
@@ -55,6 +57,7 @@ import { Mutashabiha } from './types';
 import TourWelcomeModal from './components/TourWelcomeModal';
 
 const EMPTY_ARRAY: any[] = [];
+const RECORDING_SHOW_AYAH_KEY = 'mushaf-recording-show-ayah';
 
 import TourClickOverlay from './components/TourClickOverlay';
 import PrayerModeButton from './components/PrayerModeButton';
@@ -71,9 +74,12 @@ import { TOTAL_PAGES } from './constants';
 import { SURAHS } from './constants/surahData';
 import ColorPickerModal from './components/ColorPickerModal';
 import { translations, Language } from './i18n/translations';
+import { personalRecitationText } from './i18n/personalRecitationText';
 import { readingControlsText } from './i18n/readingControlsText';
 import { readingViewText } from './i18n/readingViewText';
 import { HIGH_CONTRAST_THEME_ID, THEMES, getThemeById } from './constants/themes';
+import { isLocalReciter, type RecitationVerse } from './services/personalRecitations';
+import { listenForIncomingRecitation, type IncomingRecitationImport } from './services/personalRecitationIncoming';
 import { startTour } from './utils/TourManager';
 import { applyDynamicSystemBars } from './utils/systemBars';
 import { applyDialogTheme } from './utils/dialogTheme';
@@ -268,6 +274,14 @@ export default function App() {
     onAudioError: (msg: string) => {
       setToastMessage(msg);
       setPlayingAyahId(null);
+    },
+    onMissingRecording: (globalAyahNumber: number) => {
+      const verse = getAyahFromGlobalNumber(globalAyahNumber);
+      if (!verse) return;
+      const language = settings.language as Language;
+      const surahName = translations[language]?.surahNames?.[verse.surahNumber - 1] || SURAHS[verse.surahNumber - 1].name;
+      setPlayingAyahId(null);
+      setToastMessage(personalRecitationText(language).missing(surahName, verse.ayahNumber.toLocaleString(language)));
     }
   });
 
@@ -570,12 +584,6 @@ export default function App() {
   const isColorPickerOpen = settingsThemePicker !== null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsTopRequest, setSettingsTopRequest] = useState(0);
-  const interceptNativeBack = isSettingsOpen || tajweedLearningScreen !== null;
-  useEffect(() => {
-    if (Capacitor.getPlatform() === 'android') {
-      void nativeSystemBars.setSettingsBackEnabled({ enabled: interceptNativeBack }).catch(() => {});
-    }
-  }, [interceptNativeBack]);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
   // ⭐ مركز إشعارات Push الخارجية
@@ -677,6 +685,32 @@ export default function App() {
   const [playingAyahId, setPlayingAyahId] = useState<string | null>(null);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
+  const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
+  const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
+  const [incomingRecitation, setIncomingRecitation] = useState<IncomingRecitationImport>();
+  const incomingSubscription = useRef<ReturnType<typeof listenForIncomingRecitation> | undefined>(undefined);
+  useEffect(() => {
+    const subscription = listenForIncomingRecitation(setIncomingRecitation);
+    incomingSubscription.current = subscription;
+    return () => {
+      incomingSubscription.current = undefined;
+      subscription.dispose();
+    };
+  }, []);
+  const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
+    try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
+  });
+  const externalImport = !recordingVerse && !personalRecitations && !showSplash && !showLanguageSelection && !measurementVisible
+    ? incomingRecitation : undefined;
+  const incomingText = personalRecitationText(settings.language);
+  const incomingLoadingLabel = incomingText.loadingIncomingFile;
+  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations || externalImport);
+  const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen || tajweedLearningScreen !== null;
+  useEffect(() => {
+    if (Capacitor.getPlatform() === 'android') {
+      void nativeSystemBars.setSettingsBackEnabled({ enabled: interceptNativeBack }).catch(() => {});
+    }
+  }, [interceptNativeBack]);
   const [isTranslationManagerOpen, setIsTranslationManagerOpen] = useState(false);
 
   // Advanced Audio Settings
@@ -690,10 +724,14 @@ export default function App() {
       playbackRate: 1.0,
       useRangeOnly: false  // ← الوضع الافتراضي: تشغيل مستمر (لا يتوقف عند نهاية النطاق)
   });
+  const [importedRecitationPage, setImportedRecitationPage] = useState<number | null>(null);
+  const hasImportedRecitationStart = importedRecitationPage === currentPage;
 
   // Sync audio settings range with current page
   useEffect(() => {
-    if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {
+    if (hasImportedRecitationStart) return;
+    if (importedRecitationPage !== null) setImportedRecitationPage(null);
+    if (pageData?.number === currentPage && pageData.ayahs.length > 0) {
       const firstAyah = pageData.ayahs[0];
       const lastAyah = pageData.ayahs[pageData.ayahs.length - 1];
       
@@ -705,7 +743,7 @@ export default function App() {
         endAyah: lastAyah.numberInSurah || 1,
       }));
     }
-  }, [pageData]);
+  }, [currentPage, hasImportedRecitationStart, importedRecitationPage, pageData]);
 
 
   const handleToggleSpeed = () => {
@@ -804,6 +842,7 @@ export default function App() {
   const closeAudioPlayer = useCallback(() => {
     audioDockAwaitingPlayback.current = false;
     ayahAudio.stopAudio();
+    setImportedRecitationPage(null);
     setAudioModeActive(false);
     setPlayingAyahId(null);
   }, [ayahAudio]);
@@ -820,8 +859,10 @@ export default function App() {
       const globalNum = getGlobalAyahNumber(surah, ayah);
       if (globalNum > 0) {
           closeAudioPlayer();
-          setPlayingAyahId(`${surah}-${ayah}`);
-          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate);
+          const highlight = () => setPlayingAyahId(`${surah}-${ayah}`);
+          const local = isLocalReciter(selectedReciterId);
+          if (!local) highlight();
+          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate, undefined, local ? highlight : undefined);
           setPlayingAyahId(null);
       }
   };
@@ -844,6 +885,7 @@ export default function App() {
           // For startPagePlayback specifically, if session is active we usually don't want to double start.
           return;
       }
+      if (hasImportedRecitationStart) setHighlightedAyah(null);
 
 
       let startGlobal = getGlobalAyahNumber(currentSettings.startSurah, currentSettings.startAyah);
@@ -851,7 +893,7 @@ export default function App() {
 
       // Handle navigation to start page if necessary
       const targetStartPage = getAyahPageSync(currentSettings.startSurah, currentSettings.startAyah);
-      if (targetStartPage && targetStartPage !== currentPageRef.current) {
+      if (!isLocalReciter(activeId) && targetStartPage && targetStartPage !== currentPageRef.current) {
           isAudioNavigatingRef.current = true;
           skipSurahResetRef.current = true; // ⭐ تخطي إعادة الضبط عند التنقل البرمجي
           setCurrentPage(targetStartPage);
@@ -863,7 +905,7 @@ export default function App() {
           // If range is not forced, we still start from the selected start but go to the end
           // However, if the user hasn't changed the default start (1:1), 
           // we might want to default to the current page's first ayah for better UX
-          const isDefaultStart = currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
+          const isDefaultStart = !hasImportedRecitationStart && currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
           if (isDefaultStart && pageData && pageData.ayahs && pageData.ayahs.length > 0) {
               const firstAyah = pageData.ayahs[0];
               startGlobal = getGlobalAyahNumber(firstAyah.surah?.number || 1, firstAyah.numberInSurah);
@@ -1478,6 +1520,24 @@ export default function App() {
     return true;
   };
 
+  const closeRecitationDialogRef = useRef<() => boolean>(() => false);
+  const closeIncomingRecitation = () => {
+    if (incomingRecitation) incomingSubscription.current?.dismiss(incomingRecitation.id);
+  };
+  const closeRecording = () => {
+    if (recordingVerse && personalRecitations) {
+      setPersonalRecitations({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah } });
+    }
+    setRecordingVerse(null);
+  };
+  closeRecitationDialogRef.current = () => {
+    if (recordingVerse) closeRecording();
+    else if (personalRecitations) setPersonalRecitations(null);
+    else if (externalImport) closeIncomingRecitation();
+    else return false;
+    return true;
+  };
+
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
     isReadingOnboarding,
@@ -1580,6 +1640,10 @@ export default function App() {
     window.addEventListener('click', initTrap);
 
     const handleBack = (fromHistory: boolean) => {
+      if (closeRecitationDialogRef.current()) {
+        if (fromHistory) window.history.pushState({ indexOpen: false }, '');
+        return;
+      }
       const current = stateRef.current;
       if (current.isReadingOnboarding) {
         finishReadingOnboarding();
@@ -1631,6 +1695,7 @@ export default function App() {
     const handlePopState = () => handleBack(true);
     const handleNativeSettingsBack = () => {
       if (stateRef.current.isSettingsOpen || stateRef.current.tajweedLearningScreen) handleBack(false);
+      else closeRecitationDialogRef.current();
     };
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('mushaf-settings-back', handleNativeSettingsBack);
@@ -1856,16 +1921,21 @@ export default function App() {
     setTimeout(() => setHighlightSettingsHelp(false), 1000);
   };
 
-  const handleSearchResultSelect = (page: number, surah: number, ayah: number) => {
+  const navigateToReadingAyah = (page: number, surah: number, ayah: number) => {
+    const highlight = { surah, ayah };
     setIsSettingsOpen(false);
     setCurrentPage(page);
-    setHighlightedAyah({ surah, ayah });
-    setIsSearchOpen(false);
+    setHighlightedAyah(highlight);
 
-    // Auto-clear highlight after 3 seconds for a clean look
     setTimeout(() => {
-      setHighlightedAyah(null);
+      setHighlightedAyah(current => current === highlight ? null : current);
     }, 3000);
+  };
+
+  const handleSearchResultSelect = (page: number, surah: number, ayah: number) => {
+    setImportedRecitationPage(null);
+    navigateToReadingAyah(page, surah, ayah);
+    setIsSearchOpen(false);
   };
 
   const mainRef = useRef<HTMLDivElement>(null);
@@ -2864,9 +2934,33 @@ export default function App() {
   const handleNavigateToSurah = (surahNumber: number) => {
     const surah = SURAHS.find(s => s.number === surahNumber);
     if (surah) {
+      setImportedRecitationPage(null);
       setIsSettingsOpen(false);
       setCurrentPage(surah.startPage);
     }
+  };
+
+  const handleOpenImportedSurah = (readerId: string, surahNumber: number, firstRecordedAyah: number) => {
+    const surah = SURAHS[surahNumber - 1];
+    if (!surah) return;
+
+    ayahAudio.stopAudio();
+    setPlayingAyahId(null);
+    setSelectedReciterId(readerId);
+    navigateToReadingAyah(surah.startPage, surahNumber, 1);
+    setImportedRecitationPage(surah.startPage);
+    setAudioSettings(previous => ({
+      ...previous,
+      startSurah: surahNumber,
+      startAyah: firstRecordedAyah,
+      endSurah: surahNumber,
+      endAyah: surah.ayahCount,
+      useRangeOnly: false,
+    }));
+    setPersonalRecitations(null);
+    setReadingControlsPanel('default');
+    if (useUnifiedReadingControls) audioDockAwaitingPlayback.current = true;
+    openAudioPlayer();
   };
 
   // Swiper handles touch navigation natively, no need for manual touch state.
@@ -3066,7 +3160,8 @@ export default function App() {
   const showUnifiedReadingControls = isReadingOnboarding ? showUi && !showOnboardingIndex && !showOnboardingPage :
     showUi && !showSplash && !measurementVisible && !showLanguageSelection &&
     !isIndexOpen && !isSearchOpen && !isSettingsOpen && !isNotificationOpen && !isMemorizationStatsOpen &&
-    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen && !tajweedLearningScreen;
+    !isNotificationsModalOpen && !isAudioSettingsOpen && !isAudioDownloadOpen && !isShareModalOpen &&
+    !isRecitationDialogOpen && !tajweedLearningScreen;
   const readingLabels = readingViewText(settings.language);
   const controlLabels = readingControlsText(settings.language as Language);
   const tajweedLabels = tajweedLearningText(settings.language);
@@ -3166,6 +3261,7 @@ export default function App() {
 
         {showSplash && (
           <SplashScreen
+            loadingMessage={incomingRecitation ? incomingLoadingLabel : undefined}
             onFinish={() => {
               setShowSplash(false);
               const langSelected = localStorage.getItem('quran_language_selected');
@@ -3200,6 +3296,14 @@ export default function App() {
               // but the tour welcome already has its own logic based on 'hasSeenTour'
             }}
           />
+        )}
+
+        {incomingRecitation && !externalImport && !showSplash && (recordingVerse || personalRecitations) && (
+          <div role="status" dir="auto"
+            className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[1700] mx-auto flex w-fit max-w-[calc(100%_-_2rem)] items-center gap-2 rounded-lg border border-[var(--dialog-line)] bg-[var(--bg-card)] px-3 py-2 text-sm shadow-md">
+            {incomingRecitation.loading && <Loader2 size={16} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />}
+            <span>{incomingRecitation.loading ? incomingLoadingLabel : incomingText.waitingIncomingFile}</span>
+          </div>
         )}
 
         {/* Main Content hidden while splash is showing to prevent flash? Optional. 
@@ -3615,7 +3719,11 @@ export default function App() {
         <SurahIndex
           isOpen={isIndexOpen || showOnboardingIndex}
           onClose={() => setIsIndexOpen(false)}
-          onSelectPage={(p) => { setIsSettingsOpen(false); setCurrentPage(p); }}
+          onSelectPage={p => {
+            setImportedRecitationPage(null);
+            setIsSettingsOpen(false);
+            setCurrentPage(p);
+          }}
           pageBookmarks={pageBookmarks}
           verseBookmarks={verseBookmarks}
           history={history}
@@ -3681,7 +3789,7 @@ export default function App() {
             <Settings
               isOpen
               usesUnifiedControls={supportsUnifiedReadingControls}
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || preparingSettingsTour || isTourActive || isReadingOnboarding}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || isRecitationDialogOpen || preparingSettingsTour || isTourActive || isReadingOnboarding}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -3718,6 +3826,7 @@ export default function App() {
               highlightOffline={highlightOffline}
               onOpenShare={handleOpenShare}
               onOpenAudioDownload={() => setIsAudioDownloadOpen(true)}
+              onOpenPersonalRecitations={() => setPersonalRecitations({})}
               onOpenTranslationManager={() => setIsTranslationManagerOpen(true)}
             />
           </Suspense>
@@ -3829,6 +3938,10 @@ export default function App() {
               ayahNumber={ratingModalData.ayah}
               currentRating={getAyahRating(ratingModalData.surah, ratingModalData.ayah)}
               onPlay={() => handlePlaySingleAyah(ratingModalData.surah, ratingModalData.ayah)}
+              onRecord={() => {
+                closeAudioPlayer();
+                setRecordingVerse({ surah: ratingModalData.surah, ayah: ratingModalData.ayah });
+              }}
               onRate={(r) => handleSaveRating(r)}
               onBookmark={() => {
                 if (pageData) {
@@ -3867,6 +3980,51 @@ export default function App() {
             </Suspense>
           )
         }
+
+        {recordingVerse && (
+          <Suspense fallback={null}>
+            <ReadingDialogScale>
+              <RecordAyahModal key={`${recordingVerse.surah}:${recordingVerse.ayah}`} {...recordingVerse} language={settings.language as Language}
+                showAyahText={showRecordingAyah}
+                onShowAyahTextChange={show => {
+                  setShowRecordingAyah(show);
+                  try { localStorage.setItem(RECORDING_SHOW_AYAH_KEY, String(show)); } catch { /* In-memory preference remains. */ }
+                }}
+                onClose={closeRecording}
+                onSaveAndNext={recordingVerse.ayah < (SURAHS[recordingVerse.surah - 1]?.ayahCount ?? 0)
+                  ? () => setRecordingVerse(current => current === recordingVerse
+                    ? { surah: current.surah, ayah: current.ayah + 1, autoStart: true }
+                    : current)
+                  : undefined}
+                onShare={() => {
+                  setPersonalRecitations({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah }, focusExport: true });
+                  setRecordingVerse(null);
+                }} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
+
+        {(personalRecitations || externalImport) && !recordingVerse && (
+          <Suspense fallback={externalImport ? (
+            <div className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex" role="status">
+              <div className="modal-size-small flex items-center justify-center gap-2 p-4 text-sm" dir="auto">
+                <Loader2 size={18} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
+                <span>{incomingLoadingLabel}</span>
+              </div>
+            </div>
+          ) : null}>
+            <ReadingDialogScale>
+              <PersonalRecitationsModal key={externalImport?.id ?? 'library'} language={settings.language as Language}
+                initialVerse={personalRecitations?.initialVerse} focusExport={personalRecitations?.focusExport} externalImport={externalImport}
+                onOpenRecording={externalImport ? undefined : verse => {
+                  closeAudioPlayer();
+                  setRecordingVerse(verse);
+                }}
+                onOpenImportedSurah={externalImport ? undefined : handleOpenImportedSurah}
+                onClose={externalImport ? closeIncomingRecitation : () => setPersonalRecitations(null)} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
 
         {
           surahRatingModalData && (
@@ -3982,18 +4140,21 @@ export default function App() {
             }}
             currentLanguage={settings.language as Language}
             selectedReciterId={selectedReciterId}
-            onSelectReciter={setSelectedReciterId}
+            onSelectReciter={readerId => {
+                setImportedRecitationPage(null);
+                setSelectedReciterId(readerId);
+            }}
+            onOpenPersonalRecitations={() => setPersonalRecitations({})}
             isPlaying={ayahAudio.isPlayingSeq || playingAyahId !== null}
             isPaused={ayahAudio.isPaused}
             currentContext={(() => {
                 const activeAyahNum = ayahAudio.currentGlobalAyah;
-                if (activeAyahNum) {
-                    const dest = getAyahFromGlobalNumber(activeAyahNum);
-                    if (dest) {
-                        const surah = SURAHS.find(s => s.number === dest.surahNumber);
-                        const sName = settings.language === 'ar' ? surah?.name : t.surahNames[dest.surahNumber - 1];
-                        return `${sName} - ${t.verse} ${dest.ayahNumber}`;
-                    }
+                const targetVerse = activeAyahNum ? getAyahFromGlobalNumber(activeAyahNum)
+                    : hasImportedRecitationStart ? { surahNumber: audioSettings.startSurah, ayahNumber: audioSettings.startAyah } : null;
+                if (targetVerse) {
+                    const surah = SURAHS[targetVerse.surahNumber - 1];
+                    const sName = settings.language === 'ar' ? surah?.name : t.surahNames[targetVerse.surahNumber - 1];
+                    return `${sName} - ${t.verse} ${targetVerse.ayahNumber}`;
                 }
 
                 if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {

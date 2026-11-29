@@ -84,6 +84,51 @@
     overscroll-behavior: contain;
 }
 
+.app-modal > section.modal-size-small.ayah-recording-modal {
+    max-inline-size: calc(25rem / var(--modal-scale, 1));
+    max-block-size: min(100%, calc(33rem / var(--modal-scale, 1)));
+    overflow: hidden;
+}
+
+@media (max-height: 560px) {
+    .ayah-recording-modal > .modal-standard-header {
+        gap: calc(8px / var(--modal-scale));
+        padding: calc(8px / var(--modal-scale)) calc(12px / var(--modal-scale));
+    }
+
+    .ayah-recording-modal .modal-branded-title { gap: calc(8px / var(--modal-scale)); }
+
+    .ayah-recording-modal .modal-standard-header .modal-title-icon {
+        inline-size: calc(40px / var(--modal-scale));
+        block-size: calc(40px / var(--modal-scale));
+    }
+
+    .ayah-recording-modal .modal-standard-header .modal-standard-close {
+        inline-size: calc(44px / var(--modal-scale));
+        block-size: calc(44px / var(--modal-scale));
+        min-inline-size: calc(44px / var(--modal-scale));
+        min-block-size: calc(44px / var(--modal-scale));
+    }
+
+    .ayah-recording-body {
+        padding: calc(12px / var(--modal-scale));
+    }
+
+    .ayah-recording-footer {
+        --recording-action-gap: calc(8px / var(--modal-scale));
+        gap: var(--recording-action-gap);
+        padding: calc(10px / var(--modal-scale));
+        line-height: 1.2;
+    }
+
+    .ayah-recording-footer .grid { gap: var(--recording-action-gap); }
+
+    .ayah-recording-footer .dialog-action {
+        min-block-size: calc(44px / var(--modal-scale));
+        padding: calc(8px / var(--modal-scale));
+    }
+}
+
 .app-modal.fixed.inset-0.app-modal--notes-aligned {
     /* The initial My Notes panel is centered and about 344px tall at the regular text size. */
     --notes-reference-height: min(21.5rem, calc(24rem / var(--modal-scale)));

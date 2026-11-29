@@ -13,6 +13,7 @@ if (tajweedTrial) {
 
 // Keep Meta entirely out of the app until credentials and dashboard setup are ready.
 def metaEventsEnabled = providers.gradleProperty('metaEventsEnabled').orElse('false').get().toBoolean()
+def recitationTrialLabel = providers.gradleProperty('recitationTrialLabel').orElse('false').get().toBoolean()
 def metaLocalProperties = new Properties()
 def metaLocalFile = rootProject.file('meta-events.local.properties')
 if (metaLocalFile.exists()) {
@@ -62,6 +63,9 @@ android {
         beta {
             applicationIdSuffix(pageFourTajweedTrial ? '.tajweedpage4' : '.beta')
         }
+    }
+    if (recitationTrialLabel) {
+        sourceSets.beta.manifest.srcFile 'src/recitationTrial/AndroidManifest.xml'
     }
     signingConfigs {
         release {

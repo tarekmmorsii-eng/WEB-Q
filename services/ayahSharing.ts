@@ -8,6 +8,7 @@ import type { Mutashabiha } from '../types';
 import { translations } from '../i18n/translations';
 import { notesLocale } from '../i18n/ayahToolsText';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import { getRecitationAudio, isLocalReciter } from './personalRecitations';
 
 const files=registerPlugin<{prepareFile(options:{name:string;base64:string}):Promise<{url:string}>;saveBackup(options:{text:string}):Promise<void>}>('AyahFiles');
 let quran:Promise<any>|undefined;
@@ -50,6 +51,13 @@ export function formatVerseShare(content:VerseShareContent,language:string,inclu
     return parts.join('\n\n');
 }
 export async function prepareVerseAudio(surah:number,ayah:number,reciter:string,signal?:AbortSignal):Promise<File>{
+    if (isLocalReciter(reciter)) {
+        const audio = await getRecitationAudio(reciter, surah, ayah);
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (!audio) throw Error('Recording unavailable');
+        const extension = { 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' }[audio.type];
+        return new File([audio], `ayah-${surah}-${ayah}.${extension || 'audio'}`, { type: audio.type });
+    }
     const url=buildAudioUrl(reciter,getGlobalAyahNumber(surah,ayah));if(!url)throw Error('No reciter');
     let blob=await getAudioBlob(url);
     if(signal?.aborted)throw new DOMException('Cancelled','AbortError');

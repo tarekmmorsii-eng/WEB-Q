@@ -5,12 +5,26 @@ test.beforeAll(async () => {
  const result = await build({ stdin: { contents: `
   import React from 'react'; import {createRoot} from 'react-dom/client';
   import {useAyahAudio} from './hooks/useAyahAudio';
-  function Harness(){window.player=useAyahAudio({onAudioError: e=>window.errors.push(e)});return null;}
+  function Harness(){
+   window.player=useAyahAudio({
+    onAudioError: error=>window.errors.push(error),
+    onMissingRecording: verse=>window.missingRecordings.push(verse),
+   });
+   return null;
+  }
   createRoot(document.getElementById('root')).render(<Harness/>);
  `, resolveDir: process.cwd(), loader: 'tsx' }, bundle: true, write: false, format: 'iife', plugins: [{name:'cache',setup(b){
   b.onResolve({filter:/audioEdgeSmoothing$/},()=>({path:'smoothing',namespace:'smoothing'}));
   b.onLoad({filter:/.*/,namespace:'smoothing'},()=>({contents:`
    export async function softenAudioEdges(blob,signal){window.smoothCalls.push(await blob.text());if(window.failSmoothing)throw Error('Decoder unavailable');if(signal.aborted)throw Error('Aborted');return blob;}
+  `}));
+  b.onResolve({filter:/personalRecitations$/},()=>({path:'recordings',namespace:'mock-recordings'}));
+  b.onLoad({filter:/.*/,namespace:'mock-recordings'},()=>({contents:`
+   export function isLocalReciter(id){return id.startsWith('local:');}
+   export async function getRecitationAudio(readerId,surah,ayah){
+    const value=window.recordings[readerId + '/' + surah + ':' + ayah];
+    return value ? new Blob([value]) : null;
+   }
   `}));
   b.onResolve({filter:/audioCacheService$/},()=>({path:'cache',namespace:'mock'}));
   b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`
@@ -22,8 +36,15 @@ test.beforeAll(async () => {
 test.beforeEach(async ({page})=>{
  await page.setContent('<div id="root"></div>');
  await page.evaluate(()=>{
-  const w=window as any;Object.assign(w,{reads:[],cached:[],plays:[],audios:[],errors:[],readResolvers:[],revoked:[],smoothCalls:[],objectUrls:new Map()});
-  w.fetch=async(url:string)=>({ok:true,blob:async()=>new Blob([url])});
+  const w=window as any;
+  Object.assign(w,{
+   reads:[],cached:[],plays:[],audios:[],errors:[],readResolvers:[],revoked:[],smoothCalls:[],
+   objectUrls:new Map(),recordings:{},highlights:[],missingRecordings:[],networkRequests:[],
+  });
+  w.fetch=async(url:string)=>{
+   w.networkRequests.push(url);
+   return {ok:true,blob:async()=>new Blob([url])};
+  };
   URL.createObjectURL=(blob)=>{const id='blob:'+w.objectUrls.size;w.objectUrls.set(id,blob);return id};
   URL.revokeObjectURL=url=>w.revoked.push(url);
   w.Audio=class {
@@ -37,7 +58,14 @@ test.beforeEach(async ({page})=>{
  await page.addScriptTag({content:script});await page.waitForFunction(()=>!!(window as any).player);
 });
 async function start(page:Page, extra:object={}){
- await page.evaluate(extra=>{const w=window as any;w.done=false;w.player.playSequence({startGlobalAyah:2,endGlobalAyah:3,reciterId:'qatami',groupRepetitions:1,ayahRepetitions:1,playbackRate:1,...extra}).then(()=>w.done=true)},extra);
+ await page.evaluate(extra=>{
+  const w=window as any;
+  w.done=false;
+  w.player.playSequence(
+   {startGlobalAyah:2,endGlobalAyah:3,reciterId:'qatami',groupRepetitions:1,ayahRepetitions:1,playbackRate:1,...extra},
+   (verse:number)=>w.highlights.push({verse,started:w.plays.length}),
+  ).then(()=>w.done=true);
+ },extra);
 }
 async function finish(page:Page){await page.evaluate(()=>{const w=window as any;w.audios[w.plays.at(-1).id].finish()})}
 async function count(page:Page,n:number){await expect.poll(()=>page.evaluate(()=>(window as any).plays.length)).toBe(n)}
@@ -150,4 +178,92 @@ test('download failure falls back to ordinary network playback',async({page})=>{
  await start(page);await count(page,1);await finish(page);await count(page,2);await finish(page);
  await expect.poll(()=>page.evaluate(()=>(window as any).done)).toBe(true);
  expect(await page.evaluate(()=>(window as any).errors)).toEqual([]);
+});
+
+
+test('a local reader highlights only playing verses and stops at the first missing recording', async ({page})=>{
+ await page.evaluate(()=>{
+  const w=window as any;
+  w.recordings={
+   'local:own/1:1':'own verse 1',
+   'local:own/1:2':'own verse 2',
+   'local:own/1:3':'own verse 3',
+   'local:own/1:5':'own verse 5',
+   'local:teacher/1:4':'someone else verse 4',
+  };
+ });
+ await start(page,{reciterId:'local:own',startGlobalAyah:1,endGlobalAyah:5,groupRepetitions:2});
+ for(let i=1;i<=3;i++){
+  await count(page,i);
+  if(i===1){
+   await page.evaluate(()=>{
+    const w=window as any;
+    const audio=w.audios[w.plays[0].id];
+    // WebM from MediaRecorder may omit duration metadata.
+    audio.duration=Infinity;
+    audio.currentTime=1;
+   });
+  }
+  await finish(page);
+ }
+ await expect.poll(()=>page.evaluate(()=>(window as any).done)).toBe(true);
+ const gap=await page.evaluate(()=>{
+  const w=window as any;
+  return {
+   played:w.plays.map((entry:{url:string})=>entry.url),
+   highlights:w.highlights,
+   missing:w.missingRecordings,
+   errors:w.errors,
+   network:w.networkRequests,
+   current:w.player.currentGlobalAyah,
+  };
+ });
+ expect(gap).toEqual({
+  played:['own verse 1','own verse 2','own verse 3'],
+  highlights:[{verse:1,started:1},{verse:2,started:2},{verse:3,started:3}],
+  missing:[4],
+  errors:[],
+  network:[],
+  current:null,
+ });
+
+ await start(page,{reciterId:'local:own',startGlobalAyah:5,endGlobalAyah:5});
+ await count(page,4);
+ await finish(page);
+ await expect.poll(()=>page.evaluate(()=>(window as any).done)).toBe(true);
+ expect(await page.evaluate(()=>(window as any).plays.at(-1).url)).toBe('own verse 5');
+});
+
+test('a complete local Al-Fatiha plays all seven verses once and stops at the end of the surah', async ({ page }) => {
+    const verses = [1, 2, 3, 4, 5, 6, 7];
+    await page.evaluate(verseNumbers => {
+        const w = window as any;
+        w.recordings = Object.fromEntries(verseNumbers.map(verse => [`local:own/1:${verse}`, `Al-Fatiha verse ${verse}`]));
+        w.recordings['local:own/2:1'] = 'First verse of the next surah';
+    }, verses);
+
+    await start(page, { reciterId: 'local:own', startGlobalAyah: 1, endGlobalAyah: 7 });
+    for (const verse of verses) {
+        await count(page, verse);
+        await finish(page);
+    }
+    await expect.poll(() => page.evaluate(() => (window as any).done)).toBe(true);
+
+    const playback = await page.evaluate(() => {
+        const w = window as any;
+        return {
+            played: w.plays.map((entry: { url: string }) => entry.url),
+            highlighted: w.highlights.map((entry: { verse: number }) => entry.verse),
+            missing: w.missingRecordings,
+            errors: w.errors,
+            current: w.player.currentGlobalAyah,
+        };
+    });
+    expect(playback).toEqual({
+        played: verses.map(verse => `Al-Fatiha verse ${verse}`),
+        highlighted: verses,
+        missing: [],
+        errors: [],
+        current: null,
+    });
 });

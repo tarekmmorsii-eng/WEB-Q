@@ -114,6 +114,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MetaMeasurementPlugin.class);
         registerPlugin(MushafSystemBarsPlugin.class);
         registerPlugin(AyahFilesPlugin.class);
+        registerPlugin(AyahVoiceRecorderPlugin.class);
+        registerPlugin(IncomingRecitationPlugin.class);
         registerPlugin(FeedbackImagesPlugin.class);
         // Added after auto-loaded plugins by BridgeActivity.load(), so this safe
         // implementation replaces the default PushNotifications bridge.
