@@ -68,33 +68,30 @@ export function calculateWordSimilarity(text1: string, text2: string): number {
  * حساب Levenshtein Distance (مسافة التحرير)
  */
 function levenshteinDistance(str1: string, str2: string): number {
-    const len1 = str1.length;
-    const len2 = str2.length;
+    if (str1.length < str2.length) [str1, str2] = [str2, str1];
 
-    // Create matrix
-    const matrix: number[][] = [];
+    // Each cell uses only its left neighbor and two cells in the previous row.
+    let previous = new Uint32Array(str2.length + 1);
+    let current = new Uint32Array(str2.length + 1);
+    for (let column = 0; column <= str2.length; column++) previous[column] = column;
 
-    for (let i = 0; i <= len1; i++) {
-        matrix[i] = [i];
-    }
-
-    for (let j = 0; j <= len2; j++) {
-        matrix[0][j] = j;
-    }
-
-    // Fill matrix
-    for (let i = 1; i <= len1; i++) {
-        for (let j = 1; j <= len2; j++) {
-            const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-            matrix[i][j] = Math.min(
-                matrix[i - 1][j] + 1,      // deletion
-                matrix[i][j - 1] + 1,      // insertion
-                matrix[i - 1][j - 1] + cost // substitution
+    for (let row = 1; row <= str1.length; row++) {
+        current[0] = row;
+        const character = str1.charCodeAt(row - 1);
+        for (let column = 1; column <= str2.length; column++) {
+            const cost = character === str2.charCodeAt(column - 1) ? 0 : 1;
+            current[column] = Math.min(
+                previous[column] + 1,
+                current[column - 1] + 1,
+                previous[column - 1] + cost
             );
         }
+        const completed = current;
+        current = previous;
+        previous = completed;
     }
 
-    return matrix[len1][len2];
+    return previous[str2.length];
 }
 
 /**

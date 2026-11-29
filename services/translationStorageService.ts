@@ -118,6 +118,10 @@ export interface StoredWbwData {
     timestamp: number;
 }
 
+// The pager mounts several pages for the same language. Share one IndexedDB
+// read (and its structured clone) without retaining every downloaded language.
+let wbwRead: { languageCode: string; result: Promise<StoredWbwData | null> } | undefined;
+
 /**
  * حفظ بيانات معاني الكلمات للغة معينة
  */
@@ -127,7 +131,11 @@ export async function saveWbwData(wbwData: StoredWbwData): Promise<void> {
         const tx = db.transaction(WBW_STORE_NAME, 'readwrite');
         const store = tx.objectStore(WBW_STORE_NAME);
         store.put(wbwData);
-        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.oncomplete = () => {
+            if (wbwRead?.languageCode === wbwData.languageCode) wbwRead = undefined;
+            db.close();
+            resolve();
+        };
         tx.onerror = () => { db.close(); reject(tx.error); };
     });
 }
@@ -135,7 +143,17 @@ export async function saveWbwData(wbwData: StoredWbwData): Promise<void> {
 /**
  * جلب بيانات معاني الكلمات للغة معينة
  */
-export async function getWbwData(languageCode: string): Promise<StoredWbwData | null> {
+export function getWbwData(languageCode: string): Promise<StoredWbwData | null> {
+    if (wbwRead?.languageCode === languageCode) return wbwRead.result;
+    const result = readWbwData(languageCode).catch(error => {
+        if (wbwRead?.result === result) wbwRead = undefined;
+        throw error;
+    });
+    wbwRead = { languageCode, result };
+    return result;
+}
+
+async function readWbwData(languageCode: string): Promise<StoredWbwData | null> {
     const db = await openDB();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(WBW_STORE_NAME, 'readonly');
@@ -155,7 +173,11 @@ export async function deleteWbwData(languageCode: string): Promise<void> {
         const tx = db.transaction(WBW_STORE_NAME, 'readwrite');
         const store = tx.objectStore(WBW_STORE_NAME);
         store.delete(languageCode);
-        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.oncomplete = () => {
+            if (wbwRead?.languageCode === languageCode) wbwRead = undefined;
+            db.close();
+            resolve();
+        };
         tx.onerror = () => { db.close(); reject(tx.error); };
     });
 }

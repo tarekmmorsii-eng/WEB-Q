@@ -1,4 +1,9 @@
-param([switch]$PrepareFontsOnly)
+param(
+    [switch]$PrepareFontsOnly,
+    [string]$OutputPath,
+    [string]$ArabicLabel = 'مصحف المراجعة - تجربة التجويد',
+    [string]$EnglishLabel = 'Revision Mushaf - Tajweed trial'
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -129,13 +134,13 @@ try {
     $webAssets = Join-Path $nativeAssets 'public'
     $trialResources = Join-Path $buildRoot 'res'
     $localizedNames = @{
-        'values' = 'مصحف المراجعة - تجربة التجويد'
-        'values-en' = 'Revision Mushaf - Tajweed trial'
+        'values' = $ArabicLabel
+        'values-en' = $EnglishLabel
     }
     foreach ($localeFolder in $localizedNames.Keys) {
         $resourceFolder = Join-Path $trialResources $localeFolder
         New-Item -ItemType Directory -Force -Path $resourceFolder | Out-Null
-        $trialLabel = $localizedNames[$localeFolder]
+        $trialLabel = [Security.SecurityElement]::Escape($localizedNames[$localeFolder])
         [IO.File]::WriteAllText((Join-Path $resourceFolder 'strings.xml'), @"
 <resources>
     <string name="app_name">$trialLabel</string>
@@ -212,7 +217,7 @@ gradle.beforeProject { project ->
     }
 
     $apk = Join-Path $buildRoot 'gradle/app/outputs/apk/beta/debug/app-beta-arm64-v8a-debug.apk'
-    $packageOutput = Join-Path $workspaceRoot 'APK/mushaf-beta-tajweed-full-trial-arm64.apk'
+    $packageOutput = if ($OutputPath) { $OutputPath } else { Join-Path $workspaceRoot 'APK/mushaf-beta-tajweed-full-trial-arm64.apk' }
     Copy-Item -LiteralPath $apk -Destination $packageOutput -Force
     Write-Output $packageOutput
 } finally {

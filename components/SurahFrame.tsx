@@ -9,9 +9,10 @@ interface SurahFrameProps {
     currentRating?: 'weak' | 'medium' | 'good' | null;
     isUnified?: boolean; // علامة التوافق: true = جميع الآيات متطابقة
     isActive?: boolean;
+    virtualPager?: boolean;
 }
 
-const SurahFrame: React.FC<SurahFrameProps> = ({ surahNumber, t, language, onClick, currentRating, isUnified, isActive = true }) => {
+const SurahFrame: React.FC<SurahFrameProps> = ({ surahNumber, t, language, onClick, currentRating, isUnified, isActive = true, virtualPager }) => {
     const isArabic = language === 'ar';
     const info = SURAHS.find(s => s.number === surahNumber);
     const surahName = t.surahNames[surahNumber - 1] || (info ? info.name : 'Unknown');
@@ -30,6 +31,7 @@ const SurahFrame: React.FC<SurahFrameProps> = ({ surahNumber, t, language, onCli
     return (
         <div
             id={isActive ? "tour-surah-name" : undefined}
+            data-mushaf-tour={virtualPager ? 'surah-name' : undefined}
             className="w-full h-full my-0 relative select-none notranslate flex items-center justify-center"
             translate="no"
             onClick={onClick}
