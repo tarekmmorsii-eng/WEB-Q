@@ -49,6 +49,41 @@
     padding-inline-end: 1.5rem;
 }
 
+.recitation-reciter-choice--with-surahs {
+    gap: 4px;
+}
+
+.recitation-reciter-choice--with-surahs .recitation-reciter-select {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-inline: 6px 24px;
+}
+
+.recitation-surahs-shortcut {
+    flex: 0 1 auto;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    max-inline-size: 56%;
+    padding: 4px 6px;
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: .6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.recitation-surahs-shortcut:hover {
+    background-color: var(--bg-primary);
+}
+
+.recitation-surahs-shortcut:focus-visible {
+    outline: 2px solid var(--accent-color, #a16207);
+    outline-offset: -2px;
+}
+
 .recitation-play-disc {
     display: grid;
     place-items: center;

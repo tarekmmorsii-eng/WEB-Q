@@ -39,7 +39,7 @@ const Settings = lazy(() => import('./components/Settings'));
 const AyahOptionsModal = lazy(() => import('./components/AyahOptionsModal'));
 const RecordAyahModal = lazy(() => import('./components/RecordAyahModal'));
 const PersonalRecitationsModal = lazy(() => import('./components/PersonalRecitationsModal'));
-const ImportedReaderSurahsSheet = lazy(() => import('./components/ImportedReaderSurahsSheet'));
+const ReciterSurahsSheet = lazy(() => import('./components/ReciterSurahsSheet'));
 const SurahRatingModal = lazy(() => import('./components/SurahRatingModal'));
 const MutashabihatModal = lazy(() => import('./components/MutashabihatModal'));
 const MutashabihatIndex = lazy(() => import('./components/MutashabihatIndex'));
@@ -678,7 +678,7 @@ export default function App() {
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
   const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
   const [personalRecitations, setPersonalRecitations] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
-  const [importedReaderSurahs, setImportedReaderSurahs] = useState<LocalReciter | null>(null);
+  const [reciterSurahs, setReciterSurahs] = useState<LocalReciter | null>(null);
   const personalRecitationsBack = useRef<(() => boolean) | null>(null);
   const [incomingRecitation, setIncomingRecitation] = useState<IncomingRecitationImport>();
   const incomingSubscription = useRef<ReturnType<typeof listenForIncomingRecitation> | undefined>(undefined);
@@ -693,11 +693,11 @@ export default function App() {
   const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
     try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
   });
-  const externalImport = !recordingVerse && !personalRecitations && !importedReaderSurahs && !showSplash && !showLanguageSelection && !measurementVisible
+  const externalImport = !recordingVerse && !personalRecitations && !reciterSurahs && !showSplash && !showLanguageSelection && !measurementVisible
     ? incomingRecitation : undefined;
   const incomingText = personalRecitationText(settings.language);
   const incomingLoadingLabel = incomingText.loadingIncomingFile;
-  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations || importedReaderSurahs || externalImport);
+  const isRecitationDialogOpen = Boolean(recordingVerse || personalRecitations || reciterSurahs || externalImport);
   const interceptNativeBack = isSettingsOpen || isRecitationDialogOpen || tajweedLearningScreen !== null;
   useEffect(() => {
     if (Capacitor.getPlatform() === 'android') {
@@ -1532,7 +1532,7 @@ export default function App() {
     else if (personalRecitations) {
       if (!personalRecitationsBack.current?.()) setPersonalRecitations(null);
     }
-    else if (importedReaderSurahs) setImportedReaderSurahs(null);
+    else if (reciterSurahs) setReciterSurahs(null);
     else if (externalImport) closeIncomingRecitation();
     else return false;
     return true;
@@ -2913,7 +2913,7 @@ export default function App() {
     }
   };
 
-  const handleOpenImportedSurah = (readerId: string, surahNumber: number, firstRecordedAyah: number) => {
+  const handleOpenRecordedSurah = (readerId: string, surahNumber: number, firstRecordedAyah: number) => {
     const surah = SURAHS[surahNumber - 1];
     if (!surah) return;
 
@@ -2931,7 +2931,7 @@ export default function App() {
       useRangeOnly: false,
     }));
     setPersonalRecitations(null);
-    setImportedReaderSurahs(null);
+    setReciterSurahs(null);
     setReadingControlsPanel('default');
     if (useUnifiedReadingControls) audioDockAwaitingPlayback.current = true;
     openAudioPlayer();
@@ -3285,7 +3285,7 @@ export default function App() {
           />
         )}
 
-        {incomingRecitation && !externalImport && !showSplash && (recordingVerse || personalRecitations || importedReaderSurahs) && (
+        {incomingRecitation && !externalImport && !showSplash && (recordingVerse || personalRecitations || reciterSurahs) && (
           <div role="status" dir="auto"
             className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[1700] mx-auto flex w-fit max-w-[calc(100%_-_2rem)] items-center gap-2 rounded-lg border border-[var(--dialog-line)] bg-[var(--bg-card)] px-3 py-2 text-sm shadow-md">
             {incomingRecitation.loading && <Loader2 size={16} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />}
@@ -3985,10 +3985,10 @@ export default function App() {
                   closeAudioPlayer();
                   setRecordingVerse(verse);
                 }}
-                onOpenImportedSurah={externalImport ? undefined : handleOpenImportedSurah}
+                onOpenImportedSurah={externalImport ? undefined : handleOpenRecordedSurah}
                 onOpenIncomingSurah={externalImport ? (readerId, surah, firstRecordedAyah) => {
                   closeIncomingRecitation();
-                  handleOpenImportedSurah(readerId, surah, firstRecordedAyah);
+                  handleOpenRecordedSurah(readerId, surah, firstRecordedAyah);
                 } : undefined}
                 manualBackRef={externalImport ? undefined : personalRecitationsBack}
                 onClose={externalImport ? closeIncomingRecitation : () => setPersonalRecitations(null)} />
@@ -3996,12 +3996,12 @@ export default function App() {
           </Suspense>
         )}
 
-        {importedReaderSurahs && (
+        {reciterSurahs && (
           <Suspense fallback={null}>
             <ReadingDialogScale>
-              <ImportedReaderSurahsSheet reader={importedReaderSurahs} language={settings.language as Language}
-                onOpenSurah={handleOpenImportedSurah}
-                onClose={() => setImportedReaderSurahs(null)} />
+              <ReciterSurahsSheet reader={reciterSurahs} language={settings.language as Language}
+                onOpenSurah={handleOpenRecordedSurah}
+                onClose={() => setReciterSurahs(null)} />
             </ReadingDialogScale>
           </Suspense>
         )}
@@ -4124,7 +4124,7 @@ export default function App() {
                 setImportedRecitationPage(null);
                 setSelectedReciterId(readerId);
             }}
-            onOpenImportedReaderSurahs={isReadingOnboarding ? undefined : setImportedReaderSurahs}
+            onOpenReciterSurahs={isReadingOnboarding ? undefined : setReciterSurahs}
             isPlaying={ayahAudio.isPlayingSeq || playingAyahId !== null}
             isPaused={ayahAudio.isPaused}
             currentContext={(() => {

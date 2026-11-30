@@ -8,11 +8,11 @@ import {
     groupRecitationCoverage,
     type RecitationSurahCoverage,
 } from '../services/personalRecitationCoverage';
-import { listReciterRecitations, subscribeLocalRecitations, type LocalReciter } from '../services/personalRecitations';
+import { listReciterRecitations, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter } from '../services/personalRecitations';
 import AyahDialogButton from './AyahDialogButton';
 import ModalTitleIcon from './ModalTitleIcon';
 
-interface ImportedReaderSurahsSheetProps {
+interface ReciterSurahsSheetProps {
     language: Language;
     reader: LocalReciter;
     onOpenSurah: (readerId: string, surah: number, firstRecordedAyah: number) => void;
@@ -24,8 +24,9 @@ type ReaderCoverage = {
     coverage: RecitationSurahCoverage[] | null;
 };
 
-export default function ImportedReaderSurahsSheet({ language, reader, onOpenSurah, onClose }: ImportedReaderSurahsSheetProps) {
+export default function ReciterSurahsSheet({ language, reader, onOpenSurah, onClose }: ReciterSurahsSheetProps) {
     const t = personalRecitationText(language);
+    const ownReader = reader.id === OWN_RECITER_ID;
     const translation = translations[language] || translations.ar;
     const titleId = useId();
     const panel = useRef<HTMLElement>(null);
@@ -83,12 +84,13 @@ export default function ImportedReaderSurahsSheet({ language, reader, onOpenSura
     return (
         <div dir={translation.dir} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
             onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-            <section ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} data-imported-reader-surahs
+            <section ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId}
+                data-reciter-surahs={ownReader ? 'own' : 'imported'} data-imported-reader-surahs={ownReader ? undefined : true}
                 className="modal-size-small flex flex-col self-end !overflow-hidden border border-[var(--dialog-line)]" onKeyDown={handleKeys}>
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <h2 id={titleId} className="modal-branded-title dialog-heading text-base font-bold">
                         <ModalTitleIcon icon={BookOpen} />
-                        {t.readerSurahs}
+                        {ownReader ? t.ownRecordedSurahs : t.readerSurahs}
                     </h2>
                     <AyahDialogButton language={language} label={t.close} onClick={onClose} />
                 </header>
@@ -96,7 +98,7 @@ export default function ImportedReaderSurahsSheet({ language, reader, onOpenSura
                     <p className="mb-3 break-words text-sm font-semibold" dir="auto">{reader.name}</p>
                     {!current ? <p role="status" className="dialog-muted text-sm">{t.loadingRecordings}</p>
                         : !current.coverage ? <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>
-                        : !current.coverage.length ? <p className="dialog-muted text-sm">{t.noReaderSurahs}</p>
+                        : !current.coverage.length ? <p className="dialog-muted text-sm">{ownReader ? t.noOwnRecordedSurahs : t.noReaderSurahs}</p>
                         : <ul className="space-y-2">
                             {current.coverage.map(({ surah, intervals }) => {
                                 const chapter = SURAHS[surah - 1];
