@@ -480,13 +480,14 @@ export default function PersonalRecitationsModal({
                             <Upload size={17} aria-hidden="true" />{t.importFile}
                         </button>
                     </div>
-                    <section id="recitation-panel-own" role="tabpanel" aria-labelledby="recitation-tab-own"
+                    <section id="recitation-panel-own" role="tabpanel" aria-labelledby="recitation-tab-own" aria-describedby="recitation-own-help"
                         hidden={libraryTab !== 'own'} className="space-y-5">
                     {libraryTab === 'own' && <>
                     <div className="space-y-3">
+                        <p id="recitation-own-help" className="dialog-muted text-sm leading-relaxed">{t.myRecordingsHelp}</p>
                         {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
                         {ownLoadError && <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>}
-                        {!ownLoadError && own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordings}</p>}
+                        {!ownLoadError && own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordedSurahs}</p>}
                         {hasRecordings && <>
                             <label className="block space-y-1 text-sm">
                                 <span>{t.surah}</span>
@@ -606,11 +607,12 @@ export default function PersonalRecitationsModal({
                     </section>}
                     </>}
                     </section>
-                    <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported"
-                        hidden={libraryTab !== 'imported'}>
-                        {libraryTab === 'imported' && (
+                    <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported" aria-describedby="recitation-imported-help"
+                        hidden={libraryTab !== 'imported'} className="space-y-3">
+                        {libraryTab === 'imported' && <>
+                            <p id="recitation-imported-help" className="dialog-muted text-sm leading-relaxed">{t.importedRecitersHelp}</p>
                             <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
-                        )}
+                        </>}
                     </section>
                     </>}
                     {!externalId && (manualImport || libraryTab === 'own') && <>
