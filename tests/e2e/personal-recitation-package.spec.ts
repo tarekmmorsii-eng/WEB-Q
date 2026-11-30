@@ -234,6 +234,79 @@ test('one sender keeps named readings of the same verse separate and updates a m
     }
 });
 
+test('legacy packages sharing one author ID keep different named readers and their previews separate', async ({ page }) => {
+    await openHarness(page);
+    const result = await page.evaluate(async () => {
+        const { recordings, packages, audio, readSample } = window.recitationFixture;
+        const legacyId = 'b30c323c-de18-4dce-a741-2dacc4840a47';
+        const otherSenderId = 'b20ba120-e5bf-43d2-8b2c-e1cc321a4eea';
+        const makeLegacyPreview = (authorId: string, authorName: string, timestamp: number, verses: [number, number, number][]) => {
+            const clips = verses.map(([, , sample]) => audio(sample));
+            const manifest = new TextEncoder().encode(JSON.stringify({
+                authorId,
+                authorName,
+                createdAt: timestamp,
+                recordings: verses.map(([surah, ayah], index) => ({
+                    surah, ayah, updatedAt: timestamp, type: clips[index].type, size: clips[index].size,
+                })),
+            }));
+            const header = new Uint8Array(12);
+            header.set(new TextEncoder().encode('MSHFREC1'));
+            new DataView(header.buffer).setUint32(8, manifest.length);
+            return packages.readRecitationPackage(new Blob([header, manifest, ...clips]));
+        };
+
+        const first = await makeLegacyPreview(legacyId, 'سيد رمضان', 100, [[1, 1, 101], [1, 3, 103]]);
+        const sayed = await packages.saveRecitationPackage(first);
+        const second = await makeLegacyPreview(legacyId, 'يوسف طارق', 200, [[1, 1, 201], [2, 1, 211]]);
+        const initiallyStoredForYoussef = await packages.listStoredVersesForRecitationPackage(second);
+        const namesBeforeConfirm = (await recordings.listLocalReciters()).map(reader => reader.name);
+        const youssef = await packages.saveRecitationPackage(second);
+
+        const update = await makeLegacyPreview(legacyId, 'سيد رمضان', 300, [[1, 1, 301], [1, 2, 302]]);
+        const previouslyStoredForSayed = await packages.listStoredVersesForRecitationPackage(update);
+        const storedForYoussef = await packages.listStoredVersesForRecitationPackage(second);
+        const updated = await packages.saveRecitationPackage(update);
+        const replayed = await packages.saveRecitationPackage(first);
+        const namesAfterReimport = (await recordings.listLocalReciters()).map(reader => reader.name);
+
+        const otherFile = await makeLegacyPreview(otherSenderId, 'سيد رمضان', 400, [[114, 1, 401]]);
+        const initiallyStoredForOtherSender = await packages.listStoredVersesForRecitationPackage(otherFile);
+        const otherSayed = await packages.saveRecitationPackage(otherFile);
+        const clipsFor = async (readerId: string) => Promise.all(
+            [[1, 1], [1, 2], [1, 3], [2, 1], [114, 1]].map(async ([surah, ayah]) =>
+                readSample(await recordings.getRecitationAudio(readerId, surah, ayah)),
+            ),
+        );
+        return {
+            sayed, youssef, updated, replayed, otherSayed,
+            initiallyStoredForYoussef, namesBeforeConfirm, previouslyStoredForSayed, storedForYoussef,
+            namesAfterReimport, initiallyStoredForOtherSender,
+            sayedClips: await clipsFor(sayed.id),
+            youssefClips: await clipsFor(youssef.id),
+            otherSayedClips: await clipsFor(otherSayed.id),
+        };
+    });
+
+    expect(result.sayed.name).toBe('سيد رمضان');
+    expect(result.youssef.name).toBe('يوسف طارق');
+    expect(result.youssef.id).not.toBe(result.sayed.id);
+    expect(result.initiallyStoredForYoussef).toEqual([]);
+    expect(result.namesBeforeConfirm).toEqual(['سيد رمضان']);
+    expect(result.previouslyStoredForSayed).toEqual([{ surah: 1, ayah: 1 }, { surah: 1, ayah: 3 }]);
+    expect(result.storedForYoussef).toEqual([{ surah: 1, ayah: 1 }, { surah: 2, ayah: 1 }]);
+    expect(result.updated).toEqual(result.sayed);
+    expect(result.replayed).toEqual(result.sayed);
+    expect(result.namesAfterReimport).toHaveLength(2);
+    expect(result.namesAfterReimport).toEqual(expect.arrayContaining(['سيد رمضان', 'يوسف طارق']));
+    expect(result.otherSayed.name).toBe(result.sayed.name);
+    expect(result.otherSayed.id).not.toBe(result.sayed.id);
+    expect(result.initiallyStoredForOtherSender).toEqual([]);
+    expect(result.sayedClips).toEqual([301, 302, 103, null, null]);
+    expect(result.youssefClips).toEqual([201, null, null, 211, null]);
+    expect(result.otherSayedClips).toEqual([null, null, null, null, 401]);
+});
+
 test('rejects malformed or oversized packages before saving any reader', async ({ page }) => {
     await openHarness(page);
     const result = await page.evaluate(async () => {

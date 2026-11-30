@@ -1,9 +1,8 @@
 import {
     MAX_RECITATION_BYTES,
     getRecitationAuthorId,
-    importedReciterId,
     isRecitationAuthorId,
-    listReciterRecitations,
+    listImportedReciterRecitations,
     mergeImportedRecitations,
     readOwnRecitations,
     recitationAudioType,
@@ -178,5 +177,5 @@ export function getRecitationPackageVerses(parsed: RecitationImport): Recitation
 export function listStoredVersesForRecitationPackage(parsed: RecitationImport): Promise<RecitationVerse[]> {
     const source = validated.get(parsed);
     if (!source) return Promise.reject(new Error('Recording package has not been validated'));
-    return listReciterRecitations(importedReciterId(source.authorId));
+    return listImportedReciterRecitations(source.authorId, source.authorName);
 }

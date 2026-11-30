@@ -44,6 +44,7 @@ const READERS = 'readers';
 const METADATA = 'metadata';
 const LEGACY_AUTHOR_ID = 'author-id';
 const AUTHOR_IDS_BY_NAME = 'author-ids-by-name';
+const IMPORTED_READERS_KEY_PREFIX = 'imported-reader-ids:';
 const LOCAL_PREFIX = 'local:';
 const AUDIO_TYPES = new Set(['audio/mp4', 'audio/webm', 'audio/ogg', 'audio/wav', 'audio/mpeg']);
 const changes = new EventTarget();
@@ -52,8 +53,8 @@ export function isLocalReciter(id: string): boolean {
     return id.startsWith(LOCAL_PREFIX);
 }
 
-export function importedReciterId(authorId: string): string {
-    return `${LOCAL_PREFIX}${authorId}`;
+function recitationNameKey(name: string): string {
+    return name.trim().normalize('NFC');
 }
 
 export function isRecitationAuthorId(id: unknown): id is string {
@@ -133,6 +134,33 @@ function ownRecordingKeys(range?: RecitationRange): IDBKeyRange {
     return recordingKeys(OWN_RECITER_ID, range);
 }
 
+function versesFromRecordingKeys(keys: IDBValidKey[]): RecitationVerse[] {
+    return (keys as [string, number][]).flatMap(([, ordinal]) => {
+        const verse = getAyahFromGlobalNumber(ordinal);
+        return verse ? [{ surah: verse.surahNumber, ayah: verse.ayahNumber }] : [];
+    });
+}
+
+function readImportedReaderIds(
+    transaction: IDBTransaction,
+    authorId: string,
+    onReady: (ids: Map<string, string>, legacyReaderId: string) => void,
+): void {
+    const legacyReaderId = `${LOCAL_PREFIX}${authorId}`;
+    const legacy = transaction.objectStore(READERS).get(legacyReaderId);
+    const saved = transaction.objectStore(METADATA).get(IMPORTED_READERS_KEY_PREFIX + authorId);
+    saved.onsuccess = () => {
+        const ids: Map<string, string> = saved.result instanceof Map ? saved.result : new Map();
+        const reader = legacy.result as StoredReciter | undefined;
+        // Upgrade existing identities without moving or reassigning their recordings.
+        if (reader && ![...ids.values()].includes(legacyReaderId)) {
+            const key = recitationNameKey(reader.name);
+            if (!ids.has(key)) ids.set(key, legacyReaderId);
+        }
+        onReady(ids, legacyReaderId);
+    };
+}
+
 function notify(): void {
     changes.dispatchEvent(new Event('changed'));
 }
@@ -202,10 +230,19 @@ export function listOwnRecitations(): Promise<RecitationVerse[]> {
 export function listReciterRecitations(readerId: string): Promise<RecitationVerse[]> {
     return withStore(RECORDINGS, 'readonly', transaction => {
         const request = transaction.objectStore(RECORDINGS).getAllKeys(recordingKeys(readerId));
-        return () => (request.result as [string, number][]).flatMap(([, ordinal]) => {
-            const verse = getAyahFromGlobalNumber(ordinal);
-            return verse ? [{ surah: verse.surahNumber, ayah: verse.ayahNumber }] : [];
+        return () => versesFromRecordingKeys(request.result);
+    });
+}
+
+export function listImportedReciterRecitations(authorId: string, authorName: string): Promise<RecitationVerse[]> {
+    const nameKey = recitationNameKey(authorName);
+    return withStore([METADATA, READERS, RECORDINGS], 'readonly', transaction => {
+        let request: IDBRequest<IDBValidKey[]> | undefined;
+        readImportedReaderIds(transaction, authorId, ids => {
+            const readerId = ids.get(nameKey);
+            if (readerId) request = transaction.objectStore(RECORDINGS).getAllKeys(recordingKeys(readerId));
         });
+        return () => versesFromRecordingKeys(request?.result ?? []);
     });
 }
 
@@ -231,8 +268,8 @@ export function readOwnRecitations(selection?: RecitationSelection): Promise<Rec
 }
 
 export function getRecitationAuthorId(authorName: string, previousExportName?: string): Promise<string> {
-    const name = authorName.trim().normalize('NFC');
-    const previousName = previousExportName?.trim().normalize('NFC');
+    const name = recitationNameKey(authorName);
+    const previousName = previousExportName ? recitationNameKey(previousExportName) : undefined;
     return withStore(METADATA, 'readwrite', transaction => {
         const store = transaction.objectStore(METADATA);
         const legacyId = store.get(LEGACY_AUTHOR_ID);
@@ -270,36 +307,42 @@ export async function mergeImportedRecitations(
     createdAt: number,
     recordings: RecitationRecording[],
 ): Promise<LocalReciter> {
-    const id = importedReciterId(authorId);
+    const nameKey = recitationNameKey(name);
     const imported = recordings.map(recording => ({
         ...recording,
-        readerId: id,
         ordinal: recitationOrdinal(recording.surah, recording.ayah),
     }));
-    const reader = await withStore([READERS, RECORDINGS], 'readwrite', transaction => {
+    const reader = await withStore([METADATA, READERS, RECORDINGS], 'readwrite', transaction => {
         const readers = transaction.objectStore(READERS);
         const store = transaction.objectStore(RECORDINGS);
         const versions = store.index(RECORDING_VERSION);
-        const currentReader = readers.get(id);
-        let reader: LocalReciter = { id, name };
-        currentReader.onsuccess = () => {
-            const previous = currentReader.result as StoredReciter | undefined;
-            if (previous && previous.updatedAt > createdAt) {
-                reader = { id, name: previous.name };
-            } else {
-                readers.put({ ...reader, updatedAt: createdAt });
-            }
-        };
-        for (const recording of imported) {
-            const newerOrEqual = IDBKeyRange.bound(
-                [id, recording.ordinal, recording.updatedAt],
-                [id, recording.ordinal, Number.MAX_SAFE_INTEGER],
-            );
-            const current = versions.getKey(newerOrEqual);
-            current.onsuccess = () => {
-                if (current.result === undefined) store.put(recording);
+        let reader: LocalReciter;
+        readImportedReaderIds(transaction, authorId, (ids, legacyReaderId) => {
+            // Older packages can share one wire ID even when their reader names differ.
+            const id = ids.get(nameKey) ?? (ids.size ? `${LOCAL_PREFIX}import:${crypto.randomUUID()}` : legacyReaderId);
+            ids.set(nameKey, id);
+            transaction.objectStore(METADATA).put(ids, IMPORTED_READERS_KEY_PREFIX + authorId);
+            reader = { id, name };
+            const currentReader = readers.get(id);
+            currentReader.onsuccess = () => {
+                const previous = currentReader.result as StoredReciter | undefined;
+                if (previous && recitationNameKey(previous.name) === nameKey && previous.updatedAt > createdAt) {
+                    reader = { id, name: previous.name };
+                } else {
+                    readers.put({ ...reader, updatedAt: createdAt });
+                }
             };
-        }
+            for (const recording of imported) {
+                const newerOrEqual = IDBKeyRange.bound(
+                    [id, recording.ordinal, recording.updatedAt],
+                    [id, recording.ordinal, Number.MAX_SAFE_INTEGER],
+                );
+                const current = versions.getKey(newerOrEqual);
+                current.onsuccess = () => {
+                    if (current.result === undefined) store.put({ ...recording, readerId: id });
+                };
+            }
+        });
         return () => reader;
     });
     notify();
