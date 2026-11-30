@@ -53,6 +53,11 @@
     gap: 4px;
 }
 
+.recitation-reciter-choice--with-surahs .recitation-reciter-select,
+.recitation-reciter-choice--with-surahs .recitation-surahs-shortcut {
+    align-self: stretch;
+}
+
 .recitation-reciter-choice--with-surahs .recitation-reciter-select {
     flex: 1 1 0;
     min-inline-size: 0;
@@ -73,6 +78,10 @@
     font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;
+}
+
+.recitation-reciter-choice--with-surahs .recitation-surahs-shortcut {
+    border-radius: .75rem;
 }
 
 .recitation-surahs-shortcut:hover {
