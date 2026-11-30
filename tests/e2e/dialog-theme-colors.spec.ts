@@ -397,7 +397,7 @@ test('search and the reading index share the large preset and both surah rating 
     await index.getByRole('button', { name: /سورة الفاتحة/ }).tap();
     await expect(index).toHaveCount(0);
 
-    const ratingHeading = page.getByRole('heading', { name: 'تقييم السورة الفاتحة', exact: true });
+    const ratingHeading = page.getByRole('heading', { name: 'تقييم سورة الفاتحة', exact: true });
     const rating = page.locator('.app-modal.dialog-harmonized').filter({ has: ratingHeading });
     await page.locator('.swiper-slide-active [data-mushaf-tour="surah-name"]').tap();
     await expect(rating).toBeVisible();

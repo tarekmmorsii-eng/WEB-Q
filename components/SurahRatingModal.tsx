@@ -106,7 +106,7 @@ export default function SurahRatingModal({
                     <div className="flex items-center justify-between gap-2 mb-1">
                         <h2 className="modal-branded-title flex-1 text-base font-bold text-[var(--text-primary)]">
                             <ModalTitleIcon icon={BarChart3} />
-                            {t.rateSurah} {surahName}
+                            {isArabic ? `تقييم سورة ${surahName}` : `${t.rateSurah} ${surahName}`}
                         </h2>
                         <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
                             <X size={22} />
