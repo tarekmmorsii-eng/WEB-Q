@@ -14,7 +14,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Minus, Palette, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
+import { Loader2, ChevronRight, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, AlarmClock, BookOpen, BookOpenText, CircleDot, Ellipsis, Eye, EyeOff, HelpCircle, Inbox, LayoutGrid, Mic, Minus, Palette, Play, Plus, Share2, SlidersHorizontal, ZoomIn } from 'lucide-react';
 import type { Swiper as SwiperClass } from 'swiper';
 
 import clsx from 'clsx';
@@ -3186,6 +3186,7 @@ export default function App() {
     }
   };
   const openReadingSettings = () => setIsSettingsOpen(true);
+  const openRecordingsLibrary = () => setPersonalRecitations({});
   const showAllText = () => {
     handleSetMode(ViewMode.SHOW_ALL, 0, false);
     returnToReadingControls();
@@ -3435,6 +3436,9 @@ export default function App() {
                   {(sideActionsEnabled || showOnboardingMore) && <ReadingControlAction action="help" label={t.help} icon={<HelpCircle />} onClick={handleOpenHelpFromSideMenu} />}
                   <ReadingControlAction action="settings" id="tour-settings-btn" label={t.settings} icon={<SettingsIcon />}
                     badge={hasAppUpdate && <span className="unified-reading-count">!</span>} onClick={openReadingSettings} />
+                  {!isReadingOnboarding && <ReadingControlAction action="recordings-library"
+                    label={personalRecitationText(settings.language).recordingsLibrary} icon={<Mic />}
+                    onClick={openRecordingsLibrary} />}
                   {settings.bottomBar.showBookmark && <ReadingControlAction action="bookmark" label={t.bookmark}
                     icon={<Bookmark fill={isPageBookmarked ? 'currentColor' : 'none'} />} active={isPageBookmarked} onClick={togglePageBookmark} />}
                   {(settings.bottomBar.showPrayerMode || showOnboardingMore) && <ReadingControlAction action="prayer" id="tour-prayer-mode-btn" label={t.prayerMode}
@@ -3791,7 +3795,7 @@ export default function App() {
               highlightOffline={highlightOffline}
               onOpenShare={handleOpenShare}
               onOpenAudioDownload={() => setIsAudioDownloadOpen(true)}
-              onOpenPersonalRecitations={() => setPersonalRecitations({})}
+              onOpenPersonalRecitations={openRecordingsLibrary}
               onOpenTranslationManager={() => setIsTranslationManagerOpen(true)}
             />
           </Suspense>

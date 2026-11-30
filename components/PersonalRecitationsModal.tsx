@@ -9,6 +9,7 @@ import {
     getRecitationPackageVerses,
     listStoredVersesForRecitationPackage,
     readRecitationPackage,
+    RECITATION_PACKAGE_EXTENSION,
     RECITATION_READER_NAME_MAX_LENGTH,
     saveRecitationPackage,
     type RecitationImport,
@@ -414,7 +415,10 @@ export default function PersonalRecitationsModal({
                         </div>
                     ) : (
                         <div className="flex flex-wrap gap-2">
-                            <button type="button" className={buttonStyle} disabled={busy} onClick={() => input.current?.click()}><Upload size={17} />{t.chooseFile}</button>
+                            <button type="button" className={buttonStyle} disabled={busy} onClick={() => input.current?.click()}
+                                aria-describedby={manualImport ? 'recitation-import-help' : undefined}>
+                                <Upload size={17} aria-hidden="true" />{t.chooseFile}
+                            </button>
                             {externalId && <button type="button" className={buttonStyle} disabled={busy} onClick={onClose}>{t.cancel}</button>}
                         </div>
                     )}
@@ -451,6 +455,11 @@ export default function PersonalRecitationsModal({
                     )}
                     {externalId ? importPanel : manualImport ? <>
                         <button type="button" className={buttonStyle} disabled={busy} onClick={closeManualImport}>{t.backToRecordingsLibrary}</button>
+                        {!importPreview && <div id="recitation-import-help" className="dialog-muted space-y-2 text-sm leading-relaxed">
+                            <p>{t.importFileHelp}</p>
+                            <p>{t.importWhatsAppHelp}</p>
+                            <p>{t.importFileExtension} <bdi dir="ltr" className="font-medium">{RECITATION_PACKAGE_EXTENSION}</bdi></p>
+                        </div>}
                         {importPanel}
                     </> : <>
                     <div className="space-y-2">
@@ -539,7 +548,7 @@ export default function PersonalRecitationsModal({
                                     aria-describedby={format === 'mushaf' ? 'recitation-export-name-help' : undefined}
                                     onChange={event => { setAuthor(event.target.value); changeExport(); }} />
                             </label>
-                            {format === 'mushaf' && <p id="recitation-export-name-help" className="dialog-muted text-sm">{t.authorNameHelp}</p>}
+                            {format === 'mushaf' && <p id="recitation-export-name-help" className="dialog-muted text-sm leading-relaxed">{t.authorNameHelp}</p>}
                             <fieldset className="space-y-1 text-sm" aria-describedby="recitation-format-help" disabled={busy}>
                                 <legend className="mb-1">{t.exportFormat}</legend>
                                 <label className="flex min-h-10 items-center gap-2">
