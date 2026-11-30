@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import type { LessonPassage } from '../i18n/tajweedLessonTypes';
+
+function shatriVerseUrl(verse: LessonPassage['verse']) {
+    const file = verse.split(':').map(value => value.padStart(3, '0')).join('');
+    return `https://verses.quran.com/Shatri/mp3/${file}.mp3`;
+}
 
 // Verified stop on «دِينًا» in Al-Shatri's recording. The later reading also
 // breaks before «فَمَنِ», so it is unsuitable for the joining demonstration.
-const recording = 'https://verses.quran.com/Shatri/mp3/005003.mp3';
+const recording = shatriVerseUrl('5:3');
 const stopStart = 46.55;
 const stopEnd = 57.15;
 
@@ -78,4 +84,48 @@ export function useTajweedLessonAudio() {
     };
 
     return { playback, listen, stop };
+}
+
+export function useTajweedFullVerseAudio() {
+    type Verse = LessonPassage['verse'];
+    const active = useRef<{ verse: Verse; cancel: () => void } | null>(null);
+    const [playback, setPlayback] = useState<{ verse: Verse; status: Exclude<Playback, 'idle'> } | null>(null);
+    useEffect(() => () => active.current?.cancel(), []);
+
+    function listen(verse: Verse) {
+        const toggleOff = active.current?.verse === verse;
+        active.current?.cancel();
+        if (toggleOff) {
+            setPlayback(null);
+            return;
+        }
+
+        const audio = new Audio(shatriVerseUrl(verse));
+        const timeout = setTimeout(() => finish('error'), 15000);
+        function cancel() {
+            active.current = null;
+            clearTimeout(timeout);
+            audio.onended = audio.onerror = audio.onplaying = null;
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+        }
+        function finish(status: 'idle' | 'error') {
+            if (active.current?.cancel !== cancel) return;
+            cancel();
+            setPlayback(status === 'idle' ? null : { verse, status });
+        }
+        active.current = { verse, cancel };
+        audio.onplaying = () => {
+            if (active.current?.cancel !== cancel) return;
+            clearTimeout(timeout);
+            setPlayback({ verse, status: 'playing' });
+        };
+        audio.onended = () => finish('idle');
+        audio.onerror = () => finish('error');
+        setPlayback({ verse, status: 'loading' });
+        void audio.play().catch(() => finish('error'));
+    }
+
+    return { playback, listen };
 }

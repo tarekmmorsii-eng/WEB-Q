@@ -20,7 +20,7 @@ import type { Swiper as SwiperClass } from 'swiper';
 import clsx from 'clsx';
 import Header from './components/Header';
 import UnifiedReadingControls, { ReadingControlAction, ReadingControlsPanel, ReadingDownloadAction } from './components/UnifiedReadingControls';
-import TajweedLearningSheet, { tajweedLearningBack, type TajweedLearningScreen } from './components/TajweedLearningSheet';
+import TajweedLearningSheet, { TajweedGuideDock, tajweedLearningBack, type TajweedLearningScreen } from './components/TajweedLearningSheet';
 import { tajweedLearningText } from './i18n/tajweedLearningText';
 import ReadingPracticePanel from './components/ReadingPracticePanel';
 import ReadingOnboarding, { type ReadingOnboardingStage } from './components/ReadingOnboarding';
@@ -525,6 +525,7 @@ export default function App() {
   const [juzOneTajweed, setJuzOneTajweed] = useState<'off' | 'loading' | 'on'>('off');
   const [readyTajweedPages, setReadyTajweedPages] = useState<ReadonlySet<number>>(() => new Set());
   const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
+  const [tajweedGuideMinimized, setTajweedGuideMinimized] = useState(false);
 
   const [readingOnboardingStage, setReadingOnboardingStage] = useState<ReadingOnboardingStage | null>(null);
   const isReadingOnboarding = readingOnboardingStage !== null;
@@ -545,6 +546,7 @@ export default function App() {
       if (!active || currentPageRef.current !== currentPage) return;
       setJuzOneTajweed('off');
       setTajweedLearningScreen(null);
+      setTajweedGuideMinimized(false);
       showTajweedLoadError();
     });
     for (const adjacentPage of [currentPage - 1, currentPage + 1]) {
@@ -1643,7 +1645,7 @@ export default function App() {
         return;
       }
       if (current.tajweedLearningScreen) {
-        setTajweedLearningScreen(tajweedLearningBack[current.tajweedLearningScreen]);
+        setTajweedLearningScreen(tajweedLearningBack(current.tajweedLearningScreen));
         if (fromHistory) window.history.pushState({ indexOpen: false }, '');
         return;
       }
@@ -3139,11 +3141,28 @@ export default function App() {
     ? (readingOnboardingStage === 'practice' ? 'practice' : showOnboardingMore ? 'more' : hasHiddenText ? 'active' : 'main')
     : regularReadingPanel;
   const isTimedReadingPanel = currentReadingPanel === 'main' || currentReadingPanel === 'active' || currentReadingPanel === 'zoom';
+  const showMinimizedTajweedGuide = JUZ_ONE_TAJWEED_FONT_TRIAL && tajweedGuideMinimized && juzOneTajweed === 'on' &&
+    readyTajweedPages.has(currentPage) &&
+    !isReadingOnboarding && (currentReadingPanel === 'main' || currentReadingPanel === 'active');
   const returnToReadingControls = () => setReadingControlsPanel('default');
   const closeMorePanel = () => setReadingControlsPanel(panel => panel === 'more' ? 'default' : panel);
+  const openTajweedColorGuide = () => {
+    setTajweedGuideMinimized(false);
+    setTajweedLearningScreen('guide');
+  };
+  const minimizeTajweedColorGuide = () => {
+    setTajweedGuideMinimized(true);
+    setTajweedLearningScreen(null);
+    returnToReadingControls();
+    handleUiInteraction();
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('#navigation-bar [data-tajweed-guide-expand]')?.focus({ preventScroll: true });
+    });
+  };
   const toggleJuzOneTajweed = async () => {
     if (juzOneTajweed === 'on') {
       setJuzOneTajweed('off');
+      setTajweedGuideMinimized(false);
       return;
     }
     if (juzOneTajweed === 'loading' || !isTajweedFontTrialPage(currentPage)) return;
@@ -3152,6 +3171,8 @@ export default function App() {
     try {
       await prepareTajweedPage(currentPage);
       setJuzOneTajweed('on');
+      setTajweedGuideMinimized(true);
+      if (currentPageRef.current === currentPage) setShowUi(true);
     } catch {
       setJuzOneTajweed('off');
       if (currentPageRef.current === currentPage) showTajweedLoadError();
@@ -3179,12 +3200,14 @@ export default function App() {
     if (isReadingOnboarding) return;
     if (!showUnifiedReadingControls || audioModeActive || !useUnifiedReadingControls) {
       setReadingControlsPanel('default');
+      if (tajweedLearningScreen && timerRef.current) clearTimeout(timerRef.current);
     } else if (isTimedReadingPanel) {
       handleUiInteraction();
     } else if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, isReadingOnboarding, handleUiInteraction]);
+  }, [showUnifiedReadingControls, audioModeActive, useUnifiedReadingControls, isTimedReadingPanel, isReadingOnboarding,
+    handleUiInteraction, tajweedLearningScreen, showMinimizedTajweedGuide]);
 
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
@@ -3205,7 +3228,8 @@ export default function App() {
       >
         <FeedbackModal />
         {JUZ_ONE_TAJWEED_FONT_TRIAL && tajweedLearningScreen && (
-          <TajweedLearningSheet screen={tajweedLearningScreen} language={settings.language} onNavigate={setTajweedLearningScreen} />
+          <TajweedLearningSheet screen={tajweedLearningScreen} language={settings.language}
+            onNavigate={setTajweedLearningScreen} onMinimizeGuide={minimizeTajweedColorGuide} />
         )}
         <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
@@ -3350,6 +3374,8 @@ export default function App() {
 
         {useUnifiedReadingControls ? !showReadingAudio && (
           <UnifiedReadingControls visible={showUnifiedReadingControls} isRTL={isRTL} panel={currentReadingPanel} onInteraction={handleUnifiedControlsInteraction}>
+            {showMinimizedTajweedGuide && <TajweedGuideDock text={tajweedLabels} onExpand={openTajweedColorGuide}
+              onClose={() => setTajweedGuideMinimized(false)} />}
             {currentReadingPanel === 'practice' ? (
               <ReadingPracticePanel currentMode={viewMode} toggleState={toggleState} practiceLabel={controlLabels.practice}
                 onBack={returnToReadingControls} onSelect={(mode, state) => {
@@ -3369,7 +3395,7 @@ export default function App() {
               </div>
             ) : currentReadingPanel === 'more' ? (
               <ReadingControlsPanel label={controlLabels.more} closeLabel={t.close}
-                onBack={returnToReadingControls} onAction={closeMorePanel} keepOpenAction="tajweed-juz1-font"
+                onBack={returnToReadingControls} onAction={closeMorePanel}
                 headerAction={
                   <button type="button" className="unified-reading-panel-shortcut"
                     data-reading-action="settings-shortcut" aria-label={t.settings} title={t.settings} onClick={openReadingSettings}>
@@ -3378,7 +3404,7 @@ export default function App() {
                 }>
                 <div className="unified-reading-more">
                   {JUZ_ONE_TAJWEED_FONT_TRIAL && isTajweedFontTrialPage(currentPage) && !isReadingOnboarding && (
-                    <div className="unified-reading-tajweed">
+                    <>
                       <ReadingControlAction action="tajweed-juz1-font"
                         label={juzOneTajweed === 'loading'
                           ? (settings.language === 'ar' ? 'جارٍ تحميل خط التجويد' : 'Loading Tajweed font')
@@ -3388,11 +3414,11 @@ export default function App() {
                         onClick={toggleJuzOneTajweed} />
                       {juzOneTajweed === 'on' && <>
                         <ReadingControlAction action="tajweed-color-guide" label={tajweedLabels.guide} icon={<Palette />}
-                          onClick={() => setTajweedLearningScreen('guide')} />
+                          onClick={openTajweedColorGuide} />
                         <ReadingControlAction action="tajweed-lessons" label={tajweedLabels.catalog} icon={<BookOpen />}
                           onClick={() => setTajweedLearningScreen('catalog')} />
                       </>}
-                    </div>
+                    </>
                   )}
                   {showAllControl}
                   <ReadingControlAction action="zoom" id="enlarged-reading-toggle" label={readingLabels.open} icon={<ZoomIn />}

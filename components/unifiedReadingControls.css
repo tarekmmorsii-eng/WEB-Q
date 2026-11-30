@@ -222,26 +222,6 @@ html[data-android-system-bars] .unified-reading-controls {
     justify-content: center;
 }
 
-.unified-reading-tajweed {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 2px;
-}
-
-.unified-reading-tajweed .unified-reading-action {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 8px;
-    min-height: 44px;
-    padding-inline: 10px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.unified-reading-tajweed .unified-reading-action + .unified-reading-action {
-    margin-inline-start: 18px;
-}
-
 .unified-reading-count {
     position: absolute;
     inset-block-start: -5px;

@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SURAHS } from '../constants/surahData';
+import type { LessonQuestion } from '../i18n/tajweedLessonTypes';
 import { ikhfaLetters, type TajweedLearningText } from '../i18n/tajweedLearningText';
 import { ikhfaQuizExamples, type IkhfaQuizExample } from './ikhfaQuizExamples';
-import TajweedLessonExcerpt from './TajweedLessonExcerpt';
+import TajweedLessonExcerpt, { TajweedMappedExcerpt } from './TajweedLessonExcerpt';
+import { lessonVerseReference } from './TajweedRuleLesson';
 
 const questionTypes = [
     'trigger', 'pattern', 'trigger', 'sound', 'trigger',
@@ -44,17 +46,90 @@ function describeQuestion(example: IkhfaQuizExample, index: number, copy: Tajwee
 }
 
 export default function IkhfaPractice({ text }: { text: TajweedLearningText }) {
+    return <TajweedPractice text={text} total={ikhfaQuizExamples.length} getQuestion={index => {
+        const example = ikhfaQuizExamples[index];
+        const quiz = text.quiz;
+        const question = describeQuestion(example, index, quiz);
+        const [surah, ayah] = example.verse.split(':').map(Number);
+        const showHint = example.words.length > 2;
+        return {
+            prompt: quiz[question.type],
+            options: question.options,
+            correct: question.correct,
+            reference: quiz.reference(SURAHS[surah - 1].name, surah, ayah),
+            hint: showHint ? quiz.focusHint : undefined,
+            renderExcerpt: answered => {
+                const className = answered ? 'tajweed-example-mark' : showHint ? 'tajweed-quiz-focus' : undefined;
+                const words = example.words.map(word => word.text === example.focus ? { ...word, className } : word);
+                return <TajweedLessonExcerpt page={example.page} words={words} errorText={text.excerptError} practice />;
+            },
+            explanation: <>
+                <p>{quiz.reason[example.kind](quiz.letters[example.trigger])}</p>
+                {question.type === 'timing' && example.kind !== 'within' && <p>{quiz.atStop}</p>}
+            </>,
+        };
+    }} />;
+}
+
+export function TajweedRulePractice({ questions, text, language }: {
+    questions: readonly LessonQuestion[];
+    text: TajweedLearningText;
+    language: 'ar' | 'en';
+}) {
+    return <TajweedPractice text={text} total={questions.length} getQuestion={index => {
+        const { passage, prompt, options, correct, why } = questions[index];
+        return {
+            prompt: prompt[language],
+            options: options.map(option => ({ label: option[language] })),
+            correct,
+            reference: lessonVerseReference(passage, text),
+            hint: text.lesson.focus,
+            renderExcerpt: answered => <TajweedMappedExcerpt passage={passage} errorText={text.excerptError}
+                colored={answered} practice />,
+            explanation: <p>{why[language]}</p>,
+        };
+    }} />;
+}
+
+type PracticeQuestion = {
+    prompt: string;
+    options: Option[];
+    correct: number;
+    reference: string;
+    hint?: string;
+    renderExcerpt: (answered: boolean) => ReactNode;
+    explanation: ReactNode;
+};
+
+function TajweedPractice({ text, total, getQuestion }: {
+    text: TajweedLearningText;
+    total: number;
+    getQuestion: (index: number) => PracticeQuestion;
+}) {
     const quiz = text.quiz;
-    const total = ikhfaQuizExamples.length;
-    const [index, setIndex] = useState(-1);
+    const [index, setIndex] = useState(0);
     const [selected, setSelected] = useState<number | null>(null);
     const [score, setScore] = useState(0);
+    const scroller = useRef<HTMLDivElement>(null);
     const stepLabel = useRef<HTMLParagraphElement>(null);
+    const feedback = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
-        if (index >= 0) stepLabel.current?.focus();
+        if (scroller.current) scroller.current.scrollTop = 0;
+        stepLabel.current?.focus({ preventScroll: true });
     }, [index]);
+    useLayoutEffect(() => {
+        const content = scroller.current;
+        const explanation = feedback.current;
+        if (selected === null || !content || !explanation) return;
+        explanation.focus({ preventScroll: true });
+        const viewport = content.getBoundingClientRect();
+        const bounds = explanation.getBoundingClientRect();
+        const overflow = bounds.bottom - viewport.bottom;
+        if (overflow > 0) {
+            content.scrollTop += Math.min(overflow + 8, Math.max(0, bounds.top - viewport.top));
+        }
+    }, [selected]);
 
-    const example = ikhfaQuizExamples[index];
     const start = () => {
         setScore(0);
         setSelected(null);
@@ -62,37 +137,26 @@ export default function IkhfaPractice({ text }: { text: TajweedLearningText }) {
     };
 
     let content: ReactNode;
-    if (index < 0) {
-        content = <>
-            <p>{quiz.intro(total)}</p>
-            <button type="button" className="tajweed-learning-button tajweed-practice-action" onClick={start}>{quiz.start}</button>
-        </>;
-    } else if (!example) {
-        content = <>
-            <p className="tajweed-learning-feedback" data-quiz-result ref={stepLabel} tabIndex={-1}>{quiz.result(score, total)}</p>
-            <button type="button" className="tajweed-learning-button tajweed-practice-action" onClick={start}>{quiz.repeat}</button>
-        </>;
+    let action: ReactNode;
+    if (index === total) {
+        content = <p className="tajweed-learning-feedback" data-quiz-result ref={stepLabel} tabIndex={-1}>{quiz.result(score, total)}</p>;
+        action = <button type="button" className="tajweed-learning-button" onClick={start}>{quiz.repeat}</button>;
     } else {
-        const question = describeQuestion(example, index, quiz);
-        const [surah, ayah] = example.verse.split(':').map(Number);
+        const question = getQuestion(index);
         const answered = selected !== null;
         const correct = selected === question.correct;
         const correctOption = question.options[question.correct];
-        const showHint = example.words.length > 2;
-        const focusClass = answered ? 'tajweed-example-mark' : showHint ? 'tajweed-quiz-focus' : undefined;
-        const words = example.words.map(word => word.text === example.focus
-            ? { ...word, className: focusClass } : word);
         content = <>
             <p className="tajweed-learning-caption" data-quiz-progress ref={stepLabel} tabIndex={-1}>
                 {quiz.progress(index + 1, total)}
             </p>
             <div className="tajweed-example">
-                <p className="tajweed-learning-caption">{quiz.reference(SURAHS[surah - 1].name, surah, ayah)}</p>
-                <TajweedLessonExcerpt page={example.page} words={words} errorText={text.excerptError} practice />
+                <p className="tajweed-learning-caption">{question.reference}</p>
+                {question.renderExcerpt(answered)}
             </div>
-            <p id="tajweed-practice-question" className="font-bold">{quiz[question.type]}</p>
-            {showHint && !answered && <p className="tajweed-learning-caption">{quiz.focusHint}</p>}
-            <div className="tajweed-practice-options" data-letters={question.type === 'trigger'}
+            <p id="tajweed-practice-question" className="font-bold">{question.prompt}</p>
+            {question.hint && !answered && <p className="tajweed-learning-caption">{question.hint}</p>}
+            <div className="tajweed-practice-options" data-letters={question.options.every(option => Boolean(option.letter))}
                 role="group" aria-labelledby="tajweed-practice-question">
                 {question.options.map((option, optionIndex) => <button type="button" key={option.label}
                     className="tajweed-learning-button" aria-label={option.letter ? option.label : undefined}
@@ -107,25 +171,29 @@ export default function IkhfaPractice({ text }: { text: TajweedLearningText }) {
                 </button>)}
             </div>
             <div aria-live="polite">
-                {answered && <div className="tajweed-learning-feedback" data-correct={correct} data-quiz-feedback>
+                {answered && <div className="tajweed-learning-feedback" data-correct={correct} data-quiz-feedback
+                    ref={feedback} tabIndex={-1}>
                     {correct ? <p className="font-bold">{quiz.correct}</p>
                         : <p className="font-bold">{quiz.answer} · {correctOption.label}</p>}
-                    <p>{quiz.reason[example.kind](quiz.letters[example.trigger])}</p>
-                    {question.type === 'timing' && example.kind !== 'within' && <p>{quiz.atStop}</p>}
+                    {question.explanation}
                 </div>}
             </div>
-            {answered && <button type="button" className="tajweed-learning-button tajweed-practice-action" data-quiz-next
+        </>;
+        if (answered) {
+            action = <button type="button" className="tajweed-learning-button" data-quiz-next
                 onClick={() => {
                     setSelected(null);
                     setIndex(index + 1);
                 }}>
                 {index + 1 === total ? quiz.finish : quiz.next}
-            </button>}
-        </>;
+            </button>;
+        }
     }
 
-    return <section className="tajweed-practice" aria-labelledby="tajweed-practice-title">
-        <h3 id="tajweed-practice-title" className="tajweed-lesson-heading">{text.practice}</h3>
-        {content}
+    return <section className="tajweed-quiz" aria-labelledby="tajweed-learning-heading">
+        <div className="tajweed-learning-content tajweed-quiz-content" ref={scroller}>
+            <div className="tajweed-quiz-question">{content}</div>
+        </div>
+        {action && <footer className="tajweed-quiz-footer">{action}</footer>}
     </section>;
 }

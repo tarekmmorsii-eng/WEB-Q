@@ -1,11 +1,18 @@
-import { ArrowLeft, ArrowRight, BookOpenText, ChevronDown, Palette, Square, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenText, ChevronDown, ChevronLeft, ChevronRight, Minus, Palette, Square, Volume2, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTajweedLessonAudio } from '../hooks/useTajweedLessonAudio';
+import { tajweedAridLesson } from '../i18n/tajweedAridLesson';
+import { tajweedConsonantLessons } from '../i18n/tajweedConsonantLessons';
 import { ikhfaLetters, tajweedLearningText, type TajweedLearningText } from '../i18n/tajweedLearningText';
+import { tajweedLeenLesson } from '../i18n/tajweedLeenLesson';
+import { tajweedMaddLessons } from '../i18n/tajweedMaddLessons';
+import { tajweedReadingMarkLessons } from '../i18n/tajweedReadingMarkLessons';
 import AyahDialogButton from './AyahDialogButton';
-import IkhfaPractice from './IkhfaPractice';
+import IkhfaPractice, { TajweedRulePractice } from './IkhfaPractice';
+import { ikhfaQuizExamples } from './ikhfaQuizExamples';
 import ModalTitleIcon from './ModalTitleIcon';
 import TajweedLessonExcerpt from './TajweedLessonExcerpt';
+import TajweedRuleLesson from './TajweedRuleLesson';
 import './tajweedLearningSheet.css';
 
 const swatches = [
@@ -13,7 +20,63 @@ const swatches = [
     ['#f40000', '#ff5e8e'], ['#b50000', '#e30000'], ['#09b000', '#26b55d'],
     ['#2fadff', '#00deff'], ['#3f48e6', '#3c84d5'],
 ] as const;
-const greenIndex = 5;
+const ruleLessons = {
+    ...tajweedReadingMarkLessons, ...tajweedMaddLessons, ...tajweedConsonantLessons,
+    arid: tajweedAridLesson, leen: tajweedLeenLesson,
+};
+type Rule = 'ikhfa' | keyof typeof ruleLessons;
+const groupRules = {
+    orange: ['arid', 'leen'],
+    red: ['connected', 'separated', 'silah-kubra'],
+    green: ['ikhfa', 'ghunnah'],
+} as const satisfies Record<string, readonly Rule[]>;
+type RuleGroup = keyof typeof groupRules;
+type Origin = 'guide' | 'catalog' | RuleGroup;
+const colorRules = ['silent', 'natural', 'orange', 'red', 'necessary', 'green', 'qalqalah', 'tafkhim'] as const;
+function isRuleGroup(section: string): section is RuleGroup {
+    return Object.hasOwn(groupRules, section);
+}
+const catalogSections: readonly { id: string; color: number | null; rules: readonly Rule[] }[] = [
+    ...colorRules.map((rule, index) => ({
+        id: rule,
+        color: index,
+        rules: isRuleGroup(rule) ? groupRules[rule] : [rule],
+    })),
+    { id: 'stop-frame', color: null, rules: ['stop-frame'] },
+];
+
+function TajweedColorSwatch({ index }: { index: number | null }) {
+    if (index === null) return <span className="tajweed-swatch tajweed-frame" aria-hidden="true" />;
+    const [light, dark] = swatches[index];
+    return <span className="tajweed-swatch" aria-hidden="true" style={{ backgroundColor: `light-dark(${light}, ${dark})` }} />;
+}
+
+export function TajweedGuideDock({ text, onExpand, onClose }: {
+    text: TajweedLearningText;
+    onExpand: () => void;
+    onClose: () => void;
+}) {
+    return <section className="tajweed-guide-dock" aria-label={text.guide} data-tajweed-guide-dock>
+        <button
+            type="button"
+            className="tajweed-guide-dock-open"
+            data-tajweed-guide-expand
+            aria-label={text.expandGuide}
+            aria-haspopup="dialog"
+            onClick={onExpand}
+        />
+        <ul className="tajweed-guide-dock-colors">
+            {text.colors.map(([name, , short], index) => <li key={name}>
+                <TajweedColorSwatch index={index} />
+                <span>{short}</span>
+            </li>)}
+        </ul>
+        <button type="button" className="tajweed-guide-dock-close" data-tajweed-guide-close aria-label={text.close} onClick={onClose}>
+            <span aria-hidden="true"><X size={15} /></span>
+        </button>
+    </section>;
+}
+
 // Use the page-matched QCF V2 glyphs for the marks the Unicode fallback cannot draw.
 // Keep the original Arabic text alongside each glyph for assistive technologies.
 const withinWord = [{ text: 'أَندَادٗا', glyph: '\uFCAD' }];
@@ -23,15 +86,14 @@ const listeningWords = [
     { text: 'فَمَنِ', glyph: '\uFC77', className: 'tajweed-example-next' },
     { text: 'ٱضۡطُرَّ', glyph: '\uFC78', className: 'tajweed-example-after' },
 ];
-export type TajweedLearningScreen = 'guide' | 'catalog' | 'green' | 'ikhfa-guide' | 'ikhfa-catalog';
+type LessonRoute = { rule: Rule; origin: Origin; quiz?: true };
+export type TajweedLearningScreen = Origin | LessonRoute;
 
-export const tajweedLearningBack: Record<TajweedLearningScreen, TajweedLearningScreen | null> = {
-    guide: null,
-    catalog: null,
-    green: 'guide',
-    'ikhfa-guide': 'green',
-    'ikhfa-catalog': 'catalog',
-};
+export function tajweedLearningBack(screen: TajweedLearningScreen): TajweedLearningScreen | null {
+    if (typeof screen === 'string') return isRuleGroup(screen) ? 'guide' : null;
+    if (!screen.quiz) return screen.origin;
+    return { rule: screen.rule, origin: screen.origin };
+}
 
 function IkhfaPosition({ text, sound, letter }: {
     text: TajweedLearningText;
@@ -50,7 +112,7 @@ function IkhfaPosition({ text, sound, letter }: {
     </dl>;
 }
 
-function IkhfaLesson({ text }: { text: TajweedLearningText }) {
+function IkhfaLesson({ text, onStartQuiz }: { text: TajweedLearningText; onStartQuiz: () => void }) {
     const { playback, listen, stop } = useTajweedLessonAudio();
     const [mode, setMode] = useState<'join' | 'stop'>('join');
     const playing = playback === 'loading' || playback === 'playing';
@@ -129,28 +191,78 @@ function IkhfaLesson({ text }: { text: TajweedLearningText }) {
                 </>}
             </article>
         </section>
-        <IkhfaPractice text={text} />
+        <section className="tajweed-practice" aria-labelledby="tajweed-practice-title">
+            <h3 id="tajweed-practice-title" className="tajweed-lesson-heading">{text.practice}</h3>
+            <p>{text.quiz.intro(ikhfaQuizExamples.length)}</p>
+            <button type="button" className="tajweed-learning-button tajweed-practice-action" data-start-quiz
+                onClick={onStartQuiz}>{text.quiz.start}</button>
+        </section>
     </div>;
 }
 
-export default function TajweedLearningSheet({ screen, language, onNavigate }: {
+export default function TajweedLearningSheet({ screen, language, onNavigate, onMinimizeGuide }: {
     screen: TajweedLearningScreen;
     language: string;
     onNavigate: (screen: TajweedLearningScreen | null) => void;
+    onMinimizeGuide: () => void;
 }) {
     const text = tajweedLearningText(language);
-    const ar = language === 'ar';
+    const locale = language === 'ar' ? 'ar' : 'en';
+    const ar = locale === 'ar';
     const BackIcon = ar ? ArrowRight : ArrowLeft;
-    const previous = tajweedLearningBack[screen];
+    const ForwardIcon = ar ? ChevronLeft : ChevronRight;
+    const previous = tajweedLearningBack(screen);
     const dialog = useRef<HTMLElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
-    const lesson = screen === 'ikhfa-guide' || screen === 'ikhfa-catalog';
-    const title = lesson ? text.ikhfa : text[screen as 'guide' | 'green' | 'catalog'];
-    const ruleTitle = <>{text.ikhfa}{!ar && <> <bdi lang="ar">الإخفاء الحقيقي</bdi></>}</>;
+    const lessonContent = useRef<HTMLDivElement>(null);
+    const lessonScroll = useRef<number | null>(null);
+    const listReturn = useRef<{ origin: Origin; rule: Rule; scrollTop: number } | null>(null);
+    const route = typeof screen !== 'string' ? screen : null;
+    const catalog = screen === 'catalog';
+    const sections = catalog ? catalogSections
+        : typeof screen === 'string' && isRuleGroup(screen) ? catalogSections.filter(section => section.id === screen) : null;
+    const quiz = route?.quiz === true;
+    const lesson = route && !quiz;
+    const ruleLesson = route && route.rule !== 'ikhfa' ? ruleLessons[route.rule] : null;
+    function ruleTitle(rule: Rule) {
+        return rule === 'ikhfa' ? <>{text.ikhfa}{!ar && <> <bdi lang="ar">الإخفاء الحقيقي</bdi></>}</>
+            : ruleLessons[rule].title[locale];
+    }
+    const title = typeof screen === 'string' ? text[screen]
+        : quiz ? text.practice : ruleTitle(screen.rule);
+
+    function openListedRule(rule: Rule, origin: Origin) {
+        listReturn.current = { rule, origin, scrollTop: lessonContent.current?.scrollTop ?? 0 };
+        onNavigate({ rule, origin });
+    }
+
+    function startQuiz() {
+        if (!route) return;
+        lessonScroll.current = lessonContent.current?.scrollTop ?? null;
+        onNavigate({ ...route, quiz: true });
+    }
 
     useLayoutEffect(() => {
+        if (quiz) return;
+        const content = lessonContent.current;
+        if (lesson && content && lessonScroll.current !== null) {
+            content.scrollTop = lessonScroll.current;
+            lessonScroll.current = null;
+            content.querySelector<HTMLButtonElement>('[data-start-quiz]')?.focus({ preventScroll: true });
+            return;
+        }
+        const returnTo = listReturn.current;
+        if (content && returnTo?.origin === screen) {
+            content.scrollTop = returnTo.scrollTop;
+            listReturn.current = null;
+            const entry = content.querySelector<HTMLButtonElement>(`[data-lesson-rule="${returnTo.rule}"]`);
+            if (entry) {
+                entry.focus({ preventScroll: true });
+                return;
+            }
+        }
         heading.current?.focus({ preventScroll: true });
-    }, [screen]);
+    }, [screen, lesson, quiz]);
 
     function handleKey(event: KeyboardEvent<HTMLElement>) {
         if (event.key === 'Escape') {
@@ -170,48 +282,80 @@ export default function TajweedLearningSheet({ screen, language, onNavigate }: {
         }
     }
 
-    return <div className="app-modal tajweed-learning-backdrop fixed inset-0 z-50 flex" onClick={event => {
+    return <div className="app-modal tajweed-learning-backdrop fixed inset-0 z-50 flex"
+        data-catalog-open={catalog || undefined} data-quiz-open={quiz || undefined} onClick={event => {
         if (event.target === event.currentTarget) onNavigate(null);
     }}>
         <section className="tajweed-learning-sheet" ref={dialog} role="dialog" aria-modal="true"
-            aria-labelledby="tajweed-learning-heading" lang={ar ? 'ar' : 'en'} dir={ar ? 'rtl' : 'ltr'} onKeyDown={handleKey}>
+            aria-labelledby="tajweed-learning-heading" lang={ar ? 'ar' : 'en'} dir={ar ? 'rtl' : 'ltr'}
+            data-catalog-open={catalog || undefined} data-quiz-open={quiz || undefined} onKeyDown={handleKey}>
             <header className="tajweed-learning-header">
                 {previous && <button type="button" className="modal-standard-close" onClick={() => onNavigate(previous)} aria-label={text.back}>
                     <BackIcon size={20} aria-hidden="true" />
                 </button>}
                 <h2 className="modal-branded-title min-w-0 flex-1 font-bold" ref={heading} tabIndex={-1} id="tajweed-learning-heading">
                     <ModalTitleIcon icon={screen === 'guide' ? Palette : BookOpenText} />
-                    <span>{lesson ? ruleTitle : title}</span>
+                    <span>{title}</span>
                 </h2>
+                {screen === 'guide' && <button type="button" className="tajweed-learning-button tajweed-guide-minimize"
+                    onClick={onMinimizeGuide}>
+                    <Minus size={16} aria-hidden="true" /> {text.minimizeGuide}
+                </button>}
                 <AyahDialogButton language={language} label={text.close} onClick={() => onNavigate(null)} />
             </header>
-            <div className="tajweed-learning-content" key={screen}>
+            {quiz ? ruleLesson
+                ? <TajweedRulePractice questions={ruleLesson.questions} text={text} language={locale} />
+                : <IkhfaPractice text={text} />
+            : <div className="tajweed-learning-content" key={route?.rule ?? String(screen)} ref={lessonContent}>
                 {screen === 'guide' && <ul className="tajweed-color-guide">
-                    {text.colors.map(([name, description], index) => <li key={name} className="tajweed-color-row" data-green={index === greenIndex}>
-                        <span className="tajweed-swatch" aria-hidden="true" style={{ backgroundColor: `light-dark(${swatches[index][0]}, ${swatches[index][1]})` }} />
-                        <div>
-                            <h3 className="font-bold">{name}</h3>
-                            <p className="tajweed-learning-secondary">{description}</p>
-                            {index === greenIndex && <button type="button" className="tajweed-learning-button"
-                                onClick={() => onNavigate('green')}>{text.rules}</button>}
-                        </div>
-                    </li>)}
+                    {colorRules.map((rule, index) => {
+                        const [name, description] = text.colors[index];
+                        const group = isRuleGroup(rule);
+                        const explain = group ? text.rules : text.lesson.explain;
+                        return <li key={rule} className="tajweed-color-row" data-green={rule === 'green'}>
+                            <TajweedColorSwatch index={index} />
+                            <div>
+                                <h3 className="font-bold">{name}</h3>
+                                <p className="tajweed-learning-secondary">{description}</p>
+                                <button type="button" className="tajweed-learning-button" data-guide-rule={rule}
+                                    aria-label={`${explain} · ${name}`}
+                                    onClick={() => onNavigate(group ? rule : { rule, origin: 'guide' })}>
+                                    {explain}
+                                </button>
+                            </div>
+                        </li>;
+                    })}
                     <li className="tajweed-color-row">
-                        <span className="tajweed-swatch tajweed-frame" aria-hidden="true" />
-                        <div><h3 className="font-bold">{text.stopFrame}</h3><p className="tajweed-learning-secondary">{text.stopFrameInfo}</p></div>
+                        <TajweedColorSwatch index={null} />
+                        <div>
+                            <h3 className="font-bold">{text.stopFrame}</h3>
+                            <p className="tajweed-learning-secondary">{text.stopFrameInfo}</p>
+                            <button type="button" className="tajweed-learning-button" data-guide-rule="stop-frame"
+                                aria-label={`${text.lesson.explain} · ${text.stopFrame}`}
+                                onClick={() => onNavigate({ rule: 'stop-frame', origin: 'guide' })}>{text.lesson.explain}</button>
+                        </div>
                     </li>
                 </ul>}
-                {(screen === 'green' || screen === 'catalog') && <div className="tajweed-rule-list">
-                    {screen === 'green' && <div><h3 className="font-bold">{text.shared}</h3><p className="tajweed-learning-secondary">{text.choose}</p></div>}
-                    <button type="button" className="tajweed-learning-button tajweed-rule-entry"
-                        onClick={() => onNavigate(screen === 'green' ? 'ikhfa-guide' : 'ikhfa-catalog')}>{ruleTitle}</button>
-                    {screen === 'green' && <details>
-                        <summary>{text.ghunnah}<ChevronDown size={17} aria-hidden="true" /></summary>
-                        <p className="tajweed-learning-secondary">{text.ghunnahInfo}</p>
-                    </details>}
+                {sections && typeof screen === 'string' && <div className="tajweed-rule-list">
+                    {sections.map(({ id, color, rules }) => <div key={id} className="tajweed-rule-card">
+                        {catalog && color !== null && rules.length > 1 && (
+                            <h3 className="tajweed-rule-group-title">{text.colors[color][0]}</h3>
+                        )}
+                        <ul>
+                            {rules.map(rule => <li key={rule}>
+                                <button type="button" className="tajweed-rule-entry" data-lesson-rule={rule}
+                                    onClick={() => openListedRule(rule, screen)}>
+                                    <TajweedColorSwatch index={color} />
+                                    <span>{rule === 'silent' ? text.colors[0][0] : rule === 'stop-frame' ? text.stopFrame : ruleTitle(rule)}</span>
+                                    <ForwardIcon size={16} aria-hidden="true" />
+                                </button>
+                            </li>)}
+                        </ul>
+                    </div>)}
                 </div>}
-                {lesson && <IkhfaLesson text={text} />}
-            </div>
+                {lesson && (ruleLesson ? <TajweedRuleLesson lesson={ruleLesson} language={locale} text={text} onStartQuiz={startQuiz} />
+                    : <IkhfaLesson text={text} onStartQuiz={startQuiz} />)}
+            </div>}
         </section>
     </div>;
 }
