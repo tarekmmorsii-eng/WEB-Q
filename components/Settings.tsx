@@ -240,7 +240,7 @@ export default function Settings({
         { icon: BookOpen, label: t.similarVersesAlert, onClick: onOpenMutashabihat },
         { icon: BarChart3, label: t.memorizationStats, onClick: onOpenMemorization },
         { icon: Calculator, label: t.verseCalculatorTitle, onClick: () => setShowVerseCalculator(true) },
-        { icon: Mic, label: personalRecitationText(currentLanguage).library, onClick: onOpenPersonalRecitations },
+        { icon: Mic, label: personalRecitationText(currentLanguage).recordingsLibrary, onClick: onOpenPersonalRecitations },
         ...(!usesUnifiedControls && !settings.bottomBar.showIndex ? [{ icon: BookOpenText, label: t.index, onClick: onOpenIndex }] : []),
         ...(!settings.bottomBar.showSearch && (!usesUnifiedControls || settings.bottomBar.showSideMenu === false)
             ? [{ icon: Search, label: t.search, onClick: onOpenSearch }] : []),

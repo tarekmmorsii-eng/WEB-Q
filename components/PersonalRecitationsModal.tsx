@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Headphones, LoaderCircle, Mic, Share2, Upload } from 'lucide-react';
 import { SURAHS } from '../constants/surahData';
 import { notesDirection } from '../i18n/ayahToolsText';
@@ -14,10 +14,10 @@ import {
     type RecitationImport,
 } from '../services/personalRecitationPackage';
 import { prepareRecitationAudio, RecitationAudioError } from '../services/personalRecitationAudio';
-import { formatRecitationIntervals, groupRecitationCoverage } from '../services/personalRecitationCoverage';
+import { formatRecitationIntervals, groupRecitationCoverage, type RecitationSurahCoverage } from '../services/personalRecitationCoverage';
 import { recitationExportFileStem } from '../services/personalRecitationNames';
 import { canShareRecitation, discardRecitationShareFile, saveRecitationFile, shareRecitationFile, type RecitationShareFile } from '../services/personalRecitationSharing';
-import { listOwnRecitations, type RecitationVerse } from '../services/personalRecitations';
+import { listOwnRecitations, type LocalReciter, type RecitationVerse } from '../services/personalRecitations';
 import AyahDialogButton from './AyahDialogButton';
 import ImportedRecitationLibrary from './ImportedRecitationLibrary';
 import ModalTitleIcon from './ModalTitleIcon';
@@ -41,18 +41,29 @@ type ImportComparison = {
     details: { storedSurahs: Set<number>; newVerseCounts: Map<number, number> } | null;
 };
 
-export default function PersonalRecitationsModal({ language, initialVerse, focusExport = false, externalImport, onOpenRecording, onOpenImportedSurah, onClose }: {
+type ExternalImportFeedback =
+    | { id: string; outcome: 'invalid' | 'saveError' }
+    | { id: string; outcome: 'imported'; reader: LocalReciter; coverage: RecitationSurahCoverage[] };
+
+export default function PersonalRecitationsModal({
+    language, initialVerse, focusExport = false, externalImport, onOpenRecording, onOpenImportedSurah, onOpenIncomingSurah, manualBackRef, onClose,
+}: {
     language: Language;
     initialVerse?: RecitationVerse;
     focusExport?: boolean;
     externalImport?: { id: string; preview?: RecitationImport; loading?: boolean };
     onOpenRecording?: (verse: RecitationVerse) => void;
     onOpenImportedSurah?: (readerId: string, surah: number, firstRecordedAyah: number) => void;
+    onOpenIncomingSurah?: (readerId: string, surah: number, firstRecordedAyah: number) => void;
+    manualBackRef?: React.RefObject<(() => boolean) | null>;
     onClose: () => void;
 }) {
     const t = personalRecitationText(language);
     const externalId = externalImport?.id;
+    const [libraryTab, setLibraryTab] = useState<'own' | 'imported'>('own');
+    const [manualImport, setManualImport] = useState(false);
     const [own, setOwn] = useState<RecitationVerse[] | null>(null);
+    const [ownLoadError, setOwnLoadError] = useState(false);
     const [surah, setSurah] = useState(initialVerse?.surah ?? 1);
     const [scope, setScope] = useState<'surah' | 'range' | 'surahs'>(focusExport && initialVerse ? 'range' : 'surah');
     const [selectedSurahs, setSelectedSurahs] = useState<ReadonlySet<number>>(() => new Set());
@@ -66,7 +77,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const [prepared, setPrepared] = useState<RecitationShareFile | null>(null);
     const [pendingImport, setPendingImport] = useState<RecitationImport | null>(null);
     const [externalFallback, setExternalFallback] = useState<{ id: string; preview: RecitationImport }>();
-    const [externalFeedback, setExternalFeedback] = useState<{ id: string; outcome: 'imported' | 'invalid' | 'saveError' }>();
+    const [externalFeedback, setExternalFeedback] = useState<ExternalImportFeedback>();
     const [importComparison, setImportComparison] = useState<ImportComparison>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -74,17 +85,43 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     const input = useRef<HTMLInputElement>(null);
     const exportSection = useRef<HTMLElement>(null);
     const importSection = useRef<HTMLElement>(null);
+    const importButton = useRef<HTMLButtonElement>(null);
+    const restoreImportFocus = useRef(false);
     const scrollBody = useRef<HTMLDivElement>(null);
     const mounted = useRef(false);
+    const importInFlight = useRef(false);
     const externalLoading = externalImport?.loading === true;
-    const externalOutcome = externalFeedback?.id === externalId ? externalFeedback?.outcome : undefined;
-    const externalImported = externalOutcome === 'imported';
+    const modalTitle = externalId ? t.incoming : manualImport ? t.importFile : t.recordingsLibrary;
+    const currentExternalFeedback = externalFeedback?.id === externalId ? externalFeedback : undefined;
+    const externalOutcome = currentExternalFeedback?.outcome;
+    const received = currentExternalFeedback?.outcome === 'imported' ? currentExternalFeedback : undefined;
+    const externalImported = Boolean(received);
     const fallbackPreview = externalFallback?.id === externalId ? externalFallback?.preview : undefined;
     const externalPreview = externalLoading ? undefined : externalImport?.preview ?? fallbackPreview;
     const importPreview = externalId ? externalPreview : pendingImport;
     const incomingVerses = useMemo(() => importPreview ? getRecitationPackageVerses(importPreview) : [], [importPreview]);
     const incomingCoverage = useMemo(() => groupRecitationCoverage(incomingVerses), [incomingVerses]);
+    const openAfterImport = Boolean(externalId && onOpenIncomingSurah && incomingCoverage.length === 1);
     const comparison = importComparison?.preview === importPreview ? importComparison?.details : undefined;
+    const closeManualImport = useCallback(() => {
+        restoreImportFocus.current = true;
+        setPendingImport(null);
+        setError('');
+        setStatus('');
+        setManualImport(false);
+    }, []);
+
+    useEffect(() => {
+        if (!manualBackRef || externalId || !manualImport) return;
+        const goBack = () => {
+            if (!busy && !importInFlight.current) closeManualImport();
+            return true;
+        };
+        manualBackRef.current = goBack;
+        return () => {
+            if (manualBackRef.current === goBack) manualBackRef.current = null;
+        };
+    }, [busy, closeManualImport, externalId, manualBackRef, manualImport]);
 
     useEffect(() => {
         if (!importPreview || externalImported) {
@@ -122,6 +159,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
         listOwnRecitations().then(verses => {
             if (!mounted) return;
             setOwn(verses);
+            setOwnLoadError(false);
             const first = verses[0];
             if (first && !verses.some(verse => verse.surah === initialVerse?.surah)) {
                 setSurah(first.surah);
@@ -132,21 +170,26 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
         }).catch(() => {
             if (!mounted) return;
             setOwn([]);
-            setError(t.storageError);
+            setOwnLoadError(true);
         });
         return () => { mounted = false; };
-    }, [externalId, initialVerse, t.storageError]);
+    }, [externalId, initialVerse]);
 
     useEffect(() => {
-        if (!externalId && focusExport && own?.length) exportSection.current?.scrollIntoView({ block: 'start' });
-    }, [externalId, focusExport, own]);
+        if (!externalId && !manualImport && focusExport && libraryTab === 'own' && own?.length) {
+            exportSection.current?.scrollIntoView({ block: 'start' });
+        }
+    }, [externalId, focusExport, libraryTab, manualImport, own]);
 
     useEffect(() => {
-        if (externalId) {
+        if (externalId || manualImport) {
             scrollBody.current?.scrollTo({ top: 0 });
             importSection.current?.focus({ preventScroll: true });
+        } else if (restoreImportFocus.current) {
+            restoreImportFocus.current = false;
+            importButton.current?.focus();
         }
-    }, [externalId, externalImported, externalLoading]);
+    }, [externalId, externalImported, externalLoading, manualImport]);
 
     const hasRecordings = Boolean(own?.length);
     const ownedSurahCounts = new Map<number, number>();
@@ -230,7 +273,8 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
     };
 
     const openImport = async (file: File | undefined) => {
-        if (!file || busy || externalLoading || externalImport?.preview || externalImported) return;
+        if (!file || busy || importInFlight.current || externalLoading || externalImport?.preview || externalImported) return;
+        importInFlight.current = true;
         if (externalId) {
             setExternalFallback(undefined);
             setExternalFeedback(undefined);
@@ -242,43 +286,56 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
         setBusy(true);
         try {
             const preview = await readRecitationPackage(file);
+            if (!mounted.current) return;
             if (externalId) setExternalFallback({ id: externalId, preview });
             else setPendingImport(preview);
         } catch {
+            if (!mounted.current) return;
             if (externalId) setExternalFeedback({ id: externalId, outcome: 'invalid' });
             else setError(t.invalidFile);
         } finally {
-            setBusy(false);
+            importInFlight.current = false;
+            if (mounted.current) setBusy(false);
         }
     };
 
     const confirmImport = async () => {
-        if (!importPreview || busy || externalImported) return;
+        if (!importPreview || busy || importInFlight.current || externalImported) return;
+        importInFlight.current = true;
         if (externalId) setExternalFeedback(undefined);
         else setError('');
         setBusy(true);
+        let reader: LocalReciter;
         try {
-            await saveRecitationPackage(importPreview);
-            if (externalId) {
-                setExternalFallback(previous => previous?.id === externalId ? undefined : previous);
-                setExternalFeedback({ id: externalId, outcome: 'imported' });
-            } else {
-                setPendingImport(null);
-                setStatus(t.imported);
-            }
+            reader = await saveRecitationPackage(importPreview);
         } catch {
-            if (externalId) setExternalFeedback({ id: externalId, outcome: 'saveError' });
-            else setError(t.importError);
+            if (mounted.current) {
+                if (externalId) setExternalFeedback({ id: externalId, outcome: 'saveError' });
+                else setError(t.importError);
+            }
+            return;
         } finally {
-            setBusy(false);
+            importInFlight.current = false;
+            if (mounted.current) setBusy(false);
+        }
+        if (!mounted.current) return;
+        if (externalId) {
+            setExternalFallback(previous => previous?.id === externalId ? undefined : previous);
+            setExternalFeedback({ id: externalId, outcome: 'imported', reader, coverage: incomingCoverage });
+            if (openAfterImport) {
+                const chapter = incomingCoverage[0];
+                onOpenIncomingSurah?.(reader.id, chapter.surah, chapter.intervals[0].first);
+            }
+        } else {
+            setPendingImport(null);
+            setStatus(t.imported);
         }
     };
 
     const importPanel = (
-        <section ref={importSection} aria-labelledby={externalId ? 'personal-recitation-title' : 'recitation-import-title'} tabIndex={externalId ? -1 : undefined}
+        <section ref={importSection} aria-labelledby="personal-recitation-title" tabIndex={-1}
             data-testid={externalId ? 'recitation-external-import' : undefined}
-            className={externalId ? 'space-y-3 outline-none' : 'space-y-3 border-t border-[var(--dialog-line)] pt-4'}>
-            {!externalId && <h3 id="recitation-import-title" className="font-bold">{t.import}</h3>}
+            className="space-y-3 outline-none">
             {externalLoading ? (
                 <div className="space-y-3">
                     <p role="status" className="dialog-status flex items-center gap-2 text-sm">
@@ -287,8 +344,32 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                     </p>
                     <button type="button" className={buttonStyle} onClick={onClose}>{t.cancel}</button>
                 </div>
-            ) : externalImported ? (
-                <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{t.imported}</p>
+            ) : received ? (
+                <>
+                    <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{t.imported}</p>
+                    <p className="break-words font-semibold" dir="auto">{received.reader.name}</p>
+                    {onOpenIncomingSurah && received.coverage.length > 1 && (
+                        <>
+                            <h3 id="recitation-received-surahs-title" className="font-semibold">{t.chooseReceivedSurah}</h3>
+                            <ul aria-labelledby="recitation-received-surahs-title" className="max-h-56 space-y-2 overflow-y-auto">
+                                {received.coverage.map(({ surah, intervals }) => {
+                                    const name = translations[language]?.surahNames?.[surah - 1] ?? SURAHS[surah - 1].name;
+                                    const coverageId = `recitation-received-surah-${surah}`;
+                                    return (
+                                        <li key={surah}>
+                                            <button type="button" aria-label={name} aria-describedby={coverageId}
+                                                className="dialog-action flex min-h-11 w-full flex-col items-start rounded-lg border px-3 py-2 text-start"
+                                                onClick={() => onOpenIncomingSurah(received.reader.id, surah, intervals[0].first)}>
+                                                <span className="font-semibold">{name}</span>
+                                                <span id={coverageId} className="dialog-muted text-sm">{t.incomingVerses(formatRecitationIntervals(intervals, language))}</span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </>
+                    )}
+                </>
             ) : (
                 <>
                     {externalId && !importPreview && externalOutcome !== 'invalid' && !busy && (
@@ -324,7 +405,9 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                             )}
                             {comparison === null && <p className="dialog-muted text-sm" role="status">{t.incomingComparisonError}</p>}
                             <div className="flex flex-wrap gap-2">
-                                <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>{t.confirmImport}</button>
+                                <button type="button" className={primaryStyle} disabled={busy} onClick={confirmImport}>
+                                    {openAfterImport ? t.addAndOpenSurah : t.confirmImport}
+                                </button>
                                 <button type="button" className={buttonStyle} disabled={busy} onClick={externalId ? onClose : () => setPendingImport(null)}>{t.cancel}</button>
                             </div>
                         </div>
@@ -342,26 +425,68 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
 
     return (
         <div dir={notesDirection(language)} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
-            onKeyDown={event => { if (event.key === 'Escape' && !busy) onClose(); }}>
+            onKeyDown={event => {
+                if (event.key !== 'Escape') return;
+                event.stopPropagation();
+                if (busy || importInFlight.current) return;
+                if (manualImport) closeManualImport();
+                else onClose();
+            }}>
             <section role="dialog" aria-modal="true" aria-labelledby="personal-recitation-title" data-personal-recitations
                 className="modal-size-large flex flex-col border border-[var(--dialog-line)]">
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <h2 id="personal-recitation-title" className="modal-branded-title dialog-heading text-lg font-bold">
-                        <ModalTitleIcon icon={externalId ? Download : Mic} />{externalId ? t.incoming : t.library}
+                        <ModalTitleIcon icon={externalId || manualImport ? Download : Mic} />{modalTitle}
                     </h2>
                     <AyahDialogButton language={language} label={t.close} disabled={busy} onClick={onClose} />
                 </header>
                 <div ref={scrollBody} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
-                    <input ref={input} type="file" hidden data-testid="recitation-import-file" onChange={event => {
-                        const file = event.currentTarget.files?.[0];
-                        event.currentTarget.value = '';
-                        void openImport(file);
-                    }} />
-                    {externalId ? importPanel : <>
-                    <section aria-labelledby="own-recitations-title" className="space-y-3">
-                        <h3 id="own-recitations-title" className="font-bold">{t.myRecordings}</h3>
+                    {(externalId || manualImport) && (
+                        <input ref={input} type="file" hidden data-testid="recitation-import-file" onChange={event => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = '';
+                            void openImport(file);
+                        }} />
+                    )}
+                    {externalId ? importPanel : manualImport ? <>
+                        <button type="button" className={buttonStyle} disabled={busy} onClick={closeManualImport}>{t.backToRecordingsLibrary}</button>
+                        {importPanel}
+                    </> : <>
+                    <div className="space-y-2">
+                        <div role="tablist" aria-label={t.recordingsLibrary} className="grid grid-cols-2 gap-2"
+                            onKeyDown={event => {
+                                if (busy || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                                event.preventDefault();
+                                const next = event.key === 'Home' ? 'own' : event.key === 'End' ? 'imported'
+                                    : libraryTab === 'own' ? 'imported' : 'own';
+                                setLibraryTab(next);
+                                event.currentTarget.querySelector<HTMLButtonElement>(`#recitation-tab-${next}`)?.focus();
+                            }}>
+                            {([{ id: 'own', label: t.myRecordings }, { id: 'imported', label: t.importedRecitersTab }] as const).map(({ id, label }) => (
+                                <button key={id} id={`recitation-tab-${id}`} type="button" role="tab"
+                                    aria-selected={libraryTab === id} aria-controls={`recitation-panel-${id}`}
+                                    tabIndex={libraryTab === id ? 0 : -1} disabled={busy}
+                                    className={libraryTab === id ? primaryStyle : `${buttonStyle} border border-[var(--dialog-line)]`}
+                                    onClick={() => setLibraryTab(id)}>
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <button ref={importButton} type="button" className={buttonStyle} disabled={busy} onClick={() => {
+                            setError('');
+                            setStatus('');
+                            setManualImport(true);
+                        }}>
+                            <Upload size={17} aria-hidden="true" />{t.importFile}
+                        </button>
+                    </div>
+                    <section id="recitation-panel-own" role="tabpanel" aria-labelledby="recitation-tab-own"
+                        hidden={libraryTab !== 'own'} className="space-y-5">
+                    {libraryTab === 'own' && <>
+                    <div className="space-y-3">
                         {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
-                        {own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordings}</p>}
+                        {ownLoadError && <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>}
+                        {!ownLoadError && own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordings}</p>}
                         {hasRecordings && <>
                             <label className="block space-y-1 text-sm">
                                 <span>{t.surah}</span>
@@ -388,7 +513,7 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                                 ))}
                             </ul>}
                         </>}
-                    </section>
+                    </div>
                     {hasRecordings && <section ref={exportSection} aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
                         <h3 id="recitation-export-title" className="font-bold">{t.export}</h3>
                         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void prepare(); }}>
@@ -479,13 +604,19 @@ export default function PersonalRecitationsModal({ language, initialVerse, focus
                             )}
                         </form>
                     </section>}
-                    {importPanel}
-                    {!focusExport && (
-                        <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
-                    )}
-                    {busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
-                    {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
-                    {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
+                    </>}
+                    </section>
+                    <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported"
+                        hidden={libraryTab !== 'imported'}>
+                        {libraryTab === 'imported' && (
+                            <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
+                        )}
+                    </section>
+                    </>}
+                    {!externalId && (manualImport || libraryTab === 'own') && <>
+                        {busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
+                        {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
+                        {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}
                     </>}
                 </div>
             </section>

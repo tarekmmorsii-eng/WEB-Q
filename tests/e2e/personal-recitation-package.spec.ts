@@ -13,7 +13,9 @@ declare global {
             audio(sample: number, frames?: number): Blob;
             readSample(audio: Blob | null): Promise<number | null>;
             openLibrary(): void;
+            openIncoming(id: string, preview: packages.RecitationImport): void;
             openedRecording: recordings.RecitationVerse | null;
+            openedSurah: { readerId: string; surah: number; firstRecordedAyah: number } | null;
             sharedFiles: File[];
         };
     }
@@ -33,6 +35,7 @@ test.beforeAll(async () => {
                 import * as recordings from './services/personalRecitations';
                 import * as packages from './services/personalRecitationPackage';
                 import * as audioExports from './services/personalRecitationAudio';
+                const root = createRoot(document.getElementById('root'));
 
                 function audio(sample, frames = 1) {
                     const pcmBytes = frames * 2;
@@ -65,15 +68,26 @@ test.beforeAll(async () => {
                             window.recitationFixture.sharedFiles.push(...files);
                         } },
                     });
-                    createRoot(document.getElementById('root')).render(createElement(PersonalRecitationsModal, {
+                    root.render(createElement(PersonalRecitationsModal, {
                         language: 'ar', onClose() {}, onOpenRecording(verse) {
                             window.recitationFixture.openedRecording = verse;
                         },
                     }));
                 }
 
+                function openIncoming(id, preview) {
+                    window.recitationFixture.openedSurah = null;
+                    root.render(createElement(PersonalRecitationsModal, {
+                        key: id, language: 'ar', externalImport: { id, preview }, onClose() {},
+                        onOpenIncomingSurah(readerId, surah, firstRecordedAyah) {
+                            window.recitationFixture.openedSurah = { readerId, surah, firstRecordedAyah };
+                        },
+                    }));
+                }
+
                 window.recitationFixture = {
-                    recordings, packages, audioExports, audio, readSample, openLibrary, openedRecording: null, sharedFiles: [],
+                    recordings, packages, audioExports, audio, readSample, openLibrary, openIncoming,
+                    openedRecording: null, openedSurah: null, sharedFiles: [],
                 };
             `,
         },
@@ -270,6 +284,43 @@ test('rejects malformed or oversized packages before saving any reader', async (
     });
 });
 
+test('incoming opens a single surah after saving and lets the student choose from multiple received surahs', async ({ page }) => {
+    await openHarness(page);
+    await page.evaluate(async () => {
+        const { recordings, packages, audio, openIncoming } = window.recitationFixture;
+        await recordings.saveOwnRecitation(1, 3, audio(13));
+        const file = await packages.createRecitationPackage('محمد - حفص', { surahs: [1] });
+        openIncoming('one', await packages.readRecitationPackage(file));
+    });
+
+    const incoming = page.getByRole('dialog', { name: 'تسجيلات واردة', exact: true });
+    await expect(incoming.getByRole('tab')).toHaveCount(0);
+    await incoming.getByRole('button', { name: 'إضافة وفتح السورة', exact: true }).click();
+    await expect.poll(async () => {
+        const { openedSurah, reader } = await page.evaluate(async () => ({
+            openedSurah: window.recitationFixture.openedSurah,
+            reader: (await window.recitationFixture.recordings.listLocalReciters())[0]?.id ?? null,
+        }));
+        return Boolean(reader && openedSurah?.readerId === reader && openedSurah.surah === 1 && openedSurah.firstRecordedAyah === 3);
+    }).toBe(true);
+    const readerId = await page.evaluate(() => window.recitationFixture.openedSurah!.readerId);
+
+    await page.evaluate(async () => {
+        const { recordings, packages, audio, openIncoming } = window.recitationFixture;
+        await recordings.saveOwnRecitation(112, 2, audio(22));
+        await recordings.saveOwnRecitation(114, 3, audio(33));
+        const file = await packages.createRecitationPackage('محمد - حفص', { surahs: [112, 114] });
+        openIncoming('multi', await packages.readRecitationPackage(file));
+    });
+    await incoming.getByRole('button', { name: 'إضافة التسجيلات', exact: true }).click();
+    const chooseNas = incoming.getByRole('button', { name: /^الناس/ });
+    await expect(chooseNas).toBeVisible();
+    await expect(incoming.getByRole('button', { name: /^الفاتحة/ })).toHaveCount(0);
+    expect(await page.evaluate(() => window.recitationFixture.openedSurah)).toBeNull();
+    await chooseNas.click();
+    expect(await page.evaluate(() => window.recitationFixture.openedSurah)).toEqual({ readerId, surah: 114, firstRecordedAyah: 3 });
+});
+
 test('the library opens a saved verse and shares a complete surah as one package', async ({ page }) => {
     await openHarness(page);
     await page.evaluate(async () => {
@@ -280,7 +331,7 @@ test('the library opens a saved verse and shares a complete surah as one package
     });
 
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('heading', { name: 'تسجيلاتي', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('tab', { name: 'تسجيلاتي', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(dialog.locator('[data-recitation-verse]')).toHaveCount(7);
     await dialog.locator('[data-recitation-verse="1:4"]').click();
     expect(await page.evaluate(() => window.recitationFixture.openedRecording)).toEqual({ surah: 1, ayah: 4 });

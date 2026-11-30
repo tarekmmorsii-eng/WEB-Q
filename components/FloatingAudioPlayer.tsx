@@ -3,7 +3,7 @@ import {
     Play, Pause, X, Loader2,
     Settings as SettingsIcon, 
     Square, SkipBack, SkipForward, 
-    Repeat, Gauge, Mic
+    Repeat, Gauge, BookOpen
 } from 'lucide-react';
 import { useReciters } from '../hooks/useReciters';
 import type { Reciter } from '../hooks/useReciters';
@@ -24,7 +24,7 @@ interface FloatingAudioPlayerProps {
     isPaused: boolean;
     onTogglePlay: () => void;
     onOpenSettings: () => void;
-    onOpenPersonalRecitations?: () => void;
+    onOpenImportedReaderSurahs?: (reader: LocalReciter) => void;
     onStop: () => void;
     onNext: () => void;
     onPrevious: () => void;
@@ -49,7 +49,7 @@ export default function FloatingAudioPlayer({
     isPaused,
     onTogglePlay,
     onOpenSettings,
-    onOpenPersonalRecitations,
+    onOpenImportedReaderSurahs,
     onStop,
     onNext,
     onPrevious,
@@ -129,6 +129,23 @@ export default function FloatingAudioPlayer({
     const reciter = allReciters.find(reader => reader.id === selectedReciterId);
     const reciterName = reciter ? getReciterName(reciter) : '';
     const playerContext = [reciterName, currentContext].filter(Boolean).join(' • ');
+    const importedReader = selectedReciterId === OWN_RECITER_ID
+        ? undefined
+        : localReciters.find(reader => reader.id === selectedReciterId);
+    const readerSurahsButton = importedReader && onOpenImportedReaderSurahs && (
+        <button
+            type="button"
+            dir={isRTL ? 'rtl' : 'ltr'}
+            aria-haspopup="dialog"
+            data-reader-surahs-shortcut
+            tabIndex={playerHidden ? -1 : undefined}
+            className="flex min-h-11 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--bg-secondary)] px-2 text-center text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-primary)]"
+            onClick={() => onOpenImportedReaderSurahs(importedReader)}
+        >
+            <BookOpen size={15} aria-hidden="true" className="shrink-0" />
+            {recordingText.readerSurahs}
+        </button>
+    );
     const compactButton = 'flex h-11 min-w-0 items-center justify-center rounded-xl hover:bg-[var(--bg-secondary)]';
     const compactClose = `${compactButton} text-red-600 hover:text-red-700`;
     const compactPlay = consolidatedControls && (
@@ -164,21 +181,24 @@ export default function FloatingAudioPlayer({
             )}
         >
             <div className={consolidatedControls
-                ? clsx('recitation-dock-content', !showControls && 'recitation-dock-setup', !showControls && onOpenPersonalRecitations && 'recitation-dock-setup--with-library')
-                : clsx('flex items-center w-full justify-between', !showControls && onOpenPersonalRecitations ? 'gap-1.5 md:gap-3' : 'gap-3', isRTL ? 'flex-row-reverse' : 'flex-row')}>
+                ? clsx('recitation-dock-content', !showControls && 'recitation-dock-setup')
+                : clsx('flex items-center w-full justify-between gap-3', isRTL ? 'flex-row-reverse' : 'flex-row')}>
                 
                 {showControls ? (
                     /* --- FULL CONTROL BAR VIEW --- */
                     <div className="flex flex-col gap-1 w-full min-w-0">
                         {/* Context info (Reciter • Surah Name - Ayah Number) */}
-                        {(currentContext || (consolidatedControls && reciterName)) && (
-                            <div
-                                className={consolidatedControls
-                                    ? 'recitation-dock-context truncate text-center text-xs'
-                                    : 'text-[10px] text-amber-500/80 font-bold px-2 text-center uppercase tracking-wider w-full overflow-hidden text-ellipsis whitespace-nowrap'}
-                                title={playerContext}
-                            >
-                                {consolidatedControls && reciterName ? <><strong>{reciterName}</strong>{currentContext && ` · ${currentContext}`}</> : playerContext}
+                        {(currentContext || ((consolidatedControls || readerSurahsButton) && reciterName)) && (
+                            <div className={readerSurahsButton ? 'flex items-center gap-2' : undefined}>
+                                <div
+                                    className={clsx(readerSurahsButton && 'min-w-0 flex-1', consolidatedControls
+                                        ? 'recitation-dock-context truncate text-center text-xs'
+                                        : 'text-[10px] text-amber-500/80 font-bold px-2 text-center uppercase tracking-wider w-full overflow-hidden text-ellipsis whitespace-nowrap')}
+                                    title={playerContext}
+                                >
+                                    {consolidatedControls && reciterName ? <><strong>{reciterName}</strong>{currentContext && ` · ${currentContext}`}</> : playerContext}
+                                </div>
+                                {readerSurahsButton}
                             </div>
                         )}
                         <div className={consolidatedControls
@@ -252,9 +272,9 @@ export default function FloatingAudioPlayer({
                             <Play fill="currentColor" size={18} md:size={22} className={isRTL ? "mr-0.5" : "ml-0.5 md:ml-1"} />
                         </button>}
 
-                        <div className={clsx('flex items-center px-1', consolidatedControls
+                        <div className={clsx('flex px-1', readerSurahsButton ? 'flex-col gap-1' : 'items-center', consolidatedControls
                             ? 'min-w-0'
-                            : ['flex-1 md:min-w-[180px]', onOpenPersonalRecitations ? 'min-w-[108px]' : 'min-w-[140px]'])}>
+                            : 'flex-1 min-w-[140px] md:min-w-[180px]')}>
                             {loading ? (
                                 <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500">
                                     <Loader2 className="animate-spin" size={14} md:size={16} />
@@ -294,19 +314,8 @@ export default function FloatingAudioPlayer({
                                     ))}
                                 </select>
                             )}
+                            {readerSurahsButton}
                         </div>
-
-                        {onOpenPersonalRecitations && (
-                            <button
-                                type="button"
-                                onClick={onOpenPersonalRecitations}
-                                aria-label={recordingText.library}
-                                title={recordingText.library}
-                                className={consolidatedControls ? compactButton : 'p-1.5 md:p-2 text-amber-500 hover:bg-white/5 rounded-full transition-colors'}
-                            >
-                                <Mic size={18} aria-hidden="true" />
-                            </button>
-                        )}
 
                         <button onClick={onOpenSettings} aria-label={t.recitationSettings} title={t.recitationSettings} className={consolidatedControls ? compactButton : 'p-1.5 md:p-2 text-amber-500 hover:bg-white/5 rounded-full transition-colors'}>
                             <SettingsIcon size={18} md:size={20} />

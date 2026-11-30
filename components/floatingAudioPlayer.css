@@ -34,10 +34,6 @@
     align-items: center;
 }
 
-.recitation-dock-setup--with-library {
-    grid-template-columns: 44px minmax(0, 1fr) repeat(3, 44px);
-}
-
 .recitation-dock-context {
     padding-block: 3px 0;
     padding-inline: 8px;
