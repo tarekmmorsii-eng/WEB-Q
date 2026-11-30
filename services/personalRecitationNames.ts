@@ -1,4 +1,5 @@
 import { SURAHS } from '../constants/surahData';
+import { formatRecitationMessage, personalRecitationText } from '../i18n/personalRecitationText';
 import { translations, type Language } from '../i18n/translations';
 import { recitationOrdinal, type RecitationVerse } from './personalRecitations';
 
@@ -23,12 +24,14 @@ function safeNamePart(text: string, maxBytes: number): string {
 export function recitationExportFileStem(authorName: string, language: string, recordings: readonly RecitationVerse[]): string {
     if (!recordings.length) throw new Error('No recordings to name');
     const arabic = /^ar(?:-|$)/i.test(language);
+    const text = personalRecitationText(arabic ? 'ar' : language);
+    const names = text.fileNames;
     const englishNames = translations.en.surahNames;
     const localizedNames = translations[language as Language]?.surahNames ?? englishNames;
     const surahName = (number: number) => safeNamePart(
-        arabic ? SURAHS[number - 1].name : localizedNames[number - 1] || englishNames[number - 1] || `Surah ${number}`,
+        arabic ? SURAHS[number - 1].name : localizedNames[number - 1] || englishNames[number - 1] || '',
         36,
-    ) || (arabic ? `سورة ${number}` : `Surah ${number}`);
+    ) || `${text.surah} ${number}`;
 
     let first = recordings[0];
     let last = first;
@@ -56,18 +59,21 @@ export function recitationExportFileStem(authorName: string, language: string, r
     if (first.surah !== last.surah) {
         const lastSurah = surahName(last.surah);
         title = contiguous
-            ? `${surah} ${first.ayah} ${arabic ? 'إلى' : 'to'} ${lastSurah} ${last.ayah}`
-            : `${surah} - ${lastSurah} - ${arabic ? `عدد السور ${surahs.size}` : `${surahs.size} surahs`}`;
+            ? formatRecitationMessage(names.acrossSurahs, {
+                firstSurah: surah, firstAyah: first.ayah, lastSurah, lastAyah: last.ayah,
+            })
+            : `${surah} - ${lastSurah} - ${formatRecitationMessage(names.surahCount, { count: surahs.size })}`;
     } else if (contiguous && ordinals.size === SURAHS[first.surah - 1].ayahCount) {
-        title = `${surah} - ${arabic ? 'السورة كاملة' : 'Complete surah'}`;
+        title = `${surah} - ${text.fullCoverage}`;
     } else if (firstOrdinal === lastOrdinal) {
-        title = `${surah} - ${arabic ? 'الآية' : 'Verse'} ${first.ayah}`;
+        title = `${surah} - ${formatRecitationMessage(names.ayah, { ayah: first.ayah })}`;
     } else {
-        title = `${surah} - ${arabic ? 'الآيات' : 'Verses'} ${first.ayah} ${arabic ? 'إلى' : 'to'} ${last.ayah}`;
+        title = `${surah} - ${formatRecitationMessage(names.ayahRange, { firstAyah: first.ayah, lastAyah: last.ayah })}`;
     }
     if (!contiguous) {
-        title += ` - ${arabic ? `عدد التسجيلات ${ordinals.size}` : `${ordinals.size} recordings`}`;
+        title += ` - ${formatRecitationMessage(names.recordingCount, { count: ordinals.size })}`;
     }
-    const reader = safeNamePart(authorName, 56) || (arabic ? 'القارئ' : 'Reader');
-    return `${title} - ${reader}`;
+    const reader = safeNamePart(authorName, 56) || safeNamePart(names.reader, 56);
+    // Leave room for the reader name and extension within Android's 240-byte filename limit.
+    return `${safeNamePart(title.replace(/[–—]/g, '-'), 160)} - ${reader}`;
 }

@@ -1,4 +1,4 @@
-// Translation system for 27 languages
+// App interface translations
 export type Language =
     | 'ar' | 'en' | 'id' | 'ms' | 'ur' | 'bn' | 'tr' | 'fa' | 'ha' | 'fr'
     | 'es' | 'de' | 'ru' | 'sw' | 'zh' | 'ko' | 'ja' | 'bs' | 'sq' | 'uz'
@@ -13,6 +13,8 @@ export interface Translations {
     initialLanguageDownload: typeof import('../src/assets/i18n/en.json')['initialLanguageDownload'];
     privacyContribution: typeof import('../src/assets/i18n/en.json')['privacyContribution'];
     feedbackForm: typeof import('../src/assets/i18n/en.json')['feedbackForm'];
+    personalRecitations: typeof import('../src/assets/i18n/en.json')['personalRecitations'];
+    ayahVoiceRecorder: typeof import('../src/assets/i18n/en.json')['ayahVoiceRecorder'];
     dir: string;
     index: string;
     search: string;

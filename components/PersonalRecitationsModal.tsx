@@ -483,7 +483,7 @@ export default function PersonalRecitationsModal({
                                     tabIndex={libraryTab === id ? 0 : -1} disabled={busy}
                                     className={`min-w-0 text-center leading-tight ${libraryTab === id ? primaryStyle : `${buttonStyle} border border-[var(--dialog-line)]`}`}
                                     onClick={() => setLibraryTab(id)}>
-                                    {label}
+                                    <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
                                 </button>
                             ))}
                         </div>

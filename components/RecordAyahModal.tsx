@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
-import { ayahToolsText, notesDirection } from '../i18n/ayahToolsText';
+import { notesDirection } from '../i18n/ayahToolsText';
+import { personalRecitationText } from '../i18n/personalRecitationText';
 import { ayahVoiceRecorderText } from '../i18n/ayahVoiceRecorderText';
 import { translations } from '../i18n/translations';
 import type { Language } from '../i18n/translations';
@@ -111,7 +112,7 @@ export default function RecordAyahModal({
     surah, ayah, language, onClose, onSaved, onShare, showAyahText, onShowAyahTextChange, onSaveAndNext, autoStart,
 }: Props) {
     const t = ayahVoiceRecorderText(language);
-    const common = ayahToolsText(language);
+    const common = personalRecitationText(language);
     const surahName = (translations[language] || translations.en).surahNames?.[surah - 1];
     const titleId = useId();
     const context = useRef(0);
@@ -314,7 +315,7 @@ export default function RecordAyahModal({
             <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-size-small ayah-recording-modal flex flex-col border border-[var(--dialog-line)]" data-testid="ayah-recording-dialog">
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <h2 id={titleId} className="modal-branded-title dialog-heading text-sm font-bold"><ModalTitleIcon icon={Mic} />{t.title}</h2>
-                    <AyahDialogButton language={language} disabled={isWriting} onClick={close} />
+                    <AyahDialogButton language={language} label={common.close} disabled={isWriting} onClick={close} />
                 </header>
                 <div className="ayah-recording-body min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4" data-testid="ayah-recording-scroll-body">
                     <div className="flex flex-wrap items-center justify-between gap-x-3">

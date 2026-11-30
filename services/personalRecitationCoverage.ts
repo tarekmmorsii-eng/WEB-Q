@@ -36,7 +36,10 @@ export function groupRecitationCoverage(verses: readonly RecitationVerse[]): Rec
 export function formatRecitationIntervals(intervals: readonly RecitationInterval[], language: string): string {
     const digits = new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : language);
     const separator = language === 'ar' ? ' إلى ' : '–';
-    return new Intl.ListFormat(language).format(intervals.map(({ first, last }) =>
+    const labels = intervals.map(({ first, last }) =>
         first === last ? digits.format(first) : `${digits.format(first)}${separator}${digits.format(last)}`,
-    ));
+    );
+    return Intl.ListFormat.supportedLocalesOf(language).length
+        ? new Intl.ListFormat(language).format(labels)
+        : labels.join(', ');
 }

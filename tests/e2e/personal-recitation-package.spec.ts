@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { build } from 'esbuild';
+import type { Language } from '../../i18n/translations';
 import type * as recordings from '../../services/personalRecitations';
 import type * as packages from '../../services/personalRecitationPackage';
 import type * as audioExports from '../../services/personalRecitationAudio';
@@ -104,6 +105,68 @@ async function openHarness(page: Page): Promise<void> {
     await page.goto(`${ORIGIN}/`);
     await page.addScriptTag({ content: harness });
 }
+
+test('all supported locales have complete recitation text, placeholders and Android-safe filenames', async () => {
+    const bundle = await build({
+        stdin: {
+            resolveDir: process.cwd(),
+            contents: `
+                export { ayahVoiceRecorderText } from './i18n/ayahVoiceRecorderText';
+                export { personalRecitationText } from './i18n/personalRecitationText';
+                export { translations, LANGUAGE_NAMES } from './i18n/translations';
+                export { recitationExportFileStem } from './services/personalRecitationNames';
+            `,
+        },
+        bundle: true,
+        write: false,
+        format: 'esm',
+        platform: 'node',
+    });
+    const source = Buffer.from(bundle.outputFiles[0].contents).toString('base64');
+    const { ayahVoiceRecorderText, personalRecitationText, translations, LANGUAGE_NAMES, recitationExportFileStem }
+        = await import(`data:text/javascript;base64,${source}`) as typeof import('../../i18n/ayahVoiceRecorderText')
+            & typeof import('../../i18n/personalRecitationText')
+            & typeof import('../../i18n/translations')
+            & typeof import('../../services/personalRecitationNames');
+    const placeholders = (text: string) => [...text.matchAll(/\{([a-zA-Z]+)\}/g)].map(match => match[1]).sort();
+    const english = translations.en.personalRecitations;
+    const { fileNames: englishNames, ...englishMessages } = english;
+    const assertMessages = (messages: Record<string, string>, reference: Record<string, string>, label: string) => {
+        expect(Object.keys(messages).sort(), label).toEqual(Object.keys(reference).sort());
+        for (const [key, value] of Object.entries(messages)) {
+            expect(value.trim(), `${label}.${key}`).not.toBe('');
+            expect(placeholders(value), `${label}.${key}`).toEqual(placeholders(reference[key]));
+        }
+    };
+    const samples = [
+        [{ surah: 1, ayah: 1 }],
+        [{ surah: 1, ayah: 1 }, { surah: 1, ayah: 2 }],
+        [{ surah: 1, ayah: 7 }, { surah: 2, ayah: 1 }],
+        [{ surah: 3, ayah: 1 }, { surah: 114, ayah: 5 }],
+        Array.from({ length: 7 }, (_, index) => ({ surah: 1, ayah: index + 1 })),
+    ];
+    for (const language of Object.keys(LANGUAGE_NAMES) as Language[]) {
+        const { fileNames, ...messages } = translations[language].personalRecitations;
+        assertMessages(messages, englishMessages, `${language}.personalRecitations`);
+        assertMessages(fileNames, englishNames, `${language}.fileNames`);
+        assertMessages(ayahVoiceRecorderText(language), translations.en.ayahVoiceRecorder, `${language}.ayahVoiceRecorder`);
+
+        const text = personalRecitationText(language);
+        expect(text.importWhatsAppHelp, language).toContain(text.chooseFile);
+        expect(text.missing('SURAH', 'AYAH'), language).toContain('SURAH');
+        expect(text.missing('SURAH', 'AYAH'), language).toContain('AYAH');
+        if (language !== 'en') {
+            expect(text.recordingsLibrary, language).not.toBe(english.recordingsLibrary);
+            expect(ayahVoiceRecorderText(language).title, language).not.toBe(translations.en.ayahVoiceRecorder.title);
+        }
+        for (const verses of samples) {
+            const name = `${recitationExportFileStem('معلّم'.repeat(30), language, verses)}.mushaf-recitation`;
+            expect(name, language).toMatch(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]*\.mushaf-recitation$/u);
+            expect(Buffer.byteLength(name), language).toBeLessThanOrEqual(240);
+        }
+    }
+    expect(recitationExportFileStem('قارئ', 'ru', samples[1])).toContain('Аяты 1 - 2');
+});
 
 test('exports a range across surahs and adds incremental updates to one reader in an independent browser context', async ({ page, browser }) => {
     await openHarness(page);
