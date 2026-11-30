@@ -59,11 +59,18 @@ export default function PersonalRecitationsModal({
     onClose: () => void;
 }) {
     const t = personalRecitationText(language);
+    const direction = notesDirection(language);
     const externalId = externalImport?.id;
-    const [libraryTab, setLibraryTab] = useState<'own' | 'imported'>('own');
+    const libraryTabs = [
+        { id: 'own', label: t.myRecordings },
+        { id: 'imported', label: t.importedRecitersTab },
+        { id: 'send', label: t.export },
+    ] as const;
+    const [libraryTab, setLibraryTab] = useState<typeof libraryTabs[number]['id']>(focusExport ? 'send' : 'own');
     const [manualImport, setManualImport] = useState(false);
     const [own, setOwn] = useState<RecitationVerse[] | null>(null);
     const [ownLoadError, setOwnLoadError] = useState(false);
+    const [reviewSurah, setReviewSurah] = useState(initialVerse?.surah);
     const [surah, setSurah] = useState(initialVerse?.surah ?? 1);
     const [scope, setScope] = useState<'surah' | 'range' | 'surahs'>(focusExport && initialVerse ? 'range' : 'surah');
     const [selectedSurahs, setSelectedSurahs] = useState<ReadonlySet<number>>(() => new Set());
@@ -83,7 +90,6 @@ export default function PersonalRecitationsModal({
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
     const input = useRef<HTMLInputElement>(null);
-    const exportSection = useRef<HTMLElement>(null);
     const importSection = useRef<HTMLElement>(null);
     const importButton = useRef<HTMLButtonElement>(null);
     const restoreImportFocus = useRef(false);
@@ -161,7 +167,7 @@ export default function PersonalRecitationsModal({
             setOwn(verses);
             setOwnLoadError(false);
             const first = verses[0];
-            if (first && !verses.some(verse => verse.surah === initialVerse?.surah)) {
+            if (first && !(focusExport && initialVerse) && !verses.some(verse => verse.surah === initialVerse?.surah)) {
                 setSurah(first.surah);
                 setScope('surah');
                 setStart('1');
@@ -173,13 +179,7 @@ export default function PersonalRecitationsModal({
             setOwnLoadError(true);
         });
         return () => { mounted = false; };
-    }, [externalId, initialVerse]);
-
-    useEffect(() => {
-        if (!externalId && !manualImport && focusExport && libraryTab === 'own' && own?.length) {
-            exportSection.current?.scrollIntoView({ block: 'start' });
-        }
-    }, [externalId, focusExport, libraryTab, manualImport, own]);
+    }, [externalId, focusExport, initialVerse]);
 
     useEffect(() => {
         if (externalId || manualImport) {
@@ -197,6 +197,7 @@ export default function PersonalRecitationsModal({
         ownedSurahCounts.set(verse.surah, (ownedSurahCounts.get(verse.surah) ?? 0) + 1);
     }
     const surahs = [...ownedSurahCounts.keys()];
+    const activeReviewSurah = reviewSurah && ownedSurahCounts.has(reviewSurah) ? reviewSurah : surahs[0] ?? 1;
     const recordings = own?.filter(verse => verse.surah === surah) ?? [];
     const ayahCount = SURAHS[surah - 1].ayahCount;
     const startNumber = scope === 'surah' ? 1 : Number(start);
@@ -424,7 +425,7 @@ export default function PersonalRecitationsModal({
     );
 
     return (
-        <div dir={notesDirection(language)} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
+        <div dir={direction} className="app-modal dialog-harmonized fixed inset-0 z-[1600] flex"
             onKeyDown={event => {
                 if (event.key !== 'Escape') return;
                 event.stopPropagation();
@@ -453,20 +454,25 @@ export default function PersonalRecitationsModal({
                         {importPanel}
                     </> : <>
                     <div className="space-y-2">
-                        <div role="tablist" aria-label={t.recordingsLibrary} className="grid grid-cols-2 gap-2"
+                        <div role="tablist" aria-label={t.recordingsLibrary} className="grid grid-cols-3 gap-2"
                             onKeyDown={event => {
-                                if (busy || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                                const key = event.key;
+                                if (busy || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+                                const current = libraryTabs.findIndex(tab => tab.id === libraryTab);
+                                const offset = (key === 'ArrowRight') === (direction === 'ltr') ? 1 : -1;
+                                const last = libraryTabs.length - 1;
+                                const nextIndex = key === 'Home' ? 0 : key === 'End' ? last
+                                    : (current + offset + libraryTabs.length) % libraryTabs.length;
+                                const next = libraryTabs[nextIndex].id;
                                 event.preventDefault();
-                                const next = event.key === 'Home' ? 'own' : event.key === 'End' ? 'imported'
-                                    : libraryTab === 'own' ? 'imported' : 'own';
                                 setLibraryTab(next);
                                 event.currentTarget.querySelector<HTMLButtonElement>(`#recitation-tab-${next}`)?.focus();
                             }}>
-                            {([{ id: 'own', label: t.myRecordings }, { id: 'imported', label: t.importedRecitersTab }] as const).map(({ id, label }) => (
+                            {libraryTabs.map(({ id, label }) => (
                                 <button key={id} id={`recitation-tab-${id}`} type="button" role="tab"
                                     aria-selected={libraryTab === id} aria-controls={`recitation-panel-${id}`}
                                     tabIndex={libraryTab === id ? 0 : -1} disabled={busy}
-                                    className={libraryTab === id ? primaryStyle : `${buttonStyle} border border-[var(--dialog-line)]`}
+                                    className={`min-w-0 text-center leading-tight ${libraryTab === id ? primaryStyle : `${buttonStyle} border border-[var(--dialog-line)]`}`}
                                     onClick={() => setLibraryTab(id)}>
                                     {label}
                                 </button>
@@ -482,8 +488,7 @@ export default function PersonalRecitationsModal({
                     </div>
                     <section id="recitation-panel-own" role="tabpanel" aria-labelledby="recitation-tab-own" aria-describedby="recitation-own-help"
                         hidden={libraryTab !== 'own'} className="space-y-5">
-                    {libraryTab === 'own' && <>
-                    <div className="space-y-3">
+                    {libraryTab === 'own' && <div className="space-y-3">
                         <p id="recitation-own-help" className="dialog-muted text-sm leading-relaxed">{t.myRecordingsHelp}</p>
                         {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
                         {ownLoadError && <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>}
@@ -491,19 +496,15 @@ export default function PersonalRecitationsModal({
                         {hasRecordings && <>
                             <label className="block space-y-1 text-sm">
                                 <span>{t.surah}</span>
-                                <select className={fieldStyle} disabled={busy} value={surah} onChange={event => {
-                                    const next = Number(event.target.value);
-                                    setSurah(next);
-                                    setStart('1');
-                                    setEnd(String(SURAHS[next - 1].ayahCount));
-                                    changeExport();
-                                }}>
+                                <select className={fieldStyle} disabled={busy} value={activeReviewSurah} onChange={event => setReviewSurah(Number(event.target.value))}>
                                     {surahs.map(number => <option key={number} value={number}>{translations[language]?.surahNames?.[number - 1] ?? SURAHS[number - 1].name}</option>)}
                                 </select>
                             </label>
-                            <p className="dialog-muted text-sm" aria-live="polite">{t.recordedCount(countText(recordings.length), countText(ayahCount))}</p>
+                            <p className="dialog-muted text-sm" aria-live="polite">
+                                {t.recordedCount(countText(ownedSurahCounts.get(activeReviewSurah) ?? 0), countText(SURAHS[activeReviewSurah - 1].ayahCount))}
+                            </p>
                             {onOpenRecording && <ul className="max-h-44 space-y-1 overflow-y-auto">
-                                {recordings.map(verse => (
+                                {(own ?? []).filter(verse => verse.surah === activeReviewSurah).map(verse => (
                                     <li key={verse.ayah}>
                                         <button type="button" data-recitation-verse={`${verse.surah}:${verse.ayah}`}
                                             className="dialog-action flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 py-2 text-start text-sm font-semibold disabled:opacity-50"
@@ -514,9 +515,23 @@ export default function PersonalRecitationsModal({
                                 ))}
                             </ul>}
                         </>}
-                    </div>
-                    {hasRecordings && <section ref={exportSection} aria-labelledby="recitation-export-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
-                        <h3 id="recitation-export-title" className="font-bold">{t.export}</h3>
+                    </div>}
+                    </section>
+                    <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported" aria-describedby="recitation-imported-help"
+                        hidden={libraryTab !== 'imported'} className="space-y-3">
+                        {libraryTab === 'imported' && <>
+                            <p id="recitation-imported-help" className="dialog-muted text-sm leading-relaxed">{t.importedRecitersHelp}</p>
+                            <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
+                        </>}
+                    </section>
+                    <section id="recitation-panel-send" role="tabpanel" aria-labelledby="recitation-tab-send" aria-describedby="recitation-send-help"
+                        hidden={libraryTab !== 'send'} className="space-y-3">
+                    {libraryTab === 'send' && <>
+                        <p id="recitation-send-help" className="dialog-muted text-sm leading-relaxed">{t.sendRecordingsHelp}</p>
+                        {own === null && <p className="dialog-muted text-sm" role="status">{t.loadingRecordings}</p>}
+                        {ownLoadError && <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>}
+                        {!ownLoadError && own?.length === 0 && <p className="dialog-muted text-sm">{t.noOwnRecordedSurahs}</p>}
+                        {hasRecordings && (
                         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void prepare(); }}>
                             <label className="block space-y-1 text-sm">
                                 <span>{t.author}</span>
@@ -556,6 +571,22 @@ export default function PersonalRecitationsModal({
                                         onChange={() => { setScope('surahs'); changeExport(); }} />{t.multipleSurahs}
                                 </label>}
                             </fieldset>
+                            {!multipleSurahs && (
+                                <label className="block space-y-1 text-sm">
+                                    <span>{t.surah}</span>
+                                    <select className={fieldStyle} disabled={busy} value={surah} onChange={event => {
+                                        const next = Number(event.target.value);
+                                        setSurah(next);
+                                        setStart('1');
+                                        setEnd(String(SURAHS[next - 1].ayahCount));
+                                        changeExport();
+                                    }}>
+                                        {(ownedSurahCounts.has(surah) ? surahs : [surah, ...surahs]).map(number => (
+                                            <option key={number} value={number}>{translations[language]?.surahNames?.[number - 1] ?? SURAHS[number - 1].name}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
                             {multipleSurahs && <fieldset className="min-w-0 text-sm" disabled={busy}>
                                 <legend className="mb-1">{t.surahsToInclude}</legend>
                                 <div className="max-h-52 overflow-y-auto rounded-lg border border-[var(--dialog-line)] px-3">
@@ -604,18 +635,11 @@ export default function PersonalRecitationsModal({
                                 <button type="submit" className={primaryStyle} disabled={!canPrepare}>{t.prepare}</button>
                             )}
                         </form>
-                    </section>}
+                        )}
                     </>}
                     </section>
-                    <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported" aria-describedby="recitation-imported-help"
-                        hidden={libraryTab !== 'imported'} className="space-y-3">
-                        {libraryTab === 'imported' && <>
-                            <p id="recitation-imported-help" className="dialog-muted text-sm leading-relaxed">{t.importedRecitersHelp}</p>
-                            <ImportedRecitationLibrary language={language} disabled={busy} onOpenSurah={onOpenImportedSurah} />
-                        </>}
-                    </section>
                     </>}
-                    {!externalId && (manualImport || libraryTab === 'own') && <>
+                    {!externalId && (manualImport || libraryTab === 'send') && <>
                         {busy && <p role="status" className="dialog-status text-sm">{t.processing}</p>}
                         {error && <p role="alert" className="dialog-status dialog-status--error dialog-surface-subtle rounded-lg p-2 text-sm">{error}</p>}
                         {status && <p role="status" className="dialog-status dialog-status--success dialog-surface-subtle rounded-lg p-2 text-sm">{status}</p>}

@@ -12,7 +12,7 @@ declare global {
             audioExports: typeof audioExports;
             audio(sample: number, frames?: number): Blob;
             readSample(audio: Blob | null): Promise<number | null>;
-            openLibrary(): void;
+            openLibrary(options?: { initialVerse?: recordings.RecitationVerse; focusExport?: boolean }): void;
             openIncoming(id: string, preview: packages.RecitationImport): void;
             openedRecording: recordings.RecitationVerse | null;
             openedSurah: { readerId: string; surah: number; firstRecordedAyah: number } | null;
@@ -61,7 +61,7 @@ test.beforeAll(async () => {
                     return audio ? new DataView(await audio.arrayBuffer()).getInt16(44, true) : null;
                 }
 
-                function openLibrary() {
+                function openLibrary(options = {}) {
                     Object.defineProperties(navigator, {
                         canShare: { configurable: true, value: ({ files }) => Boolean(files?.length) },
                         share: { configurable: true, value: async ({ files }) => {
@@ -69,7 +69,7 @@ test.beforeAll(async () => {
                         } },
                     });
                     root.render(createElement(PersonalRecitationsModal, {
-                        language: 'ar', onClose() {}, onOpenRecording(verse) {
+                        ...options, language: 'ar', onClose() {}, onOpenRecording(verse) {
                             window.recitationFixture.openedRecording = verse;
                         },
                     }));
@@ -404,17 +404,28 @@ test('the library opens a saved verse and shares a complete surah as one package
     });
 
     const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('tab')).toHaveText(['تسجيلاتي', 'القرّاء المضافون', 'إرسال تسجيلاتي']);
     await expect(dialog.getByRole('tab', { name: 'تسجيلاتي', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(dialog.locator('[data-recitation-verse]')).toHaveCount(7);
-    await dialog.locator('[data-recitation-verse="1:4"]').click();
+    const own = dialog.getByRole('tabpanel', { name: 'تسجيلاتي', exact: true });
+    await expect(own.locator('[data-recitation-verse]')).toHaveCount(7);
+    await expect(dialog.getByRole('button', { name: 'تجهيز الملف', exact: true })).toHaveCount(0);
+    await own.locator('[data-recitation-verse="1:4"]').click();
     expect(await page.evaluate(() => window.recitationFixture.openedRecording)).toEqual({ surah: 1, ayah: 4 });
-    await expect(dialog.getByTestId('recitation-export-full-surah')).toBeChecked();
+    await own.getByRole('combobox', { name: 'السورة', exact: true }).selectOption('2');
+    await expect(own.locator('[data-recitation-verse="2:1"]')).toBeVisible();
+
+    await dialog.getByRole('tab', { name: 'إرسال تسجيلاتي', exact: true }).click();
+    const send = dialog.getByRole('tabpanel', { name: 'إرسال تسجيلاتي', exact: true });
+    await expect(own).toBeHidden();
+    await expect(send.locator('[data-recitation-verse]')).toHaveCount(0);
+    await expect(send.getByRole('combobox', { name: 'السورة', exact: true })).toHaveValue('1');
+    await expect(send.getByTestId('recitation-export-full-surah')).toBeChecked();
 
     const filename = 'الفاتحة - السورة كاملة - المعلّم.mushaf-recitation';
-    await dialog.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
-    await dialog.getByRole('button', { name: 'تجهيز الملف' }).click();
-    await expect(dialog.getByTestId('recitation-prepared-name')).toHaveText(filename);
-    await dialog.getByRole('button', { name: 'مشاركة الملف' }).click();
+    await send.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
+    await send.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await expect(send.getByTestId('recitation-prepared-name')).toHaveText(filename);
+    await send.getByRole('button', { name: 'مشاركة الملف' }).click();
     await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedFiles.length)).toBe(1);
     const transfer = await page.evaluate(async () => {
         const { packages, sharedFiles: [file] } = window.recitationFixture;
@@ -424,6 +435,34 @@ test('the library opens a saved verse and shares a complete surah as one package
         filename,
         preview: { authorName: 'المعلّم', verseCount: 7 },
     });
+});
+
+test('quick share opens the Send tab with only the requested saved verse selected', async ({ page }) => {
+    await openHarness(page);
+    await page.evaluate(async () => {
+        const { recordings, audio, openLibrary } = window.recitationFixture;
+        await recordings.saveOwnRecitation(1, 1, audio(11));
+        await recordings.saveOwnRecitation(114, 2, audio(22));
+        await recordings.saveOwnRecitation(114, 3, audio(33));
+        openLibrary({ initialVerse: { surah: 114, ayah: 3 }, focusExport: true });
+    });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('tab', { name: 'إرسال تسجيلاتي', exact: true })).toHaveAttribute('aria-selected', 'true');
+    const send = dialog.getByRole('tabpanel', { name: 'إرسال تسجيلاتي', exact: true });
+    await expect(send.getByRole('combobox', { name: 'السورة', exact: true })).toHaveValue('114');
+    await expect(send.getByRole('radio', { name: 'نطاق آيات', exact: true })).toBeChecked();
+    await expect(send.getByRole('spinbutton', { name: 'من الآية', exact: true })).toHaveValue('3');
+    await expect(send.getByRole('spinbutton', { name: 'إلى الآية', exact: true })).toHaveValue('3');
+    await send.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
+    await send.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await send.getByRole('button', { name: 'مشاركة الملف' }).click();
+    await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedFiles.length)).toBe(1);
+    const includedVerses = await page.evaluate(async () => {
+        const { packages, sharedFiles: [file] } = window.recitationFixture;
+        return packages.getRecitationPackageVerses(await packages.readRecitationPackage(file));
+    });
+    expect(includedVerses).toEqual([{ surah: 114, ayah: 3 }]);
 });
 
 test('the library shares one playable audio file in verse order and refuses recordings with gaps', async ({ page }) => {
@@ -439,12 +478,14 @@ test('the library shares one playable audio file in verse order and refuses reco
     }, { samples, framesPerVerse });
 
     const dialog = page.getByRole('dialog');
+    await dialog.getByRole('tab', { name: 'إرسال تسجيلاتي', exact: true }).click();
+    const send = dialog.getByRole('tabpanel', { name: 'إرسال تسجيلاتي', exact: true });
     const filename = 'الفاتحة - السورة كاملة - المعلّم.wav';
-    await dialog.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
-    await dialog.getByTestId('recitation-export-audio').check();
-    await dialog.getByRole('button', { name: 'تجهيز الملف' }).click();
-    await expect(dialog.getByTestId('recitation-prepared-name')).toHaveText(filename);
-    await dialog.getByRole('button', { name: 'مشاركة الملف' }).click();
+    await send.getByLabel('اسم صاحب التسجيل').fill('المعلّم');
+    await send.getByTestId('recitation-export-audio').check();
+    await send.getByRole('button', { name: 'تجهيز الملف' }).click();
+    await expect(send.getByTestId('recitation-prepared-name')).toHaveText(filename);
+    await send.getByRole('button', { name: 'مشاركة الملف' }).click();
     await expect.poll(() => page.evaluate(() => window.recitationFixture.sharedFiles.length)).toBe(1);
 
     const result = await page.evaluate(async ({ verses, framesPerVerse }) => {

@@ -49,8 +49,7 @@ export default function ImportedRecitationLibrary({ language, disabled, onOpenSu
 
     const selectedReader = snapshot?.readers.find(({ id }) => id === preferredReader)?.id ?? snapshot?.readerId;
     return (
-        <section aria-labelledby="imported-recitations-title" className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
-            <h3 id="imported-recitations-title" className="font-bold">{t.importedRecordings}</h3>
+        <div className="space-y-3 border-t border-[var(--dialog-line)] pt-4">
             {failed ? <p role="alert" className="dialog-status dialog-status--error text-sm">{t.storageError}</p>
                 : !snapshot ? <p role="status" className="dialog-muted text-sm">{t.loadingRecordings}</p>
                 : snapshot.readers.length === 0 ? <p className="dialog-muted text-sm">{t.noImportedRecordings}</p>
@@ -63,7 +62,7 @@ export default function ImportedRecitationLibrary({ language, disabled, onOpenSu
                         </select>
                     </label>
                     {snapshot.readerId !== selectedReader ? <p role="status" className="dialog-muted text-sm">{t.loadingRecordings}</p>
-                        : !snapshot.coverage.length ? <p className="dialog-muted text-sm">{t.noImportedRecordings}</p>
+                        : !snapshot.coverage.length ? <p className="dialog-muted text-sm">{t.noReaderSurahs}</p>
                         : <ul className="max-h-56 space-y-1 overflow-y-auto">
                             {snapshot.coverage.map(({ surah, verseCount, intervals }) => {
                                 const chapter = SURAHS[surah - 1];
@@ -92,6 +91,6 @@ export default function ImportedRecitationLibrary({ language, disabled, onOpenSu
                             })}
                         </ul>}
                 </>}
-        </section>
+        </div>
     );
 }
