@@ -11,7 +11,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
+import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -2978,7 +2978,6 @@ export default function App() {
           toggleState={toggleState}
           isVisible={showUi && !isNotificationOpen && !isMemorizationStatsOpen && !isSearchOpen}
           onInteraction={handleHeaderInteraction}
-          onOpenWebQuiz={!isNative && !isTourActive ? openWebMutashabihatQuiz : undefined}
           onMouseEnter={handleMouseEnterUi}
           onMouseLeave={handleMouseLeaveUi}
           t={t}
@@ -3104,7 +3103,7 @@ export default function App() {
             </button>
           )}
 
-          <div className={clsx("flex lg:flex-col gap-3 sm:gap-6 lg:gap-6 items-center", isRTL && "flex-row-reverse lg:flex-col")}>
+          <div className={clsx("flex lg:flex-col gap-3 sm:gap-6 lg:gap-6 items-center", isRTL && "flex-row-reverse lg:flex-col", !isNative && "max-w-full flex-wrap justify-center gap-y-1")}>
             <button
               id="tour-settings-btn"
               onClick={() => setIsSettingsOpen(true)}
@@ -3116,6 +3115,15 @@ export default function App() {
               <SettingsIcon size={20} />
               <span className="text-[10px]">{t.settings}</span>
             </button>
+
+            {!isNative && !isTourActive && (
+              <button type="button" data-open-web-mutashabihat-quiz aria-haspopup="dialog"
+                onClick={openWebMutashabihatQuiz}
+                className="flex min-h-10 shrink-0 flex-col items-center justify-center text-amber-800 transition-colors hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400">
+                <ListChecks size={20} aria-hidden="true" />
+                <span className="text-[10px]">{t.webMutashabihatQuiz.entry}</span>
+              </button>
+            )}
 
             <BottomBarFeedbackButton t={t} />
 

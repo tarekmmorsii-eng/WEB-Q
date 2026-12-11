@@ -18,8 +18,7 @@ import {
   AlignLeft,
   AlignRight,
   Split,
-  WholeWord,
-  ListChecks
+  WholeWord
 } from 'lucide-react';
 
 import { useFeedback } from '../contexts/FeedbackContext';
@@ -35,10 +34,9 @@ interface HeaderProps {
   onMouseLeave?: () => void;
   t: Translations;
   isRTL?: boolean;
-  onOpenWebQuiz?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVisible, onInteraction, onMouseEnter, onMouseLeave, t, isRTL = false, onOpenWebQuiz }) => {
+const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVisible, onInteraction, onMouseEnter, onMouseLeave, t, isRTL = false }) => {
   const [showDifficultHint, setShowDifficultHint] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<ViewMode | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -147,7 +145,7 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className={clsx("grid gap-1 p-2 max-w-4xl mx-auto", onOpenWebQuiz ? "grid-cols-7" : "grid-cols-6")}>
+      <div className="grid grid-cols-6 gap-1 p-2 max-w-4xl mx-auto">
         {/* Beta Badge - Absolute Left on Desktop (RTL: right), Relative on Mobile */}
         <div className={clsx("absolute top-1/2 -translate-y-1/2 hidden lg:block", isRTL ? "right-4" : "left-4")}>
           <BetaBadge onClick={() => openFeedback('bug_tech')} />
@@ -234,14 +232,6 @@ const Header: React.FC<HeaderProps> = ({ currentMode, setMode, toggleState, isVi
             </div>
           );
         })}
-        {onOpenWebQuiz && (
-          <button type="button" data-open-web-mutashabihat-quiz aria-haspopup="dialog"
-            className="group flex h-16 min-w-0 flex-col items-center justify-center rounded-lg px-0.5 text-amber-800 hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400"
-            onClick={() => { setOpenDropdown(null); onInteraction(); onOpenWebQuiz(); }}>
-            <ListChecks size={18} className="mb-1 shrink-0" aria-hidden="true" />
-            <span className="break-words text-center text-[10px] font-bold leading-tight">{t.webMutashabihatQuiz.entry}</span>
-          </button>
-        )}
       </div>
     </div>
   );
