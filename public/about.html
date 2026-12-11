@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مصحف المراجعة تطبيق لقراءة القرآن الكريم وحفظه ومراجعته، مع حفظ محلي ونسخ احتياطي اختياري على Google Drive.">
+  <meta name="theme-color" content="#f7f1e7">
+  <title>مصحف المراجعة</title>
+  <link rel="canonical" href="https://mushafalmurajaa.com/about.html">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(20px, 5vw, 64px) 18px;
+      background: #f7f1e7;
+      color: #332a21;
+      font: 1rem/1.8 "Segoe UI", Tahoma, sans-serif;
+    }
+    main {
+      max-inline-size: 720px;
+      margin-inline: auto;
+      padding: clamp(20px, 5vw, 48px);
+      border: 1px solid #e3d5c0;
+      border-radius: 20px;
+      background: #fffdf9;
+    }
+    header { display: flex; align-items: center; gap: 18px; }
+    header img { inline-size: 58px; block-size: 58px; border-radius: 14px; }
+    h1, h2, h3 { line-height: 1.4; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.5rem); }
+    h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    h3 { margin: 18px 0 6px; font-size: 1.1rem; }
+    p { margin: 0 0 14px; }
+    .intro { margin-block: 16px 28px; font-size: 1.12rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+    a { color: #813907; text-underline-offset: 0.22em; }
+    a:focus-visible { outline: 3px solid #b45308; outline-offset: 4px; }
+    .primary {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: #873c08;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .primary:hover { background: #633007; }
+    section + section { margin-block-start: 28px; padding-block-start: 24px; border-block-start: 1px solid #e3d5c0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/logo192.png" width="58" height="58" alt="">
+      <h1>مصحف المراجعة</h1>
+    </header>
+    <p class="intro">تطبيق مجاني لقراءة القرآن الكريم وحفظه ومراجعته. يساعدك على متابعة المراجعة باستخدام العلامات والملاحظات والتسجيلات الصوتية.</p>
+
+    <section aria-labelledby="backup-ar">
+      <h2 id="backup-ar">النسخ الاحتياطي والاستعادة</h2>
+      <p>يمكنك حفظ نسخة على جهازك. وفي تطبيق أندرويد، يمكنك اختيار حفظ نسخة على Google Drive لاستعادة ملاحظاتك وعلاماتك وبيانات المراجعة عند تغيير الهاتف. ويمكنك اختيار تضمين تلاواتك المسجّلة والتلاوات التي أضفتها إلى مكتبتك.</p>
+      <p>عند اختيار ربط حساب Google، يطلب المصحف الإذن للوصول إلى مجلد بياناته فقط في Drive. يستخدم هذا الإذن لحفظ نسخك واستعادتها داخل حساب Google الذي تختاره.</p>
+      <div class="actions">
+        <a class="primary" href="https://mushafalmurajaa.com/">فتح المصحف</a>
+        <a href="https://mushafalmurajaa.com/privacy.html">سياسة الخصوصية</a>
+      </div>
+    </section>
+
+    <section lang="en" dir="ltr" aria-labelledby="about-en">
+      <h2 id="about-en">Revision Mushaf</h2>
+      <p>Revision Mushaf is a free app for reading, memorizing, and reviewing the Quran. Notes, bookmarks, and audio recordings help you track your revision.</p>
+      <h3>Backups and restore</h3>
+      <p>You can save a backup to your device. On Android, optional Google Drive backups let you restore your notes, bookmarks, and revision data when you change phones. You choose whether to include your recorded recitations and the recitations you added to your library.</p>
+      <p>When you connect a Google account, the app requests access to its own app data folder in Drive. It uses this access to save and restore your backups in the Google account you choose.</p>
+      <div class="actions">
+        <a class="primary" href="https://mushafalmurajaa.com/">Open the Mushaf</a>
+        <a href="https://mushafalmurajaa.com/privacy.html">Privacy policy</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
