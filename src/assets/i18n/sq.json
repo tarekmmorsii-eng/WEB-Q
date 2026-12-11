@@ -884,5 +884,32 @@
     "exportNotes": "Ruaj ose ndaj të gjitha shënimet",
     "saveText": "Ruaj skedar teksti",
     "shareText": "Ndaj tekstin"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Pyetjet e kuizit të përgatitura duke përdorur AI",
+    "entry": "Ajete të ngjashme",
+    "locateTitle": "Gjej suren dhe plotëso ajetin",
+    "completeTitle": "Plotësimi i vargut",
+    "firstSurah": "Surja e parë",
+    "otherSurah": "Surja e dytë",
+    "page": "Faqja aktuale",
+    "start": "Fillo kuizin",
+    "available": "Pyetje të disponueshme",
+    "correct": "E saktë",
+    "viewResults": "Shiko rezultatet",
+    "question": "Pyetje",
+    "locate": "Zgjedhja e sures",
+    "pickSurah": "Cila sure e përmban këtë pasazh?",
+    "pickCompletion": "Zgjidh fjalët që vijnë pas këtij fragmenti.",
+    "continue": "Vazhdo deri në përfundim",
+    "back": "Kthehu tek zgjedhja e sures",
+    "correction": "Kontrolloni të dyja përgjigjet",
+    "incorrect": "E pasaktë",
+    "fullResult": "Pyetje plotësisht të sakta",
+    "results": "Rezultatet e raundit",
+    "restart": "Raund i ri",
+    "surah": "Surja aktuale",
+    "chooseSurah": "Zgjidhni një sure nga faqja aktuale",
+    "empty": "Nuk ka pyetje të përshtatshme në këtë fushë. Provoni qëllimin tjetër ose kaloni në një pasazh tjetër."
   }
 }

@@ -883,5 +883,32 @@
     "exportNotes": "Bika cyangwa usangize ibyitonderwa byose",
     "saveText": "Bika dosiye y’inyandiko",
     "shareText": "Sangiza inyandiko"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Ibibazo by’ikizamini byateguwe hifashishijwe ubwenge buhangano",
+    "entry": "Imirongo ya Korowani isa",
+    "locateTitle": "Menya sura, wuzuze umurongo",
+    "completeTitle": "Kuzuza umurongo",
+    "firstSurah": "Sura ya mbere",
+    "otherSurah": "Sura ya kabiri",
+    "page": "Paji urimo",
+    "start": "Tangira ikizamini",
+    "available": "Ibibazo bihari",
+    "correct": "Ni byo",
+    "viewResults": "Reba amanota",
+    "question": "Ikibazo",
+    "locate": "Kumenya sura",
+    "pickSurah": "Iki gice kiboneka muri iyihe sura?",
+    "pickCompletion": "Hitamo amagambo akurikira iki gice.",
+    "continue": "Komeza wuzuze umurongo",
+    "back": "Subira ku guhitamo sura",
+    "correction": "Suzuma igisubizo",
+    "incorrect": "Si byo",
+    "fullResult": "Ibibazo byashubijwe neza mu byiciro byombi",
+    "results": "Amanota y’iki cyiciro",
+    "restart": "Icyiciro gishya",
+    "surah": "Sura urimo",
+    "chooseSurah": "Hitamo sura iri kuri iyi paji",
+    "empty": "Nta kibazo kibereye aha. Hitamo ahandi cyangwa indi paji."
   }
 }

@@ -884,5 +884,32 @@
     "exportNotes": "ሁሉንም ማስታወሻዎች አስቀምጥ ወይም አጋራ",
     "saveText": "የጽሑፍ ፋይል አስቀምጥ",
     "shareText": "ጽሑፉን አጋራ"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "የፈተና ጥያቄዎች በሰው ሰራሽ ብልህነት እገዛ ተዘጋጅተዋል",
+    "entry": "ተመሳሳይ የቁርኣን አንቀጾች",
+    "locateTitle": "ሱራውን ለይ፣ አንቀጹን አጠናቅቅ",
+    "completeTitle": "አንቀጽ ማጠናቀቅ",
+    "firstSurah": "የመጀመሪያው ሱራ",
+    "otherSurah": "ሁለተኛው ሱራ",
+    "page": "የአሁኑ ገጽ",
+    "start": "ፈተና ጀምር",
+    "available": "ያሉ ጥያቄዎች",
+    "correct": "ትክክል",
+    "viewResults": "ውጤቱን ተመልከት",
+    "question": "ጥያቄ",
+    "locate": "ሱራ መለየት",
+    "pickSurah": "ይህ ክፍል በየትኛው ሱራ ውስጥ ይገኛል?",
+    "pickCompletion": "ከዚህ ክፍል ቀጥሎ የሚመጡትን ቃላት ምረጥ።",
+    "continue": "ወደ አንቀጹ ማጠናቀቅ ቀጥል",
+    "back": "ወደ ሱራ ምርጫ ተመለስ",
+    "correction": "መልሱን አረጋግጥ",
+    "incorrect": "ስህተት",
+    "fullResult": "ሁለቱም መልሶች ትክክል የሆኑባቸው ጥያቄዎች",
+    "results": "የዙሩ ውጤት",
+    "restart": "አዲስ ዙር",
+    "surah": "የአሁኑ ሱራ",
+    "chooseSurah": "ከዚህ ገጽ አንድ ሱራ ምረጥ",
+    "empty": "በዚህ ወሰን ተስማሚ ጥያቄ የለም። ሌላ ወሰን ወይም ገጽ ምረጥ።"
   }
 }

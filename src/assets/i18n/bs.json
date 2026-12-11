@@ -884,5 +884,32 @@
     "exportNotes": "Sačuvaj ili podijeli sve bilješke",
     "saveText": "Sačuvaj tekstualnu datoteku",
     "shareText": "Podijeli tekst"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Pitanja za kviz pripremljena pomoću AI",
+    "entry": "Slični ajeti",
+    "locateTitle": "Pronađi suru i dovrši ajet",
+    "completeTitle": "Završetak stiha",
+    "firstSurah": "Prva sura",
+    "otherSurah": "Druga sura",
+    "page": "Trenutna stranica",
+    "start": "Započni kviz",
+    "available": "Dostupna pitanja",
+    "correct": "Tačno",
+    "viewResults": "Pogledajte rezultate",
+    "question": "Pitanje",
+    "locate": "Izbor sure",
+    "pickSurah": "Koja sura sadrži ovaj odlomak?",
+    "pickCompletion": "Odaberite riječi koje slijede.",
+    "continue": "Nastavite do završetka",
+    "back": "Povratak na izbor sure",
+    "correction": "Provjerite oba odgovora",
+    "incorrect": "Netačno",
+    "fullResult": "Potpuno tačna pitanja",
+    "results": "Rezultati kola",
+    "restart": "Nova runda",
+    "surah": "Trenutna sura",
+    "chooseSurah": "Odaberite suru sa trenutne stranice",
+    "empty": "Nema odgovarajućih pitanja u ovom opsegu. Pokušajte s drugim opsegom ili prijeđite na drugi pasus."
   }
 }

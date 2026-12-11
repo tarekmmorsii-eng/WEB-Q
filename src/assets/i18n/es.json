@@ -884,5 +884,32 @@
     "exportNotes": "Guardar o compartir todas las notas",
     "saveText": "Guardar archivo de texto",
     "shareText": "Compartir texto"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Preguntas del cuestionario preparadas con IA",
+    "entry": "Aleyas parecidas",
+    "locateTitle": "Identifica la sura y completa la aleya",
+    "completeTitle": "Completar la aleya",
+    "firstSurah": "Primera sura",
+    "otherSurah": "Segunda sura",
+    "page": "Página actual",
+    "start": "Iniciar prueba",
+    "available": "Preguntas disponibles",
+    "correct": "Correcto",
+    "viewResults": "Ver resultados",
+    "question": "Pregunta",
+    "locate": "Elección de la sura",
+    "pickSurah": "¿En qué sura aparece este fragmento?",
+    "pickCompletion": "Elige las palabras que siguen.",
+    "continue": "Continuar hasta completar",
+    "back": "Volver a la elección de la sura",
+    "correction": "Verifique ambas respuestas",
+    "incorrect": "Incorrecto",
+    "fullResult": "Preguntas totalmente correctas",
+    "results": "Resultados de la ronda",
+    "restart": "Nueva ronda",
+    "surah": "Sura actual",
+    "chooseSurah": "Elija una sura de la página actual",
+    "empty": "No hay preguntas adecuadas en este ámbito. Pruebe con el otro alcance o pase a un pasaje diferente."
   }
 }

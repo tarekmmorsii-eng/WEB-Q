@@ -884,5 +884,32 @@
     "exportNotes": "Lưu hoặc chia sẻ tất cả ghi chú",
     "saveText": "Lưu tệp văn bản",
     "shareText": "Chia sẻ văn bản"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Đề thi trắc nghiệm được soạn bằng AI",
+    "entry": "Các câu Qur’an tương tự",
+    "locateTitle": "Xác định chương rồi hoàn thành câu",
+    "completeTitle": "Hoàn thành câu",
+    "firstSurah": "Surah đầu tiên",
+    "otherSurah": "Surah thứ hai",
+    "page": "Trang hiện tại",
+    "start": "Bắt đầu bài kiểm tra",
+    "available": "Câu hỏi có sẵn",
+    "correct": "Đúng",
+    "viewResults": "Xem kết quả",
+    "question": "Câu hỏi",
+    "locate": "Xác định chương",
+    "pickSurah": "Đoạn này xuất hiện trong chương nào?",
+    "pickCompletion": "Chọn những từ xuất hiện ngay sau đoạn này.",
+    "continue": "Tiếp tục hoàn thành",
+    "back": "Quay lại lựa chọn surah",
+    "correction": "Kiểm tra cả hai câu trả lời",
+    "incorrect": "Không đúng",
+    "fullResult": "Câu hỏi hoàn toàn chính xác",
+    "results": "Kết quả vòng đấu",
+    "restart": "Vòng mới",
+    "surah": "Chương hiện tại",
+    "chooseSurah": "Chọn một surah từ trang hiện tại",
+    "empty": "Không có câu hỏi nào phù hợp trong phạm vi này. Hãy thử phạm vi khác hoặc chuyển sang một đoạn văn khác."
   }
 }

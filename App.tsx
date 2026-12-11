@@ -33,6 +33,7 @@ const AyahOptionsModal = lazy(() => import('./components/AyahOptionsModal'));
 const SurahRatingModal = lazy(() => import('./components/SurahRatingModal'));
 const MutashabihatModal = lazy(() => import('./components/MutashabihatModal'));
 const MutashabihatIndex = lazy(() => import('./components/MutashabihatIndex'));
+const WebMutashabihatQuiz = lazy(() => import('./components/WebMutashabihatQuiz'));
 const MutashabihatSelectorModal = lazy(() => import('./components/MutashabihatSelectorModal'));
 const HowToUseGuide = lazy(() => import('./components/HowToUseGuide'));
 import SocialShareModal from './components/SocialShareModal';
@@ -904,6 +905,7 @@ export default function App() {
 
   // Mutashabihat States
   const [isMutashabihatIndexOpen, setIsMutashabihatIndexOpen] = useState(false);
+  const [isWebMutashabihatQuizOpen, setIsWebMutashabihatQuizOpen] = useState(false);
   const [mutashabihatIndexSurah, setMutashabihatIndexSurah] = useState<number>(1);
   const [mutashabihatIndexAyah, setMutashabihatIndexAyah] = useState<number | undefined>(undefined);
   const [currentMutashabiha, setCurrentMutashabiha] = useState<Mutashabiha | null>(null);
@@ -1409,6 +1411,7 @@ export default function App() {
 
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
+    isWebMutashabihatQuizOpen,
     isIndexOpen,
     isSearchOpen,
     isSettingsOpen,
@@ -1422,6 +1425,7 @@ export default function App() {
   // Keep Ref updated
   useEffect(() => {
     stateRef.current = {
+      isWebMutashabihatQuizOpen,
       isIndexOpen,
       isSearchOpen,
       isSettingsOpen,
@@ -1431,7 +1435,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isWebMutashabihatQuizOpen, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1505,6 +1509,12 @@ export default function App() {
       // event.preventDefault(); // popstate is not cancellable, but good for intent
 
       const current = stateRef.current;
+      if (current.isWebMutashabihatQuizOpen) {
+        setIsWebMutashabihatQuizOpen(false);
+        setShowUi(true);
+        requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]')?.focus());
+        return;
+      }
       const anyModalOpen =
         current.isIndexOpen ||
         current.isSearchOpen ||
@@ -1760,6 +1770,17 @@ export default function App() {
     }
   }, [handleUiInteraction, audioModeActive, closeAudioPlayer]);
 
+
+  const openWebMutashabihatQuiz = () => {
+    window.history.pushState({ indexOpen: false, webMutashabihatQuiz: true }, "");
+    setIsWebMutashabihatQuizOpen(true);
+  };
+
+  const closeWebMutashabihatQuiz = () => {
+    if (window.history.state?.webMutashabihatQuiz) window.history.back();
+    else setIsWebMutashabihatQuizOpen(false);
+    handleUiInteraction();
+  };
 
   const toggleDarkMode = () => {
     setSettings(prev => {
@@ -2880,7 +2901,7 @@ export default function App() {
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
-          isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
+          isWebMutashabihatQuizOpen, isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
           isColorPickerOpen, isSettingsOpen && !settingsAudioActive, isMutashabihatIndexOpen,
           isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
           isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
@@ -2957,6 +2978,7 @@ export default function App() {
           toggleState={toggleState}
           isVisible={showUi && !isNotificationOpen && !isMemorizationStatsOpen && !isSearchOpen}
           onInteraction={handleHeaderInteraction}
+          onOpenWebQuiz={!isNative && !isTourActive ? openWebMutashabihatQuiz : undefined}
           onMouseEnter={handleMouseEnterUi}
           onMouseLeave={handleMouseLeaveUi}
           t={t}
@@ -3521,6 +3543,18 @@ export default function App() {
           }}
           t={t}
         />
+
+        {isWebMutashabihatQuizOpen && (
+          <Suspense fallback={null}>
+            <ReadingDialogScale fullScreen>
+              <WebMutashabihatQuiz page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
+                onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
+                  closeWebMutashabihatQuiz();
+                  handleSearchResultSelect(page, surah, ayah);
+                }} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
 
         {isMutashabihatIndexOpen && (
           <Suspense fallback={null}>

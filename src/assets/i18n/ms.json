@@ -884,5 +884,32 @@
     "exportNotes": "Simpan atau kongsi semua nota",
     "saveText": "Simpan fail teks",
     "shareText": "Kongsi teks"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Soalan kuiz disediakan menggunakan AI",
+    "entry": "Ayat al-Quran yang serupa",
+    "locateTitle": "Kenal pasti surah dan lengkapkan ayat",
+    "completeTitle": "Penyempurnaan ayat",
+    "firstSurah": "Surah pertama",
+    "otherSurah": "Surah kedua",
+    "page": "Halaman semasa",
+    "start": "Mulakan kuiz",
+    "available": "Soalan yang tersedia",
+    "correct": "Betul",
+    "viewResults": "Lihat hasil",
+    "question": "Soalan",
+    "locate": "Surah pilihan",
+    "pickSurah": "Surah manakah yang mengandungi petikan ini?",
+    "pickCompletion": "Pilih lafaz sambungan ayat.",
+    "continue": "Teruskan hingga selesai",
+    "back": "Kembali kepada pilihan surah",
+    "correction": "Semak kedua-dua jawapan",
+    "incorrect": "Tidak betul",
+    "fullResult": "Soalan betul sepenuhnya",
+    "results": "Keputusan pusingan",
+    "restart": "Pusingan baharu",
+    "surah": "Surah semasa",
+    "chooseSurah": "Pilih surah daripada halaman semasa",
+    "empty": "Tiada soalan yang sesuai dalam skop ini. Cuba skop lain atau beralih ke laluan lain."
   }
 }

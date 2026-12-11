@@ -6,6 +6,7 @@ export type Language =
     | 'rw';
 
 export interface Translations {
+    webMutashabihatQuiz: typeof import('../src/assets/i18n/en.json')['webMutashabihatQuiz'];
     libraryActions: typeof import('../src/assets/i18n/en.json')['libraryActions'];
     wordReview: typeof import('../src/assets/i18n/en.json')['wordReview'];
     initialLanguageDownload: typeof import('../src/assets/i18n/en.json')['initialLanguageDownload'];

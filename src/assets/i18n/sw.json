@@ -884,5 +884,32 @@
     "exportNotes": "Hifadhi au shiriki madokezo yote",
     "saveText": "Hifadhi faili la maandishi",
     "shareText": "Shiriki maandishi"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Maswali ya chemsha bongo yametayarishwa kwa kutumia AI",
+    "entry": "Aya zinazofanana",
+    "locateTitle": "Tambua sura, kisha kamilisha aya",
+    "completeTitle": "Kukamilika kwa aya",
+    "firstSurah": "Sura ya kwanza",
+    "otherSurah": "Sura ya pili",
+    "page": "Ukurasa wa sasa",
+    "start": "Anza chemsha bongo",
+    "available": "Maswali yanayopatikana",
+    "correct": "Sahihi",
+    "viewResults": "Tazama matokeo",
+    "question": "Swali",
+    "locate": "Chaguo la Surah",
+    "pickSurah": "Kifungu hiki kiko katika sura gani?",
+    "pickCompletion": "Chagua maneno yanayofuata.",
+    "continue": "Endelea hadi tamati",
+    "back": "Rudi kwenye chaguo la surah",
+    "correction": "Angalia majibu yote mawili",
+    "incorrect": "Si sahihi",
+    "fullResult": "Maswali sahihi kabisa",
+    "results": "Matokeo ya mzunguko",
+    "restart": "Raundi mpya",
+    "surah": "Sura ya sasa",
+    "chooseSurah": "Chagua surah kutoka ukurasa wa sasa",
+    "empty": "Hakuna maswali yanayofaa katika mawanda haya. Jaribu upeo mwingine au uende kwenye kifungu tofauti."
   }
 }

@@ -884,5 +884,32 @@
     "exportNotes": "Yaadannoowwan hunda kuusi ykn qoodi",
     "saveText": "Faayila barruu kuusi",
     "shareText": "Barruu qoodi"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Gaaffiiwwan kuwizii AI fayyadamuun qophaa’an",
+    "entry": "Aayata Qur’aanaa wal fakkaatan",
+    "locateTitle": "Suuraa adda baasi; aayata guuti",
+    "completeTitle": "Aayata guutuu",
+    "firstSurah": "Suuraa jalqabaa",
+    "otherSurah": "Suuraa lammaffaa",
+    "page": "Fuula ammaa",
+    "start": "Kuwiizii jalqabaa",
+    "available": "Gaaffiiwwan jiran",
+    "correct": "Sirriidha",
+    "viewResults": "Bu'aa ilaali",
+    "question": "Gaaffii",
+    "locate": "Suuraa adda baasuu",
+    "pickSurah": "Kutaan kun suuraa kam keessa jira?",
+    "pickCompletion": "Jechoota itti aanan filadhu.",
+    "continue": "Hanga xumuraatti itti fufaa",
+    "back": "Gara filannoo suuraatti deebi’a",
+    "correction": "Deebii lamaan ilaali",
+    "incorrect": "Sirrii miti",
+    "fullResult": "Gaaffiiwwan guutummaatti sirrii ta’an",
+    "results": "Bu’aa marsaa",
+    "restart": "Marsaa haaraa",
+    "surah": "Suuraa ammaa",
+    "chooseSurah": "Fuula amma jiru irraa suuraa filadhu",
+    "empty": "Daangaa kana keessatti gaaffiiwwan mijatoo ta’an hin jiran. Daangaa isa kaanii yaali ykn gara kutaa adda ta’etti ce’i."
   }
 }

@@ -884,5 +884,32 @@
     "exportNotes": "Hemû nîşeyan tomar bike an parve bike",
     "saveText": "Pelê nivîsê tomar bike",
     "shareText": "Nivîsê parve bike"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Pirsên quiz bi karanîna AI-ê hatine amadekirin",
+    "entry": "Ayetên mîna hev",
+    "locateTitle": "Sûreyê nas bike û ayetê temam bike",
+    "completeTitle": "Temamkirina ayetê",
+    "firstSurah": "Sureya yekem",
+    "otherSurah": "Sureya duyem",
+    "page": "Rûpelê niha",
+    "start": "Quiz dest pê bikin",
+    "available": "Pirsên berdest",
+    "correct": "Rast e",
+    "viewResults": "Encaman bibînin",
+    "question": "Pirs",
+    "locate": "Naskirina sûreyê",
+    "pickSurah": "Ev beş di kîjan sûreyê de ye?",
+    "pickCompletion": "Peyvên ku li dû vê beşê tên hilbijêre.",
+    "continue": "Berdewam bike",
+    "back": "Vegere bijartina sûreyê",
+    "correction": "Herdu bersivan kontrol bikin",
+    "incorrect": "Nerast e",
+    "fullResult": "Pirsên bi tevahî rast",
+    "results": "Encamên dorê",
+    "restart": "Dora nû",
+    "surah": "Sûreya niha",
+    "chooseSurah": "Ji rûpela heyî sureyekê hilbijêre",
+    "empty": "Di vê çarçoveyê de pirsên minasib tune. Qada din biceribînin an jî berbi rêgezek din ve biçin."
   }
 }

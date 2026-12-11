@@ -884,5 +884,32 @@
     "exportNotes": "Adana ko raba duk bayanai",
     "saveText": "Adana fayil na rubutu",
     "shareText": "Raba rubutu"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Tambayoyin tambayoyi da aka shirya ta amfani da AI",
+    "entry": "Ayoyin Alƙur’ani masu kama da juna",
+    "locateTitle": "Gano surar, sannan ka cika ayar",
+    "completeTitle": "Cika aya",
+    "firstSurah": "Suratul Farko",
+    "otherSurah": "Surah ta biyu",
+    "page": "Shafin na yanzu",
+    "start": "Fara tambayoyi",
+    "available": "Tambayoyi masu samuwa",
+    "correct": "Daidai ne",
+    "viewResults": "Duba sakamakon",
+    "question": "Tambaya",
+    "locate": "Gano sura",
+    "pickSurah": "A wace sura wannan sashe yake?",
+    "pickCompletion": "Zaɓi lafazin da ke biye.",
+    "continue": "Ci gaba da kammalawa",
+    "back": "Komawa zabin sura",
+    "correction": "A duba duka amsoshi",
+    "incorrect": "Ba daidai ba",
+    "fullResult": "Cikakken tambayoyi masu kyau",
+    "results": "Sakamakon zagaye",
+    "restart": "Sabon zagaye",
+    "surah": "Surar da ake ciki",
+    "chooseSurah": "Zabi surah daga shafi na yanzu",
+    "empty": "Babu tambayoyi masu dacewa a cikin wannan yanki. Gwada sauran iyakokin ko matsa zuwa wani nassi na daban."
   }
 }

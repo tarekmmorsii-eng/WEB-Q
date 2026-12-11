@@ -884,5 +884,32 @@
     "exportNotes": "모든 메모 저장 또는 공유",
     "saveText": "텍스트 파일 저장",
     "shareText": "텍스트 공유"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "시험 문항은 인공지능을 활용해 작성되었습니다",
+    "entry": "비슷한 꾸란 구절",
+    "locateTitle": "장을 찾고 구절 완성하기",
+    "completeTitle": "구절 완성하기",
+    "firstSurah": "첫 번째 장",
+    "otherSurah": "두 번째 장",
+    "page": "현재 페이지",
+    "start": "시험 시작",
+    "available": "풀 수 있는 문항",
+    "correct": "정답",
+    "viewResults": "결과 보기",
+    "question": "문항",
+    "locate": "장 찾기",
+    "pickSurah": "이 대목은 어느 장에 나오나요?",
+    "pickCompletion": "이 대목에 이어지는 표현을 선택하세요.",
+    "continue": "구절 완성으로 이동",
+    "back": "장 선택으로 돌아가기",
+    "correction": "답 확인하기",
+    "incorrect": "오답",
+    "fullResult": "두 단계 모두 맞힌 문항",
+    "results": "회차 결과",
+    "restart": "새 회차",
+    "surah": "현재 장",
+    "chooseSurah": "이 페이지에 있는 장을 선택하세요",
+    "empty": "이 범위에 적합한 문항이 없습니다. 다른 범위나 페이지를 선택하세요."
   }
 }

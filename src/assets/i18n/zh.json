@@ -884,5 +884,32 @@
     "exportNotes": "保存或分享所有备注",
     "saveText": "保存文本文件",
     "shareText": "分享文本"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "测验题目借助人工智能编写",
+    "entry": "相似的《古兰经》经文",
+    "locateTitle": "找出所属章，再补全经文",
+    "completeTitle": "补全经文",
+    "firstSurah": "第一章",
+    "otherSurah": "第二章",
+    "page": "当前页",
+    "start": "开始测验",
+    "available": "可答题目",
+    "correct": "正确",
+    "viewResults": "查看结果",
+    "question": "题目",
+    "locate": "确定所属章",
+    "pickSurah": "这段经文出自哪一章？",
+    "pickCompletion": "请选择这段经文后面的词句。",
+    "continue": "继续补全经文",
+    "back": "返回选择所属章",
+    "correction": "核对答案",
+    "incorrect": "错误",
+    "fullResult": "两步均答对的题数",
+    "results": "本轮结果",
+    "restart": "新一轮",
+    "surah": "当前章",
+    "chooseSurah": "从本页中选择一章",
+    "empty": "此范围内没有合适的题目。请切换范围或前往其他页面。"
   }
 }

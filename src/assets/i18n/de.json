@@ -884,5 +884,32 @@
     "exportNotes": "Alle Notizen speichern oder teilen",
     "saveText": "Textdatei speichern",
     "shareText": "Text teilen"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Mit KI erstellte Quizfragen",
+    "entry": "Ähnliche Koranverse",
+    "locateTitle": "Sure bestimmen und Vers ergänzen",
+    "completeTitle": "Vers ergänzen",
+    "firstSurah": "Erste Sure",
+    "otherSurah": "Zweite Sure",
+    "page": "Aktuelle Seite",
+    "start": "Quiz starten",
+    "available": "Verfügbare Fragen",
+    "correct": "Richtig",
+    "viewResults": "Ergebnisse anzeigen",
+    "question": "Frage",
+    "locate": "Sure bestimmen",
+    "pickSurah": "Welche Sure enthält diese Passage?",
+    "pickCompletion": "Wählen Sie die Fortsetzung",
+    "continue": "Fahren Sie bis zur Fertigstellung fort",
+    "back": "Zurück zur Auswahl der Sure",
+    "correction": "Überprüfen Sie beide Antworten",
+    "incorrect": "Falsch",
+    "fullResult": "Völlig korrekte Fragen",
+    "results": "Rundenergebnisse",
+    "restart": "Neue Runde",
+    "surah": "Aktuelle Sure",
+    "chooseSurah": "Wählen Sie eine Sure von der aktuellen Seite",
+    "empty": "Keine passenden Fragen in diesem Bereich. Versuchen Sie es mit dem anderen Zielfernrohr oder wechseln Sie zu einer anderen Passage."
   }
 }

@@ -884,5 +884,32 @@
     "exportNotes": "Tüm notları kaydet veya paylaş",
     "saveText": "Metin dosyası kaydet",
     "shareText": "Metni paylaş"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Test soruları yapay zekâ kullanılarak hazırlandı",
+    "entry": "Benzer ayetler",
+    "locateTitle": "Sureyi bul, ayeti tamamla",
+    "completeTitle": "Ayeti tamamlama",
+    "firstSurah": "Birinci sure",
+    "otherSurah": "İkinci sure",
+    "page": "Geçerli sayfa",
+    "start": "Testi başlat",
+    "available": "Hazır sorular",
+    "correct": "Doğru",
+    "viewResults": "Sonucu gör",
+    "question": "Soru",
+    "locate": "Sureyi bulma",
+    "pickSurah": "Bu bölüm hangi surede geçiyor?",
+    "pickCompletion": "Bu bölümden sonra gelen ifadeyi seç.",
+    "continue": "Ayeti tamamlamaya geç",
+    "back": "Sure seçimine dön",
+    "correction": "Yanıtları kontrol et",
+    "incorrect": "Yanlış",
+    "fullResult": "Tam doğru sorular",
+    "results": "Tur sonucu",
+    "restart": "Yeni tur",
+    "surah": "Geçerli sure",
+    "chooseSurah": "Bu sayfadaki surelerden birini seç",
+    "empty": "Bu kapsamda uygun soru yok. Diğer kapsamı seç veya başka bir sayfaya git."
   }
 }

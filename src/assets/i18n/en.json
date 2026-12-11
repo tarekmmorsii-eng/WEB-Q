@@ -884,5 +884,32 @@
     "exportNotes": "Save or share all notes",
     "saveText": "Save text file",
     "shareText": "Share text"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Quiz questions prepared using AI",
+    "entry": "Similar Quran verses",
+    "locateTitle": "Identify the surah, then complete the verse",
+    "completeTitle": "Verse completion",
+    "firstSurah": "First surah",
+    "otherSurah": "Second surah",
+    "page": "Current page",
+    "start": "Start quiz",
+    "available": "Available questions",
+    "correct": "Correct",
+    "viewResults": "View results",
+    "question": "Question",
+    "locate": "Surah choice",
+    "pickSurah": "Which surah contains this passage?",
+    "pickCompletion": "Choose the continuation",
+    "continue": "Continue to completion",
+    "back": "Back to surah choice",
+    "correction": "Check both answers",
+    "incorrect": "Incorrect",
+    "fullResult": "Fully correct questions",
+    "results": "Round results",
+    "restart": "New round",
+    "surah": "Current surah",
+    "chooseSurah": "Choose a surah from the current page",
+    "empty": "No suitable questions in this scope. Try the other scope or move to a different passage."
   }
 }

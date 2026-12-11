@@ -884,5 +884,32 @@
     "exportNotes": "I-save o ibahagi ang lahat ng tala",
     "saveText": "I-save bilang text file",
     "shareText": "Ibahagi ang teksto"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Mga tanong sa pagsusulit na inihanda gamit ang AI",
+    "entry": "Magkakatulad na talata ng Qur’an",
+    "locateTitle": "Tukuyin ang surah at kumpletuhin ang talata",
+    "completeTitle": "Pagkumpleto ng taludtod",
+    "firstSurah": "Unang surah",
+    "otherSurah": "Pangalawang surah",
+    "page": "Kasalukuyang pahina",
+    "start": "Simulan ang pagsusulit",
+    "available": "Magagamit na mga tanong",
+    "correct": "Tama",
+    "viewResults": "Tingnan ang mga resulta",
+    "question": "Tanong",
+    "locate": "Pagpili ng Surah",
+    "pickSurah": "Aling surah ang naglalaman ng talatang ito?",
+    "pickCompletion": "Piliin ang mga salitang kasunod ng bahaging ito.",
+    "continue": "Magpatuloy hanggang sa pagkumpleto",
+    "back": "Bumalik sa pagpili ng surah",
+    "correction": "Suriin ang parehong mga sagot",
+    "incorrect": "Mali",
+    "fullResult": "Ganap na tamang mga tanong",
+    "results": "Mga resultang bilog",
+    "restart": "Bagong round",
+    "surah": "Kasalukuyang surah",
+    "chooseSurah": "Pumili ng surah mula sa kasalukuyang pahina",
+    "empty": "Walang angkop na mga tanong sa saklaw na ito. Subukan ang ibang saklaw o lumipat sa ibang sipi."
   }
 }

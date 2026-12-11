@@ -884,5 +884,32 @@
     "exportNotes": "Fipamọ́ tàbí pín gbogbo àkọsílẹ̀",
     "saveText": "Fipamọ́ fáìlì ọ̀rọ̀",
     "shareText": "Pín ọ̀rọ̀"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "A lo ọgbọ́n àtọwọ́dá láti pèsè àwọn ìbéèrè ìdánwò",
+    "entry": "Àwọn ẹsẹ̀ Kùránì tó jọra",
+    "locateTitle": "Dámọ̀ súrá náà, kí o sì parí ẹsẹ̀",
+    "completeTitle": "Píparí ẹsẹ̀",
+    "firstSurah": "Súrá àkọ́kọ́",
+    "otherSurah": "Súrá kejì",
+    "page": "Ojú ìwé yìí",
+    "start": "Bẹ̀rẹ̀ ìdánwò",
+    "available": "Àwọn ìbéèrè tó wà",
+    "correct": "Ó tọ́",
+    "viewResults": "Wo àbájáde",
+    "question": "Ìbéèrè",
+    "locate": "Dídámọ̀ súrá",
+    "pickSurah": "Súrá wo ni abala yìí wà nínú rẹ̀?",
+    "pickCompletion": "Yan àwọn ọ̀rọ̀ tí ó tẹ̀lé abala yìí.",
+    "continue": "Tẹ̀síwájú sí píparí ẹsẹ̀",
+    "back": "Padà sí yíyan súrá",
+    "correction": "Ṣàyẹ̀wò ìdáhùn",
+    "incorrect": "Kò tọ́",
+    "fullResult": "Ìbéèrè tí ìdáhùn méjèèjì tọ́",
+    "results": "Àbájáde ìpele yìí",
+    "restart": "Ìpele tuntun",
+    "surah": "Súrá tí o wà nínú rẹ̀",
+    "chooseSurah": "Yan súrá kan láti ojú ìwé yìí",
+    "empty": "Kò sí ìbéèrè tó bá ààlà yìí mu. Yan ààlà mìíràn tàbí lọ sí ojú ìwé mìíràn."
   }
 }

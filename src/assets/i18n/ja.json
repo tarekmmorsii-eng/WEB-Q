@@ -884,5 +884,32 @@
     "exportNotes": "すべてのメモを保存または共有",
     "saveText": "テキストファイルを保存",
     "shareText": "テキストを共有"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "テストの問題はAIを使って作成されています",
+    "entry": "似たクルアーンの節",
+    "locateTitle": "章を特定して節を完成させる",
+    "completeTitle": "節の補完",
+    "firstSurah": "1つ目の章",
+    "otherSurah": "2つ目の章",
+    "page": "現在のページ",
+    "start": "テストを始める",
+    "available": "利用できる問題",
+    "correct": "正解",
+    "viewResults": "結果を見る",
+    "question": "問題",
+    "locate": "章の特定",
+    "pickSurah": "この一節はどの章にありますか？",
+    "pickCompletion": "この一節に続く言葉を選んでください。",
+    "continue": "節の補完に進む",
+    "back": "章の選択に戻る",
+    "correction": "答えを確認する",
+    "incorrect": "不正解",
+    "fullResult": "両方正解した問題数",
+    "results": "ラウンドの結果",
+    "restart": "新しいラウンド",
+    "surah": "現在の章",
+    "chooseSurah": "このページにある章を選択してください",
+    "empty": "この範囲に適した問題はありません。別の範囲またはページを選んでください。"
   }
 }

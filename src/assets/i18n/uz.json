@@ -884,5 +884,32 @@
     "exportNotes": "Barcha izohlarni saqlash yoki ulashish",
     "saveText": "Matn faylini saqlash",
     "shareText": "Matnni ulashish"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "AI yordamida tayyorlangan viktorina savollari",
+    "entry": "Oʻxshash Qurʼon oyatlari",
+    "locateTitle": "Surani toping, soʻng oyatni toʻldiring",
+    "completeTitle": "Oyat tugallanishi",
+    "firstSurah": "Birinchi sura",
+    "otherSurah": "Ikkinchi sura",
+    "page": "Joriy sahifa",
+    "start": "Viktorinani boshlash",
+    "available": "Mavjud savollar",
+    "correct": "Toʻgʻri",
+    "viewResults": "Natijalarni koʻrish",
+    "question": "Savol",
+    "locate": "Tanlov surasi",
+    "pickSurah": "Bu parcha qaysi surada kelgan?",
+    "pickCompletion": "Ushbu parchadan keyin kelgan soʻzlarni tanlang.",
+    "continue": "Tugatishda davom eting",
+    "back": "Tanlov surasiga qaytish",
+    "correction": "Ikkala javobni tekshiring",
+    "incorrect": "Noto'g'ri",
+    "fullResult": "Toʻliq toʻgʻri savollar",
+    "results": "Tur natijalari",
+    "restart": "Yangi tur",
+    "surah": "Hozirgi sura",
+    "chooseSurah": "Joriy sahifadan surani tanlang",
+    "empty": "Bu sohada mos savollar yoʻq. Boshqa doirani sinab ko'ring yoki boshqa qismga o'ting."
   }
 }

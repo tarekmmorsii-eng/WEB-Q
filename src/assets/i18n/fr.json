@@ -884,5 +884,32 @@
     "exportNotes": "Enregistrer ou partager toutes les notes",
     "saveText": "Enregistrer un fichier texte",
     "shareText": "Partager le texte"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Questions de quiz préparées à l'aide de l'IA",
+    "entry": "Versets similaires",
+    "locateTitle": "Identifier la sourate et compléter le verset",
+    "completeTitle": "Compléter le verset",
+    "firstSurah": "Première sourate",
+    "otherSurah": "Deuxième sourate",
+    "page": "Page actuelle",
+    "start": "Démarrer le quiz",
+    "available": "Questions disponibles",
+    "correct": "Exactement",
+    "viewResults": "Afficher les résultats",
+    "question": "Question",
+    "locate": "Identification de la sourate",
+    "pickSurah": "Quelle sourate contient ce passage ?",
+    "pickCompletion": "Choisissez la suite",
+    "continue": "Continuer jusqu'à la fin",
+    "back": "Retour au choix de la sourate",
+    "correction": "Cochez les deux réponses",
+    "incorrect": "Incorrect",
+    "fullResult": "Questions entièrement correctes",
+    "results": "Résultats des tours",
+    "restart": "Nouveau tour",
+    "surah": "Sourate actuelle",
+    "chooseSurah": "Choisissez une sourate dans la page actuelle",
+    "empty": "Aucune question appropriée dans cette portée. Essayez l’autre lunette ou passez à un autre passage."
   }
 }

@@ -884,5 +884,32 @@
     "exportNotes": "Simpan atau bagikan semua catatan",
     "saveText": "Simpan berkas teks",
     "shareText": "Bagikan teks"
+  },
+  "webMutashabihatQuiz": {
+    "aiNotice": "Pertanyaan kuis disiapkan menggunakan AI",
+    "entry": "Ayat-ayat serupa",
+    "locateTitle": "Kenali surah, lalu lengkapi ayat",
+    "completeTitle": "Lengkapi ayat",
+    "firstSurah": "Surat pertama",
+    "otherSurah": "Surat kedua",
+    "page": "Halaman saat ini",
+    "start": "Mulai kuis",
+    "available": "Pertanyaan yang tersedia",
+    "correct": "Benar",
+    "viewResults": "Lihat hasilnya",
+    "question": "Pertanyaan",
+    "locate": "Kenali surah",
+    "pickSurah": "Surah manakah yang memuat ayat ini?",
+    "pickCompletion": "Pilih lafaz yang muncul setelah penggalan ini.",
+    "continue": "Lanjutkan sampai selesai",
+    "back": "Kembali ke pilihan surah",
+    "correction": "Periksa kedua jawaban",
+    "incorrect": "Salah",
+    "fullResult": "Pertanyaan yang sepenuhnya benar",
+    "results": "Hasil putaran",
+    "restart": "Babak baru",
+    "surah": "Surah saat ini",
+    "chooseSurah": "Pilih surah dari halaman ini",
+    "empty": "Tidak ada pertanyaan yang cocok dalam cakupan ini. Coba cakupan lain atau pindah ke bagian lain."
   }
 }
