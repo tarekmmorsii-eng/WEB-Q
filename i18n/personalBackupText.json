@@ -14,7 +14,12 @@
     "working": "በሂደት ላይ…",
     "invalid": "ፋይሉን መክፈት አልተቻለም። ትክክለኛ የሙስሐፍ ምትኬ ይምረጡ።",
     "failed": "ሂደቱን ማጠናቀቅ አልተቻለም። እንደገና ይሞክሩ።",
-    "size": "የምትኬው መጠን ከተፈቀደው ገደብ በላይ ነው።"
+    "size": "የምትኬው መጠን ከተፈቀደው ገደብ በላይ ነው።",
+    "recordings": "ድምጽን በምትኬው ውስጥ አካትት",
+    "ownRecordings": "የቀዳኋቸው ንባቦች",
+    "importedRecordings": "ወደ ቤተ መጻሕፍት የተጨመሩ ንባቦች",
+    "audioCount": "በምትኬው ያሉ ንባቦች፦ {own} የተቀዱ፣ {imported} የተጨመሩ",
+    "audioRestoreFailed": "የክለሳ ውሂቡ ተመልሷል። ድምጹን ለመመለስ የመሣሪያውን ቦታ ፈትሸው እንደገና ይሞክሩ።"
   },
   "ar": {
     "title": "النسخ الاحتياطي والاستعادة",
@@ -31,7 +36,12 @@
     "working": "جارٍ العمل…",
     "invalid": "تعذّر فتح الملف. اختر نسخة احتياطية صالحة للمصحف.",
     "failed": "تعذّر إكمال العملية. حاول مجددًا.",
-    "size": "حجم النسخة أكبر من الحد المدعوم."
+    "size": "حجم النسخة أكبر من الحد المدعوم.",
+    "recordings": "تضمين الصوت في النسخة",
+    "ownRecordings": "تلاواتي المسجّلة",
+    "importedRecordings": "التلاوات المضافة إلى المكتبة",
+    "audioCount": "التلاوات في النسخة: {own} مسجّلة، {imported} مضافة",
+    "audioRestoreFailed": "استُعيدت بيانات المراجعة. تعذّرت استعادة التلاوات، فتحقّق من مساحة الجهاز وأعد المحاولة."
   },
   "bn": {
     "title": "ব্যাকআপ ও পুনরুদ্ধার",
@@ -48,7 +58,12 @@
     "working": "কাজ চলছে…",
     "invalid": "ফাইলটি খোলা যায়নি। একটি বৈধ মুসহাফ ব্যাকআপ বেছে নিন।",
     "failed": "কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।",
-    "size": "ব্যাকআপের আকার অনুমোদিত সীমার চেয়ে বেশি।"
+    "size": "ব্যাকআপের আকার অনুমোদিত সীমার চেয়ে বেশি।",
+    "recordings": "ব্যাকআপে অডিও রাখুন",
+    "ownRecordings": "আমার রেকর্ড করা তিলাওয়াত",
+    "importedRecordings": "লাইব্রেরিতে যোগ করা তিলাওয়াত",
+    "audioCount": "ব্যাকআপের তিলাওয়াত: {own}টি রেকর্ড করা, {imported}টি যোগ করা",
+    "audioRestoreFailed": "অনুশীলনের তথ্য পুনরুদ্ধার হয়েছে। অডিও পুনরুদ্ধারের জন্য ডিভাইসের খালি জায়গা দেখে আবার চেষ্টা করুন।"
   },
   "bs": {
     "title": "Sigurnosna kopija i vraćanje",
@@ -65,7 +80,12 @@
     "working": "Obrada je u toku…",
     "invalid": "Datoteku nije moguće otvoriti. Odaberite ispravnu sigurnosnu kopiju Mushafa.",
     "failed": "Radnju nije moguće dovršiti. Pokušajte ponovo.",
-    "size": "Kopija premašuje dopuštenu veličinu."
+    "size": "Kopija premašuje dopuštenu veličinu.",
+    "recordings": "Uključi zvuk u sigurnosnu kopiju",
+    "ownRecordings": "Moja snimljena učenja",
+    "importedRecordings": "Učenja dodana u zbirku",
+    "audioCount": "Učenja u kopiji: {own} snimljenih, {imported} dodanih",
+    "audioRestoreFailed": "Podaci za ponavljanje su vraćeni. Provjerite slobodan prostor na uređaju i pokušajte ponovo vratiti zvuk."
   },
   "de": {
     "title": "Sichern und wiederherstellen",
@@ -82,7 +102,12 @@
     "working": "Wird verarbeitet…",
     "invalid": "Die Datei konnte nicht geöffnet werden. Wählen Sie eine gültige Mushaf-Sicherung aus.",
     "failed": "Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
-    "size": "Die Sicherung überschreitet die unterstützte Größe."
+    "size": "Die Sicherung überschreitet die unterstützte Größe.",
+    "recordings": "Audio in die Sicherung aufnehmen",
+    "ownRecordings": "Meine aufgenommenen Rezitationen",
+    "importedRecordings": "Zur Bibliothek hinzugefügte Rezitationen",
+    "audioCount": "Rezitationen in der Sicherung: {own} aufgenommen, {imported} hinzugefügt",
+    "audioRestoreFailed": "Die Wiederholungsdaten wurden wiederhergestellt. Prüfen Sie den Gerätespeicher und versuchen Sie die Wiederherstellung der Audiodaten erneut."
   },
   "en": {
     "title": "Backup and restore",
@@ -99,7 +124,12 @@
     "working": "Working…",
     "invalid": "Could not open the file. Choose a valid Mushaf backup.",
     "failed": "Could not complete the action. Please try again.",
-    "size": "This backup exceeds the supported size."
+    "size": "This backup exceeds the supported size.",
+    "recordings": "Include audio in this backup",
+    "ownRecordings": "My recorded recitations",
+    "importedRecordings": "Recitations added to the library",
+    "audioCount": "Recitations in backup: {own} recorded, {imported} added",
+    "audioRestoreFailed": "Review data was restored. Check device storage and retry to restore the audio."
   },
   "es": {
     "title": "Copia de seguridad y restauración",
@@ -116,7 +146,12 @@
     "working": "Procesando…",
     "invalid": "No se pudo abrir el archivo. Elige una copia válida de Mushaf.",
     "failed": "No se pudo completar la operación. Vuelve a intentarlo.",
-    "size": "La copia supera el tamaño permitido."
+    "size": "La copia supera el tamaño permitido.",
+    "recordings": "Incluir audio en la copia",
+    "ownRecordings": "Mis recitaciones grabadas",
+    "importedRecordings": "Recitaciones añadidas a la biblioteca",
+    "audioCount": "Recitaciones en la copia: {own} grabadas y {imported} añadidas",
+    "audioRestoreFailed": "Se restauraron los datos de repaso. Comprueba el espacio del dispositivo y vuelve a intentarlo para recuperar el audio."
   },
   "fa": {
     "title": "پشتیبان‌گیری و بازیابی",
@@ -133,7 +168,12 @@
     "working": "در حال انجام…",
     "invalid": "فایل باز نشد. یک نسخهٔ پشتیبان معتبر مصحف انتخاب کنید.",
     "failed": "عملیات تکمیل نشد. دوباره تلاش کنید.",
-    "size": "حجم نسخه از حد مجاز بیشتر است."
+    "size": "حجم نسخه از حد مجاز بیشتر است.",
+    "recordings": "گنجاندن صدا در نسخهٔ پشتیبان",
+    "ownRecordings": "تلاوت‌های ضبط‌شدهٔ من",
+    "importedRecordings": "تلاوت‌های افزوده‌شده به کتابخانه",
+    "audioCount": "تلاوت‌های نسخه: {own} ضبط‌شده، {imported} افزوده‌شده",
+    "audioRestoreFailed": "داده‌های مرور بازیابی شدند. برای بازیابی صوت، فضای دستگاه را بررسی و دوباره تلاش کنید."
   },
   "fr": {
     "title": "Sauvegarde et restauration",
@@ -150,7 +190,12 @@
     "working": "Opération en cours…",
     "invalid": "Impossible d’ouvrir le fichier. Choisissez une sauvegarde valide du Mushaf.",
     "failed": "L’opération a échoué. Réessayez.",
-    "size": "Cette sauvegarde dépasse la taille autorisée."
+    "size": "Cette sauvegarde dépasse la taille autorisée.",
+    "recordings": "Inclure l’audio dans la sauvegarde",
+    "ownRecordings": "Mes récitations enregistrées",
+    "importedRecordings": "Récitations ajoutées à la bibliothèque",
+    "audioCount": "Récitations sauvegardées : {own} enregistrées, {imported} ajoutées",
+    "audioRestoreFailed": "Les données de révision ont été restaurées. Vérifiez l’espace disponible sur l’appareil et réessayez pour restaurer l’audio."
   },
   "ha": {
     "title": "Kwafin ajiya da dawo da bayanai",
@@ -167,7 +212,12 @@
     "working": "Ana aiwatarwa…",
     "invalid": "An kasa buɗe fayil ɗin. Zaɓi ingantaccen kwafin Mushaf.",
     "failed": "Ba a kammala aikin ba. Sake gwadawa.",
-    "size": "Girman kwafin ya wuce iyakar da aka yarda."
+    "size": "Girman kwafin ya wuce iyakar da aka yarda.",
+    "recordings": "Haɗa sauti a cikin kwafin",
+    "ownRecordings": "Karatun da na yi rikodi",
+    "importedRecordings": "Karatun da aka ƙara a ɗakin karatu",
+    "audioCount": "Karatu a kwafin: {own} da aka yi rikodi, {imported} da aka ƙara",
+    "audioRestoreFailed": "An dawo da bayanan bita. Duba sararin na’urar ka sake gwadawa don dawo da sauti."
   },
   "hi": {
     "title": "बैकअप और बहाली",
@@ -184,7 +234,12 @@
     "working": "कार्रवाई जारी है…",
     "invalid": "फ़ाइल नहीं खुल सकी। मुस्हफ़ की मान्य बैकअप फ़ाइल चुनें।",
     "failed": "कार्रवाई पूरी नहीं हुई। फिर से कोशिश करें।",
-    "size": "बैकअप का आकार तय सीमा से बड़ा है।"
+    "size": "बैकअप का आकार तय सीमा से बड़ा है।",
+    "recordings": "बैकअप में ऑडियो शामिल करें",
+    "ownRecordings": "मेरी रिकॉर्ड की गई तिलावतें",
+    "importedRecordings": "लाइब्रेरी में जोड़ी गई तिलावतें",
+    "audioCount": "बैकअप में तिलावतें: {own} रिकॉर्ड की गईं, {imported} जोड़ी गईं",
+    "audioRestoreFailed": "अभ्यास का डेटा बहाल हो गया। ऑडियो बहाल करने के लिए डिवाइस की खाली जगह जाँचें और फिर से कोशिश करें।"
   },
   "id": {
     "title": "Cadangan dan pemulihan",
@@ -201,7 +256,12 @@
     "working": "Sedang diproses…",
     "invalid": "File tidak dapat dibuka. Pilih cadangan Mushaf yang valid.",
     "failed": "Tindakan tidak dapat diselesaikan. Coba lagi.",
-    "size": "Ukuran cadangan melebihi batas."
+    "size": "Ukuran cadangan melebihi batas.",
+    "recordings": "Sertakan audio dalam cadangan",
+    "ownRecordings": "Rekaman tilawah saya",
+    "importedRecordings": "Tilawah yang ditambahkan ke pustaka",
+    "audioCount": "Tilawah dalam cadangan: {own} rekaman, {imported} tambahan",
+    "audioRestoreFailed": "Data murajaah telah dipulihkan. Periksa penyimpanan perangkat dan coba lagi untuk memulihkan audio."
   },
   "ja": {
     "title": "バックアップと復元",
@@ -218,7 +278,12 @@
     "working": "処理中…",
     "invalid": "ファイルを開けませんでした。有効なムスハフのバックアップを選んでください。",
     "failed": "処理を完了できませんでした。もう一度お試しください。",
-    "size": "バックアップのサイズが上限を超えています。"
+    "size": "バックアップのサイズが上限を超えています。",
+    "recordings": "音声をバックアップに含める",
+    "ownRecordings": "自分で録音した朗誦",
+    "importedRecordings": "ライブラリに追加した朗誦",
+    "audioCount": "バックアップ内の朗誦：録音 {own} 件、追加 {imported} 件",
+    "audioRestoreFailed": "復習データを復元しました。音声を復元するには端末の空き容量を確認し、もう一度お試しください。"
   },
   "kk": {
     "title": "Сақтық көшірме және қалпына келтіру",
@@ -235,7 +300,12 @@
     "working": "Орындалып жатыр…",
     "invalid": "Файл ашылмады. Мұсхафтың жарамды сақтық көшірмесін таңдаңыз.",
     "failed": "Әрекет орындалмады. Қайта көріңіз.",
-    "size": "Көшірменің өлшемі рұқсат етілген шектен асады."
+    "size": "Көшірменің өлшемі рұқсат етілген шектен асады.",
+    "recordings": "Аудионы көшірмеге қосу",
+    "ownRecordings": "Өзім жазған Құран оқылымдары",
+    "importedRecordings": "Кітапханаға қосылған оқылымдар",
+    "audioCount": "Көшірмедегі оқылымдар: {own} жазылған, {imported} қосылған",
+    "audioRestoreFailed": "Қайталау деректері қалпына келтірілді. Аудионы қалпына келтіру үшін құрылғыдағы орынды тексеріп, қайта көріңіз."
   },
   "ko": {
     "title": "백업 및 복원",
@@ -252,7 +322,12 @@
     "working": "처리 중…",
     "invalid": "파일을 열 수 없습니다. 유효한 무스하프 백업을 선택하세요.",
     "failed": "작업을 완료할 수 없습니다. 다시 시도하세요.",
-    "size": "백업이 지원되는 크기를 초과합니다."
+    "size": "백업이 지원되는 크기를 초과합니다.",
+    "recordings": "백업에 오디오 포함",
+    "ownRecordings": "내가 녹음한 낭송",
+    "importedRecordings": "라이브러리에 추가한 낭송",
+    "audioCount": "백업에 포함된 낭송: 녹음 {own}개, 추가 {imported}개",
+    "audioRestoreFailed": "복습 데이터는 복원되었습니다. 오디오를 복원하려면 기기의 저장 공간을 확인하고 다시 시도하세요."
   },
   "ku": {
     "title": "Kopiya ewlehiyê û vegerandin",
@@ -269,7 +344,12 @@
     "working": "Tê xebitandin…",
     "invalid": "Pel nehat vekirin. Kopiyeke derbasdar a Mushafê hilbijêre.",
     "failed": "Kar temam nebû. Dîsa biceribîne.",
-    "size": "Mezinahiya kopiyê ji sînorê destûrdayî derbas dibe."
+    "size": "Mezinahiya kopiyê ji sînorê destûrdayî derbas dibe.",
+    "recordings": "Dengê têxe kopiyê",
+    "ownRecordings": "Tilawetên ku min tomar kirin",
+    "importedRecordings": "Tilawetên ku li pirtûkxaneyê hatin zêdekirin",
+    "audioCount": "Tilawetên di kopiyê de: {own} tomarkirî, {imported} zêdekirî",
+    "audioRestoreFailed": "Daneyên dubarekirinê hatin vegerandin. Cihê vala yê amûrê kontrol bike û ji bo dengê dîsa biceribîne."
   },
   "ms": {
     "title": "Sandaran dan pemulihan",
@@ -286,7 +366,12 @@
     "working": "Sedang diproses…",
     "invalid": "Fail tidak dapat dibuka. Pilih sandaran Mushaf yang sah.",
     "failed": "Tindakan tidak dapat diselesaikan. Cuba lagi.",
-    "size": "Saiz sandaran melebihi had yang disokong."
+    "size": "Saiz sandaran melebihi had yang disokong.",
+    "recordings": "Sertakan audio dalam sandaran",
+    "ownRecordings": "Rakaman tilawah saya",
+    "importedRecordings": "Tilawah yang ditambah ke pustaka",
+    "audioCount": "Tilawah dalam sandaran: {own} rakaman, {imported} tambahan",
+    "audioRestoreFailed": "Data ulang kaji telah dipulihkan. Semak ruang storan peranti dan cuba lagi untuk memulihkan audio."
   },
   "om": {
     "title": "Garagalcha kuusaa fi deebisuu",
@@ -303,7 +388,12 @@
     "working": "Hojii irra jira…",
     "invalid": "Faayilichi hin banamne. Garagalcha Mushaf sirrii filadhu.",
     "failed": "Hojiin hin xumuramne. Irra deebi’ii yaali.",
-    "size": "Hammamtaan garagalchaa daangaa eeyyamame caala."
+    "size": "Hammamtaan garagalchaa daangaa eeyyamame caala.",
+    "recordings": "Sagalee garagalcha keessatti hammachiisi",
+    "ownRecordings": "Qaraatiiwwan ani waraabe",
+    "importedRecordings": "Qaraatiiwwan mana kitaabaatti dabalaman",
+    "audioCount": "Qaraatii garagalcha keessa jiru: {own} waraabame, {imported} dabalame",
+    "audioRestoreFailed": "Odeeffannoon irra-deebii deebi’eera. Sagalee deebisuuf iddoo kuusaa meeshaa ilaaliitii irra deebi’ii yaali."
   },
   "ru": {
     "title": "Резервное копирование и восстановление",
@@ -320,7 +410,12 @@
     "working": "Выполняется…",
     "invalid": "Не удалось открыть файл. Выберите действительную резервную копию Мусхафа.",
     "failed": "Не удалось завершить операцию. Повторите попытку.",
-    "size": "Размер копии превышает допустимый предел."
+    "size": "Размер копии превышает допустимый предел.",
+    "recordings": "Включить аудио в резервную копию",
+    "ownRecordings": "Мои записи чтения",
+    "importedRecordings": "Чтения, добавленные в библиотеку",
+    "audioCount": "Чтения в копии: записано {own}, добавлено {imported}",
+    "audioRestoreFailed": "Данные повторения восстановлены. Проверьте свободное место на устройстве и повторите восстановление аудио."
   },
   "rw": {
     "title": "Kubika kopi no kugarura amakuru",
@@ -337,7 +432,12 @@
     "working": "Birakorwa…",
     "invalid": "Dosiye ntiyafungutse. Hitamo kopi yemewe ya Mushaf.",
     "failed": "Igikorwa nticyarangiye. Ongera ugerageze.",
-    "size": "Kopi irengeje ingano yemerewe."
+    "size": "Kopi irengeje ingano yemerewe.",
+    "recordings": "Shyira amajwi muri kopi",
+    "ownRecordings": "Amajwi y’isoma rya Korowani nafashe",
+    "importedRecordings": "Amajwi y’isoma yongewe mu bubiko",
+    "audioCount": "Amajwi ari muri kopi: {own} yafashwe, {imported} yongewemo",
+    "audioRestoreFailed": "Amakuru yo gusubiramo yagaruwe. Reba umwanya wo kubika ku gikoresho, wongere ugerageze kugarura amajwi."
   },
   "si": {
     "title": "උපස්ථ කිරීම සහ ප්‍රතිසාධනය",
@@ -354,7 +454,12 @@
     "working": "ක්‍රියාත්මක වෙමින්…",
     "invalid": "ගොනුව විවෘත කළ නොහැකි විය. වලංගු මුස්හෆ් උපස්ථයක් තෝරන්න.",
     "failed": "ක්‍රියාව සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
-    "size": "උපස්ථයේ ප්‍රමාණය සීමාව ඉක්මවයි."
+    "size": "උපස්ථයේ ප්‍රමාණය සීමාව ඉක්මවයි.",
+    "recordings": "උපස්ථයට හඬ ඇතුළත් කරන්න",
+    "ownRecordings": "මා පටිගත කළ පාරායනා",
+    "importedRecordings": "පුස්තකාලයට එක් කළ පාරායනා",
+    "audioCount": "උපස්ථයේ පාරායනා: පටිගත කළ {own}, එක් කළ {imported}",
+    "audioRestoreFailed": "පුනරීක්ෂණ දත්ත ප්‍රතිසාධනය විය. හඬ ප්‍රතිසාධනයට උපාංගයේ ඉඩ පරීක්ෂා කර නැවත උත්සාහ කරන්න."
   },
   "sq": {
     "title": "Kopje rezervë dhe rikthim",
@@ -371,7 +476,12 @@
     "working": "Duke përpunuar…",
     "invalid": "Skedari nuk u hap. Zgjidhni një kopje rezervë të vlefshme të Mus’hafit.",
     "failed": "Veprimi nuk u përfundua. Provoni përsëri.",
-    "size": "Kopja rezervë tejkalon madhësinë e lejuar."
+    "size": "Kopja rezervë tejkalon madhësinë e lejuar.",
+    "recordings": "Përfshi audion në kopje",
+    "ownRecordings": "Recitimet e mia të regjistruara",
+    "importedRecordings": "Recitimet e shtuara në bibliotekë",
+    "audioCount": "Recitime në kopje: {own} të regjistruara, {imported} të shtuara",
+    "audioRestoreFailed": "Të dhënat e përsëritjes u rikthyen. Kontrolloni hapësirën në pajisje dhe provoni sërish për të rikthyer audion."
   },
   "sw": {
     "title": "Hifadhi rudufu na urejeshaji",
@@ -388,7 +498,12 @@
     "working": "Inachakata…",
     "invalid": "Imeshindikana kufungua faili. Chagua nakala rudufu halali ya Mushaf.",
     "failed": "Imeshindikana kukamilisha tendo. Jaribu tena.",
-    "size": "Nakala imezidi ukubwa unaoruhusiwa."
+    "size": "Nakala imezidi ukubwa unaoruhusiwa.",
+    "recordings": "Jumuisha sauti katika nakala",
+    "ownRecordings": "Visomo nilivyorekodi",
+    "importedRecordings": "Visomo vilivyoongezwa kwenye maktaba",
+    "audioCount": "Visomo katika nakala: {own} vilivyorekodiwa, {imported} vilivyoongezwa",
+    "audioRestoreFailed": "Data ya marudio imerejeshwa. Kagua nafasi kwenye kifaa kisha ujaribu kurejesha sauti tena."
   },
   "ta": {
     "title": "காப்புப்பிரதியும் மீட்டெடுப்பும்",
@@ -405,7 +520,12 @@
     "working": "செயல்பாடு நடைபெறுகிறது…",
     "invalid": "கோப்பைத் திறக்க முடியவில்லை. செல்லுபடியான முஸ்ஹஃப் காப்புப்பிரதியைத் தேர்ந்தெடுக்கவும்.",
     "failed": "செயல்பாட்டை முடிக்க முடியவில்லை. மீண்டும் முயலவும்.",
-    "size": "காப்புப்பிரதியின் அளவு அனுமதிக்கப்பட்ட வரம்பை மீறுகிறது."
+    "size": "காப்புப்பிரதியின் அளவு அனுமதிக்கப்பட்ட வரம்பை மீறுகிறது.",
+    "recordings": "காப்புப்பிரதியில் ஒலியைச் சேர்",
+    "ownRecordings": "நான் பதிவு செய்த ஓதல்கள்",
+    "importedRecordings": "நூலகத்தில் சேர்க்கப்பட்ட ஓதல்கள்",
+    "audioCount": "காப்புப்பிரதியில் ஓதல்கள்: {own} பதிவுகள், {imported} சேர்த்தவை",
+    "audioRestoreFailed": "பயிற்சித் தரவு மீட்டெடுக்கப்பட்டது. ஒலியை மீட்டெடுக்கச் சாதனத்தில் இடம் உள்ளதா என்பதைச் சரிபார்த்து மீண்டும் முயலவும்."
   },
   "tl": {
     "title": "Backup at pagpapanumbalik",
@@ -422,7 +542,12 @@
     "working": "Pinoproseso…",
     "invalid": "Hindi mabuksan ang file. Pumili ng wastong backup ng Mushaf.",
     "failed": "Hindi makumpleto ang pagkilos. Subukang muli.",
-    "size": "Lampas sa pinapayagang laki ang backup."
+    "size": "Lampas sa pinapayagang laki ang backup.",
+    "recordings": "Isama ang audio sa backup",
+    "ownRecordings": "Mga ni-record kong pagbigkas",
+    "importedRecordings": "Mga pagbigkas na idinagdag sa library",
+    "audioCount": "Mga pagbigkas sa backup: {own} na ni-record, {imported} na idinagdag",
+    "audioRestoreFailed": "Naibalik ang data sa pagrerepaso. Suriin ang espasyo sa device at subukang muli para maibalik ang audio."
   },
   "tr": {
     "title": "Yedekleme ve geri yükleme",
@@ -439,7 +564,12 @@
     "working": "İşlem sürüyor…",
     "invalid": "Dosya açılamadı. Geçerli bir Mushaf yedeği seçin.",
     "failed": "İşlem tamamlanamadı. Tekrar deneyin.",
-    "size": "Yedek, desteklenen boyutu aşıyor."
+    "size": "Yedek, desteklenen boyutu aşıyor.",
+    "recordings": "Ses kayıtlarını yedeğe dahil et",
+    "ownRecordings": "Kaydettiğim tilavetler",
+    "importedRecordings": "Kitaplığa eklenen tilavetler",
+    "audioCount": "Yedekteki tilavetler: {own} kayıt, {imported} eklenen",
+    "audioRestoreFailed": "Tekrar verileri geri yüklendi. Ses kayıtlarını geri yüklemek için cihazda boş alanı kontrol edip tekrar deneyin."
   },
   "ur": {
     "title": "بیک اپ اور بحالی",
@@ -456,7 +586,12 @@
     "working": "کارروائی جاری ہے…",
     "invalid": "فائل نہیں کھل سکی۔ مصحف کی درست بیک اپ فائل منتخب کریں۔",
     "failed": "کارروائی مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
-    "size": "بیک اپ کا حجم مقررہ حد سے زیادہ ہے۔"
+    "size": "بیک اپ کا حجم مقررہ حد سے زیادہ ہے۔",
+    "recordings": "بیک اپ میں آڈیو شامل کریں",
+    "ownRecordings": "میری ریکارڈ شدہ تلاوتیں",
+    "importedRecordings": "لائبریری میں شامل تلاوتیں",
+    "audioCount": "بیک اپ کی تلاوتیں: {own} ریکارڈ شدہ، {imported} شامل شدہ",
+    "audioRestoreFailed": "دہرائی کا ڈیٹا بحال ہو گیا۔ آڈیو کی بحالی کے لیے آلے میں خالی جگہ چیک کریں اور دوبارہ کوشش کریں۔"
   },
   "uz": {
     "title": "Zaxiralash va tiklash",
@@ -473,7 +608,12 @@
     "working": "Bajarilmoqda…",
     "invalid": "Fayl ochilmadi. Mushafning yaroqli zaxira nusxasini tanlang.",
     "failed": "Amalni yakunlab bo‘lmadi. Qayta urinib ko‘ring.",
-    "size": "Nusxa hajmi ruxsat etilgan chegaradan oshgan."
+    "size": "Nusxa hajmi ruxsat etilgan chegaradan oshgan.",
+    "recordings": "Zaxiraga audioyozuvlarni qo‘shish",
+    "ownRecordings": "Men yozgan tilovatlar",
+    "importedRecordings": "Kutubxonaga qo‘shilgan tilovatlar",
+    "audioCount": "Nusxadagi tilovatlar: {own} ta yozilgan, {imported} ta qo‘shilgan",
+    "audioRestoreFailed": "Takrorlash ma’lumotlari tiklandi. Audioyozuvlarni tiklash uchun qurilma xotirasini tekshirib, qayta urinib ko‘ring."
   },
   "vi": {
     "title": "Sao lưu và khôi phục",
@@ -490,7 +630,12 @@
     "working": "Đang xử lý…",
     "invalid": "Không thể mở tệp. Hãy chọn bản sao lưu Mushaf hợp lệ.",
     "failed": "Không thể hoàn tất thao tác. Vui lòng thử lại.",
-    "size": "Bản sao lưu vượt quá kích thước cho phép."
+    "size": "Bản sao lưu vượt quá kích thước cho phép.",
+    "recordings": "Bao gồm âm thanh trong bản sao lưu",
+    "ownRecordings": "Bản đọc Qur’an tôi đã thu âm",
+    "importedRecordings": "Bản đọc đã thêm vào thư viện",
+    "audioCount": "Bản đọc trong bản sao lưu: {own} bản thu, {imported} bản đã thêm",
+    "audioRestoreFailed": "Đã khôi phục dữ liệu ôn tập. Kiểm tra dung lượng thiết bị và thử lại để khôi phục âm thanh."
   },
   "yo": {
     "title": "Ṣe àfẹ́yinti kí o sì dá data padà",
@@ -507,7 +652,12 @@
     "working": "Ó ń ṣiṣẹ́…",
     "invalid": "A kò lè ṣí fáìlì náà. Yan ẹ̀dà Mushaf tó bófin mu.",
     "failed": "A kò lè parí iṣẹ́ náà. Tún gbìyànjú.",
-    "size": "Ẹ̀dà àfẹ́yinti tóbi ju ìwọ̀n tí a gbà lọ."
+    "size": "Ẹ̀dà àfẹ́yinti tóbi ju ìwọ̀n tí a gbà lọ.",
+    "recordings": "Fi ohun sínú ẹ̀dà àfẹ́yinti",
+    "ownRecordings": "Àwọn ìkàwé tí mo gbasilẹ",
+    "importedRecordings": "Àwọn ìkàwé tí a fi kún ilé ìkàwé",
+    "audioCount": "Ìkàwé nínú ẹ̀dà: {own} tí a gbasilẹ, {imported} tí a fi kún un",
+    "audioRestoreFailed": "A ti dá data àtúnyẹ̀wò padà. Ṣàyẹ̀wò àyè ìpamọ́ lórí ẹ̀rọ, kí o sì tún gbìyànjú láti dá ohun padà."
   },
   "zh": {
     "title": "备份与恢复",
@@ -524,6 +674,11 @@
     "working": "正在处理…",
     "invalid": "无法打开文件。请选择有效的穆斯哈夫备份。",
     "failed": "无法完成操作。请重试。",
-    "size": "备份大小超出上限。"
+    "size": "备份大小超出上限。",
+    "recordings": "备份中包含音频",
+    "ownRecordings": "我录制的诵读",
+    "importedRecordings": "添加到资料库的诵读",
+    "audioCount": "备份中的诵读：录制 {own} 条，添加 {imported} 条",
+    "audioRestoreFailed": "复习数据已恢复。请检查设备存储空间，然后重试恢复音频。"
   }
 }

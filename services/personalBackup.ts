@@ -3,9 +3,19 @@ import { SURAHS } from '../constants/surahData';
 import type { LocationData, MemorizationRating, SurahRating, VerseBookmark } from '../types';
 import { importAyahNotes, listAyahNotes, parseNotesBackup, validateAyahNote, type AyahNote } from './ayahNotes';
 import { reloadWordReviews, WORD_REVIEW_STORAGE_KEY, type WordReview } from './wordReview';
-export const BACKUP_MAX_BYTES = 128_000_000;
+import {
+    MAX_RECITATION_BYTES, OWN_RECITER_ID, isRecitationAuthorId, readBackupRecitations, recitationAudioType,
+    recitationOrdinal, restoreBackupRecitations, type BackupRecitationSelection, type BackupReciter, type RecitationRecording,
+} from './personalRecitations';
+import { matchesAudioContainer, RECITATION_PACKAGE_MAX_BYTES, validReaderName } from './personalRecitationPackage';
+import { saveRecitationFile } from './personalRecitationSharing';
+
+const BACKUP_JSON_MAX_BYTES = 128_000_000;
+export const BACKUP_MAX_BYTES = RECITATION_PACKAGE_MAX_BYTES;
 export const PERSONAL_BACKUP_RESTORED = 'mushaf-personal-backup-restored';
 const FORMAT = 'mushaf-personal-backup';
+const MAGIC = new TextEncoder().encode('MSHFBKP2');
+const HEADER_BYTES = MAGIC.length + 4;
 const storageKeys = {
     pageBookmarks: 'quran_page_bookmarks',
     verseBookmarks: 'quran_verse_bookmarks',
@@ -27,7 +37,18 @@ export interface PersonalBackup extends PersonalData {
     format: typeof FORMAT;
     version: 1;
     createdAt: number;
+    recitations?: BackupReciter[];
 }
+
+interface BackupContent {
+    data: PersonalData;
+    recitations: BackupReciter[];
+}
+
+export class PersonalBackupSizeError extends Error {}
+export class BackupAudioRestoreError extends Error {}
+
+export const NO_BACKUP_RECITATIONS: BackupRecitationSelection = { own: false, imported: false };
 
 const ayahCounts = new Map(SURAHS.map(({ number, ayahCount }) => [number, ayahCount]));
 const invalid = (): never => { throw new Error('Invalid personal backup'); };
@@ -140,14 +161,92 @@ function validatePersonalBackup(value: PersonalBackup): PersonalBackup {
     return { format: FORMAT, version: 1, createdAt: value.createdAt, ...validateData(value) };
 }
 
-export async function readPersonalBackupFile(file: File): Promise<PersonalBackup> {
-    if (file.size > BACKUP_MAX_BYTES) throw new Error("Backup is larger than the supported size");
-    return parsePersonalBackup(await file.text(), file.lastModified);
+function audioManifest(recitations: BackupReciter[]) {
+    return recitations.map(({ id, name, authorId, updatedAt, recordings }) => ({
+        id, name, authorId, updatedAt,
+        recordings: recordings.map(({ surah, ayah, updatedAt, audio }) => ({
+            surah, ayah, updatedAt, bytes: audio.size, type: recitationAudioType(audio.type),
+        })),
+    }));
 }
 
-export function personalBackupCount(data: PersonalData) {
+function encodeBackupFile({ data, recitations }: BackupContent): File {
+    const snapshot = createPersonalBackup(data);
+    const text = JSON.stringify(recitations.length ? { ...snapshot, recitations: audioManifest(recitations) } : snapshot);
+    if (!recitations.length) {
+        const file = new File([text], 'mushaf-personal-backup.json', { type: 'application/json' });
+        if (file.size > BACKUP_JSON_MAX_BYTES) throw new PersonalBackupSizeError('Backup too large');
+        return file;
+    }
+    const manifest = new TextEncoder().encode(text);
+    const header = new Uint8Array(HEADER_BYTES);
+    header.set(MAGIC);
+    new DataView(header.buffer).setUint32(MAGIC.length, manifest.byteLength);
+    const audio = recitations.flatMap(group => group.recordings.map(recording => recording.audio));
+    const size = audio.reduce((total, clip) => total + clip.size, header.length + manifest.length);
+    if (manifest.length > BACKUP_JSON_MAX_BYTES || size > BACKUP_MAX_BYTES) throw new PersonalBackupSizeError('Backup too large');
+    return new File([header, manifest, ...audio], 'mushaf-personal-backup.mushaf-backup', { type: 'application/octet-stream' });
+}
+
+export async function readPersonalBackupFile(file: File): Promise<PersonalBackup> {
+    if (file.size > BACKUP_MAX_BYTES) throw new PersonalBackupSizeError('Backup too large');
+    const header = new Uint8Array(await file.slice(0, HEADER_BYTES).arrayBuffer());
+    if (header.length < HEADER_BYTES || !MAGIC.every((byte, index) => byte === header[index])) {
+        if (file.size > BACKUP_JSON_MAX_BYTES) throw new PersonalBackupSizeError('Backup too large');
+        return parsePersonalBackup(await file.text(), file.lastModified);
+    }
+    const manifestSize = new DataView(header.buffer).getUint32(MAGIC.length);
+    let offset = HEADER_BYTES + manifestSize;
+    if (!manifestSize || manifestSize > BACKUP_JSON_MAX_BYTES || offset >= file.size) return invalid();
+    const manifest = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.slice(HEADER_BYTES, offset).arrayBuffer()));
+    const backup = validatePersonalBackup(manifest);
+    if (!Array.isArray(manifest.recitations) || !manifest.recitations.length) return invalid();
+    const identities = new Set<string>();
+    const ids = new Set<string>();
+    const recitations = manifest.recitations.map((group: ReturnType<typeof audioManifest>[number]): BackupReciter => {
+        if (!group || typeof group.id !== 'string' || ids.has(group.id) || !stamp(group.updatedAt) ||
+            !Array.isArray(group.recordings) || !group.recordings.length || group.recordings.length > 6236) return invalid();
+        if (group.id === OWN_RECITER_ID) {
+            if (group.name !== '' || group.authorId !== undefined) return invalid();
+        } else {
+            const id = /^local:(?:import:)?(.+)$/.exec(group.id)?.[1];
+            if (!isRecitationAuthorId(id) || !validReaderName(group.name) ||
+                (group.authorId !== undefined && !isRecitationAuthorId(group.authorId))) return invalid();
+            if (group.authorId) {
+                const identity = `${group.authorId}:${group.name.trim().normalize('NFC')}`;
+                if (identities.has(identity)) return invalid();
+                identities.add(identity);
+            }
+        }
+        ids.add(group.id);
+        const ordinals = new Set<number>();
+        const recordings = group.recordings.map((clip): RecitationRecording => {
+            if (!clip || typeof clip.type !== 'string' || !stamp(clip.updatedAt) ||
+                !inRange(clip.bytes, 12, MAX_RECITATION_BYTES) || offset + clip.bytes > file.size) return invalid();
+            const type = recitationAudioType(clip.type);
+            const ordinal = recitationOrdinal(clip.surah, clip.ayah);
+            if (!type || ordinals.has(ordinal)) return invalid();
+            ordinals.add(ordinal);
+            const audio = file.slice(offset, offset + clip.bytes, type);
+            offset += clip.bytes;
+            return { surah: clip.surah, ayah: clip.ayah, updatedAt: clip.updatedAt, audio };
+        });
+        return { id: group.id, name: group.name, authorId: group.authorId, updatedAt: group.updatedAt, recordings };
+    });
+    if (offset !== file.size) return invalid();
+    for (const { recordings } of recitations) {
+        for (let index = 0; index < recordings.length; index += 20) {
+            const containers = await Promise.all(recordings.slice(index, index + 20).map(({ audio }) => matchesAudioContainer(audio)));
+            if (containers.includes(false)) return invalid();
+        }
+    }
+    return { ...backup, recitations };
+}
+
+export function personalBackupCount(data: PersonalData & Pick<PersonalBackup, 'recitations'>) {
     return data.pageBookmarks.length + data.verseBookmarks.length + data.ayahRatings.length +
-        data.surahRatings.length + data.wordReviews.length + data.notes.length;
+        data.surahRatings.length + data.wordReviews.length + data.notes.length +
+        (data.recitations?.reduce((count, group) => count + group.recordings.length, 0) ?? 0);
 }
 
 function addMissing<T>(local: T[], backup: T[], key: (item: T) => string | number) {
@@ -199,22 +298,15 @@ async function mergePersonalBackup(backup: PersonalBackup) {
     }
     reloadWordReviews();
     window.dispatchEvent(new Event(PERSONAL_BACKUP_RESTORED));
+    const audioAdded = await restoreBackupRecitations(backup.recitations ?? []).catch(cause => {
+        throw new BackupAudioRestoreError('Review data restored, audio restore failed', { cause });
+    });
     return updated.pageBookmarks.length - local.pageBookmarks.length +
         updated.verseBookmarks.length - local.verseBookmarks.length + updated.ayahRatings.length - local.ayahRatings.length +
-        updated.surahRatings.length - local.surahRatings.length + words.length - local.wordReviews.length + notesAdded;
+        updated.surahRatings.length - local.surahRatings.length + words.length - local.wordReviews.length + notesAdded + audioAdded;
 }
 
-export async function savePersonalBackupFile() {
-    const backup = createPersonalBackup(await readPersonalData());
-    const file = new Blob([JSON.stringify(backup)], { type: 'application/json' });
-    if (file.size > BACKUP_MAX_BYTES) return false;
-    const url = URL.createObjectURL(file);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'mushaf-personal-backup.json';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return true;
+export async function savePersonalBackupFile(selection = NO_BACKUP_RECITATIONS) {
+    const [data, recitations] = await Promise.all([readPersonalData(), readBackupRecitations(selection)]);
+    return saveRecitationFile(encodeBackupFile({ data, recitations }));
 }

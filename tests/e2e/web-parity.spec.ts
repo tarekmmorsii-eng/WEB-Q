@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { build } from 'esbuild';
 
 async function openReader(page: Page) {
     await page.addInitScript(() => {
@@ -272,4 +273,122 @@ test('uses the app practice tabs and returns to the selected quiz scope', async 
     await expect(quiz.locator('.modal-title-icon')).toBeVisible();
     await quiz.locator('header button').first().click();
     await expect(scope).toBeFocused();
+});
+
+test('backs up recorded and imported audio independently and restores it without overwriting recordings', async ({ page, browser, baseURL }) => {
+    test.setTimeout(120_000);
+    const helper = await build({
+        stdin: {
+            resolveDir: process.cwd(),
+            contents: "import { saveOwnRecitation, mergeImportedRecitations, readBackupRecitations } from './services/personalRecitations';"
+                + "window.backupAudioTest = { saveOwnRecitation, mergeImportedRecitations, readBackupRecitations };",
+        },
+        bundle: true, write: false, format: 'iife', define: { 'import.meta.env': '{}' },
+    });
+
+    async function prepare(target: Page, samples: [number, number][], imported: [number, number][]) {
+        await openReader(target);
+        await target.addScriptTag({ content: helper.outputFiles[0].text });
+        await target.evaluate(async ({ samples, imported }) => {
+            const api = (window as any).backupAudioTest;
+            const wave = (marker: number) => {
+                const buffer = new ArrayBuffer(44 + 1600);
+                const view = new DataView(buffer);
+                const text = (offset: number, name: string) => new Uint8Array(buffer).set(new TextEncoder().encode(name), offset);
+                text(0, 'RIFF');
+                view.setUint32(4, buffer.byteLength - 8, true);
+                text(8, 'WAVEfmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, 8000, true);
+                view.setUint32(28, 16000, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                text(36, 'data');
+                view.setUint32(40, buffer.byteLength - 44, true);
+                view.setInt16(44, marker, true);
+                return new Blob([buffer], { type: 'audio/wav' });
+            };
+            for (const [ayah, marker] of samples) await api.saveOwnRecitation(1, ayah, wave(marker));
+            await api.mergeImportedRecitations('5e64ae10-6d5b-4b7a-8f2e-a87c12d0fb3c', 'قارئ تجريبي', 100,
+                imported.map(([ayah, marker]) => ({ surah: 1, ayah, audio: wave(marker), updatedAt: 100 })));
+        }, { samples, imported });
+        const settings = target.locator('[data-settings-dialog]');
+        await clickReaderControl(target, target.locator('#tour-settings-btn'), settings);
+        await settings.locator('[data-settings-section-button="audio"]').click();
+        const panel = settings.locator('[data-personal-backup]');
+        await panel.locator('summary').click();
+        return panel;
+    }
+
+    async function exportAudio(panel: Locator) {
+        const pending = panel.page().waitForEvent('download');
+        await panel.getByRole('button', { name: 'حفظ نسخة', exact: true }).click();
+        const download = await pending;
+        expect(download.suggestedFilename()).toBe('mushaf-personal-backup.mushaf-backup');
+        const binary = await readFile(await download.path());
+        expect(binary.subarray(0, 8).toString()).toBe('MSHFBKP2');
+        const manifestEnd = 12 + binary.readUInt32BE(8);
+        const manifest = JSON.parse(binary.subarray(12, manifestEnd).toString()) as {
+            recitations: { id: string; name: string; recordings: { surah: number; ayah: number; bytes: number; type: string }[] }[];
+        };
+        expect(manifestEnd + manifest.recitations.flatMap(group => group.recordings).reduce((size, clip) => size + clip.bytes, 0))
+            .toBe(binary.length);
+        return { binary, manifest, manifestEnd };
+    }
+
+    const panel = await prepare(page, [[1, 11], [2, 12]], [[3, 23], [4, 24]]);
+    const own = panel.getByRole('checkbox', { name: 'تلاواتي المسجّلة' });
+    const imported = panel.getByRole('checkbox', { name: 'التلاوات المضافة إلى المكتبة' });
+    await expect(own).not.toBeChecked();
+    await expect(imported).not.toBeChecked();
+    await own.check();
+    expect((await exportAudio(panel)).manifest.recitations.map(group => group.name)).toEqual(['']);
+    await own.uncheck();
+    await imported.check();
+    expect((await exportAudio(panel)).manifest.recitations.map(group => group.name)).toEqual(['قارئ تجريبي']);
+    await own.check();
+    const { binary, manifest, manifestEnd } = await exportAudio(panel);
+    expect(manifest.recitations.map(group => group.recordings.map(clip => clip.ayah))).toEqual([[1, 2], [3, 4]]);
+    expect(binary.readInt16LE(manifestEnd + 44)).toBe(11);
+
+    const destination = await browser.newContext({ baseURL, serviceWorkers: 'block' });
+    try {
+        const target = await destination.newPage();
+        const restorePanel = await prepare(target, [[1, 90]], [[3, 91]]);
+        const input = restorePanel.locator('input[type="file"]');
+        const snapshot = async () => target.evaluate(async () => {
+            const groups = await (window as any).backupAudioTest.readBackupRecitations({ own: true, imported: true });
+            return Promise.all(groups.map(async (group: { name: string; recordings: { ayah: number; audio: Blob }[] }) => ({
+                name: group.name,
+                clips: await Promise.all(group.recordings.map(async ({ ayah, audio }) => (
+                    [ayah, new DataView(await audio.arrayBuffer()).getInt16(44, true)]
+                ))),
+            })));
+        });
+        const payload = (bytes: Buffer) => ({
+            name: 'mushaf-personal-backup.mushaf-backup', mimeType: 'application/octet-stream', buffer: bytes,
+        });
+
+        const broken = Buffer.from(binary);
+        broken[manifestEnd] = 0;
+        await input.setInputFiles(payload(broken));
+        await expect(restorePanel.getByRole('status')).toContainText('تعذّر فتح الملف');
+        await expect(restorePanel.locator('#backup-preview')).toHaveCount(0);
+        expect(await snapshot()).toEqual([{ name: '', clips: [[1, 90]] }, { name: 'قارئ تجريبي', clips: [[3, 91]] }]);
+
+        for (let i = 0; i < 2; i++) {
+            await input.setInputFiles(payload(binary));
+            await expect(restorePanel.locator('[data-backup-audio-count]')).toContainText(/[٢2] مسجّلة، [٢2] مضافة/);
+            await restorePanel.getByRole('button', { name: 'استعادة', exact: true }).click();
+            await expect(restorePanel.getByRole('status')).toContainText(i === 0 ? /أُضيف [٢2] عنصر/ : /أُضيف [٠0] عنصر/);
+            expect(await snapshot()).toEqual([
+                { name: '', clips: [[1, 90], [2, 12]] },
+                { name: 'قارئ تجريبي', clips: [[3, 91], [4, 24]] },
+            ]);
+        }
+    } finally {
+        await destination.close();
+    }
 });
