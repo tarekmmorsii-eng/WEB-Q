@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useState, type ReactNode } from 're
 import {
     AlarmClock, BarChart3, Bell, BookOpen, BookOpenText, Bookmark, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
     CircleDot, Download, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
-    PlayCircle, Save, Search, Settings as SettingsIcon, Shield, StickyNote, Volume2, X, type LucideIcon,
+    LockKeyhole, MessageSquare, Mic, Moon, ScrollText, Share2, ZoomIn, PlayCircle, Save, Search, Settings as SettingsIcon, Shield, StickyNote, Volume2, X, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useFeedback } from '../contexts/FeedbackContext';
@@ -13,8 +13,13 @@ import { translations, LANGUAGE_NAMES, type Language, type Translations } from '
 import webSettingsText from '../i18n/webSettingsText.json';
 import personalBackupText from '../i18n/personalBackupText.json';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import ModalTitleIcon from './ModalTitleIcon';
+import { isMoreShortcutEnabled } from '../utils/readingMoreShortcuts';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import { mushafTafsirControls } from '../i18n/guideTafsirText';
+import editionLabels from '../i18n/webReadingEditionText.json';
 import { readingViewText } from '../i18n/readingViewText';
-import type { AppSettings, BottomBarSettings } from '../types';
+import type { AppSettings, BottomBarSettings, MoreShortcut } from '../types';
 import VerseCalculatorModal from './VerseCalculatorModal';
 import DownloadProgressBar from './DownloadProgressBar';
 import HowToUseGuide from './HowToUseGuide';
@@ -50,6 +55,8 @@ interface SettingsProps {
     onOpenReciterSelection?: () => void;
     onToggleFullscreen?: () => void;
     onOpenQuiz?: () => void;
+    onOpenPersonalRecitations?: () => void;
+    openMoreShortcuts?: boolean;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
     memorizationRatings?: React.ComponentProps<typeof VerseCalculatorModal>['memorizationRatings'];
@@ -90,9 +97,10 @@ function SettingsSection({ id, title, summary, icon: Icon, active, onSelect, chi
     );
 }
 
-function SettingsToggle({ label, detail, checked, icon: Icon, onChange }: {
+function SettingsToggle({ label, detail, checked, icon: Icon, shortcut, onChange }: {
     label: string;
     detail?: string;
+    shortcut?: MoreShortcut;
     checked: boolean;
     icon?: LucideIcon;
     onChange: (checked: boolean) => void;
@@ -105,7 +113,7 @@ function SettingsToggle({ label, detail, checked, icon: Icon, onChange }: {
                 <span>{label}</span>
                 {detail && <small id={detailId}>{detail}</small>}
             </span>
-            <input type="checkbox" className="settings-switch" checked={checked}
+            <input type="checkbox" className="settings-switch" checked={checked} data-more-shortcut={shortcut}
                 aria-label={label} aria-describedby={detail ? detailId : undefined}
                 onChange={event => onChange(event.target.checked)} />
         </label>
@@ -117,6 +125,7 @@ export default function Settings({
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onToggleFullscreen, onOpenQuiz,
+    onOpenPersonalRecitations, openMoreShortcuts = false,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -148,29 +157,41 @@ export default function Settings({
         handleInstallApp, handleDownloadAllData,
     } = useOfflineManager(currentLanguage);
 
+    const moreShortcutsRef = React.useRef<HTMLDetailsElement>(null);
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const closeButton = React.useRef<HTMLButtonElement>(null);
     const sectionToScroll = React.useRef<Section | null>(null);
 
     React.useLayoutEffect(() => {
         if (!isOpen) return;
-        const target = highlightHelp ? 'help' : highlightOffline ? 'audio' : null;
+        const target = openMoreShortcuts ? 'reading' : highlightHelp ? 'help' : highlightOffline ? 'audio' : null;
         if (!target) return;
         sectionToScroll.current = target;
         setSection(target);
-    }, [isOpen, highlightHelp, highlightOffline]);
+    }, [isOpen, highlightHelp, highlightOffline, openMoreShortcuts]);
 
     React.useLayoutEffect(() => {
         const scroller = scrollRef.current;
         if (!isOpen || covered || feedbackOpen || !scroller || section === null || sectionToScroll.current !== section) return;
+        if (openMoreShortcuts && section === 'reading' && moreShortcutsRef.current) {
+            const options = moreShortcutsRef.current;
+            options.open = true;
+            const focus = options.querySelector<HTMLElement>('input:not(:checked)') ?? options.querySelector<HTMLElement>('summary');
+            if (focus) {
+                scroller.scrollTop += options.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+                focus.focus({ preventScroll: true });
+            }
+            sectionToScroll.current = null;
+            return;
+        }
         const button = scroller.querySelector('[data-settings-section-button="' + section + '"]');
         if (button) scroller.scrollTop += button.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
         sectionToScroll.current = null;
-    }, [isOpen, covered, feedbackOpen, section]);
+    }, [isOpen, covered, feedbackOpen, section, openMoreShortcuts]);
 
     React.useEffect(() => {
-        if (isOpen && !covered && !feedbackOpen) closeButton.current?.focus({ preventScroll: true });
-    }, [isOpen, covered, feedbackOpen]);
+        if (isOpen && !covered && !feedbackOpen && !openMoreShortcuts) closeButton.current?.focus({ preventScroll: true });
+    }, [isOpen, covered, feedbackOpen, openMoreShortcuts]);
 
     React.useEffect(() => { setLocalSettings(settings); }, [settings]);
 
@@ -230,12 +251,36 @@ export default function Settings({
         ...(canUseFullscreen ? [{ key: 'showFullscreen' as const, label: t.fullscreen }] : []),
         { key: 'showPageNavigation', label: t.pageNavigation },
     ];
+    const pinnedShortcuts = [
+        { label: editionLabels[currentLanguage].tajweed, icon: BookOpen },
+        { label: mushafTafsirControls[currentLanguage][0], icon: ScrollText },
+        { label: readingViewText(currentLanguage).open, icon: ZoomIn },
+        { label: t.search, icon: Search },
+        { label: editionLabels[currentLanguage].colors.openLessons, icon: BookOpenText },
+        { label: t.prayerMode, icon: CircleDot },
+        { label: t.bookmark, icon: Bookmark },
+        { label: t.feedback, icon: MessageSquare },
+        { label: t.settings, icon: SettingsIcon },
+    ];
+    const moreShortcutOptions: { id: MoreShortcut; label: string; icon: LucideIcon }[] = [
+        { id: 'recordings-library', label: personalRecitationText(currentLanguage).recordingsLibrary, icon: Mic },
+        { id: 'theme', label: t.darkMode + ' / ' + t.lightMode, icon: Moon },
+        { id: 'help', label: t.help, icon: HelpCircle },
+        { id: 'reminders', label: t.reminders, icon: AlarmClock },
+        { id: 'download', label: t.installAndDownload, icon: Download },
+        { id: 'notifications', label: t.notifications, icon: Inbox },
+        { id: 'stats', label: t.memorizationStats, icon: BarChart3 },
+        { id: 'share', label: t.shareApp, icon: Share2 },
+        ...(canUseFullscreen ? [{ id: 'fullscreen' as const, label: t.fullscreen, icon: Maximize }] : []),
+        { id: 'page-navigation', label: t.pageNavigation, icon: ChevronRight },
+    ];
     const reviewTools = [
         { icon: BookOpenText, label: t.wordReview.wordsTitle, onClick: () => setShowWords(true) },
         { icon: StickyNote, label: ayahToolsText(currentLanguage).notes, onClick: () => setShowNotes(true) },
         { icon: BookOpen, label: t.similarVersesAlert, onClick: onOpenMutashabihat },
         { icon: BarChart3, label: t.memorizationStats, onClick: onOpenMemorization },
         { icon: Calculator, label: t.verseCalculatorTitle, onClick: () => setShowVerseCalculator(true) },
+        { icon: Mic, label: personalRecitationText(currentLanguage).recordingsLibrary, onClick: onOpenPersonalRecitations },
         { icon: BookOpen, label: t.webMutashabihatQuiz.entry, onClick: onOpenQuiz },
         { icon: ListOrdered, label: t.index, onClick: onOpenIndex },
         { icon: Search, label: t.search, onClick: onOpenSearch },
@@ -253,7 +298,7 @@ export default function Settings({
                 event.stopPropagation();
                 if (!closeChild()) onClose();
             }}>
-            <div className="settings-window overflow-hidden shadow-2xl">
+            <div className="settings-window modal-size-large modal-fit-content overflow-hidden shadow-2xl">
                 <header className="settings-header" inert={confirmClose}>
                     <span className="settings-heading-icon"><SettingsIcon size={22} aria-hidden="true" /></span>
                     <div className="settings-heading-copy">
@@ -393,7 +438,7 @@ export default function Settings({
                                             </span>
                                         </button>
                                         {downloadProgress !== null && <DownloadProgressBar progress={downloadProgress}
-                                            message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="amber" />}
+                                            message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="dialog" />}
                                     </>
                                 )}
                                 <button type="button" className="settings-action-row" onClick={onOpenAudioDownload}>
@@ -410,7 +455,7 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="reading" title={labels.reading} summary={t.verseDisplayOptions + ' · ' + t.gestureSettings}
+                    <SettingsSection id="reading" title={labels.reading} summary={labels.readingSummary}
                         icon={BookOpenText} active={section} onSelect={toggleSection}>
                         <SettingsToggle label={t.prayerMode} icon={CircleDot} checked={localSettings.prayerMode}
                             onChange={checked => setDraft('prayerMode', checked)} />
@@ -438,6 +483,24 @@ export default function Settings({
                             <SettingsToggle label={t.gestureSwipeUp} checked={localSettings.gestureSwipeUp !== false}
                                 onChange={checked => setDraft('gestureSwipeUp', checked)} />
                         </details>
+
+                        {!isNative && <details ref={moreShortcutsRef} data-settings-more-shortcuts className="settings-options-group">
+                            <summary className="settings-options-title">{labels.moreShortcuts}</summary>
+                            {pinnedShortcuts.map(({ label, icon: Icon }) => (
+                                <div key={label} className="settings-option" data-pinned-more-shortcut>
+                                    <Icon className="settings-action-icon" aria-hidden="true" />
+                                    <span className="settings-option-copy">{label}</span>
+                                    <LockKeyhole size={16} className="settings-action-disclosure" role="img" aria-label={labels.fixedShortcut} />
+                                </div>
+                            ))}
+                            {moreShortcutOptions.map(({ id, label, icon }) => (
+                                <SettingsToggle key={id} shortcut={id} label={label} icon={icon}
+                                    checked={isMoreShortcutEnabled(localSettings, id)}
+                                    onChange={checked => setLocalSettings(previous => ({
+                                        ...previous, moreShortcuts: { ...previous.moreShortcuts, [id]: checked },
+                                    }))} />
+                            ))}
+                        </details>}
 
                         <details className="settings-options-group">
                             <summary className="settings-options-title">{t.bottomBarCustomization}</summary>
@@ -475,7 +538,7 @@ export default function Settings({
                         aria-labelledby="settings-confirm-title" data-settings-confirm>
                         <header className="flex items-center justify-between gap-2 mb-2">
                             <h3 id="settings-confirm-title" className="modal-branded-title">
-                                <Save size={20} aria-hidden="true" />{labels.saveBeforeClosing}
+                                <ModalTitleIcon icon={Save} />{labels.saveBeforeClosing}
                             </h3>
                             <button type="button" className="modal-standard-close" aria-label={t.close} onClick={() => setConfirmClose(false)}><X aria-hidden="true" /></button>
                         </header>
@@ -494,7 +557,7 @@ export default function Settings({
                     <div className="max-w-md bg-[var(--bg-card)] rounded-2xl shadow-2xl p-6 border border-[var(--border-primary)]">
                         <header className="flex items-center justify-between gap-2">
                             <h3 id="settings-push-title" className="modal-branded-title text-lg font-bold">
-                                <Bell size={20} aria-hidden="true" />{t.pushNotifConsentTitle}
+                                <ModalTitleIcon icon={Bell} />{t.pushNotifConsentTitle}
                             </h3>
                             <button type="button" className="modal-standard-close" aria-label={t.close} onClick={() => setShowPushConsentModal(false)}><X aria-hidden="true" /></button>
                         </header>

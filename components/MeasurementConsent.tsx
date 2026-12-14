@@ -1,4 +1,5 @@
-import ModalLogo from './ModalLogo';
+import { Shield } from 'lucide-react';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { getPrivacyContributionText } from '../i18n/privacyContributionText';
 import { applyMeasurementChoice } from '../services/measurementConsent';
@@ -54,7 +55,7 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
     return <div className="app-modal dialog-harmonized fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
         <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="w-full max-w-md max-h-[90dvh] min-h-0 flex flex-col overflow-hidden rounded-2xl bg-white text-slate-800 shadow-xl">
             <div data-age-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-6 pb-4">
-            <h2 id="measurement-title" className="modal-branded-title text-xl font-bold mb-3"><ModalLogo />{copy.title}</h2>
+            <h2 id="measurement-title" className="modal-branded-title text-xl font-bold mb-3"><ModalTitleIcon icon={Shield} />{copy.title}</h2>
             <label htmlFor="measurement-age" className="block mb-2">{copy.age}</label>
             <select autoFocus disabled={saving} id="measurement-age" value={age} onChange={e => { setAge(e.target.value as Age); setRetryChoice(null); setError(false); }} className="w-full border border-slate-400 rounded-lg p-3 bg-white mb-4">
                 <option value="" disabled>{copy.select}</option>

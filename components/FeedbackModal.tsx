@@ -1,5 +1,5 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useRef } from 'react';
 import { X, Send, Bug, ImagePlus, MessageSquare } from 'lucide-react';
 import clsx from 'clsx';
@@ -165,7 +165,7 @@ const FeedbackModal = () => {
             >
                 {/* Header */}
                 <div className="shrink-0 bg-[var(--bg-secondary)] px-6 py-4 border-b border-[var(--border-primary)] flex justify-between items-center">
-                    <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalLogo />
+                    <h3 id="feedback-title" className="modal-branded-title text-lg font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalTitleIcon icon={MessageSquare} />
                         <MessageSquare size={20} className="text-amber-600" />
                         {t.sendFeedback}
                     </h3>

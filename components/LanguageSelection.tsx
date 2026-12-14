@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Globe, Check, ChevronRight } from 'lucide-react';
 import { Language } from '../i18n/translations';
+import ModalTitleIcon from './ModalTitleIcon';
 
 interface LanguageSelectionProps {
     onSelect: (lang: Language) => void;
@@ -59,8 +60,8 @@ export default function LanguageSelection({ onSelect }: LanguageSelectionProps) 
 
             <div className="relative z-10 w-full max-w-lg flex flex-col items-center">
                 <div className="mb-6 text-center animate-in slide-in-from-top-10 duration-1000">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-3 shadow-xl">
-                        <Globe className="text-amber-500 w-6 h-6" />
+                    <div className="inline-flex items-center justify-center w-12 h-12 mb-3">
+                        <ModalTitleIcon icon={Globe} />
                     </div>
                     <h1 className="text-2xl font-black text-[var(--text-primary)] mb-1 tracking-tight">
                         Choose Your Language

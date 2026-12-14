@@ -1,5 +1,6 @@
+import { AlarmClock } from 'lucide-react';
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useRef } from 'react';
 import { X, Plus, Bell, BellOff, Clock, Music, Play, Pause, Upload, Calendar } from 'lucide-react';
 import clsx from 'clsx';
@@ -634,11 +635,11 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-[var(--bg-card)] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="modal-size-large modal-fit-content bg-[var(--bg-card)] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-[var(--border-primary)]">
                     <div className="flex items-center gap-2">
-                        <h2 className="modal-branded-title text-xl font-bold text-amber-600 dark:text-amber-400"><ModalLogo />{t.notificationManagerTitle}</h2>
+                        <h2 className="modal-branded-title text-xl font-bold text-amber-600 dark:text-amber-400"><ModalTitleIcon icon={AlarmClock} />{t.notificationManagerTitle}</h2>
                         {!showAddForm && (
                             <button
                                 onClick={() => setShowAddForm(true)}
@@ -1561,7 +1562,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             <Bell size={32} />
                         </div>
                         
-                        <h3 className="modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2"><ModalLogo />
+                        <h3 className="modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2"><ModalTitleIcon icon={AlarmClock} />
                             {t.batteryOptTitle}
                         </h3>
                         
@@ -1646,7 +1647,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                             <Bell size={32} />
                         </div>
                         
-                        <h3 className="modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2"><ModalLogo />
+                        <h3 className="modal-branded-title text-xl font-bold text-center text-[var(--text-primary)] mb-2"><ModalTitleIcon icon={AlarmClock} />
                             {isArabic ? 'رمز الإشعارات (FCM Token)' : 'FCM Token'}
                         </h3>
                         

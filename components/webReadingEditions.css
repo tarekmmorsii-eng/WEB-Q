@@ -143,3 +143,15 @@
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
 }
+
+.app-modal > .web-editions-menu {
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.web-more-shortcuts {
+    border-block-start: 1px solid var(--dialog-line);
+}
+
+.web-more-actions .web-edition-action:disabled { opacity: .45; }

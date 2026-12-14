@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import webSettingsText from '../i18n/webSettingsText.json';
+import { tajweedLessonSources } from '../i18n/tajweedLessonSources';
+import { getWebTafsirSource } from '../services/webMushafTafsir';
+import { mushafTafsirControls } from '../i18n/guideTafsirText';
 import VisitorCounter from './VisitorCounter';
 
 function ActionRow({ icon: Icon, children, rtl, href, onClick, id }: {
@@ -31,6 +34,8 @@ function ActionRow({ icon: Icon, children, rtl, href, onClick, id }: {
 
 function Sources({ t, language }: { t: Translations; language: Language }) {
     const labels = webSettingsText[language];
+    const edition = getWebTafsirSource(language) ?? getWebTafsirSource('ar');
+    const tajweed = tajweedLessonSources[language as keyof typeof tajweedLessonSources] ?? tajweedLessonSources.en ?? [];
     const groups = [
         { title: labels.simpleAyahText, links: [{ label: 'Al Quran Cloud · quran-simple', url: 'https://alquran.cloud/api' }] },
         { title: labels.madaniPageLayout, links: [
@@ -38,6 +43,11 @@ function Sources({ t, language }: { t: Translations; language: Language }) {
             { label: 'Quranic Universal Library · QPC V2', url: 'https://qul.tarteel.ai/resources/font/qpc-v2-font' },
         ] },
         { title: labels.recitationSources, links: [{ label: 'EveryAyah', url: 'https://everyayah.com/recitations_ayat.html' }] },
+        ...(edition ? [{ title: mushafTafsirControls[language][0], links: [
+            { label: edition.title, url: edition.sourceUrl },
+            { label: edition.licenseLabel, url: edition.licenseUrl },
+        ] }] : []),
+        { title: labels.tajweedSources, links: tajweed.map(source => ({ label: source.title, url: source.url })) },
         { title: t.manageTranslations, links: [
             { label: 'Al Quran Cloud', url: 'https://alquran.cloud/api' },
             { label: 'Fawaz Ahmed Quran API', url: 'https://github.com/fawazahmed0/quran-api' },
@@ -86,7 +96,7 @@ export function WebSettingsHelp({ t, language, onStartInteractiveTour, onOpenFee
             <ActionRow rtl={rtl} icon={Youtube} href="https://youtu.be/t-oQKcEHSpA?si=eZEPZOHSJ8UL1OA4">
                 {t.watchVideo}
             </ActionRow>
-            <ActionRow rtl={rtl} icon={MessageSquare} onClick={onOpenFeedback}>{t.feedback}</ActionRow>
+            <ActionRow rtl={rtl} icon={MessageSquare} onClick={onOpenFeedback}>{t.sendFeedback}</ActionRow>
         </div>
     );
 }

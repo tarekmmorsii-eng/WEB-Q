@@ -1,20 +1,12 @@
 .settings-dialog.app-modal.fixed.inset-0 {
-    --dialog-edge: var(--border-primary);
-    --dialog-on-primary: #fff;
-    --dialog-primary: #92400e;
-    --dialog-primary-hover: #78350f;
-    --dialog-ink: var(--text-primary);
-    --dialog-danger: #b91c1c;
-    --settings-accent: var(--accent-color);
-    --settings-tint: color-mix(in srgb, var(--settings-accent) 12%, var(--bg-card));
-    --settings-canvas: var(--bg-secondary);
-    --settings-line: var(--border-primary);
-    --settings-muted: var(--text-secondary);
+    --settings-accent: var(--dialog-accent);
+    --settings-tint: var(--dialog-selected);
+    --settings-canvas: var(--dialog-subtle);
+    --settings-line: var(--dialog-line);
+    --settings-muted: var(--dialog-muted);
 }
 
 .dark .settings-dialog.app-modal.fixed.inset-0 {
-    --dialog-edge: #475569;
-    --dialog-danger: #fca5a5;
     --settings-open-header: color-mix(in srgb, var(--settings-accent) 24%, var(--bg-card));
     --settings-open-body: color-mix(in srgb, var(--settings-accent) 12%, var(--bg-card));
 }
@@ -25,7 +17,6 @@
     border: 1px solid var(--settings-line);
     border-radius: 22px;
     background: var(--settings-canvas);
-    max-inline-size: 42rem;
 }
 
 .settings-dialog .settings-header {
@@ -251,7 +242,6 @@
     padding: 16px;
     border: 1px solid var(--settings-line);
     background: var(--bg-card);
-    max-inline-size: 28rem;
 }
 
 .settings-dialog .settings-confirm h3 { font-weight: 700; }

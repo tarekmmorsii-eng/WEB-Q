@@ -1,6 +1,12 @@
 import { getTranslation, getWbwData, saveTranslation, saveWbwData } from './translationStorageService';
 import { TRANSLATION_EDITIONS, getAlQuranCloudUrl } from '../utils/translationMapper';
 
+export class WordMeaningsDownloadError extends Error {
+    constructor(cause: unknown) {
+        super('Word meanings could not be downloaded', { cause });
+    }
+}
+
 export const LANGUAGE_DATA_UPDATED = 'language-data-updated';
 const running = new Map<string, { promise: Promise<void>; percent: number; listeners: Set<(percent: number) => void> }>();
 const wordLanguages: Record<string, string> = { en: 'english', ur: 'urdu', bn: 'bengali', id: 'indonesian', tr: 'turkish', hi: 'hindi', ta: 'tamil' };
@@ -104,8 +110,8 @@ async function download(language: string, progress: (percent: number) => void, f
               } catch (error) { failed = true; throw error; }
             }));
             const failure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
-            if (failure) throw failure.reason;
-            if (Object.keys(words).length !== 6236) throw new Error('Incomplete word meanings');
+            if (failure) throw new WordMeaningsDownloadError(failure.reason);
+            if (Object.keys(words).length !== 6236) throw new WordMeaningsDownloadError(new Error('Incomplete word meanings'));
             await saveWbwData({ languageCode: language, data: words, timestamp: Date.now() });
             window.dispatchEvent(new CustomEvent(LANGUAGE_DATA_UPDATED, { detail: language }));
         }

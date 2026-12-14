@@ -111,6 +111,9 @@ export interface BottomBarSettings {
   showSideMenu?: boolean;
 }
 
+export type MoreShortcut = 'recordings-library' | 'theme' | 'help' | 'notifications' | 'reminders'
+  | 'download' | 'stats' | 'share' | 'fullscreen' | 'page-navigation';
+
 export interface AppSettings {
   language: string;
   theme: string;
@@ -118,6 +121,7 @@ export interface AppSettings {
   backgroundBrightness: number;
   soundEnabled: boolean;
   bottomBar: BottomBarSettings;
+  moreShortcuts?: Partial<Record<MoreShortcut, boolean>>;
   // Display Settings (Phase 1)
   defaultFontSize: 'small' | 'medium' | 'large';  // صغير: كمبيوتر، وسط: موبايل، كبير: تابلت
   lineSpacing: number; // 1.0 - 2.0

@@ -1,5 +1,7 @@
+import ModalTitleIcon from './ModalTitleIcon';
+import QuizAiNotice from './QuizAiNotice';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, X } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import type quizText from '../i18n/mutashabihatPracticeText.json';
 import type { Mutashabiha } from '../types';
@@ -159,18 +161,16 @@ export default function WebLocateCompleteQuiz({ page, data, labels, initialRevie
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir}>
             <section role="dialog" aria-modal="true" aria-labelledby="locate-complete-title" lang={language} data-locate-complete-quiz
-                onKeyDown={event => handleWebQuizKeys(event, onClose)} className="web-quiz-panel flex max-w-[40rem] flex-col overflow-hidden">
+                onKeyDown={event => handleWebQuizKeys(event, onClose)} className="app-modal-panel modal-size-large modal-fit-content flex flex-col overflow-hidden">
                 <header className="modal-standard-header">
                     <button type="button" className="modal-standard-close" onClick={onBack} aria-label={t.webMutashabihatQuiz.entry}>
                         <ArrowLeft size={21} className={t.dir === 'rtl' ? 'rotate-180' : undefined} aria-hidden="true" />
                     </button>
-                    <BookOpen size={24} aria-hidden="true" className="shrink-0 text-[var(--accent-color)]" />
+                    <ModalTitleIcon icon={BookOpen} />
                     <h2 id="locate-complete-title" ref={heading} tabIndex={-1} className="min-w-0 flex-1 text-xl font-bold">{title}</h2>
                     <button type="button" className="modal-standard-close" onClick={onClose} aria-label={t.close}><X size={24} /></button>
                 </header>
-                <p className="dialog-muted flex items-center gap-2 px-4 pt-2 text-xs">
-                    <Sparkles size={16} aria-hidden="true" className="shrink-0" />{t.webMutashabihatQuiz.aiNotice}
-                </p>
+                <div className="px-4 pt-2"><QuizAiNotice language={language} /></div>
                 <div ref={content} className="min-h-0 overflow-y-auto space-y-4 px-4 pb-5 pt-3">
                     {!entries && reviewMode ? (
                         <>

@@ -2,7 +2,9 @@ import { useWebReadingEditions } from './hooks/useWebReadingEditions';
 import type { TajweedLearningScreen } from './components/TajweedLearningSheet';
 import type { LessonPassage } from './i18n/tajweedLessonTypes';
 import { personalRecitationText } from './i18n/personalRecitationText';
-import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors } from './components/WebReadingEditions';
+import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors, type ReadingMoreAction } from './components/WebReadingEditions';
+import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
+import { readingViewText } from './i18n/readingViewText';
 import { readingControlsText } from './i18n/readingControlsText';
 import { PERSONAL_BACKUP_RESTORED, readLocalBookmarksAndRatings } from './services/personalBackup';
 import { resizeMushafPager } from './utils/resizeMushafPager';
@@ -18,7 +20,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Ellipsis, Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
+import { Ellipsis, Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, ZoomIn, CircleDot, Mic, HelpCircle, Inbox, AlarmClock, Download, Share2, Eye } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -63,7 +65,7 @@ import FullscreenExitButton from './components/FullscreenExitButton';
 import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
-import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings } from './types';
+import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings, type MoreShortcut } from './types';
 import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
@@ -511,6 +513,8 @@ export default function App() {
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [settingsThemePicker, setSettingsThemePicker] = useState<{ theme: string; apply: (theme: string) => void }>();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [openMoreShortcutsInSettings, setOpenMoreShortcutsInSettings] = useState(false);
+  useEffect(() => { if (!isSettingsOpen) setOpenMoreShortcutsInSettings(false); }, [isSettingsOpen]);
   const [settingsAudioActive, setSettingsAudioActive] = useState(false);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
 
@@ -2610,7 +2614,7 @@ export default function App() {
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
-        isReadingMoreOpen || tajweedLearningScreen || recordingVerse || recordings ||
+        e.defaultPrevented || isWebMutashabihatQuizOpen || isReadingMoreOpen || tajweedLearningScreen || recordingVerse || recordings ||
         isSearchOpen ||
         isIndexOpen ||
         isSettingsOpen
@@ -2627,7 +2631,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -2971,6 +2975,40 @@ export default function App() {
       }
     }
   );
+
+  const inReadingMore = (action: () => void) => () => {
+    closeReadingMore();
+    action();
+  };
+  const pinnedReadingMore: ReadingMoreAction[] = isReadingMoreOpen ? [
+    { id: 'show-all', label: t.showAll, icon: Eye, onClick: inReadingMore(() => handleSetMode(ViewMode.SHOW_ALL, 0)) },
+    { id: 'zoom', label: readingViewText(settings.language as Language).open, icon: ZoomIn,
+      active: hasReadingZoom, onClick: inReadingMore(() => setIsEnlargedReading(!hasReadingZoom)) },
+    { id: 'search', label: t.search, icon: Search, onClick: inReadingMore(() => setIsSearchOpen(true)) },
+    { id: 'prayer', label: t.prayerMode, icon: CircleDot, active: settings.prayerMode,
+      onClick: inReadingMore(() => setSettings(previous => ({ ...previous, prayerMode: !previous.prayerMode }))) },
+    { id: 'bookmark', label: t.bookmark, icon: Bookmark, active: isPageBookmarked, onClick: inReadingMore(togglePageBookmark) },
+  ] : [];
+  const readingMoreOptions: (ReadingMoreAction & { shortcut: MoreShortcut })[] = isReadingMoreOpen ? [
+    { id: 'recordings-library', shortcut: 'recordings-library', label: personalRecitationText(settings.language).recordingsLibrary, icon: Mic,
+      onClick: inReadingMore(() => setRecordings({})) },
+    { id: 'theme', shortcut: 'theme', label: currentTheme.isDark ? t.lightMode : t.darkMode,
+      icon: currentTheme.isDark ? Sun : Moon, onClick: inReadingMore(toggleDarkMode) },
+    { id: 'help', shortcut: 'help', label: t.help, icon: HelpCircle, onClick: inReadingMore(handleOpenHelpFromSideMenu) },
+    { id: 'reminders', shortcut: 'reminders', label: t.reminders, icon: AlarmClock, onClick: inReadingMore(handleOpenAlarmManager) },
+    { id: 'download', shortcut: 'download', label: t.installAndDownload, icon: Download, onClick: inReadingMore(handleOpenOfflineSettings) },
+    { id: 'notifications', shortcut: 'notifications', label: t.notifications, icon: Inbox, onClick: inReadingMore(handleOpenNotifications) },
+    { id: 'stats', shortcut: 'stats', label: t.memorizationStats, icon: BarChart3,
+      onClick: inReadingMore(() => setIsMemorizationStatsOpen(true)) },
+    { id: 'share', shortcut: 'share', label: t.shareWebsite, icon: Share2, onClick: inReadingMore(handleOpenShare) },
+    ...(!(/iPad|iPhone|iPod/.test(navigator.userAgent)) ? [{ id: 'fullscreen', shortcut: 'fullscreen' as const, label: isFullscreen ? t.minimize : t.fullscreen,
+      icon: isFullscreen ? Minimize : Maximize, onClick: inReadingMore(toggleFullscreen) }] : []),
+    { id: 'previous-page', shortcut: 'page-navigation', label: readingViewText(settings.language as Language).previous,
+      icon: ChevronRight, disabled: currentPage <= 1, onClick: inReadingMore(handlePrevPage) },
+    { id: 'next-page', shortcut: 'page-navigation', label: readingViewText(settings.language as Language).next,
+      icon: ChevronLeft, disabled: currentPage >= TOTAL_PAGES, onClick: inReadingMore(handleNextPage) },
+  ] : [];
+  const readingMoreShortcuts = readingMoreOptions.filter(({ shortcut }) => isMoreShortcutEnabled(settings, shortcut));
 
   const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>) => (
     <QPCV2PageRenderer
@@ -3475,7 +3513,7 @@ export default function App() {
           <Suspense fallback={null}>
             <Settings
               isOpen
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -3487,6 +3525,8 @@ export default function App() {
                 setSettings(next);
               }}
               currentLanguage={settings.language as Language}
+              openMoreShortcuts={openMoreShortcutsInSettings}
+              onOpenPersonalRecitations={() => setRecordings({})}
               onBeforeWordAudio={closeAudioPlayer}
               onNavigateToNote={async(surah,ayah)=>{const page=await getAyahPage(surah,ayah);setIsSettingsOpen(false);handleSearchResultSelect(page,surah,ayah)}}
               onOpenIndex={() => setIsIndexOpen(true)}
@@ -3725,11 +3765,11 @@ export default function App() {
               onTajweed={() => { readingEditions.toggleTajweed(); closeReadingMore(); }}
               onTafsir={() => { readingEditions.toggleTafsir(); closeReadingMore(); }}
               onLessons={openTajweedLessons}
-              onSettings={() => { closeReadingMore(); setIsSettingsOpen(true); }}
-              recordings={{
-                label: personalRecitationText(settings.language).recordingsLibrary,
-                open: () => { closeReadingMore(); setRecordings({}); },
-              }} />
+              onSettings={() => { closeReadingMore(); setOpenMoreShortcutsInSettings(false); setIsSettingsOpen(true); }}
+              onCustomize={() => { closeReadingMore(); setOpenMoreShortcutsInSettings(true); setIsSettingsOpen(true); }}
+              pinned={pinnedReadingMore}
+              shortcuts={readingMoreShortcuts}
+              />
           </ReadingDialogScale>
         )}
         {tajweedLearningScreen && (
@@ -3777,6 +3817,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen>
               <WebMutashabihatQuiz page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
+                currentMode={viewMode} toggleState={toggleState} onSelectMode={handleSetMode}
                 onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
                   closeWebMutashabihatQuiz();
                   handleSearchResultSelect(page, surah, ayah);

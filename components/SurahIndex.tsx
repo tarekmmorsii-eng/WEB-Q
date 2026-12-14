@@ -1,3 +1,5 @@
+import ModalTitleIcon from './ModalTitleIcon';
+import { ListOrdered } from 'lucide-react';
 import DeleteIcon from './DeleteIcon';
 import React, { useState } from 'react';
 import { JUZ_SECTIONS, JUZ_START_PAGES } from '../constants';
@@ -401,21 +403,18 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
       <div
         className={clsx("w-full sm:w-96 bg-[var(--bg-card)] h-full shadow-2xl flex flex-col transition-colors duration-300", isRTL ? "animate-slide-in" : "animate-slide-in-left")}
         onClick={(e) => e.stopPropagation()}
+        role="dialog" aria-modal="true" aria-labelledby="surah-index-title"
         dir={t.dir}
       >
 
         {/* Header */}
         <div className="sticky top-0 bg-[var(--bg-card)] z-10 border-b border-[var(--border-primary)] p-4 flex justify-between items-center shadow-sm">
-          <div className="flex items-center gap-3">
-            <img
-              src="/mushaf_logo_v2.png?v=10"
-              alt="Logo"
-              className="w-10 h-10 rounded-full border border-amber-500/30"
-            />
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.indexTitle}</h2>
+          <div className="modal-branded-title">
+            <ModalTitleIcon icon={ListOrdered} />
+            <h2 id="surah-index-title" className="text-xl font-bold">{t.indexTitle}</h2>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 transition-colors">
-            <X size={24} />
+          <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
+            <X size={22} aria-hidden="true" />
           </button>
         </div>
 

@@ -7,7 +7,9 @@
       "juz": "ፈተና በጁዝ",
       "hizb": "ፈተና በሒዝብ",
       "rub": "ፈተና በሒዝብ ሩብ",
-      "locate": "ሱራውን ለይ፣ አንቀጹን አጠናቅቅ"
+      "locate": "ሱራውን ለይ፣ አንቀጹን አጠናቅቅ",
+      "hide": "ጽሑፉን ደብቅ",
+      "similarities": "ተመሳሳይ የቁርኣን አንቀጾች"
     },
     "shared": {
       "page": "የአሁኑ ገጽ",
@@ -108,7 +110,9 @@
       "juz": "اختبار بحسب الأجزاء",
       "hizb": "اختبار بحسب الأحزاب",
       "rub": "اختبار بحسب أرباع الأحزاب",
-      "locate": "اعرف الموضع ثم أكمل"
+      "locate": "اعرف الموضع ثم أكمل",
+      "hide": "الإخفاء",
+      "similarities": "المتشابهات"
     },
     "shared": {
       "page": "الصفحة الحالية",
@@ -209,7 +213,9 @@
       "juz": "পারা অনুযায়ী পরীক্ষা",
       "hizb": "হিজব অনুযায়ী পরীক্ষা",
       "rub": "হিজবের এক-চতুর্থাংশ অনুযায়ী পরীক্ষা",
-      "locate": "সূরা শনাক্ত করে আয়াত পূর্ণ করুন"
+      "locate": "সূরা শনাক্ত করে আয়াত পূর্ণ করুন",
+      "hide": "লেখা লুকান",
+      "similarities": "মিলযুক্ত কুরআনের আয়াত"
     },
     "shared": {
       "page": "বর্তমান পৃষ্ঠা",
@@ -310,7 +316,9 @@
       "juz": "Kviz po džuzevima",
       "hizb": "Kviz po hizbovima",
       "rub": "Kviz po četvrtinama hizba",
-      "locate": "Pronađi suru i dovrši ajet"
+      "locate": "Pronađi suru i dovrši ajet",
+      "hide": "Sakrij tekst",
+      "similarities": "Slični ajeti"
     },
     "shared": {
       "page": "Trenutna stranica",
@@ -411,7 +419,9 @@
       "juz": "Quiz nach Dschuz",
       "hizb": "Quiz nach Hizb",
       "rub": "Quiz nach Hizb-Vierteln",
-      "locate": "Sure bestimmen und Vers ergänzen"
+      "locate": "Sure bestimmen und Vers ergänzen",
+      "hide": "Text ausblenden",
+      "similarities": "Ähnliche Koranverse"
     },
     "shared": {
       "page": "Aktuelle Seite",
@@ -512,7 +522,9 @@
       "juz": "Quiz by juz",
       "hizb": "Quiz by hizb",
       "rub": "Quiz by hizb quarter",
-      "locate": "Identify the surah, then complete the verse"
+      "locate": "Identify the surah, then complete the verse",
+      "hide": "Hide text",
+      "similarities": "Similar Quran verses"
     },
     "shared": {
       "page": "Current page",
@@ -613,7 +625,9 @@
       "juz": "Prueba por juz",
       "hizb": "Prueba por hizb",
       "rub": "Prueba por cuartos de hizb",
-      "locate": "Identifica la sura y completa la aleya"
+      "locate": "Identifica la sura y completa la aleya",
+      "hide": "Ocultar texto",
+      "similarities": "Aleyas parecidas"
     },
     "shared": {
       "page": "Página actual",
@@ -714,7 +728,9 @@
       "juz": "آزمون بر اساس جزء",
       "hizb": "آزمون بر اساس حزب",
       "rub": "آزمون بر اساس ربع حزب",
-      "locate": "سوره را پیدا کنید و آیه را کامل کنید"
+      "locate": "سوره را پیدا کنید و آیه را کامل کنید",
+      "hide": "پنهان کردن متن",
+      "similarities": "آیات متشابه"
     },
     "shared": {
       "page": "صفحه کنونی",
@@ -815,7 +831,9 @@
       "juz": "Quiz par juz",
       "hizb": "Quiz par hizb",
       "rub": "Quiz par quart de hizb",
-      "locate": "Identifier la sourate et compléter le verset"
+      "locate": "Identifier la sourate et compléter le verset",
+      "hide": "Masquer le texte",
+      "similarities": "Versets similaires"
     },
     "shared": {
       "page": "Page actuelle",
@@ -916,7 +934,9 @@
       "juz": "Gwaji bisa juz’i",
       "hizb": "Gwaji bisa hizbi",
       "rub": "Gwaji bisa rubu’in hizbi",
-      "locate": "Gano surar, sannan ka cika ayar"
+      "locate": "Gano surar, sannan ka cika ayar",
+      "hide": "Ɓoye rubutu",
+      "similarities": "Ayoyin Alƙur’ani masu kama da juna"
     },
     "shared": {
       "page": "Shafin na yanzu",
@@ -1017,7 +1037,9 @@
       "juz": "पारे के अनुसार परीक्षा",
       "hizb": "हिज़्ब के अनुसार परीक्षा",
       "rub": "हिज़्ब की चौथाई के अनुसार परीक्षा",
-      "locate": "सूरह पहचानें और आयत पूरी करें"
+      "locate": "सूरह पहचानें और आयत पूरी करें",
+      "hide": "लिखावट छिपाएँ",
+      "similarities": "मिलती-जुलती क़ुरआनी आयतें"
     },
     "shared": {
       "page": "वर्तमान पृष्ठ",
@@ -1118,7 +1140,9 @@
       "juz": "Kuis per juz",
       "hizb": "Kuis per hizb",
       "rub": "Kuis per seperempat hizb",
-      "locate": "Kenali surah, lalu lengkapi ayat"
+      "locate": "Kenali surah, lalu lengkapi ayat",
+      "hide": "Sembunyikan teks",
+      "similarities": "Ayat-ayat serupa"
     },
     "shared": {
       "page": "Halaman saat ini",
@@ -1219,7 +1243,9 @@
       "juz": "ジュズ別テスト",
       "hizb": "ヒズブ別テスト",
       "rub": "ヒズブの4分の1ごとのテスト",
-      "locate": "章を特定して節を完成させる"
+      "locate": "章を特定して節を完成させる",
+      "hide": "本文を隠す",
+      "similarities": "似たクルアーンの節"
     },
     "shared": {
       "page": "現在のページ",
@@ -1320,7 +1346,9 @@
       "juz": "Паралар бойынша сынақ",
       "hizb": "Хизбтер бойынша сынақ",
       "rub": "Хизбтің төрттен бірі бойынша сынақ",
-      "locate": "Сүрені тауып, аятты аяқтаңыз"
+      "locate": "Сүрені тауып, аятты аяқтаңыз",
+      "hide": "Мәтінді жасыру",
+      "similarities": "Ұқсас Құран аяттары"
     },
     "shared": {
       "page": "Ағымдағы бет",
@@ -1421,7 +1449,9 @@
       "juz": "주즈별 시험",
       "hizb": "히즈브별 시험",
       "rub": "히즈브의 4분의 1 단위 시험",
-      "locate": "장을 찾고 구절 완성하기"
+      "locate": "장을 찾고 구절 완성하기",
+      "hide": "본문 가리기",
+      "similarities": "비슷한 꾸란 구절"
     },
     "shared": {
       "page": "현재 페이지",
@@ -1522,7 +1552,9 @@
       "juz": "Test li gorî cûzan",
       "hizb": "Test li gorî hizban",
       "rub": "Test li gorî çaryeka hizbê",
-      "locate": "Sûreyê nas bike û ayetê temam bike"
+      "locate": "Sûreyê nas bike û ayetê temam bike",
+      "hide": "Nivîsarê veşêre",
+      "similarities": "Ayetên mîna hev"
     },
     "shared": {
       "page": "Rûpelê niha",
@@ -1623,7 +1655,9 @@
       "juz": "Kuiz mengikut juzuk",
       "hizb": "Kuiz mengikut hizb",
       "rub": "Kuiz mengikut suku hizb",
-      "locate": "Kenal pasti surah dan lengkapkan ayat"
+      "locate": "Kenal pasti surah dan lengkapkan ayat",
+      "hide": "Sembunyikan teks",
+      "similarities": "Ayat al-Quran yang serupa"
     },
     "shared": {
       "page": "Halaman semasa",
@@ -1724,7 +1758,9 @@
       "juz": "Qormaata juziin",
       "hizb": "Qormaata hizbiin",
       "rub": "Qormaata kurmaana hizbiin",
-      "locate": "Suuraa adda baasi; aayata guuti"
+      "locate": "Suuraa adda baasi; aayata guuti",
+      "hide": "Barreeffama dhoksi",
+      "similarities": "Aayata Qur’aanaa wal fakkaatan"
     },
     "shared": {
       "page": "Fuula ammaa",
@@ -1825,7 +1861,9 @@
       "juz": "Тест по джузам",
       "hizb": "Тест по хизбам",
       "rub": "Тест по четвертям хизба",
-      "locate": "Найдите суру и дополните аят"
+      "locate": "Найдите суру и дополните аят",
+      "hide": "Скрытие текста",
+      "similarities": "Похожие аяты"
     },
     "shared": {
       "page": "Текущая страница",
@@ -1926,7 +1964,9 @@
       "juz": "Ikizamini gikurikije juz",
       "hizb": "Ikizamini gikurikije hizb",
       "rub": "Ikizamini gikurikije kimwe cya kane cya hizb",
-      "locate": "Menya sura, wuzuze umurongo"
+      "locate": "Menya sura, wuzuze umurongo",
+      "hide": "Hisha umwandiko",
+      "similarities": "Imirongo ya Korowani isa"
     },
     "shared": {
       "page": "Paji urimo",
@@ -2027,7 +2067,9 @@
       "juz": "ජුස් අනුව ප්‍රශ්නාවලිය",
       "hizb": "හිස්බ් අනුව ප්‍රශ්නාවලිය",
       "rub": "හිස්බ් කොටසක හතරෙන් එක අනුව ප්‍රශ්නාවලිය",
-      "locate": "සූරතය හඳුනාගෙන ආයතය සම්පූර්ණ කරන්න"
+      "locate": "සූරතය හඳුනාගෙන ආයතය සම්පූර්ණ කරන්න",
+      "hide": "පෙළ සඟවන්න",
+      "similarities": "සමාන කුර්ආන් ආයත්"
     },
     "shared": {
       "page": "වත්මන් පිටුව",
@@ -2128,7 +2170,9 @@
       "juz": "Kuiz sipas xhuzeve",
       "hizb": "Kuiz sipas hizbeve",
       "rub": "Kuiz sipas çerekëve të hizbit",
-      "locate": "Gjej suren dhe plotëso ajetin"
+      "locate": "Gjej suren dhe plotëso ajetin",
+      "hide": "Fshih tekstin",
+      "similarities": "Ajete të ngjashme"
     },
     "shared": {
       "page": "Faqja aktuale",
@@ -2229,7 +2273,9 @@
       "juz": "Jaribio kwa juzuu",
       "hizb": "Jaribio kwa hizbu",
       "rub": "Jaribio kwa robo ya hizbu",
-      "locate": "Tambua sura, kisha kamilisha aya"
+      "locate": "Tambua sura, kisha kamilisha aya",
+      "hide": "Ficha maandishi",
+      "similarities": "Aya zinazofanana"
     },
     "shared": {
       "page": "Ukurasa wa sasa",
@@ -2330,7 +2376,9 @@
       "juz": "ஜுஸ் வாரியான தேர்வு",
       "hizb": "ஹிஸ்ப் வாரியான தேர்வு",
       "rub": "ஹிஸ்பின் கால் பகுதி வாரியான தேர்வு",
-      "locate": "சூராவை அறிந்து வசனத்தை நிறைவு செய்"
+      "locate": "சூராவை அறிந்து வசனத்தை நிறைவு செய்",
+      "hide": "உரையை மறை",
+      "similarities": "ஒத்த குர்ஆன் வசனங்கள்"
     },
     "shared": {
       "page": "தற்போதைய பக்கம்",
@@ -2431,7 +2479,9 @@
       "juz": "Pagsusulit ayon sa juz",
       "hizb": "Pagsusulit ayon sa hizb",
       "rub": "Pagsusulit ayon sa sangkapat ng hizb",
-      "locate": "Tukuyin ang surah at kumpletuhin ang talata"
+      "locate": "Tukuyin ang surah at kumpletuhin ang talata",
+      "hide": "Itago ang teksto",
+      "similarities": "Magkakatulad na talata ng Qur’an"
     },
     "shared": {
       "page": "Kasalukuyang pahina",
@@ -2532,7 +2582,9 @@
       "juz": "Cüze göre test",
       "hizb": "Hizbe göre test",
       "rub": "Hizb çeyreğine göre test",
-      "locate": "Sureyi bul, ayeti tamamla"
+      "locate": "Sureyi bul, ayeti tamamla",
+      "hide": "Metni gizle",
+      "similarities": "Benzer ayetler"
     },
     "shared": {
       "page": "Geçerli sayfa",
@@ -2633,7 +2685,9 @@
       "juz": "پارے کے لحاظ سے آزمائش",
       "hizb": "حزب کے لحاظ سے آزمائش",
       "rub": "حزب کے ربع کے لحاظ سے آزمائش",
-      "locate": "سورت پہچانیں، پھر آیت مکمل کریں"
+      "locate": "سورت پہچانیں، پھر آیت مکمل کریں",
+      "hide": "متن چھپائیں",
+      "similarities": "ملتے جلتے قرآنی الفاظ"
     },
     "shared": {
       "page": "موجودہ صفحہ",
@@ -2734,7 +2788,9 @@
       "juz": "Juzlar boʻyicha sinov",
       "hizb": "Hizblar boʻyicha sinov",
       "rub": "Hizbning choragi boʻyicha sinov",
-      "locate": "Surani toping, soʻng oyatni toʻldiring"
+      "locate": "Surani toping, soʻng oyatni toʻldiring",
+      "hide": "Matnni yashirish",
+      "similarities": "Oʻxshash Qurʼon oyatlari"
     },
     "shared": {
       "page": "Joriy sahifa",
@@ -2835,7 +2891,9 @@
       "juz": "Bài kiểm tra theo juz",
       "hizb": "Bài kiểm tra theo hizb",
       "rub": "Bài kiểm tra theo một phần tư hizb",
-      "locate": "Xác định chương rồi hoàn thành câu"
+      "locate": "Xác định chương rồi hoàn thành câu",
+      "hide": "Ẩn văn bản",
+      "similarities": "Các câu Qur’an tương tự"
     },
     "shared": {
       "page": "Trang hiện tại",
@@ -2936,7 +2994,9 @@
       "juz": "Ìdánwò nípa juz",
       "hizb": "Ìdánwò nípa hizb",
       "rub": "Ìdánwò nípa ìdá kan nínú mẹ́rin hizb",
-      "locate": "Dámọ̀ súrá náà, kí o sì parí ẹsẹ̀"
+      "locate": "Dámọ̀ súrá náà, kí o sì parí ẹsẹ̀",
+      "hide": "Fi ọ̀rọ̀ pamọ́",
+      "similarities": "Àwọn ẹsẹ̀ Kùránì tó jọra"
     },
     "shared": {
       "page": "Ojú ìwé yìí",
@@ -3037,7 +3097,9 @@
       "juz": "按分卷（Juz）测验",
       "hizb": "按诵读分段（Hizb）测验",
       "rub": "按诵读分段的四分之一测验",
-      "locate": "找出所属章，再补全经文"
+      "locate": "找出所属章，再补全经文",
+      "hide": "隐藏文字",
+      "similarities": "相似的《古兰经》经文"
     },
     "shared": {
       "page": "当前页",

@@ -200,3 +200,75 @@ test('organizes settings like the app and keeps drafts until save', async ({ pag
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).theme))
         .toBe('high-contrast');
 });
+
+test('keeps Turkish download text inside the reference dialog on desktop and narrow screens', async ({ page }) => {
+    await openReader(page);
+    const settings = page.locator('[data-settings-dialog]');
+    await clickReaderControl(page, page.locator('#tour-settings-btn'));
+    await settings.locator('[data-settings-section-button="appearance"]').click();
+    await settings.getByRole('combobox').first().selectOption('tr');
+    await settings.locator('[data-settings-actions] .settings-save').click();
+
+    const download = page.locator('[data-language-download]');
+    await expect(download).toBeVisible();
+    await expect(download.getByRole('button', { name: 'İndir', exact: true })).toBeVisible();
+    await expect(download.getByRole('heading')).toBeVisible();
+    await expect(download.locator('img')).toHaveCount(0);
+    for (const width of [1536, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect.poll(() => download.evaluate(panel => {
+            const title = panel.querySelector('h2')!;
+            return { panel: panel.scrollWidth - panel.clientWidth, title: title.scrollWidth - title.clientWidth };
+        })).toEqual({ panel: 0, title: 0 });
+    }
+    await download.getByRole('button', { name: 'Mushafa devam et' }).click();
+    await expect(download).toHaveCount(0);
+});
+
+test('shows More shortcuts in Settings and applies them only on save', async ({ page }) => {
+    await openReader(page);
+    const more = page.locator('[data-web-reading-more]');
+    const settings = page.locator('[data-settings-dialog]');
+    const opener = page.locator('[data-open-web-reading-more]');
+    await clickReaderControl(page, opener);
+    await expect(more.locator('[data-reading-action="theme"]')).toHaveCount(0);
+    await more.locator('[data-reading-action="more-shortcuts"]').click();
+
+    const options = settings.locator('[data-settings-more-shortcuts]');
+    await expect(options).toHaveAttribute('open', '');
+    await expect(options.locator('[data-pinned-more-shortcut]')).toHaveCount(9);
+    const checkbox = options.locator('[data-more-shortcut="theme"]');
+    await checkbox.check();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).moreShortcuts?.theme)).toBeUndefined();
+    await settings.locator('[data-settings-actions] .settings-save').click();
+
+    await expect(settings).toHaveCount(0);
+    await clickReaderControl(page, opener);
+    await expect(more.locator('[data-reading-action="theme"]')).toBeVisible();
+});
+
+test('uses the app practice tabs and returns to the selected quiz scope', async ({ page }) => {
+    await openReader(page);
+    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
+    const practice = page.locator('[data-web-mutashabihat-quiz]');
+    const hide = practice.locator('[data-practice-tab="hide"]');
+    const similarities = practice.locator('[data-practice-tab="similarities"]');
+    await expect(similarities).toHaveAttribute('aria-selected', 'true');
+    await expect(practice.locator('[data-web-practice-scope]')).toHaveCount(7);
+    const startingVerse = await page.locator('.swiper-slide-active [data-word-ayah]').first().getAttribute('data-word-ayah');
+    await similarities.focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(hide).toBeFocused();
+    await expect(page.locator('.swiper-slide-active [data-word-ayah]').first()).toHaveAttribute('data-word-ayah', startingVerse!);
+    await expect(hide).toHaveAttribute('aria-selected', 'true');
+    await practice.locator('.reading-practice-catalogue .reading-practice-card').first().click();
+    await expect(practice.locator('[data-practice-option]')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await similarities.click();
+    const scope = practice.locator('[data-web-practice-scope="surah"]');
+    await scope.click();
+    const quiz = page.locator('[data-mutashabihat-quiz]');
+    await expect(quiz.locator('.modal-title-icon')).toBeVisible();
+    await quiz.locator('header button').first().click();
+    await expect(scope).toBeFocused();
+});

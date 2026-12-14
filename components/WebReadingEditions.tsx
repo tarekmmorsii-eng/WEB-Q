@@ -1,13 +1,35 @@
+import { useFeedback } from '../contexts/FeedbackContext';
 import { useEffect, useRef } from 'react';
-import { BookOpen, BookOpenText, Check, ChevronDown, Mic, ScrollText, Settings, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { BookOpen, BookOpenText, Check, ChevronDown, ScrollText, Settings, Plus, MessageSquare, X } from 'lucide-react';
 import { LANGUAGE_NAMES, type Language, type Translations } from '../i18n/translations';
 import { mushafTafsirControls, tafsirSourceLabel } from '../i18n/guideTafsirText';
 import labels from '../i18n/webReadingEditionText.json';
+import settingsLabels from '../i18n/webSettingsText.json';
 import { getWebTafsirSource } from '../services/webMushafTafsir';
 import { handleWebQuizKeys } from './webQuizKeyboard';
 import './webReadingEditions.css';
 
-export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed, onTafsir, onLessons, onSettings, recordings, onClose }: {
+export interface ReadingMoreAction {
+    id: string;
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    active?: boolean;
+    disabled?: boolean;
+}
+
+function ReadingMoreButton({ action }: { action: ReadingMoreAction }) {
+    const Icon = action.icon;
+    return <button type="button" className="web-edition-action" data-reading-action={action.id}
+        aria-pressed={action.active} disabled={action.disabled} onClick={action.onClick}>
+        <Icon size={20} aria-hidden="true" />
+        <span>{action.label}</span>
+        {action.active && <Check size={16} aria-hidden="true" />}
+    </button>;
+}
+
+export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed, onTafsir, onLessons, onSettings, onCustomize, pinned, shortcuts, onClose }: {
     language: Language;
     t: Translations;
     title: string;
@@ -17,10 +39,13 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
     onTafsir: () => void;
     onLessons: () => void;
     onSettings: () => void;
-    recordings?: { label: string; open: () => void };
+    onCustomize: () => void;
+    pinned: ReadingMoreAction[];
+    shortcuts: ReadingMoreAction[];
     onClose: () => void;
 }) {
     const heading = useRef<HTMLHeadingElement>(null);
+    const { openFeedback } = useFeedback();
     useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
 
     return (
@@ -33,7 +58,7 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
                     <h2 ref={heading} tabIndex={-1} id="web-reading-more-title" className="min-w-0 flex-1 text-center font-bold">{title}</h2>
                     <button type="button" className="modal-standard-close" onClick={onSettings} aria-label={t.settings}><Settings size={20} aria-hidden="true" /></button>
                 </header>
-                <div className="web-more-actions">
+                <div className="web-more-actions" data-more-pinned>
                     <button type="button" className="web-edition-action" data-web-reading-edition="tajweed"
                         aria-pressed={tajweed} onClick={onTajweed}>
                         <BookOpen size={22} aria-hidden="true" />
@@ -50,11 +75,15 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
                         <BookOpenText size={22} aria-hidden="true" />
                         <span>{labels[language].colors.openLessons}</span>
                     </button>
-                    {recordings && (
-                        <button type="button" className="web-edition-action" data-reading-action="recordings-library" onClick={recordings.open}>
-                            <Mic size={22} aria-hidden="true" /><span>{recordings.label}</span>
-                        </button>
-                    )}
+                    {pinned.map(action => <ReadingMoreButton key={action.id} action={action} />)}
+                    <ReadingMoreButton action={{ id: 'feedback', icon: MessageSquare, label: t.feedback, onClick: () => {
+                        onClose();
+                        openFeedback('interface_notes');
+                    } }} />
+                </div>
+                <div className="web-more-actions web-more-shortcuts" data-more-shortcuts>
+                    {shortcuts.map(action => <ReadingMoreButton key={action.id} action={action} />)}
+                    <ReadingMoreButton action={{ id: 'more-shortcuts', icon: Plus, label: settingsLabels[language].addMoreShortcuts, onClick: onCustomize }} />
                 </div>
             </section>
         </div>

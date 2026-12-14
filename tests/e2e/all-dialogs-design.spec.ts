@@ -82,7 +82,7 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
   if(view==='settings')await expect(panel.locator('.settings-heading-icon')).toBeVisible();
-  else if(['color','calculator','guide','translations','audio','similar'].includes(view))await expect(panel.locator('.modal-title-icon svg').first()).toBeVisible();
+  else if(['color','calculator','guide','index','translations','audio','similar'].includes(view))await expect(panel.locator('.modal-title-icon svg').first()).toBeVisible();
   else await expect(panel.locator('img[src*="logo"]').first()).toBeVisible();
   await expect(overlay).toHaveCSS('background-color','rgba(0, 0, 0, 0.5)');
   await expect(overlay).toHaveCSS('backdrop-filter','blur(4px)');

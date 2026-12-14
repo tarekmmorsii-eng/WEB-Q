@@ -1,5 +1,6 @@
+import { BookOpenText } from 'lucide-react';
 import AyahDialogButton from './AyahDialogButton';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useEffect, useRef, useState } from 'react';
 import { SURAHS } from '../constants/surahData';
 import { contextualReason, getHubVerse, HUB_API, HubMark, HubVerse, HubWord, ruleAppearance, ruleCondition } from '../services/juzOneTajweed';
@@ -85,7 +86,7 @@ export default function JuzOneTajweedModal({ surahNumber, ayahNumber, language, 
         }}>
             <header className="p-3 border-b border-[var(--border-primary)] flex items-center justify-between gap-2">
                 <AyahDialogButton kind="back" language={language} onClick={onBack}/>
-                <div className="min-w-0 flex-1"><h2 id="juz-tajweed-title" className="modal-branded-title font-bold text-lg"><ModalLogo />أحكام التجويد</h2><p className="text-sm">{SURAHS[surahNumber - 1]?.name} · {ayahNumber} — تجربة الجزء الأول</p></div>
+                <div className="min-w-0 flex-1"><h2 id="juz-tajweed-title" className="modal-branded-title font-bold text-lg"><ModalTitleIcon icon={BookOpenText} />أحكام التجويد</h2><p className="text-sm">{SURAHS[surahNumber - 1]?.name} · {ayahNumber} — تجربة الجزء الأول</p></div>
                 <AyahDialogButton kind="close" language={language} onClick={onClose}/>
             </header>
             <div className="overflow-y-auto min-h-0 p-3" style={{ overflowWrap: 'anywhere' }}>
