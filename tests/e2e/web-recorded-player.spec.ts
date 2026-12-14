@@ -1,4 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { chromium, expect, test, type Locator, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 type Clip = { surah: number; ayah: number; duration: number };
 type Reader = { id: string; name: string; authorId?: string; clips: Clip[] };
@@ -6,8 +8,7 @@ type Playback = { duration: number; currentTime: number };
 
 const authorId = '5e64ae10-6d5b-4b7a-8f2e-a87c12d0fb3c';
 
-function wave(seconds: number) {
-    const rate = 8000;
+function wave(seconds: number, amplitude = 1000, rate = 8000) {
     const samples = Math.round(seconds * rate);
     const bytes = Buffer.alloc(44 + samples * 2);
     bytes.write('RIFF');
@@ -23,7 +24,7 @@ function wave(seconds: number) {
     bytes.write('data', 36);
     bytes.writeUInt32LE(samples * 2, 40);
     for (let i = 0; i < samples; i++) {
-        bytes.writeInt16LE(Math.round(Math.sin(i * Math.PI / 10) * 1000), 44 + i * 2);
+        bytes.writeInt16LE(Math.round(Math.sin(i * 2 * Math.PI * 440 / rate) * amplitude), 44 + i * 2);
     }
     return bytes;
 }
@@ -70,11 +71,11 @@ function makeBackup(readers: Reader[]) {
     };
 }
 
-async function openReader(page: Page) {
-    await page.addInitScript(() => {
+async function openReader(page: Page, startPage = 4) {
+    await page.addInitScript(start => {
         localStorage.setItem('hasSeenTour', 'true');
         localStorage.setItem('quran_language_selected', 'true');
-        localStorage.setItem('quran_last_page', '4');
+        localStorage.setItem('quran_last_page', String(start));
         localStorage.setItem('quran_app_settings', JSON.stringify({ language: 'ar', theme: 'classic-mushaf' }));
         localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
         const ended: Playback[] = [];
@@ -91,7 +92,7 @@ async function openReader(page: Page) {
             }
             return play.call(this);
         };
-    });
+    }, startPage);
     // Ensure that the player can read these audio clips without retrieving any online reciter.
     await page.route(/^https?:\/\//, route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
         ? route.continue() : route.abort());
@@ -113,6 +114,15 @@ async function openControl(page: Page, opener: Locator, destination: Locator) {
 
 async function playback(page: Page) {
     return page.evaluate(() => (window as Window & { recordedPlayback?: Playback[] }).recordedPlayback ?? []);
+}
+
+async function openBackupSettings(page: Page) {
+    const settings = page.locator('[data-settings-dialog]');
+    await openControl(page, page.locator('#tour-settings-btn'), settings);
+    await settings.locator('[data-settings-section-button="audio"]').click();
+    const backup = settings.locator('[data-personal-backup]');
+    await backup.locator('summary').click();
+    return { settings, backup };
 }
 
 test('plays an imported recitation inside the Mushaf from its first saved verse', async ({ page }) => {
@@ -148,11 +158,7 @@ test('plays an imported recitation inside the Mushaf from its first saved verse'
 
 test('plays restored library and personal recordings as selectable sources', async ({ page }) => {
     await openReader(page);
-    const settings = page.locator('[data-settings-dialog]');
-    await openControl(page, page.locator('#tour-settings-btn'), settings);
-    await settings.locator('[data-settings-section-button="audio"]').click();
-    const backup = settings.locator('[data-personal-backup]');
-    await backup.locator('summary').click();
+    const { settings, backup } = await openBackupSettings(page);
     await backup.locator('input[type="file"]').setInputFiles(makeBackup([
         { id: 'local:own', name: '', clips: [{ surah: 1, ayah: 2, duration: .58 }] },
         { id: 'local:import:85454c06-6acd-429a-bcb8-1098213c73cb', name: 'قارئ مستعاد', authorId,
@@ -182,4 +188,119 @@ test('plays restored library and personal recordings as selectable sources', asy
     await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
     await expect.poll(async () => (await playback(page)).length).toBe(2);
     expect((await playback(page))[1].duration).toBeCloseTo(.58, 2);
+});
+
+test('records consecutive verses, exports their audio, and plays it after restoring into a clean browser context', async ({ baseURL }, testInfo) => {
+    test.setTimeout(90_000);
+    const microphonePath = testInfo.outputPath('synthetic-microphone.wav');
+    await mkdir(testInfo.outputDir, { recursive: true });
+    await writeFile(microphonePath, wave(2, 12000, 48000));
+    const browser = await chromium.launch({
+        args: [
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+            '--use-file-for-fake-audio-capture=' + microphonePath,
+        ],
+    });
+    try {
+        const source = await browser.newContext({
+            baseURL, serviceWorkers: 'block', permissions: ['microphone'], viewport: { width: 430, height: 860 },
+        });
+        const page = await source.newPage();
+        await openReader(page, 1);
+        const verseOptions = page.locator('.swiper-slide-active [data-open-ayah-options="1:5"]');
+        const menu = page.locator('[data-ayah-options]');
+        const recorder = page.getByTestId('ayah-recording-dialog');
+        const start = recorder.getByTestId('ayah-recording-start');
+        const stop = recorder.getByTestId('ayah-recording-stop');
+        const draft = recorder.getByTestId('ayah-recording-draft-audio');
+        const showText = recorder.getByTestId('ayah-recording-show-text');
+        const session = recorder.getByTestId('ayah-recording-session');
+
+        const recordDraft = async () => {
+            await expect(stop).toBeVisible();
+            await expect(recorder.getByRole('status').filter({ hasText: 'تم التقاط الصوت' })).toBeVisible();
+            await stop.click();
+            await expect(draft).toBeVisible();
+            return draft.evaluate(async player => {
+                const response = await fetch((player as HTMLAudioElement).src);
+                const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+            });
+        };
+
+        await verseOptions.click();
+        await menu.getByRole('button', { name: 'سجّل بصوتي' }).click();
+        await expect(recorder.getByTestId('ayah-recording-verse-text')).toBeVisible();
+        await showText.uncheck();
+        await start.click();
+        const firstClip = await recordDraft();
+        await recorder.getByTestId('ayah-recording-save-and-next').click();
+        await expect(recorder).toContainText('1:6');
+        await expect(showText).not.toBeChecked();
+        await expect(session).toHaveAttribute('data-saved-ayah-count', '1');
+        const secondClip = await recordDraft();
+        await recorder.getByTestId('ayah-recording-save').click();
+        await expect(session).toHaveAttribute('data-saved-ayah-count', '2');
+        await expect(recorder.getByTestId('ayah-recording-saved-audio')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(recorder).toHaveCount(0);
+        await expect(menu.locator('[data-has-recording="true"]')).toBeVisible();
+
+        await page.reload();
+        await verseOptions.click();
+        await menu.locator('[data-has-recording="true"]').click();
+        await expect(showText).not.toBeChecked();
+        await expect(recorder.getByTestId('ayah-recording-saved-audio')).toBeVisible();
+        await recorder.locator('[data-ayah-dialog-button="close"]').click();
+        await menu.locator('[data-ayah-dialog-button="close"]').click();
+        const { backup } = await openBackupSettings(page);
+        await backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' }).check();
+        const downloadEvent = page.waitForEvent('download');
+        await backup.getByRole('button', { name: 'حفظ نسخة', exact: true }).click();
+        const download = await downloadEvent;
+        const file = await download.path();
+        const bytes = await readFile(file);
+        expect(bytes.subarray(0, 8).toString()).toBe('MSHFBKP2');
+        let offset = 12 + bytes.readUInt32BE(8);
+        const manifest = JSON.parse(bytes.subarray(12, offset).toString());
+        expect(manifest.recitations).toHaveLength(1);
+        expect(manifest.recitations[0].id).toBe('local:own');
+        const clips = manifest.recitations[0].recordings as { surah: number; ayah: number; bytes: number }[];
+        expect(clips.map(({ surah, ayah }) => [surah, ayah])).toEqual([[1, 5], [1, 6]]);
+        expect(clips.map(clip => {
+            const digest = createHash('sha256').update(bytes.subarray(offset, offset + clip.bytes)).digest('hex');
+            offset += clip.bytes;
+            return digest;
+        })).toEqual([firstClip, secondClip]);
+        expect(offset).toBe(bytes.length);
+
+        const fresh = await browser.newContext({ baseURL, serviceWorkers: 'block' });
+        try {
+            const restored = await fresh.newPage();
+            await openReader(restored);
+            const destination = await openBackupSettings(restored);
+            await destination.backup.locator('input[type="file"]').setInputFiles({
+                name: download.suggestedFilename(), mimeType: 'application/octet-stream', buffer: bytes,
+            });
+            await expect(destination.backup.locator('[data-backup-audio-count]')).toBeVisible();
+            await destination.backup.getByRole('button', { name: 'استعادة', exact: true }).click();
+            await expect(destination.backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
+
+            const player = restored.locator('#tour-audio-player');
+            await destination.settings.getByRole('button', { name: 'تلاوة الآيات', exact: true }).click();
+            await player.locator('select').selectOption('local:own');
+            await player.locator('[data-reader-surahs-shortcut]').click();
+            const surahs = restored.locator('[data-reciter-surahs="own"]');
+            await surahs.getByRole('button', { name: 'الفاتحة', exact: true }).click();
+            await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
+            await expect.poll(async () => (await playback(restored)).length).toBe(2);
+            expect((await playback(restored)).every(clip => clip.currentTime > 0)).toBe(true);
+            await expect(restored.getByText(/غير مسجّلة لهذا القارئ/)).toContainText(/[٧7]/);
+        } finally {
+            await fresh.close();
+        }
+    } finally {
+        await browser.close();
+    }
 });

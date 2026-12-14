@@ -2,7 +2,8 @@ import { useWebReadingEditions } from './hooks/useWebReadingEditions';
 import type { TajweedLearningScreen } from './components/TajweedLearningSheet';
 import type { LessonPassage } from './i18n/tajweedLessonTypes';
 import { personalRecitationText } from './i18n/personalRecitationText';
-import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter } from './services/personalRecitations';
+import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter, type RecitationVerse } from './services/personalRecitations';
+import { dismissDialogStep } from './hooks/useDialogBack';
 import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors, type ReadingMoreAction } from './components/WebReadingEditions';
 import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
 import { readingViewText } from './i18n/readingViewText';
@@ -60,6 +61,7 @@ import { Mutashabiha } from './types';
 import TourWelcomeModal from './components/TourWelcomeModal';
 
 const EMPTY_ARRAY: any[] = [];
+const RECORDING_SHOW_AYAH_KEY = 'mushaf-recording-show-ayah';
 
 import TourClickOverlay from './components/TourClickOverlay';
 import PrayerModeButton from './components/PrayerModeButton';
@@ -927,9 +929,21 @@ export default function App() {
   const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
   const [tajweedWitness, setTajweedWitness] = useState<LessonPassage | null>(null);
   const witnessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [recordingVerse, setRecordingVerse] = useState<{ surah: number; ayah: number } | null>(null);
-  const [recordings, setRecordings] = useState<{ initialVerse?: { surah: number; ayah: number }; focusExport?: boolean } | null>(null);
-  const canRecordAyah = !isNative && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+  const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
+  const [recordings, setRecordings] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
+  const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
+    try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
+  });
+  const openRecording = (verse: RecitationVerse) => {
+    closeAudioPlayer();
+    setRecordingVerse(verse);
+  };
+  const closeRecording = () => {
+    if (recordingVerse && recordings) {
+      setRecordings({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah } });
+    }
+    setRecordingVerse(null);
+  };
   useEffect(() => () => clearTimeout(witnessTimer.current), []);
   const readingMoreButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -1476,6 +1490,7 @@ export default function App() {
     isWebMutashabihatQuizOpen,
     isReadingMoreOpen,
     tajweedLearningScreen,
+    recordingVerse,
     isIndexOpen,
     isSearchOpen,
     isSettingsOpen,
@@ -1492,6 +1507,7 @@ export default function App() {
       isWebMutashabihatQuizOpen,
       isReadingMoreOpen,
       tajweedLearningScreen,
+      recordingVerse,
       isIndexOpen,
       isSearchOpen,
       isSettingsOpen,
@@ -1501,7 +1517,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1578,6 +1594,10 @@ export default function App() {
       // event.preventDefault(); // popstate is not cancellable, but good for intent
 
       const current = stateRef.current;
+      if (current.recordingVerse && dismissDialogStep('recorder')) {
+        window.history.pushState(event.state, '');
+        return;
+      }
       if (current.tajweedLearningScreen || event.state?.webTajweedLessons) {
         setTajweedLearningScreen(event.state?.webTajweedLessons ? (event.state.lesson ?? 'catalog') : null);
         if (!event.state?.webTajweedLessons) {
@@ -2647,6 +2667,10 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!e.defaultPrevented && e.key === 'Escape' && recordingVerse && dismissDialogStep('recorder')) {
+        e.preventDefault();
+        return;
+      }
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
@@ -3728,7 +3752,7 @@ export default function App() {
         />
 
         {
-          ratingModalData && (
+          ratingModalData && !recordingVerse && (
             <Suspense fallback={null}>
             <ReadingDialogScale><AyahOptionsModal
               isOpen={!!ratingModalData}
@@ -3737,10 +3761,7 @@ export default function App() {
               ayahNumber={ratingModalData.ayah}
               currentRating={getAyahRating(ratingModalData.surah, ratingModalData.ayah)}
               onPlay={() => handlePlaySingleAyah(ratingModalData.surah, ratingModalData.ayah)}
-              onRecord={canRecordAyah ? () => {
-                setRecordingVerse(ratingModalData);
-                setRatingModalData(null);
-              } : undefined}
+              onRecord={isNative ? undefined : () => openRecording(ratingModalData)}
               onRate={(r) => handleSaveRating(r)}
               onBookmark={() => {
                 if (pageData) {
@@ -3842,22 +3863,36 @@ export default function App() {
             </Suspense>
           </ReadingDialogScale>
         )}
-        {(recordingVerse || recordings) && (
+        {recordingVerse && (
+          <Suspense fallback={null}>
+            <ReadingDialogScale>
+              <RecordAyahModal {...recordingVerse} language={settings.language as Language}
+                showAyahText={showRecordingAyah}
+                onShowAyahTextChange={show => {
+                  setShowRecordingAyah(show);
+                  try { localStorage.setItem(RECORDING_SHOW_AYAH_KEY, String(show)); } catch { /* Keep the in-memory preference. */ }
+                }}
+                onClose={closeRecording}
+                onSaveAndNext={recordingVerse.ayah < (SURAHS[recordingVerse.surah - 1]?.ayahCount ?? 0)
+                  ? () => setRecordingVerse(current => current === recordingVerse
+                    ? { surah: current.surah, ayah: current.ayah + 1, autoStart: true }
+                    : current)
+                  : undefined}
+                onShare={() => {
+                  setRecordings({ initialVerse: { surah: recordingVerse.surah, ayah: recordingVerse.ayah }, focusExport: true });
+                  setRatingModalData(null);
+                  setRecordingVerse(null);
+                }} />
+            </ReadingDialogScale>
+          </Suspense>
+        )}
+        {recordings && !recordingVerse && (
           <ReadingDialogScale fullScreen>
             <Suspense fallback={null}>
-              {recordingVerse && <RecordAyahModal {...recordingVerse} language={settings.language as Language}
-                onClose={() => setRecordingVerse(null)}
-                onShare={() => {
-                  setRecordings({ initialVerse: recordingVerse, focusExport: true });
-                  setRecordingVerse(null);
-                }} />}
-              {recordings && <PersonalRecitationsModal {...recordings} language={settings.language as Language}
-                onOpenRecording={canRecordAyah ? verse => {
-                  setRecordings(null);
-                  setRecordingVerse({ surah: verse.surah, ayah: verse.ayah });
-                } : undefined}
+              <PersonalRecitationsModal {...recordings} language={settings.language as Language}
+                onOpenRecording={isNative ? undefined : openRecording}
                 onOpenImportedSurah={handleOpenRecordedSurah}
-                onClose={() => setRecordings(null)} />}
+                onClose={() => setRecordings(null)} />
             </Suspense>
           </ReadingDialogScale>
         )}
