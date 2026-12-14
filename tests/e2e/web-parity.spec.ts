@@ -250,8 +250,8 @@ test('shows More shortcuts in Settings and applies them only on save', async ({ 
 
 test('uses the app practice tabs and returns to the selected quiz scope', async ({ page }) => {
     await openReader(page);
-    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
     const practice = page.locator('[data-web-mutashabihat-quiz]');
+    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'), practice);
     const hide = practice.locator('[data-practice-tab="hide"]');
     const similarities = practice.locator('[data-practice-tab="similarities"]');
     await expect(similarities).toHaveAttribute('aria-selected', 'true');
