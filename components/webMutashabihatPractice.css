@@ -1,31 +1,43 @@
-[data-mutashabihat-quiz] .dialog-muted {
+.web-quiz-panel .dialog-muted {
     color: var(--text-secondary);
 }
 
-[data-mutashabihat-quiz] .dialog-surface-subtle {
+.web-quiz-panel .dialog-surface-subtle {
     background: var(--bg-secondary);
 }
 
-[data-mutashabihat-quiz] .dialog-selection,
-[data-mutashabihat-quiz] .dialog-action {
+.web-quiz-panel .dialog-selection,
+.web-quiz-panel .dialog-action {
     border: 1px solid var(--border-primary);
     border-radius: 0.75rem;
     background: var(--bg-card);
 }
 
-[data-mutashabihat-quiz] .dialog-action {
+.web-quiz-panel .dialog-action {
     padding-inline: 0.75rem;
     font-weight: 700;
 }
 
-[data-mutashabihat-quiz] .dialog-action--primary {
+.web-quiz-panel .dialog-action--primary {
     background: #064e3b;
     color: white;
 }
 
-[data-mutashabihat-quiz] :is(.dialog-selection, .dialog-action):focus-visible {
+.web-quiz-panel :is(.dialog-selection, .dialog-action):focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
+}
+
+.web-quiz-panel .dialog-selection[aria-pressed="true"] {
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 12%, var(--bg-card));
+}
+
+@media (hover: hover) {
+    .web-quiz-panel .web-quiz-menu-row:hover {
+        background: var(--bg-secondary);
+        border-color: var(--accent-color);
+    }
 }
 
 [data-mutashabihat-quiz] [data-quiz-answer-state="right"] {

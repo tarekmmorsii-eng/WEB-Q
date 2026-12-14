@@ -500,6 +500,7 @@ export default function App() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isMemorizationStatsOpen, setIsMemorizationStatsOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
+  const [settingsThemePicker, setSettingsThemePicker] = useState<{ theme: string; apply: (theme: string) => void }>();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsAudioActive, setSettingsAudioActive] = useState(false);
   const [preparingSettingsTour, setPreparingSettingsTour] = useState(false);
@@ -1474,7 +1475,10 @@ export default function App() {
       }
       else if (modalType === 'stats') setIsMemorizationStatsOpen(false);
       else if (modalType === 'notifications') setIsNotificationOpen(false);
-      else if (modalType === 'colorPicker') setIsColorPickerOpen(false);
+      else if (modalType === 'colorPicker') {
+        setIsColorPickerOpen(false);
+        setSettingsThemePicker(undefined);
+      }
       else if (modalType === 'rating') setRatingModalData(null);
     };
 
@@ -3371,7 +3375,8 @@ export default function App() {
               onOpenIndex={() => setIsIndexOpen(true)}
               onOpenSearch={() => setIsSearchOpen(true)}
               onOpenMemorization={() => setIsMemorizationStatsOpen(true)}
-              onOpenNotifications={handleOpenAlarmManager}
+              onOpenReminders={handleOpenAlarmManager}
+              onOpenNotifications={handleOpenNotifications}
               notificationUnreadCount={totalUnread}
               onOpenMutashabihat={() => {
                 const currentS = pageData?.ayahs?.[0]?.surah?.number || 1;
@@ -3379,9 +3384,20 @@ export default function App() {
                 setMutashabihatIndexAyah(undefined);
                 setIsMutashabihatIndexOpen(true);
               }}
-              onOpenColorPicker={() => setIsColorPickerOpen(true)}
+              onOpenColorPicker={(theme, apply) => {
+                setSettingsThemePicker({ theme, apply });
+                setIsColorPickerOpen(true);
+              }}
+              onOpenQuiz={isNative ? undefined : () => {
+                setIsSettingsOpen(false);
+                openWebMutashabihatQuiz();
+              }}
               onOpenReciterSelection={() => { setSettingsAudioActive(true); openAudioPlayer(); }}
-              onTogglePageBookmark={togglePageBookmark}
+              onTogglePageBookmark={() => {
+                togglePageBookmark();
+                setIsSettingsOpen(false);
+              }}
+              onToggleFullscreen={toggleFullscreen}
               isPageBookmarked={isPageBookmarked}
               hasUpdate={hasAppUpdate}
               onUpdateApp={handleUpdateApp}
@@ -3560,10 +3576,18 @@ export default function App() {
 
         <ColorPickerModal
           isOpen={isColorPickerOpen}
-          onClose={() => setIsColorPickerOpen(false)}
-          currentThemeId={settings.theme}
+          onClose={() => {
+            setIsColorPickerOpen(false);
+            setSettingsThemePicker(undefined);
+          }}
+          currentThemeId={settingsThemePicker?.theme ?? settings.theme}
           onSelectTheme={(themeId) => {
-            setSettings(prev => ({ ...prev, theme: themeId }));
+            if (settingsThemePicker) {
+              settingsThemePicker.apply(themeId);
+              setSettingsThemePicker({ ...settingsThemePicker, theme: themeId });
+            } else {
+              setSettings(prev => ({ ...prev, theme: themeId }));
+            }
           }}
           t={t}
         />

@@ -15,6 +15,8 @@ export interface Theme {
     };
 }
 
+export const HIGH_CONTRAST_THEME_ID = 'high-contrast';
+
 export const THEMES: Theme[] = [
     // 1. المصحف الكلاسيكي (Day default)
     {
@@ -143,6 +145,13 @@ export const THEMES: Theme[] = [
         nameAr: 'شمس الصباح',
         isDark: false,
         colors: { background: '#FDF6E3', text: '#657B83', primary: '#b58900', secondary: '#eee8d5', border: '#ddd6c5', cardBg: '#fefcf5', accent: '#0891B2' }
+    },
+    {
+        id: HIGH_CONTRAST_THEME_ID,
+        name: 'High Contrast',
+        nameAr: 'وضوح أعلى',
+        isDark: false,
+        colors: { background: '#FFFFFF', text: '#1A1A1A', primary: '#252525', secondary: '#F2F2F2', border: '#707070', cardBg: '#FFFFFF', accent: '#252525' }
     }
 ];
 

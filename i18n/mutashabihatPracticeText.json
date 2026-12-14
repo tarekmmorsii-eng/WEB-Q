@@ -6,7 +6,8 @@
       "surah": "ፈተና በሱራ",
       "juz": "ፈተና በጁዝ",
       "hizb": "ፈተና በሒዝብ",
-      "rub": "ፈተና በሒዝብ ሩብ"
+      "rub": "ፈተና በሒዝብ ሩብ",
+      "locate": "ሱራውን ለይ፣ አንቀጹን አጠናቅቅ"
     },
     "shared": {
       "page": "የአሁኑ ገጽ",
@@ -24,12 +25,30 @@
       "lastScore": "ያለፈው ውጤት"
     },
     "locate": {
+      "question": "ጥያቄ",
+      "locate": "ሱራ መለየት",
+      "complete": "አንቀጽ ማጠናቀቅ",
+      "pickSurah": "ይህ ክፍል በየትኛው ሱራ ውስጥ ይገኛል?",
+      "pickCompletion": "ከዚህ ክፍል ቀጥሎ የሚመጡትን ቃላት ምረጥ።",
+      "continue": "ወደ አንቀጹ ማጠናቀቅ ቀጥል",
+      "back": "ወደ ሱራ ምርጫ ተመለስ",
+      "correction": "መልሱን አረጋግጥ",
+      "incorrect": "ስህተት",
+      "yourAnswer": "መልስህ",
+      "fullResult": "ሁለቱም መልሶች ትክክል የሆኑባቸው ጥያቄዎች",
+      "results": "የዙሩ ውጤት",
+      "restart": "አዲስ ዙር",
+      "scope": "የዙሩ ወሰን",
+      "surah": "የአሁኑ ሱራ",
+      "chooseSurah": "ከዚህ ገጽ አንድ ሱራ ምረጥ",
+      "empty": "በዚህ ወሰን ተስማሚ ጥያቄ የለም። ሌላ ወሰን ወይም ገጽ ምረጥ።",
       "noMistakes": "ለመገምገም የሚጠብቅ ስህተት የለም።",
       "reviewError": "የተቀመጡትን ስህተቶች መክፈት አልተቻለም።",
       "saveError": "መልሱን በዚህ መሣሪያ ማስቀመጥ አልተቻለም።",
       "reviewed": "ተገምግሟል",
       "reviewScore": "የተገመገሙ ስህተቶች",
       "previousMistake": "ያለፈው ስህተት",
+      "correctAnswer": "ትክክለኛው መልስ",
       "mistakes": {
         "surah": "ሱራ",
         "completion": "አንቀጽ ማጠናቀቅ",
@@ -88,7 +107,8 @@
       "surah": "اختبار بحسب السور",
       "juz": "اختبار بحسب الأجزاء",
       "hizb": "اختبار بحسب الأحزاب",
-      "rub": "اختبار بحسب أرباع الأحزاب"
+      "rub": "اختبار بحسب أرباع الأحزاب",
+      "locate": "اعرف الموضع ثم أكمل"
     },
     "shared": {
       "page": "الصفحة الحالية",
@@ -106,6 +126,23 @@
       "lastScore": "آخر نتيجة"
     },
     "locate": {
+      "question": "السؤال",
+      "locate": "تحديد السورة",
+      "complete": "إكمال الآية",
+      "pickSurah": "في أي سورة ورد هذا المقطع؟",
+      "pickCompletion": "اختر اللفظ الذي يأتي بعد المقطع.",
+      "continue": "انتقل إلى إكمال الآية",
+      "back": "العودة إلى اختيار السورة",
+      "correction": "عرض التصحيح",
+      "incorrect": "خطأ",
+      "yourAnswer": "اختيارك",
+      "fullResult": "إجمالي الأسئلة الصحيحة",
+      "results": "نتيجة الجولة",
+      "restart": "جولة جديدة",
+      "scope": "نطاق الجولة",
+      "surah": "السورة الحالية",
+      "chooseSurah": "اختر سورة من الصفحة الحالية",
+      "empty": "لا توجد أسئلة مناسبة في هذا النطاق. جرّب النطاق الآخر أو انتقل إلى موضع آخر.",
       "noMistakes": "لا توجد أخطاء بانتظار المراجعة.",
       "reviewError": "تعذّر فتح الأخطاء المحفوظة.",
       "saveError": "تعذّر حفظ الإجابة على الجهاز.",
@@ -116,7 +153,8 @@
         "surah": "السورة",
         "completion": "التتمة",
         "both": "السورة والتتمة"
-      }
+      },
+      "correctAnswer": "الإجابة الصحيحة"
     },
     "practice": {
       "juz": "الأجزاء",
@@ -170,7 +208,8 @@
       "surah": "সূরা অনুযায়ী পরীক্ষা",
       "juz": "পারা অনুযায়ী পরীক্ষা",
       "hizb": "হিজব অনুযায়ী পরীক্ষা",
-      "rub": "হিজবের এক-চতুর্থাংশ অনুযায়ী পরীক্ষা"
+      "rub": "হিজবের এক-চতুর্থাংশ অনুযায়ী পরীক্ষা",
+      "locate": "সূরা শনাক্ত করে আয়াত পূর্ণ করুন"
     },
     "shared": {
       "page": "বর্তমান পৃষ্ঠা",
@@ -188,12 +227,30 @@
       "lastScore": "আগের ফল"
     },
     "locate": {
+      "question": "প্রশ্ন",
+      "locate": "সূরা শনাক্তকরণ",
+      "complete": "আয়াত পূর্ণ করা",
+      "pickSurah": "এই অংশটি কোন সূরায় আছে?",
+      "pickCompletion": "এই অংশের পরের শব্দগুলো বেছে নিন।",
+      "continue": "আয়াত পূর্ণ করতে এগিয়ে যান",
+      "back": "সূরা নির্বাচনে ফিরুন",
+      "correction": "উত্তর যাচাই করুন",
+      "incorrect": "ভুল",
+      "yourAnswer": "আপনার উত্তর",
+      "fullResult": "পুরোপুরি সঠিক উত্তর",
+      "results": "পর্বের ফলাফল",
+      "restart": "নতুন পর্ব",
+      "scope": "পর্বের পরিধি",
+      "surah": "বর্তমান সূরা",
+      "chooseSurah": "এই পৃষ্ঠা থেকে একটি সূরা নির্বাচন করুন",
+      "empty": "এই পরিধিতে উপযুক্ত প্রশ্ন নেই। অন্য পরিধি বা পৃষ্ঠা বেছে নিন।",
       "noMistakes": "পর্যালোচনার জন্য কোনো ভুল নেই।",
       "reviewError": "সংরক্ষিত ভুলগুলো খোলা যায়নি।",
       "saveError": "এই ডিভাইসে উত্তর সংরক্ষণ করা যায়নি।",
       "reviewed": "পর্যালোচনা করা হয়েছে",
       "reviewScore": "পর্যালোচনা করা ভুল",
       "previousMistake": "আগের ভুল",
+      "correctAnswer": "সঠিক উত্তর",
       "mistakes": {
         "surah": "সূরা",
         "completion": "আয়াত পূর্ণ করা",
@@ -252,7 +309,8 @@
       "surah": "Kviz po surama",
       "juz": "Kviz po džuzevima",
       "hizb": "Kviz po hizbovima",
-      "rub": "Kviz po četvrtinama hizba"
+      "rub": "Kviz po četvrtinama hizba",
+      "locate": "Pronađi suru i dovrši ajet"
     },
     "shared": {
       "page": "Trenutna stranica",
@@ -270,6 +328,23 @@
       "lastScore": "Zadnji rezultat"
     },
     "locate": {
+      "question": "Pitanje",
+      "locate": "Izbor sure",
+      "complete": "Završetak stiha",
+      "pickSurah": "Koja sura sadrži ovaj odlomak?",
+      "pickCompletion": "Odaberite riječi koje slijede.",
+      "continue": "Nastavite do završetka",
+      "back": "Povratak na izbor sure",
+      "correction": "Provjerite oba odgovora",
+      "incorrect": "Netačno",
+      "yourAnswer": "Vaš odgovor",
+      "fullResult": "Potpuno tačna pitanja",
+      "results": "Rezultati kola",
+      "restart": "Nova runda",
+      "scope": "Okrugli opseg",
+      "surah": "Trenutna sura",
+      "chooseSurah": "Odaberite suru sa trenutne stranice",
+      "empty": "Nema odgovarajućih pitanja u ovom opsegu. Pokušajte s drugim opsegom ili prijeđite na drugi pasus.",
       "noMistakes": "Nijedna greška ne čeka na pregled.",
       "reviewError": "Nije moguće otvoriti sačuvane greške.",
       "saveError": "Nije moguće sačuvati ovaj rezultat na ovom uređaju.",
@@ -280,7 +355,8 @@
         "surah": "Sura",
         "completion": "Završetak",
         "both": "Sura i završetak"
-      }
+      },
+      "correctAnswer": "Tačan odgovor"
     },
     "practice": {
       "juz": "Džuzevi",
@@ -334,7 +410,8 @@
       "surah": "Quiz nach Suren",
       "juz": "Quiz nach Dschuz",
       "hizb": "Quiz nach Hizb",
-      "rub": "Quiz nach Hizb-Vierteln"
+      "rub": "Quiz nach Hizb-Vierteln",
+      "locate": "Sure bestimmen und Vers ergänzen"
     },
     "shared": {
       "page": "Aktuelle Seite",
@@ -352,6 +429,23 @@
       "lastScore": "Letztes Ergebnis"
     },
     "locate": {
+      "question": "Frage",
+      "locate": "Sure bestimmen",
+      "complete": "Vers ergänzen",
+      "pickSurah": "Welche Sure enthält diese Passage?",
+      "pickCompletion": "Wählen Sie die Fortsetzung",
+      "continue": "Fahren Sie bis zur Fertigstellung fort",
+      "back": "Zurück zur Auswahl der Sure",
+      "correction": "Überprüfen Sie beide Antworten",
+      "incorrect": "Falsch",
+      "yourAnswer": "Ihre Antwort",
+      "fullResult": "Völlig korrekte Fragen",
+      "results": "Rundenergebnisse",
+      "restart": "Neue Runde",
+      "scope": "Rundes Zielfernrohr",
+      "surah": "Aktuelle Sure",
+      "chooseSurah": "Wählen Sie eine Sure von der aktuellen Seite",
+      "empty": "Keine passenden Fragen in diesem Bereich. Versuchen Sie es mit dem anderen Zielfernrohr oder wechseln Sie zu einer anderen Passage.",
       "noMistakes": "Keine Fehler warten auf Überprüfung.",
       "reviewError": "Gespeicherte Fehler konnten nicht geöffnet werden.",
       "saveError": "Dieses Ergebnis konnte auf diesem Gerät nicht gespeichert werden.",
@@ -362,7 +456,8 @@
         "surah": "Sure",
         "completion": "Fertigstellung",
         "both": "Sure und Vollendung"
-      }
+      },
+      "correctAnswer": "Richtige Antwort"
     },
     "practice": {
       "juz": "Dschuz",
@@ -416,7 +511,8 @@
       "surah": "Quiz by surah",
       "juz": "Quiz by juz",
       "hizb": "Quiz by hizb",
-      "rub": "Quiz by hizb quarter"
+      "rub": "Quiz by hizb quarter",
+      "locate": "Identify the surah, then complete the verse"
     },
     "shared": {
       "page": "Current page",
@@ -434,6 +530,23 @@
       "lastScore": "Last score"
     },
     "locate": {
+      "question": "Question",
+      "locate": "Surah choice",
+      "complete": "Verse completion",
+      "pickSurah": "Which surah contains this passage?",
+      "pickCompletion": "Choose the continuation",
+      "continue": "Continue to completion",
+      "back": "Back to surah choice",
+      "correction": "Check both answers",
+      "incorrect": "Incorrect",
+      "yourAnswer": "Your answer",
+      "fullResult": "Fully correct questions",
+      "results": "Round results",
+      "restart": "New round",
+      "scope": "Round scope",
+      "surah": "Current surah",
+      "chooseSurah": "Choose a surah from the current page",
+      "empty": "No suitable questions in this scope. Try the other scope or move to a different passage.",
       "noMistakes": "No mistakes are waiting for review.",
       "reviewError": "Could not open saved mistakes.",
       "saveError": "Could not save this result on this device.",
@@ -444,7 +557,8 @@
         "surah": "Surah",
         "completion": "Completion",
         "both": "Surah and completion"
-      }
+      },
+      "correctAnswer": "Correct answer"
     },
     "practice": {
       "juz": "Juz",
@@ -498,7 +612,8 @@
       "surah": "Prueba por suras",
       "juz": "Prueba por juz",
       "hizb": "Prueba por hizb",
-      "rub": "Prueba por cuartos de hizb"
+      "rub": "Prueba por cuartos de hizb",
+      "locate": "Identifica la sura y completa la aleya"
     },
     "shared": {
       "page": "Página actual",
@@ -516,6 +631,23 @@
       "lastScore": "Última puntuación"
     },
     "locate": {
+      "question": "Pregunta",
+      "locate": "Elección de la sura",
+      "complete": "Completar la aleya",
+      "pickSurah": "¿En qué sura aparece este fragmento?",
+      "pickCompletion": "Elige las palabras que siguen.",
+      "continue": "Continuar hasta completar",
+      "back": "Volver a la elección de la sura",
+      "correction": "Verifique ambas respuestas",
+      "incorrect": "Incorrecto",
+      "yourAnswer": "Tu respuesta",
+      "fullResult": "Preguntas totalmente correctas",
+      "results": "Resultados de la ronda",
+      "restart": "Nueva ronda",
+      "scope": "Alcance redondo",
+      "surah": "Sura actual",
+      "chooseSurah": "Elija una sura de la página actual",
+      "empty": "No hay preguntas adecuadas en este ámbito. Pruebe con el otro alcance o pase a un pasaje diferente.",
       "noMistakes": "No hay errores esperando revisión.",
       "reviewError": "No se pudieron abrir los errores guardados.",
       "saveError": "No se pudo guardar este resultado en este dispositivo.",
@@ -526,7 +658,8 @@
         "surah": "Sura",
         "completion": "Finalización",
         "both": "Sura y finalización"
-      }
+      },
+      "correctAnswer": "Respuesta correcta"
     },
     "practice": {
       "juz": "Juz",
@@ -580,7 +713,8 @@
       "surah": "آزمون بر اساس سوره",
       "juz": "آزمون بر اساس جزء",
       "hizb": "آزمون بر اساس حزب",
-      "rub": "آزمون بر اساس ربع حزب"
+      "rub": "آزمون بر اساس ربع حزب",
+      "locate": "سوره را پیدا کنید و آیه را کامل کنید"
     },
     "shared": {
       "page": "صفحه کنونی",
@@ -598,6 +732,23 @@
       "lastScore": "آخرین امتیاز"
     },
     "locate": {
+      "question": "سؤال",
+      "locate": "انتخاب سوره",
+      "complete": "تکمیل آیه",
+      "pickSurah": "این بخش در کدام سوره آمده است؟",
+      "pickCompletion": "عبارت بعدی را انتخاب کنید.",
+      "continue": "تا تکمیل ادامه دهید",
+      "back": "بازگشت به انتخاب سوره",
+      "correction": "هر دو پاسخ را بررسی کنید",
+      "incorrect": "نادرست",
+      "yourAnswer": "پاسخ شما",
+      "fullResult": "سؤالات کاملاً صحیح",
+      "results": "نتایج دور",
+      "restart": "دور جدید",
+      "scope": "دامنه گرد",
+      "surah": "سوره فعلی",
+      "chooseSurah": "یک سوره از صفحه فعلی انتخاب کنید",
+      "empty": "سوال مناسبی در این حوزه وجود ندارد. محدوده دیگر را امتحان کنید یا به قسمت دیگری بروید.",
       "noMistakes": "هیچ اشتباهی منتظر بررسی نیست.",
       "reviewError": "اشتباهات ذخیره شده باز نشد.",
       "saveError": "این نتیجه در این دستگاه ذخیره نشد.",
@@ -608,7 +759,8 @@
         "surah": "سوره",
         "completion": "تکمیل",
         "both": "سوره و اتمام"
-      }
+      },
+      "correctAnswer": "پاسخ صحیح"
     },
     "practice": {
       "juz": "جزءها",
@@ -662,7 +814,8 @@
       "surah": "Quiz par sourate",
       "juz": "Quiz par juz",
       "hizb": "Quiz par hizb",
-      "rub": "Quiz par quart de hizb"
+      "rub": "Quiz par quart de hizb",
+      "locate": "Identifier la sourate et compléter le verset"
     },
     "shared": {
       "page": "Page actuelle",
@@ -680,6 +833,23 @@
       "lastScore": "Dernier score"
     },
     "locate": {
+      "question": "Question",
+      "locate": "Identification de la sourate",
+      "complete": "Compléter le verset",
+      "pickSurah": "Quelle sourate contient ce passage ?",
+      "pickCompletion": "Choisissez la suite",
+      "continue": "Continuer jusqu'à la fin",
+      "back": "Retour au choix de la sourate",
+      "correction": "Cochez les deux réponses",
+      "incorrect": "Incorrect",
+      "yourAnswer": "Votre réponse",
+      "fullResult": "Questions entièrement correctes",
+      "results": "Résultats des tours",
+      "restart": "Nouveau tour",
+      "scope": "Lunette ronde",
+      "surah": "Sourate actuelle",
+      "chooseSurah": "Choisissez une sourate dans la page actuelle",
+      "empty": "Aucune question appropriée dans cette portée. Essayez l’autre lunette ou passez à un autre passage.",
       "noMistakes": "Aucune erreur n’est en attente d’examen.",
       "reviewError": "Impossible d'ouvrir les erreurs enregistrées.",
       "saveError": "Impossible d'enregistrer ce résultat sur cet appareil.",
@@ -690,7 +860,8 @@
         "surah": "Sourate",
         "completion": "Achèvement",
         "both": "Sourate et achèvement"
-      }
+      },
+      "correctAnswer": "Bonne réponse"
     },
     "practice": {
       "juz": "Juz",
@@ -744,7 +915,8 @@
       "surah": "Gwaji bisa surori",
       "juz": "Gwaji bisa juz’i",
       "hizb": "Gwaji bisa hizbi",
-      "rub": "Gwaji bisa rubu’in hizbi"
+      "rub": "Gwaji bisa rubu’in hizbi",
+      "locate": "Gano surar, sannan ka cika ayar"
     },
     "shared": {
       "page": "Shafin na yanzu",
@@ -762,6 +934,23 @@
       "lastScore": "Karshe maki"
     },
     "locate": {
+      "question": "Tambaya",
+      "locate": "Gano sura",
+      "complete": "Cika aya",
+      "pickSurah": "A wace sura wannan sashe yake?",
+      "pickCompletion": "Zaɓi lafazin da ke biye.",
+      "continue": "Ci gaba da kammalawa",
+      "back": "Komawa zabin sura",
+      "correction": "A duba duka amsoshi",
+      "incorrect": "Ba daidai ba",
+      "yourAnswer": "Amsar ku",
+      "fullResult": "Cikakken tambayoyi masu kyau",
+      "results": "Sakamakon zagaye",
+      "restart": "Sabon zagaye",
+      "scope": "Zagaye",
+      "surah": "Surar da ake ciki",
+      "chooseSurah": "Zabi surah daga shafi na yanzu",
+      "empty": "Babu tambayoyi masu dacewa a cikin wannan yanki. Gwada sauran iyakokin ko matsa zuwa wani nassi na daban.",
       "noMistakes": "<> Babu kurakurai da ke jiran bita.",
       "reviewError": "An kasa buɗe kurakuran da aka adana.",
       "saveError": "An kasa ajiye wannan sakamakon akan wannan na'urar.",
@@ -772,7 +961,8 @@
         "surah": "Suratul",
         "completion": "Gamawa",
         "both": "Sura da cikawa"
-      }
+      },
+      "correctAnswer": "Amsa daidai"
     },
     "practice": {
       "juz": "Juz’o’i",
@@ -826,7 +1016,8 @@
       "surah": "सूरह के अनुसार परीक्षा",
       "juz": "पारे के अनुसार परीक्षा",
       "hizb": "हिज़्ब के अनुसार परीक्षा",
-      "rub": "हिज़्ब की चौथाई के अनुसार परीक्षा"
+      "rub": "हिज़्ब की चौथाई के अनुसार परीक्षा",
+      "locate": "सूरह पहचानें और आयत पूरी करें"
     },
     "shared": {
       "page": "वर्तमान पृष्ठ",
@@ -844,6 +1035,23 @@
       "lastScore": "अंतिम स्कोर"
     },
     "locate": {
+      "question": "प्रश्न",
+      "locate": "सूरह की पहचान",
+      "complete": "आयत पूरी करना",
+      "pickSurah": "यह अंश किस सूरह में है?",
+      "pickCompletion": "इसके बाद आने वाले शब्द चुनें।",
+      "continue": "आयत पूरी करने पर जाएँ",
+      "back": "सूरह चॉइस पर वापस",
+      "correction": "दोनों उत्तरों की जाँच करें",
+      "incorrect": "ग़लत",
+      "yourAnswer": "आपका उत्तर",
+      "fullResult": "पूर्णतः सही प्रश्न",
+      "results": "गोल परिणाम",
+      "restart": "नया दौर",
+      "scope": "गोल दायरा",
+      "surah": "मौजूदा सूरह",
+      "chooseSurah": "वर्तमान पृष्ठ से एक सूरह चुनें",
+      "empty": "इस दायरे में कोई उपयुक्त प्रश्न नहीं है। अन्य दायरे का प्रयास करें या किसी भिन्न मार्ग पर जाएँ।",
       "noMistakes": "कोई भी गलती समीक्षा की प्रतीक्षा नहीं कर रही है।",
       "reviewError": "सहेजी गई गलतियाँ नहीं खुल सकीं।",
       "saveError": "इस परिणाम को इस डिवाइस पर सहेजा नहीं जा सका।",
@@ -854,7 +1062,8 @@
         "surah": "सूरा",
         "completion": "समापन",
         "both": "सूरह और पूर्णता"
-      }
+      },
+      "correctAnswer": "सही उत्तर"
     },
     "practice": {
       "juz": "पारे",
@@ -908,7 +1117,8 @@
       "surah": "Kuis per surah",
       "juz": "Kuis per juz",
       "hizb": "Kuis per hizb",
-      "rub": "Kuis per seperempat hizb"
+      "rub": "Kuis per seperempat hizb",
+      "locate": "Kenali surah, lalu lengkapi ayat"
     },
     "shared": {
       "page": "Halaman saat ini",
@@ -926,6 +1136,23 @@
       "lastScore": "Skor terakhir"
     },
     "locate": {
+      "question": "Pertanyaan",
+      "locate": "Kenali surah",
+      "complete": "Lengkapi ayat",
+      "pickSurah": "Surah manakah yang memuat ayat ini?",
+      "pickCompletion": "Pilih lafaz yang muncul setelah penggalan ini.",
+      "continue": "Lanjutkan sampai selesai",
+      "back": "Kembali ke pilihan surah",
+      "correction": "Periksa kedua jawaban",
+      "incorrect": "Salah",
+      "yourAnswer": "Jawabanmu",
+      "fullResult": "Pertanyaan yang sepenuhnya benar",
+      "results": "Hasil putaran",
+      "restart": "Babak baru",
+      "scope": "Lingkup bulat",
+      "surah": "Surah saat ini",
+      "chooseSurah": "Pilih surah dari halaman ini",
+      "empty": "Tidak ada pertanyaan yang cocok dalam cakupan ini. Coba cakupan lain atau pindah ke bagian lain.",
       "noMistakes": "Tidak ada kesalahan yang menunggu untuk ditinjau.",
       "reviewError": "Tidak dapat membuka kesalahan yang disimpan.",
       "saveError": "Tidak dapat menyimpan hasil ini pada perangkat ini.",
@@ -936,7 +1163,8 @@
         "surah": "Surat",
         "completion": "Penyelesaian",
         "both": "Surah dan penyelesaiannya"
-      }
+      },
+      "correctAnswer": "Jawaban yang benar"
     },
     "practice": {
       "juz": "Juz",
@@ -990,7 +1218,8 @@
       "surah": "章別テスト",
       "juz": "ジュズ別テスト",
       "hizb": "ヒズブ別テスト",
-      "rub": "ヒズブの4分の1ごとのテスト"
+      "rub": "ヒズブの4分の1ごとのテスト",
+      "locate": "章を特定して節を完成させる"
     },
     "shared": {
       "page": "現在のページ",
@@ -1008,12 +1237,30 @@
       "lastScore": "前回の結果"
     },
     "locate": {
+      "question": "問題",
+      "locate": "章の特定",
+      "complete": "節の補完",
+      "pickSurah": "この一節はどの章にありますか？",
+      "pickCompletion": "この一節に続く言葉を選んでください。",
+      "continue": "節の補完に進む",
+      "back": "章の選択に戻る",
+      "correction": "答えを確認する",
+      "incorrect": "不正解",
+      "yourAnswer": "あなたの答え",
+      "fullResult": "両方正解した問題数",
+      "results": "ラウンドの結果",
+      "restart": "新しいラウンド",
+      "scope": "ラウンドの範囲",
+      "surah": "現在の章",
+      "chooseSurah": "このページにある章を選択してください",
+      "empty": "この範囲に適した問題はありません。別の範囲またはページを選んでください。",
       "noMistakes": "復習する間違いはありません。",
       "reviewError": "保存された間違いを開けませんでした。",
       "saveError": "この端末に回答を保存できませんでした。",
       "reviewed": "復習済み",
       "reviewScore": "復習した間違い",
       "previousMistake": "前回の間違い",
+      "correctAnswer": "正しい答え",
       "mistakes": {
         "surah": "章",
         "completion": "節の補完",
@@ -1072,7 +1319,8 @@
       "surah": "Сүрелер бойынша сынақ",
       "juz": "Паралар бойынша сынақ",
       "hizb": "Хизбтер бойынша сынақ",
-      "rub": "Хизбтің төрттен бірі бойынша сынақ"
+      "rub": "Хизбтің төрттен бірі бойынша сынақ",
+      "locate": "Сүрені тауып, аятты аяқтаңыз"
     },
     "shared": {
       "page": "Ағымдағы бет",
@@ -1090,6 +1338,23 @@
       "lastScore": "Соңғы ұпай"
     },
     "locate": {
+      "question": "Сұрақ",
+      "locate": "Сүрені анықтау",
+      "complete": "Аятты аяқтау",
+      "pickSurah": "Бұл үзінді қай сүреде бар?",
+      "pickCompletion": "Осы үзіндіден кейінгі сөздерді таңдаңыз.",
+      "continue": "Аяқтауға дейін жалғастырыңыз",
+      "back": "Таңдау сүресі дегенге қайта келу",
+      "correction": "Екі жауапты да тексеріңіз",
+      "incorrect": "Дұрыс емес",
+      "yourAnswer": "Сіздің жауабыңыз",
+      "fullResult": "Толық дұрыс сұрақтар",
+      "results": "Раунд нәтижелері",
+      "restart": "Жаңа айналым",
+      "scope": "Дөңгелек ауқым",
+      "surah": "Қазіргі сүре",
+      "chooseSurah": "Ағымдағы беттен бір сүрені таңдаңыз",
+      "empty": "Бұл салада қолайлы сұрақтар жоқ. Басқа аумақты қолданып көріңіз немесе басқа жолға өтіңіз.",
       "noMistakes": "Ешқандай қате тексеруді күтпейді.",
       "reviewError": "Сақталған қателерді ашу мүмкін болмады.",
       "saveError": "Бұл нәтижені осы құрылғыда сақтау мүмкін болмады.",
@@ -1100,7 +1365,8 @@
         "surah": "Сүре",
         "completion": "Аяқтау",
         "both": "Сүре және аяқтау"
-      }
+      },
+      "correctAnswer": "Дұрыс жауап"
     },
     "practice": {
       "juz": "Паралар",
@@ -1154,7 +1420,8 @@
       "surah": "장별 시험",
       "juz": "주즈별 시험",
       "hizb": "히즈브별 시험",
-      "rub": "히즈브의 4분의 1 단위 시험"
+      "rub": "히즈브의 4분의 1 단위 시험",
+      "locate": "장을 찾고 구절 완성하기"
     },
     "shared": {
       "page": "현재 페이지",
@@ -1172,12 +1439,30 @@
       "lastScore": "지난 결과"
     },
     "locate": {
+      "question": "문항",
+      "locate": "장 찾기",
+      "complete": "구절 완성하기",
+      "pickSurah": "이 대목은 어느 장에 나오나요?",
+      "pickCompletion": "이 대목에 이어지는 표현을 선택하세요.",
+      "continue": "구절 완성으로 이동",
+      "back": "장 선택으로 돌아가기",
+      "correction": "답 확인하기",
+      "incorrect": "오답",
+      "yourAnswer": "내 답",
+      "fullResult": "두 단계 모두 맞힌 문항",
+      "results": "회차 결과",
+      "restart": "새 회차",
+      "scope": "회차 범위",
+      "surah": "현재 장",
+      "chooseSurah": "이 페이지에 있는 장을 선택하세요",
+      "empty": "이 범위에 적합한 문항이 없습니다. 다른 범위나 페이지를 선택하세요.",
       "noMistakes": "복습할 오답이 없습니다.",
       "reviewError": "저장된 오답을 열지 못했습니다.",
       "saveError": "이 기기에 답을 저장하지 못했습니다.",
       "reviewed": "복습 완료",
       "reviewScore": "복습한 오답",
       "previousMistake": "지난 오답",
+      "correctAnswer": "올바른 답",
       "mistakes": {
         "surah": "장",
         "completion": "구절 완성",
@@ -1236,7 +1521,8 @@
       "surah": "Test li gorî sûreyan",
       "juz": "Test li gorî cûzan",
       "hizb": "Test li gorî hizban",
-      "rub": "Test li gorî çaryeka hizbê"
+      "rub": "Test li gorî çaryeka hizbê",
+      "locate": "Sûreyê nas bike û ayetê temam bike"
     },
     "shared": {
       "page": "Rûpelê niha",
@@ -1254,6 +1540,23 @@
       "lastScore": "Pûleya dawî"
     },
     "locate": {
+      "question": "Pirs",
+      "locate": "Naskirina sûreyê",
+      "complete": "Temamkirina ayetê",
+      "pickSurah": "Ev beş di kîjan sûreyê de ye?",
+      "pickCompletion": "Peyvên ku li dû vê beşê tên hilbijêre.",
+      "continue": "Berdewam bike",
+      "back": "Vegere bijartina sûreyê",
+      "correction": "Herdu bersivan kontrol bikin",
+      "incorrect": "Nerast e",
+      "yourAnswer": "Bersiva te",
+      "fullResult": "Pirsên bi tevahî rast",
+      "results": "Encamên dorê",
+      "restart": "Dora nû",
+      "scope": "Qada dor",
+      "surah": "Sûreya niha",
+      "chooseSurah": "Ji rûpela heyî sureyekê hilbijêre",
+      "empty": "Di vê çarçoveyê de pirsên minasib tune. Qada din biceribînin an jî berbi rêgezek din ve biçin.",
       "noMistakes": "Tu xeletî li benda vekolînê ne.",
       "reviewError": "Nekarî xeletiyên tomarbûyî veke.",
       "saveError": "Nikare vê encamê li ser vê cîhazê tomar bike.",
@@ -1264,7 +1567,8 @@
         "surah": "Sure",
         "completion": "Temamkirin",
         "both": "Sure û temam"
-      }
+      },
+      "correctAnswer": "Bersiva rast"
     },
     "practice": {
       "juz": "Cûz",
@@ -1318,7 +1622,8 @@
       "surah": "Kuiz mengikut surah",
       "juz": "Kuiz mengikut juzuk",
       "hizb": "Kuiz mengikut hizb",
-      "rub": "Kuiz mengikut suku hizb"
+      "rub": "Kuiz mengikut suku hizb",
+      "locate": "Kenal pasti surah dan lengkapkan ayat"
     },
     "shared": {
       "page": "Halaman semasa",
@@ -1336,6 +1641,23 @@
       "lastScore": "Markah terakhir"
     },
     "locate": {
+      "question": "Soalan",
+      "locate": "Surah pilihan",
+      "complete": "Penyempurnaan ayat",
+      "pickSurah": "Surah manakah yang mengandungi petikan ini?",
+      "pickCompletion": "Pilih lafaz sambungan ayat.",
+      "continue": "Teruskan hingga selesai",
+      "back": "Kembali kepada pilihan surah",
+      "correction": "Semak kedua-dua jawapan",
+      "incorrect": "Tidak betul",
+      "yourAnswer": "Jawapan anda",
+      "fullResult": "Soalan betul sepenuhnya",
+      "results": "Keputusan pusingan",
+      "restart": "Pusingan baharu",
+      "scope": "Skop bulat",
+      "surah": "Surah semasa",
+      "chooseSurah": "Pilih surah daripada halaman semasa",
+      "empty": "Tiada soalan yang sesuai dalam skop ini. Cuba skop lain atau beralih ke laluan lain.",
       "noMistakes": "Tiada kesilapan menunggu untuk semakan.",
       "reviewError": "Tidak dapat membuka kesilapan yang disimpan.",
       "saveError": "Tidak dapat menyimpan hasil carian ini pada peranti ini.",
@@ -1346,7 +1668,8 @@
         "surah": "Surah",
         "completion": "Selesai",
         "both": "Surah dan penyempurnaan"
-      }
+      },
+      "correctAnswer": "Jawapan yang betul"
     },
     "practice": {
       "juz": "Juzuk",
@@ -1400,7 +1723,8 @@
       "surah": "Qormaata suuraan",
       "juz": "Qormaata juziin",
       "hizb": "Qormaata hizbiin",
-      "rub": "Qormaata kurmaana hizbiin"
+      "rub": "Qormaata kurmaana hizbiin",
+      "locate": "Suuraa adda baasi; aayata guuti"
     },
     "shared": {
       "page": "Fuula ammaa",
@@ -1418,6 +1742,23 @@
       "lastScore": "Qabxii dhumaa"
     },
     "locate": {
+      "question": "Gaaffii",
+      "locate": "Suuraa adda baasuu",
+      "complete": "Aayata guutuu",
+      "pickSurah": "Kutaan kun suuraa kam keessa jira?",
+      "pickCompletion": "Jechoota itti aanan filadhu.",
+      "continue": "Hanga xumuraatti itti fufaa",
+      "back": "Gara filannoo suuraatti deebi’a",
+      "correction": "Deebii lamaan ilaali",
+      "incorrect": "Sirrii miti",
+      "yourAnswer": "Deebii kee",
+      "fullResult": "Gaaffiiwwan guutummaatti sirrii ta’an",
+      "results": "Bu’aa marsaa",
+      "restart": "Marsaa haaraa",
+      "scope": "Daangaa geengoo",
+      "surah": "Suuraa ammaa",
+      "chooseSurah": "Fuula amma jiru irraa suuraa filadhu",
+      "empty": "Daangaa kana keessatti gaaffiiwwan mijatoo ta’an hin jiran. Daangaa isa kaanii yaali ykn gara kutaa adda ta’etti ce’i.",
       "noMistakes": "Dogoggorri tokkollee gamaaggama eegaa hin jiru.",
       "reviewError": "Dogoggora qusatame banuun hin dandeenye.",
       "saveError": "Bu'aa kana meeshaa kana irratti qusachuu hin dandeenye.",
@@ -1428,7 +1769,8 @@
         "surah": "Suuraa",
         "completion": "Xumura",
         "both": "Suuraa fi xumura"
-      }
+      },
+      "correctAnswer": "Deebii sirrii"
     },
     "practice": {
       "juz": "Juzii",
@@ -1482,7 +1824,8 @@
       "surah": "Тест по сурам",
       "juz": "Тест по джузам",
       "hizb": "Тест по хизбам",
-      "rub": "Тест по четвертям хизба"
+      "rub": "Тест по четвертям хизба",
+      "locate": "Найдите суру и дополните аят"
     },
     "shared": {
       "page": "Текущая страница",
@@ -1500,6 +1843,23 @@
       "lastScore": "Последний счет"
     },
     "locate": {
+      "question": "Вопрос",
+      "locate": "Определение суры",
+      "complete": "Дополнение аята",
+      "pickSurah": "В какой суре содержится этот отрывок?",
+      "pickCompletion": "Выберите продолжение этого отрывка.",
+      "continue": "Перейти к дополнению аята",
+      "back": "Вернуться к выбору суры",
+      "correction": "Проверьте оба ответа.",
+      "incorrect": "Неверно",
+      "yourAnswer": "Ваш ответ",
+      "fullResult": "Полностью правильные вопросы",
+      "results": "Итоги раунда",
+      "restart": "Новый раунд",
+      "scope": "Круглый прицел",
+      "surah": "Текущая сура",
+      "chooseSurah": "Выберите суру на текущей странице.",
+      "empty": "Подходящих вопросов в этой сфере нет. Попробуйте другой прицел или перейдите в другой проход.",
       "noMistakes": "Ни одна ошибка не ждет рассмотрения.",
       "reviewError": "Не удалось открыть сохраненные ошибки.",
       "saveError": "Не удалось сохранить результат на этом устройстве.",
@@ -1510,7 +1870,8 @@
         "surah": "Сура",
         "completion": "Завершение",
         "both": "Сура и завершение"
-      }
+      },
+      "correctAnswer": "Правильный ответ"
     },
     "practice": {
       "juz": "Джузы",
@@ -1564,7 +1925,8 @@
       "surah": "Ikizamini gikurikije sura",
       "juz": "Ikizamini gikurikije juz",
       "hizb": "Ikizamini gikurikije hizb",
-      "rub": "Ikizamini gikurikije kimwe cya kane cya hizb"
+      "rub": "Ikizamini gikurikije kimwe cya kane cya hizb",
+      "locate": "Menya sura, wuzuze umurongo"
     },
     "shared": {
       "page": "Paji urimo",
@@ -1582,12 +1944,30 @@
       "lastScore": "Amanota aheruka"
     },
     "locate": {
+      "question": "Ikibazo",
+      "locate": "Kumenya sura",
+      "complete": "Kuzuza umurongo",
+      "pickSurah": "Iki gice kiboneka muri iyihe sura?",
+      "pickCompletion": "Hitamo amagambo akurikira iki gice.",
+      "continue": "Komeza wuzuze umurongo",
+      "back": "Subira ku guhitamo sura",
+      "correction": "Suzuma igisubizo",
+      "incorrect": "Si byo",
+      "yourAnswer": "Igisubizo cyawe",
+      "fullResult": "Ibibazo byashubijwe neza mu byiciro byombi",
+      "results": "Amanota y’iki cyiciro",
+      "restart": "Icyiciro gishya",
+      "scope": "Aho ibibazo bigarukira",
+      "surah": "Sura urimo",
+      "chooseSurah": "Hitamo sura iri kuri iyi paji",
+      "empty": "Nta kibazo kibereye aha. Hitamo ahandi cyangwa indi paji.",
       "noMistakes": "Nta makosa ategereje gusubirwamo.",
       "reviewError": "Amakosa yabitswe ntiyashoboye gufungurwa.",
       "saveError": "Igisubizo nticyashoboye kubikwa kuri iki gikoresho.",
       "reviewed": "Byasubiwemo",
       "reviewScore": "Amakosa yasubiwemo",
       "previousMistake": "Ikosa ryabanje",
+      "correctAnswer": "Igisubizo nyacyo",
       "mistakes": {
         "surah": "Sura",
         "completion": "Kuzuza umurongo",
@@ -1646,7 +2026,8 @@
       "surah": "සූරත අනුව ප්‍රශ්නාවලිය",
       "juz": "ජුස් අනුව ප්‍රශ්නාවලිය",
       "hizb": "හිස්බ් අනුව ප්‍රශ්නාවලිය",
-      "rub": "හිස්බ් කොටසක හතරෙන් එක අනුව ප්‍රශ්නාවලිය"
+      "rub": "හිස්බ් කොටසක හතරෙන් එක අනුව ප්‍රශ්නාවලිය",
+      "locate": "සූරතය හඳුනාගෙන ආයතය සම්පූර්ණ කරන්න"
     },
     "shared": {
       "page": "වත්මන් පිටුව",
@@ -1664,6 +2045,23 @@
       "lastScore": "අවසන් ලකුණු"
     },
     "locate": {
+      "question": "ප්රශ්නය",
+      "locate": "සූරත තේරීම",
+      "complete": "ආයතය සම්පූර්ණ කිරීම",
+      "pickSurah": "මෙම ඡේදය අඩංගු සූරතය කුමක්ද?",
+      "pickCompletion": "මෙම කොටසට පසුව එන වචන තෝරන්න.",
+      "continue": "සම්පූර්ණ කිරීම දිගටම කරගෙන යන්න",
+      "back": "සූරා තේරීම වෙත ආපසු",
+      "correction": "පිළිතුරු දෙකම පරීක්ෂා කරන්න",
+      "incorrect": "වැරදියි",
+      "yourAnswer": "ඔබේ පිළිතුර",
+      "fullResult": "සම්පුර්ණයෙන්ම නිවැරදි ප්‍රශ්න",
+      "results": "වටයේ ප්‍රතිඵල",
+      "restart": "නව වටය",
+      "scope": "රවුම් විෂය පථය",
+      "surah": "වත්මන් සූරතය",
+      "chooseSurah": "වත්මන් පිටුවෙන් සූරතයක් තෝරන්න",
+      "empty": "මෙම විෂය පථය තුළ සුදුසු ප්‍රශ්න නොමැත. අනෙක් විෂය පථය උත්සාහ කරන්න හෝ වෙනත් ඡේදයකට යන්න.",
       "noMistakes": "කිසිදු දෝෂයක් සමාලෝචනය සඳහා බලා සිටී.",
       "reviewError": "සුරකින ලද වැරදි විවෘත කිරීමට නොහැකි විය.",
       "saveError": "මෙම උපාංගය මත මෙම ප්‍රතිඵලය සුරැකීමට නොහැකි විය.",
@@ -1674,7 +2072,8 @@
         "surah": "සූරතය",
         "completion": "සම්පූර්ණ කිරීම",
         "both": "සූරතය සහ සම්පූර්ණ කිරීම"
-      }
+      },
+      "correctAnswer": "නිවැරදි පිළිතුර"
     },
     "practice": {
       "juz": "ජුස්",
@@ -1728,7 +2127,8 @@
       "surah": "Kuiz sipas sureve",
       "juz": "Kuiz sipas xhuzeve",
       "hizb": "Kuiz sipas hizbeve",
-      "rub": "Kuiz sipas çerekëve të hizbit"
+      "rub": "Kuiz sipas çerekëve të hizbit",
+      "locate": "Gjej suren dhe plotëso ajetin"
     },
     "shared": {
       "page": "Faqja aktuale",
@@ -1746,6 +2146,23 @@
       "lastScore": "Rezultati i fundit"
     },
     "locate": {
+      "question": "Pyetje",
+      "locate": "Zgjedhja e sures",
+      "complete": "Plotësimi i vargut",
+      "pickSurah": "Cila sure e përmban këtë pasazh?",
+      "pickCompletion": "Zgjidh fjalët që vijnë pas këtij fragmenti.",
+      "continue": "Vazhdo deri në përfundim",
+      "back": "Kthehu tek zgjedhja e sures",
+      "correction": "Kontrolloni të dyja përgjigjet",
+      "incorrect": "E pasaktë",
+      "yourAnswer": "Përgjigja juaj",
+      "fullResult": "Pyetje plotësisht të sakta",
+      "results": "Rezultatet e raundit",
+      "restart": "Raund i ri",
+      "scope": "Shtrirja e rrumbullakët",
+      "surah": "Surja aktuale",
+      "chooseSurah": "Zgjidhni një sure nga faqja aktuale",
+      "empty": "Nuk ka pyetje të përshtatshme në këtë fushë. Provoni qëllimin tjetër ose kaloni në një pasazh tjetër.",
       "noMistakes": "Asnjë gabim nuk është duke pritur për rishikim.",
       "reviewError": "Nuk mundi të hapte gabimet e ruajtura.",
       "saveError": "Ky rezultat nuk mund të ruhej në këtë pajisje.",
@@ -1756,7 +2173,8 @@
         "surah": "Surja",
         "completion": "Përfundimi",
         "both": "Surja dhe përfundimi"
-      }
+      },
+      "correctAnswer": "Përgjigje e saktë"
     },
     "practice": {
       "juz": "Xhuzet",
@@ -1810,7 +2228,8 @@
       "surah": "Jaribio kwa sura",
       "juz": "Jaribio kwa juzuu",
       "hizb": "Jaribio kwa hizbu",
-      "rub": "Jaribio kwa robo ya hizbu"
+      "rub": "Jaribio kwa robo ya hizbu",
+      "locate": "Tambua sura, kisha kamilisha aya"
     },
     "shared": {
       "page": "Ukurasa wa sasa",
@@ -1828,6 +2247,23 @@
       "lastScore": "Alama ya mwisho"
     },
     "locate": {
+      "question": "Swali",
+      "locate": "Chaguo la Surah",
+      "complete": "Kukamilika kwa aya",
+      "pickSurah": "Kifungu hiki kiko katika sura gani?",
+      "pickCompletion": "Chagua maneno yanayofuata.",
+      "continue": "Endelea hadi tamati",
+      "back": "Rudi kwenye chaguo la surah",
+      "correction": "Angalia majibu yote mawili",
+      "incorrect": "Si sahihi",
+      "yourAnswer": "Jibu lako",
+      "fullResult": "Maswali sahihi kabisa",
+      "results": "Matokeo ya mzunguko",
+      "restart": "Raundi mpya",
+      "scope": "Upeo wa pande zote",
+      "surah": "Sura ya sasa",
+      "chooseSurah": "Chagua surah kutoka ukurasa wa sasa",
+      "empty": "Hakuna maswali yanayofaa katika mawanda haya. Jaribu upeo mwingine au uende kwenye kifungu tofauti.",
       "noMistakes": "Hakuna makosa yanayosubiri kukaguliwa.",
       "reviewError": "Haikuweza kufungua makosa yaliyohifadhiwa.",
       "saveError": "Haikuweza kuhifadhi matokeo haya kwenye kifaa hiki.",
@@ -1838,7 +2274,8 @@
         "surah": "Sura",
         "completion": "Kukamilika",
         "both": "Sura na tamati"
-      }
+      },
+      "correctAnswer": "Jibu sahihi"
     },
     "practice": {
       "juz": "Juzuu",
@@ -1892,7 +2329,8 @@
       "surah": "சூரா வாரியான தேர்வு",
       "juz": "ஜுஸ் வாரியான தேர்வு",
       "hizb": "ஹிஸ்ப் வாரியான தேர்வு",
-      "rub": "ஹிஸ்பின் கால் பகுதி வாரியான தேர்வு"
+      "rub": "ஹிஸ்பின் கால் பகுதி வாரியான தேர்வு",
+      "locate": "சூராவை அறிந்து வசனத்தை நிறைவு செய்"
     },
     "shared": {
       "page": "தற்போதைய பக்கம்",
@@ -1910,6 +2348,23 @@
       "lastScore": "கடைசி மதிப்பெண்"
     },
     "locate": {
+      "question": "கேள்வி",
+      "locate": "சூரா தேர்வு",
+      "complete": "வசனம் நிறைவு",
+      "pickSurah": "எந்த சூரா இந்தப் பகுதியைக் கொண்டுள்ளது?",
+      "pickCompletion": "இந்தப் பகுதிக்கு அடுத்து வரும் சொற்களைத் தேர்ந்தெடுக்கவும்.",
+      "continue": "நிறைவுக்கு தொடரவும்",
+      "back": "சூரா தேர்வுக்குத் திரும்பு",
+      "correction": "இரண்டு பதில்களையும் சரிபார்க்கவும்",
+      "incorrect": "தவறானது",
+      "yourAnswer": "உங்கள் பதில்",
+      "fullResult": "முற்றிலும் சரியான கேள்விகள்",
+      "results": "சுற்று முடிவுகள்",
+      "restart": "புதிய சுற்று",
+      "scope": "சுற்று நோக்கம்",
+      "surah": "தற்போதைய சூரா",
+      "chooseSurah": "தற்போதைய பக்கத்திலிருந்து ஒரு சூராவைத் தேர்ந்தெடுக்கவும்",
+      "empty": "இந்த நோக்கத்தில் பொருத்தமான கேள்விகள் இல்லை. மற்ற நோக்கத்தை முயற்சிக்கவும் அல்லது வேறு பாதைக்குச் செல்லவும்.",
       "noMistakes": "எந்த தவறுகளும் மதிப்பாய்வுக்காக காத்திருக்கவில்லை.",
       "reviewError": "சேமித்த தவறுகளைத் திறக்க முடியவில்லை.",
       "saveError": "இந்தச் சாதனத்தில் இந்த முடிவைச் சேமிக்க முடியவில்லை.",
@@ -1920,7 +2375,8 @@
         "surah": "சூரா",
         "completion": "நிறைவு",
         "both": "சூரா மற்றும் நிறைவு"
-      }
+      },
+      "correctAnswer": "சரியான பதில்"
     },
     "practice": {
       "juz": "ஜுஸ் பகுதிகள்",
@@ -1974,7 +2430,8 @@
       "surah": "Pagsusulit ayon sa surah",
       "juz": "Pagsusulit ayon sa juz",
       "hizb": "Pagsusulit ayon sa hizb",
-      "rub": "Pagsusulit ayon sa sangkapat ng hizb"
+      "rub": "Pagsusulit ayon sa sangkapat ng hizb",
+      "locate": "Tukuyin ang surah at kumpletuhin ang talata"
     },
     "shared": {
       "page": "Kasalukuyang pahina",
@@ -1992,6 +2449,23 @@
       "lastScore": "Huling puntos"
     },
     "locate": {
+      "question": "Tanong",
+      "locate": "Pagpili ng Surah",
+      "complete": "Pagkumpleto ng taludtod",
+      "pickSurah": "Aling surah ang naglalaman ng talatang ito?",
+      "pickCompletion": "Piliin ang mga salitang kasunod ng bahaging ito.",
+      "continue": "Magpatuloy hanggang sa pagkumpleto",
+      "back": "Bumalik sa pagpili ng surah",
+      "correction": "Suriin ang parehong mga sagot",
+      "incorrect": "Mali",
+      "yourAnswer": "Ang iyong sagot",
+      "fullResult": "Ganap na tamang mga tanong",
+      "results": "Mga resultang bilog",
+      "restart": "Bagong round",
+      "scope": "Bilog na saklaw",
+      "surah": "Kasalukuyang surah",
+      "chooseSurah": "Pumili ng surah mula sa kasalukuyang pahina",
+      "empty": "Walang angkop na mga tanong sa saklaw na ito. Subukan ang ibang saklaw o lumipat sa ibang sipi.",
       "noMistakes": "Walang mga pagkakamaling naghihintay para sa pagsusuri.",
       "reviewError": "Hindi mabuksan ang mga naka-save na pagkakamali.",
       "saveError": "Hindi ma-save ang resultang ito sa device na ito.",
@@ -2002,7 +2476,8 @@
         "surah": "Surah",
         "completion": "Pagkumpleto",
         "both": "Surah at pagkumpleto"
-      }
+      },
+      "correctAnswer": "Tamang sagot"
     },
     "practice": {
       "juz": "Mga juz",
@@ -2056,7 +2531,8 @@
       "surah": "Sureye göre test",
       "juz": "Cüze göre test",
       "hizb": "Hizbe göre test",
-      "rub": "Hizb çeyreğine göre test"
+      "rub": "Hizb çeyreğine göre test",
+      "locate": "Sureyi bul, ayeti tamamla"
     },
     "shared": {
       "page": "Geçerli sayfa",
@@ -2074,12 +2550,30 @@
       "lastScore": "Son sonuç"
     },
     "locate": {
+      "question": "Soru",
+      "locate": "Sureyi bulma",
+      "complete": "Ayeti tamamlama",
+      "pickSurah": "Bu bölüm hangi surede geçiyor?",
+      "pickCompletion": "Bu bölümden sonra gelen ifadeyi seç.",
+      "continue": "Ayeti tamamlamaya geç",
+      "back": "Sure seçimine dön",
+      "correction": "Yanıtları kontrol et",
+      "incorrect": "Yanlış",
+      "yourAnswer": "Yanıtın",
+      "fullResult": "Tam doğru sorular",
+      "results": "Tur sonucu",
+      "restart": "Yeni tur",
+      "scope": "Tur kapsamı",
+      "surah": "Geçerli sure",
+      "chooseSurah": "Bu sayfadaki surelerden birini seç",
+      "empty": "Bu kapsamda uygun soru yok. Diğer kapsamı seç veya başka bir sayfaya git.",
       "noMistakes": "Gözden geçirilecek hata yok.",
       "reviewError": "Kaydedilen hatalar açılamadı.",
       "saveError": "Yanıt bu cihaza kaydedilemedi.",
       "reviewed": "Gözden geçirildi",
       "reviewScore": "Gözden geçirilen hatalar",
       "previousMistake": "Önceki hata",
+      "correctAnswer": "Doğru yanıt",
       "mistakes": {
         "surah": "Sure",
         "completion": "Ayeti tamamlama",
@@ -2138,7 +2632,8 @@
       "surah": "سورت کے لحاظ سے آزمائش",
       "juz": "پارے کے لحاظ سے آزمائش",
       "hizb": "حزب کے لحاظ سے آزمائش",
-      "rub": "حزب کے ربع کے لحاظ سے آزمائش"
+      "rub": "حزب کے ربع کے لحاظ سے آزمائش",
+      "locate": "سورت پہچانیں، پھر آیت مکمل کریں"
     },
     "shared": {
       "page": "موجودہ صفحہ",
@@ -2156,12 +2651,30 @@
       "lastScore": "پچھلا نتیجہ"
     },
     "locate": {
+      "question": "سوال",
+      "locate": "سورت کی شناخت",
+      "complete": "آیت کی تکمیل",
+      "pickSurah": "یہ عبارت کس سورت میں ہے؟",
+      "pickCompletion": "اس عبارت کے بعد آنے والے الفاظ منتخب کریں۔",
+      "continue": "آیت مکمل کرنے پر جائیں",
+      "back": "سورت کے انتخاب پر واپس جائیں",
+      "correction": "جواب چیک کریں",
+      "incorrect": "غلط",
+      "yourAnswer": "آپ کا جواب",
+      "fullResult": "مکمل درست سوالات",
+      "results": "دور کا نتیجہ",
+      "restart": "نیا دور",
+      "scope": "آزمائش کا دائرہ",
+      "surah": "موجودہ سورت",
+      "chooseSurah": "اس صفحے کی کوئی سورت منتخب کریں",
+      "empty": "اس دائرے میں مناسب سوال دستیاب نہیں۔ دوسرا دائرہ منتخب کریں یا دوسرے صفحے پر جائیں۔",
       "noMistakes": "ابھی دہرانے کے لیے کوئی غلطی نہیں ہے۔",
       "reviewError": "محفوظ غلطیاں نہیں کھل سکیں۔",
       "saveError": "جواب اس آلے میں محفوظ نہیں ہو سکا۔",
       "reviewed": "دہرایا گیا",
       "reviewScore": "دہرائی گئی غلطیاں",
       "previousMistake": "سابقہ غلطی",
+      "correctAnswer": "درست جواب",
       "mistakes": {
         "surah": "سورت",
         "completion": "آیت کی تکمیل",
@@ -2220,7 +2733,8 @@
       "surah": "Suralar boʻyicha sinov",
       "juz": "Juzlar boʻyicha sinov",
       "hizb": "Hizblar boʻyicha sinov",
-      "rub": "Hizbning choragi boʻyicha sinov"
+      "rub": "Hizbning choragi boʻyicha sinov",
+      "locate": "Surani toping, soʻng oyatni toʻldiring"
     },
     "shared": {
       "page": "Joriy sahifa",
@@ -2238,6 +2752,23 @@
       "lastScore": "Oxirgi ball"
     },
     "locate": {
+      "question": "Savol",
+      "locate": "Tanlov surasi",
+      "complete": "Oyat tugallanishi",
+      "pickSurah": "Bu parcha qaysi surada kelgan?",
+      "pickCompletion": "Ushbu parchadan keyin kelgan soʻzlarni tanlang.",
+      "continue": "Tugatishda davom eting",
+      "back": "Tanlov surasiga qaytish",
+      "correction": "Ikkala javobni tekshiring",
+      "incorrect": "Noto'g'ri",
+      "yourAnswer": "Sizning javobingiz",
+      "fullResult": "Toʻliq toʻgʻri savollar",
+      "results": "Tur natijalari",
+      "restart": "Yangi tur",
+      "scope": "Dumaloq doira",
+      "surah": "Hozirgi sura",
+      "chooseSurah": "Joriy sahifadan surani tanlang",
+      "empty": "Bu sohada mos savollar yoʻq. Boshqa doirani sinab ko'ring yoki boshqa qismga o'ting.",
       "noMistakes": "Hech qanday xato ko'rib chiqilishini kutmaydi.",
       "reviewError": "Saqlangan xatolarni ochib boʻlmadi.",
       "saveError": "Ushbu natijani ushbu qurilmada saqlab boʻlmadi.",
@@ -2248,7 +2779,8 @@
         "surah": "Sura",
         "completion": "Tugallash",
         "both": "Sura va tamom"
-      }
+      },
+      "correctAnswer": "Toʻgʻri javob"
     },
     "practice": {
       "juz": "Juzlar",
@@ -2302,7 +2834,8 @@
       "surah": "Bài kiểm tra theo chương",
       "juz": "Bài kiểm tra theo juz",
       "hizb": "Bài kiểm tra theo hizb",
-      "rub": "Bài kiểm tra theo một phần tư hizb"
+      "rub": "Bài kiểm tra theo một phần tư hizb",
+      "locate": "Xác định chương rồi hoàn thành câu"
     },
     "shared": {
       "page": "Trang hiện tại",
@@ -2320,6 +2853,23 @@
       "lastScore": "Điểm cuối cùng"
     },
     "locate": {
+      "question": "Câu hỏi",
+      "locate": "Xác định chương",
+      "complete": "Hoàn thành câu",
+      "pickSurah": "Đoạn này xuất hiện trong chương nào?",
+      "pickCompletion": "Chọn những từ xuất hiện ngay sau đoạn này.",
+      "continue": "Tiếp tục hoàn thành",
+      "back": "Quay lại lựa chọn surah",
+      "correction": "Kiểm tra cả hai câu trả lời",
+      "incorrect": "Không đúng",
+      "yourAnswer": "Câu trả lời của bạn",
+      "fullResult": "Câu hỏi hoàn toàn chính xác",
+      "results": "Kết quả vòng đấu",
+      "restart": "Vòng mới",
+      "scope": "Ống ngắm tròn",
+      "surah": "Chương hiện tại",
+      "chooseSurah": "Chọn một surah từ trang hiện tại",
+      "empty": "Không có câu hỏi nào phù hợp trong phạm vi này. Hãy thử phạm vi khác hoặc chuyển sang một đoạn văn khác.",
       "noMistakes": "Không có sai sót nào đang chờ xem xét.",
       "reviewError": "Không thể mở được các lỗi đã lưu.",
       "saveError": "Không thể lưu kết quả này trên thiết bị này.",
@@ -2330,7 +2880,8 @@
         "surah": "Surah",
         "completion": "Hoàn thành",
         "both": "Surah và hoàn thành"
-      }
+      },
+      "correctAnswer": "Trả lời đúng"
     },
     "practice": {
       "juz": "Các phần juz",
@@ -2384,7 +2935,8 @@
       "surah": "Ìdánwò nípa súrá",
       "juz": "Ìdánwò nípa juz",
       "hizb": "Ìdánwò nípa hizb",
-      "rub": "Ìdánwò nípa ìdá kan nínú mẹ́rin hizb"
+      "rub": "Ìdánwò nípa ìdá kan nínú mẹ́rin hizb",
+      "locate": "Dámọ̀ súrá náà, kí o sì parí ẹsẹ̀"
     },
     "shared": {
       "page": "Ojú ìwé yìí",
@@ -2402,12 +2954,30 @@
       "lastScore": "Àbájáde tó kẹ́yìn"
     },
     "locate": {
+      "question": "Ìbéèrè",
+      "locate": "Dídámọ̀ súrá",
+      "complete": "Píparí ẹsẹ̀",
+      "pickSurah": "Súrá wo ni abala yìí wà nínú rẹ̀?",
+      "pickCompletion": "Yan àwọn ọ̀rọ̀ tí ó tẹ̀lé abala yìí.",
+      "continue": "Tẹ̀síwájú sí píparí ẹsẹ̀",
+      "back": "Padà sí yíyan súrá",
+      "correction": "Ṣàyẹ̀wò ìdáhùn",
+      "incorrect": "Kò tọ́",
+      "yourAnswer": "Ìdáhùn rẹ",
+      "fullResult": "Ìbéèrè tí ìdáhùn méjèèjì tọ́",
+      "results": "Àbájáde ìpele yìí",
+      "restart": "Ìpele tuntun",
+      "scope": "Ààlà ìpele",
+      "surah": "Súrá tí o wà nínú rẹ̀",
+      "chooseSurah": "Yan súrá kan láti ojú ìwé yìí",
+      "empty": "Kò sí ìbéèrè tó bá ààlà yìí mu. Yan ààlà mìíràn tàbí lọ sí ojú ìwé mìíràn.",
       "noMistakes": "Kò sí àṣìṣe tí o ní láti ṣàyẹ̀wò.",
       "reviewError": "A kò lè ṣí àwọn àṣìṣe tí a fi pamọ́.",
       "saveError": "A kò lè fi ìdáhùn pamọ́ sí ẹ̀rọ yìí.",
       "reviewed": "A ti ṣàyẹ̀wò rẹ̀",
       "reviewScore": "Àwọn àṣìṣe tí a ti ṣàyẹ̀wò",
       "previousMistake": "Àṣìṣe tẹ́lẹ̀",
+      "correctAnswer": "Ìdáhùn tó tọ́",
       "mistakes": {
         "surah": "Súrá",
         "completion": "Píparí ẹsẹ̀",
@@ -2466,7 +3036,8 @@
       "surah": "按章测验",
       "juz": "按分卷（Juz）测验",
       "hizb": "按诵读分段（Hizb）测验",
-      "rub": "按诵读分段的四分之一测验"
+      "rub": "按诵读分段的四分之一测验",
+      "locate": "找出所属章，再补全经文"
     },
     "shared": {
       "page": "当前页",
@@ -2484,12 +3055,30 @@
       "lastScore": "上次成绩"
     },
     "locate": {
+      "question": "题目",
+      "locate": "确定所属章",
+      "complete": "补全经文",
+      "pickSurah": "这段经文出自哪一章？",
+      "pickCompletion": "请选择这段经文后面的词句。",
+      "continue": "继续补全经文",
+      "back": "返回选择所属章",
+      "correction": "核对答案",
+      "incorrect": "错误",
+      "yourAnswer": "你的答案",
+      "fullResult": "两步均答对的题数",
+      "results": "本轮结果",
+      "restart": "新一轮",
+      "scope": "本轮范围",
+      "surah": "当前章",
+      "chooseSurah": "从本页中选择一章",
+      "empty": "此范围内没有合适的题目。请切换范围或前往其他页面。",
       "noMistakes": "暂无待复习的错题。",
       "reviewError": "无法打开已保存的错题。",
       "saveError": "此设备未能保存答案。",
       "reviewed": "已复习",
       "reviewScore": "已复习的错题",
       "previousMistake": "上次的错误",
+      "correctAnswer": "正确答案",
       "mistakes": {
         "surah": "所属章",
         "completion": "补全经文",

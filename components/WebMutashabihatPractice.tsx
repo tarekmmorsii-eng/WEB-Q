@@ -156,7 +156,7 @@ export default function WebMutashabihatPractice({ page, preset, title, data, con
     return (
         <div className="app-modal fixed inset-0 z-[1250] flex" dir={t.dir}>
             <section role="dialog" aria-modal="true" aria-labelledby="mutashabihat-quiz-title" lang={language}
-                data-mutashabihat-quiz onKeyDown={event => handleWebQuizKeys(event, onClose)} className="flex max-w-[40rem] flex-col overflow-hidden">
+                data-mutashabihat-quiz onKeyDown={event => handleWebQuizKeys(event, onClose)} className="web-quiz-panel flex max-w-[40rem] flex-col overflow-hidden">
                 <header className="modal-standard-header">
                     <button type="button" className="modal-standard-close" onClick={onBack} aria-label={t.webMutashabihatQuiz.entry}>
                         <ArrowLeft size={21} className={t.dir === 'rtl' ? 'rotate-180' : undefined} aria-hidden="true" />

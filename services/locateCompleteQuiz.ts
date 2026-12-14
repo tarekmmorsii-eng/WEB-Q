@@ -251,14 +251,22 @@ export function shuffleQuiz<T>(values: readonly T[]) {
 }
 
 
-export function getLocatePairQuestions(verses: Map<string, QuizVerse>, bank: QuizPair[], first: number, second: number) {
-    if (first === second) return [[], []] as const;
+export function getLocatePairRounds(verses: Map<string, QuizVerse>, bank: QuizPair[], first: number, second: number) {
+    if (first === second) return [];
     const related = bank.filter(pair => (pair.first.surah === first && pair.second.surah === second)
         || (pair.first.surah === second && pair.second.surah === first));
     const targets = new Set(related.flatMap(pair => [pair.first, pair.second]));
     const eligible = buildScopedQuestions(verses, related, verse => targets.has(verse), true);
-    return [eligible.filter(question => question.correct.verse.surah === first),
-        eligible.filter(question => question.correct.verse.surah === second)] as const;
+    const left = eligible.filter(question => question.correct.verse.surah === Math.min(first, second));
+    const right = eligible.filter(question => question.correct.verse.surah === Math.max(first, second));
+    const perSurah = Math.min(left.length, right.length);
+    const rounds: LocateCompleteQuestion[] = [];
+    // Each round offers the same number of questions from both surahs.
+    for (let index = 0; index < perSurah; index += 5) {
+        const end = Math.min(index + 5, perSurah);
+        rounds.push(...left.slice(index, end), ...right.slice(index, end));
+    }
+    return rounds;
 }
 
 export function getCompletionQuestions(

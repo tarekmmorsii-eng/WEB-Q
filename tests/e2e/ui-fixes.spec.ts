@@ -35,7 +35,7 @@ test('gesture checkbox saves, disables original/enlarged pinch, keeps manual siz
  await application(page);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();await page.locator('.enlarged-reading-exit').click();
  expect(unintendedAudio).toEqual([]);
  const setGesture=async(enabled:boolean)=>{
-  await page.locator('#tour-settings-btn').evaluate((e:HTMLElement)=>e.click());const settings=page.locator('[data-settings-dialog]');await settings.getByRole('button',{name:/إيماءات اللمس/}).click();
+  await page.locator('#tour-settings-btn').evaluate((e:HTMLElement)=>e.click());const settings=page.locator('[data-settings-dialog]');await settings.locator('[data-settings-section-button="reading"]').click();await settings.getByText('إيماءات اللمس',{exact:true}).click();
   const box=settings.getByRole('checkbox',{name:'سحب بإصبعين لتكبير الخط',exact:true});await expect(box).toBeVisible();await box.setChecked(enabled);await settings.getByRole('button',{name:'حفظ',exact:true}).click();await expect(settings).toHaveCount(0);
  };
  await setGesture(false);await page.reload();await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(900);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('quran_app_settings')!).gesturePinchZoom)).toBe(false);

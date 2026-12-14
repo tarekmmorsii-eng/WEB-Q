@@ -18,62 +18,76 @@ async function openReader(page: Page) {
 async function clickReaderControl(page: Page, control: Locator) {
     const navigation = page.locator('#navigation-bar');
     await expect(navigation).toBeAttached();
-    if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
-        await page.locator('main').dispatchEvent('click');
-    }
-    await control.click();
+    await expect(async () => {
+        if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
+            await page.locator('main').dispatchEvent('click');
+        }
+        await control.click({ timeout: 1500 });
+    }).toPass({ timeout: 12_000 });
 }
 
-test('keeps paired and completion quizzes and reviews a persisted mistake', async ({ page }) => {
+test('shows numbered rounds with detailed correction and reviews a persisted mistake', async ({ page }) => {
     await openReader(page);
     const opener = page.locator('[data-open-web-mutashabihat-quiz]');
+    const menu = page.locator('[data-web-mutashabihat-quiz]');
+    const quiz = page.locator('[data-locate-complete-quiz]');
     await clickReaderControl(page, opener);
-    const quiz = page.locator('[data-web-mutashabihat-quiz]');
-    await quiz.locator('[data-web-quiz-mode="completion"]').click();
-    await quiz.locator('[data-web-quiz-start]').click();
-    await expect(quiz.locator('[data-web-quiz-step="complete"]')).toBeVisible();
+    await menu.locator('[data-web-practice-scope="locate"]').click();
+    await quiz.locator('[data-locate-mode="completion"]').click();
+    await quiz.locator('[data-locate-scope="surah"]').click();
+    await expect.poll(() => quiz.locator('[data-quiz-round] option').count()).toBeGreaterThan(1);
+    await quiz.locator('[data-quiz-round]').selectOption('1');
+    await quiz.locator('[data-locate-start]').click();
+    await expect(quiz.locator('[data-locate-step="complete"]')).toBeVisible();
+    await expect(quiz.locator('[data-locate-option-number]')).toHaveCount(3);
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
 
     await clickReaderControl(page, opener);
-    await quiz.locator('[data-web-quiz-start]').click();
-    await quiz.locator('[data-web-quiz-sura-option]').first().click();
-    await quiz.locator('[data-web-quiz-continue]').click();
-    await quiz.locator('[data-web-quiz-completion-option="1"]').click();
-    await quiz.locator('[data-web-quiz-submit]').click();
-    await expect(quiz.locator('[data-web-quiz-complete-correct]')).toHaveAttribute('data-web-quiz-complete-correct', 'false');
+    await menu.locator('[data-web-practice-scope="locate"]').click();
+    await quiz.locator('[data-locate-start]').click();
+    await quiz.locator('[data-locate-surah]').first().click();
+    await quiz.locator('[data-locate-continue]').click();
+    await quiz.locator('[data-locate-completion="1"]').click();
+    await quiz.locator('[data-locate-submit]').click();
+    await expect(quiz.locator('[data-locate-result="completion"]')).toHaveAttribute('data-correct', 'false');
+    await expect(quiz.locator('[data-locate-correct-verse] mark')).not.toBeEmpty();
 
     const surah = await page.evaluate(() => new Promise<string>((resolve, reject) => {
         const database = indexedDB.open('MushafLocateReview', 1);
         database.onerror = () => reject(database.error);
         database.onsuccess = () => {
             const read = database.result.transaction('mistakes').objectStore('mistakes').getAll();
-            read.onerror = () => reject(read.error);
-            read.onsuccess = () => resolve(read.result[0].choices[0].ref.split(':')[0]);
+            read.onerror = () => { database.result.close(); reject(read.error); };
+            read.onsuccess = () => {
+                const correct = read.result[0]?.choices[0].ref.split(':')[0];
+                database.result.close();
+                if (correct) resolve(correct);
+                else reject(new Error('The mistake was not saved'));
+            };
         };
     }));
     await page.reload();
     await clickReaderControl(page, opener);
-    await quiz.locator('[data-web-quiz-mode="review"]').click();
-    await quiz.locator('[data-web-quiz-start]').click();
-    await quiz.locator(`[data-web-quiz-sura-option="${surah}"]`).click();
-    await quiz.locator('[data-web-quiz-continue]').click();
-    await quiz.locator('[data-web-quiz-completion-option="0"]').click();
-    await quiz.locator('[data-web-quiz-submit]').click();
-    await quiz.locator('[data-web-quiz-next]').click();
-    await expect(quiz.locator('[data-web-quiz-score]')).toHaveAttribute('data-web-quiz-score', '1');
+    await menu.locator('[data-web-practice-scope="review"]').click();
+    await quiz.locator('[data-locate-surah="' + surah + '"]').click();
+    await quiz.locator('[data-locate-continue]').click();
+    await quiz.locator('[data-locate-completion="0"]').click();
+    await quiz.locator('[data-locate-submit]').click();
+    await expect(quiz.locator('[data-locate-review-state]')).toHaveAttribute('data-locate-review-state', 'reviewed');
+    await quiz.locator('[data-locate-next]').click();
+    await expect(quiz.locator('[data-locate-score]')).toHaveCount(3);
+    await expect(quiz.locator('[data-locate-reviewed-count]')).toHaveText('١');
     await page.reload();
     await clickReaderControl(page, opener);
-    await quiz.locator('[data-web-quiz-mode="review"]').click();
-    await expect(quiz.locator('[data-web-quiz-count]')).toHaveAttribute('data-web-quiz-count', '0');
-    await expect(quiz.locator('[data-web-quiz-start]')).toBeDisabled();
+    await menu.locator('[data-web-practice-scope="review"]').click();
+    await expect(quiz.locator('[data-locate-review-empty]')).toBeVisible();
 });
 
 test('opens the extra quiz scopes under the existing website button', async ({ page }) => {
     await openReader(page);
     await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
-    await page.locator('[data-web-mutashabihat-quiz] summary').click();
-    await expect(page.locator('[data-web-practice-scope]')).toHaveCount(5);
+    await expect(page.locator('[data-web-practice-scope]')).toHaveCount(7);
     await page.locator('[data-web-practice-scope="juz"]').click();
     const practice = page.locator('[data-mutashabihat-quiz]');
     await expect(practice.locator('[data-quiz-division="juz"] option')).toHaveCount(30);
@@ -103,7 +117,6 @@ test('opens the extra quiz scopes under the existing website button', async ({ p
     await expect(practice).toHaveCount(0);
     await expect(page.locator('[data-open-web-mutashabihat-quiz]')).toBeFocused();
     await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
-    await page.locator('[data-web-mutashabihat-quiz] summary').click();
     await page.locator('[data-web-practice-scope="juz"]').click();
     await practice.locator('[data-quiz-round]').selectOption(round);
     await expect(practice.locator('[data-quiz-round-detail] bdi')).toHaveText(/\//);
@@ -115,6 +128,7 @@ test('restores app JSON and legacy notes without replacing local data and downlo
     await page.evaluate(bookmark => localStorage.setItem('quran_page_bookmarks', JSON.stringify([bookmark])), localBookmark);
     await page.reload();
     await clickReaderControl(page, page.locator('#tour-settings-btn'));
+    await page.locator('[data-settings-section-button="audio"]').click();
     const panel = page.locator('[data-personal-backup]');
     await panel.locator('summary').click();
     const input = panel.locator('input[type="file"]');
@@ -156,4 +170,33 @@ test('restores app JSON and legacy notes without replacing local data and downlo
         pageBookmarks: [localBookmark, backup.pageBookmarks[1]],
         notes: [backup.notes[0], legacy.notes[1]],
     });
+});
+
+test('organizes settings like the app and keeps drafts until save', async ({ page }) => {
+    await openReader(page);
+    const opener = page.locator('#tour-settings-btn');
+    await clickReaderControl(page, opener);
+    const settings = page.locator('[data-settings-dialog]');
+    const sections = settings.locator('[data-settings-section-button]');
+    await expect(sections).toHaveCount(7);
+    expect(await sections.evaluateAll(rows => rows.map(row => row.getAttribute('data-settings-section-button'))))
+        .toEqual(['tools', 'appearance', 'notifications', 'audio', 'reading', 'help', 'about']);
+    await expect(settings.locator('.settings-tile')).toHaveCount(0);
+    await settings.locator('[data-settings-section-button="about"]').click();
+    await settings.locator('[data-mushaf-sources] summary').click();
+    await expect(settings.locator('[data-mushaf-sources] a').first()).toBeVisible();
+    const appearance = settings.locator('[data-settings-section-button="appearance"]');
+    await appearance.click();
+    await settings.locator('[data-reading-high-contrast]').click();
+    await expect(settings.locator('[data-settings-actions]')).toBeVisible();
+    const reading = settings.locator('[data-settings-section-button="reading"]');
+    await reading.click();
+    await expect(appearance).toHaveAttribute('aria-expanded', 'false');
+    await expect(settings.locator('[data-verse-display-options] input[type="checkbox"]')).toHaveCount(3);
+    await settings.locator('.settings-close').click();
+    await expect(settings.locator('[data-settings-confirm]')).toBeVisible();
+    await settings.locator('[data-settings-confirm] .settings-save').click();
+    await expect(settings).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).theme))
+        .toBe('high-contrast');
 });
