@@ -318,6 +318,7 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 
 interface QPCV2PageRendererProps {
     showWebTajweed?: boolean;
+    tajweedWitness?: import('../i18n/tajweedLessonTypes').LessonPassage;
     webReadingTafsir?: WebTafsirEdition;
     pageNumber: number;
     fontSize?: 'small' | 'medium' | 'large';
@@ -354,6 +355,7 @@ interface QPCV2PageRendererProps {
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     showWebTajweed = false,
+    tajweedWitness,
     webReadingTafsir,
     pageNumber,
     fontSize = 'medium',
@@ -2209,6 +2211,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const shouldHide = isHidden(idx, wIdx) && !word.isEnd;
                                         const wordId = getId(idx, wIdx);
                                         const verseKey = word.surah + ':' + word.ayah;
+                                        const isWitnessWord = !word.isEnd && tajweedWitness?.verse === verseKey && tajweedWitness.focus.includes(word.word);
                                         const tafsirBlock = word.isEnd ? webCommentary?.get(verseKey) : undefined;
                                         const tafsirPassage = tafsirBlock?.passage === undefined ? undefined : webReadingTafsir?.passages[tafsirBlock.passage];
                                         const tajweedWordFont = showWebTajweed && !word.isEnd
@@ -2221,6 +2224,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                     id={isActive && word.surah === 1 && word.ayah === 2 && word.word === 1 ? 'tour-word-long-press' : undefined}
                                                     data-word-surah={word.surah}
                                                     data-word-ayah={word.ayah}
+                                                    data-open-ayah-options={word.isEnd ? verseKey : undefined}
+                                                    data-tajweed-witness-word={isWitnessWord ? word.word : undefined}
                                                     data-word-position={isReadingView ? word.word : undefined}
                                                     data-reveal-key={shouldHide ? wordId : undefined}
                                                     className={clsx(

@@ -4,7 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 
@@ -25,10 +25,32 @@ def checked_bytes(data: bytes, expected: str, name: str) -> bytes:
     return data
 
 
+def extract_irab(package: ZipFile, prefix: str) -> int:
+    directory = ROOT / "public/data/ayah-irab/v2"
+    prefix += "data/ayah-irab/v2/"
+    files = {
+        PurePosixPath(entry.filename.removeprefix(prefix)): entry
+        for entry in package.infolist()
+        if entry.filename.startswith(prefix) and not entry.is_dir()
+    }
+    catalog = PurePosixPath("catalog.json")
+    chapters = {PurePosixPath(f"ayahs/{number}.json") for number in range(1, 115)}
+    if catalog not in files or not chapters.issubset(files):
+        raise ValueError("The I’rab corpus must include its catalog and all 114 surahs")
+    for name, entry in files.items():
+        target = (directory / name).resolve()
+        if not target.is_relative_to(directory.resolve()) or target == directory.resolve():
+            raise ValueError(f"Unexpected I’rab asset path: {name}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(package.read(entry))
+    return len(files)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, help="Local Android 1.10 (19) AAB or matching APK")
     parser.add_argument("--reviewed-tafsir", type=Path, help="Optional content/tafsir/v2 from the reference worktree")
+    parser.add_argument("--include-irab", action="store_true", help="Extract the full I’rab corpus from the same local release")
     args = parser.parse_args()
 
     if set(FONT_DIGESTS) != {str(page) for page in range(1, 605)}:
@@ -55,6 +77,9 @@ def main() -> None:
             else:
                 continue
             tafsir_data[name] = checked_bytes(data, edition["sha256"], name)
+
+        if args.include_irab:
+            print(f"Prepared {extract_irab(package, prefix)} I’rab corpus files.")
 
     for directory, assets in ((FONT_DIRECTORY, font_data), (TAFSIR_DIRECTORY, tafsir_data)):
         directory.mkdir(parents=True, exist_ok=True)

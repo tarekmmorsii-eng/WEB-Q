@@ -1,0 +1,139 @@
+{
+  "natural": {
+    "ordinary": "Med harfinden önce ona uygun kısa hareke vardır. Başka bir med sebebi bulunmadığı için iki hareke uzatılır.",
+    "joining": "Vasıl hâlinde med harfinden sonraki harf harekelidir; med iki hareke sürer. Vakıfta sonraki harf sakinleşirse hüküm değişebilir.",
+    "wasl": "Burada vakıf yapılırsa med harfi iki hareke uzatılır. Vasıl sırasında sonraki vasıl hemzesi düşer ve iki sakin yan yana gelmesin diye uzun ünlü okunmaz.",
+    "stopAlif": "Bu elif vakıfta iki hareke uzatılır, vasılda okunmaz.",
+    "optionalStopAlif": "Hafs rivayetinde bu kelimede vakıf yaparken elif iki hareke okunabilir veya atlanarak lâm üzerinde sükûnla durulabilir. Vasıl hâlinde elif okunmaz.",
+    "separatedStop": "Sonraki kelimenin hemzesine ulaşılmadığından, burada vakıf yapıldığında med harfi iki hareke uzatılır.",
+    "imalah": "Hafs, mecrâhâ kelimesindeki ilk uzun elifi imâle ile okur. Med iki hareke olarak kalır.",
+    "initial": "Bu mukattaa harfinin adı, iki hareke uzatılan bir elif sesiyle biter."
+  },
+  "arid": {
+    "final": "Sükûnla durulduğunda med harfinden sonraki son harf sakinleşir. Bu durumda iki, dört veya altı hareke uzatılabilir.",
+    "feminine": "Vakıfta tâ-i merbûta med harfinden sonra sakin hâ olarak okunur. Med iki, dört veya altı hareke olabilir."
+  },
+  "leen": {
+    "final": "Fethadan sonra gelen lîn harfi sakindir. Sonraki harf üzerinde sükûnla durulursa iki, dört veya altı hareke uzatılabilir. Vasılda olağan lîn sesiyle okunur.",
+    "feminine": "Vakıfta tâ-i merbûta, lîn harfinin hemen ardından sakin hâ olarak okunur. İki, dört veya altı hareke uzatılabilir."
+  },
+  "connected": {
+    "sameWord": "Med harfinden hemen sonra aynı kelimenin okunan hemzesi gelir. Şâtıbiyye yoluyla vasılda dört veya beş hareke uzatılır.",
+    "finalHamzah": "Kelime sonundaki hemze, aynı kelimenin med harfinden sonradır. Vakıfta med muttasıl olarak kalır; tam sükûnla dururken altı hareke de mümkündür."
+  },
+  "separated": {
+    "twoWords": "İlk kelime med sesiyle biter; sonraki kelime okunan bir hemzeyle başlar. Şâtıbiyye yoluyla vasılda dört veya beş hareke uzatılır.",
+    "nextVerse": "Âyetler birleştirilirse sonraki âyetin başındaki okunan hemze, bu âyetin son med harfinden sonra gelir. Şâtıbiyye yoluyla bu vasılda dört veya beş hareke uzatılır.",
+    "fused": "Hitap yâsının veya dikkat çekme hâsının sonundaki uzun elifin ardından okunan hemze gelir. İki parça yazıda bitişik, okuyuşta ayrı kelimeler olduğu için med munfasıldır."
+  },
+  "silah-kubra": {
+    "waw": "Ötreli zamir hâsını okunan bir hemze izler. Vasılda küçük vâv dört veya beş hareke uzatılır. Vakıfta sıla yapılmaz.",
+    "ya": "Esreli zamir hâsını okunan bir hemze izler. Vasılda küçük yâ dört veya beş hareke uzatılır. Vakıfta sıla yapılmaz.",
+    "demonstrative": "Hâzihî kelimesinin son hâsı burada zamir hâsı gibi sılalı okunur. Sonraki okunan hemzeye vasıl yapılınca yâ sesi dört veya beş hareke uzatılır."
+  },
+  "necessary": {
+    "doubled": "Med harfinden hemen sonra aynı kelimede şeddeli harf gelir. Şeddeli harfin ilk parçası aslî sükûnlu olduğundan med, vasılda da vakıfta da altı harekedir.",
+    "undoubled": "Aynı kelimede med harfini aslî sükûnlu bir harf izler. Hem vasılda hem vakıfta altı hareke uzatılır.",
+    "substitution": "İbdâl vechinde vasıl hemzesi aslî sükûndan önce elife çevrilir ve altı hareke uzatılır. Bu uzatmanın yapılmadığı teshîl vechi de rivayet edilmiştir.",
+    "initial": "Mukattaa harfinin okunuşunda med harfinden sonra aslî sükûn bulunur; med altı hareke sürer.",
+    "initialAyn": "Ayn harfinin adında, aslî sükûndan önce lîn yâsı vardır. Hafs’ın Şâtıbiyye yolunda dört veya altı hareke okunabilir.",
+    "aliImranMim": "Elif-Lâm-Mîm’de mîm sesi vakıfta altı hareke uzatılır. Sonraki âyetin başındaki Allah lafzına vasıl yapılırsa son mîm fetha alır ve med altı veya iki hareke olabilir."
+  },
+  "qalqalah": {
+    "internal": "Harf kelime içinde aslî sükûnludur. Vasıl hâlinde ve kelimenin sonunda durulduğunda kalkale yapılır.",
+    "finalSukun": "Kelimenin son harfi aslî sükûnludur. Vasılda kalkale yapılır, burada sükûnla durulduğunda kalkale daha belirgin olur.",
+    "endStop": "Âyet sonunda sükûnla durulduğunda son harfte kalkale yapılır. Vasılda harf kendi harekesiyle okunur.",
+    "doubledEnd": "Sükûnla durulduğunda son harfin harekesi düşer ve şeddesi kalır. Kalkale burada en belirgindir. Vasılda şeddeli harf kendi harekesiyle okunur.",
+    "markedStop": "Mushaf burada bir vakıf işareti gösterir. Sükûnla durulursa son harfte kalkale yapılır.",
+    "doubledMark": "İşaretli yerde sükûnla dururken son harfin şeddesini koruyun ve kalkaleyi belirgin yapın.",
+    "pairedStop": "Bu, çift vakıf işaretlerinden biridir. Burada sükûnla durursanız kalkale yapın ve diğer işarette durmadan devam edin.",
+    "linkedEnd": "Vakıfta aslî sükûn sebebiyle kalkale yapılır. Vasılda sonraki kelime bu harfin okunuşunu değiştirir.",
+    "basmalaStop": "Vakıfta sakin bâda kalkale yapılır. Besmeleye kesintisiz vasıl yapılırsa bu bâ, besmelenin ilk bâsına katılır.",
+    "requiredStop": "Burası vakf-ı lâzım işaretidir. Sükûnla dururken son harfte kalkale yapılır.",
+    "sadName": "Sâd harfinin adı sakin dâl ile biter. Kalkale dâl üzerinde yapılır."
+  },
+  "ghunnah": {
+    "nun": "Nûn şeddelidir. Genizden gelen gunne sesini iki hareke sürdürün.",
+    "mim": "Mîm şeddelidir. Dudakları kapatın ve gunneyi iki hareke sürdürün.",
+    "ishmamYusuf": "İşmâm vechinde iki nûn birleşir ve şeddeli nûn gunneli okunur. İhtilâs vechinde iki nûn ayrı okunur."
+  },
+  "tafkhim": {
+    "istila": "Bu harf isti‘lâ harflerindendir ve kalın okunur. Kalınlığın derecesi harekeye ve çevresindeki seslere bağlıdır.",
+    "sadChoice": "Tercih edilen sâd okuyuşunda harf kalındır. Kelime ince sîn ile de okunabilir.",
+    "taMerged": "Kalın tâ (ط), ince tâya (ت) idğâm edilirken itbâk özelliği korunur. İdğâm edilen kalın tâda ayrı kalkale yapılmaz.",
+    "raName": "Râ harfinin adı fethayla söylenir. Bu yüzden râ kalın okunur.",
+    "raFatha": "Râ burada fethalı olduğu için kalın okunur.",
+    "raDamma": "Râ burada dammeli olduğu için kalın okunur.",
+    "raIwad": "Râ vasılda üstün tenvinlidir. Vakıfta tenvin yerine gelen eliften önce fetha korunur.",
+    "raJoining": "Vasılda râ, fetha veya damme sebebiyle kalın okunur. Sükûnla durulduğunda hükmü önceki sesler belirler.",
+    "raJoinStopLight": "Râ vasılda harekesiyle kalın okunur. Sükûnla durulduğunda önceki sakin yâ veya kesra sebebiyle ince okunur.",
+    "raBoth": "Râ vasılda fetha veya damme sebebiyle kalındır. Sükûnla durulduğunda da önceki sesler sebebiyle kalın kalır.",
+    "raStop": "Râ vasılda kesralı olduğu için incedir. Sükûnla durulduğunda, arada sakin bir harf olsa bile daha önceki fetha veya damme sebebiyle kalın okunur.",
+    "raRequiredStop": "Burası vakf-ı lâzım yeridir. Sükûnla durulduğunda önceki sesler râ harfinin kalın okunmasına yol açar.",
+    "raStill": "Fetha veya dammeden sonra gelen sakin râ kalın okunur.",
+    "raStillStart": "Sakin râdan önce vasıl hemzesi gelir. Başlangıçta verilen geçici kesra veya önceki kelimenin kesrası râ harfini inceltmez.",
+    "raBeforeIstila": "Sakin râ aslî kesradan sonra gelir. Aynı kelimede onu kesralı olmayan bir isti‘lâ harfi izlediği için râ kalın okunur.",
+    "raFirq": "Firk kelimesinde râdan sonra kāf (ق) geldiği için kalın, kāf kesralı olduğu için ince okuyuş da caizdir. İki okuyuşu bir hocadan dinleyerek öğrenin.",
+    "raMisr": "Mısra kelimesindeki râ vasılda kalındır. Sükûnla durulduğunda iki okuyuş da mümkündür; kalın okuyuş tercih edilir.",
+    "raQitr": "El-kıtr kelimesindeki râ vasılda incedir. Sükûnla durulduğunda iki okuyuş da mümkündür; ince okuyuş tercih edilir.",
+    "raRemovedYa": "Râ vasılda ince okunur. Sükûnla durulduğunda kalın ve ince okuyuş mümkündür. Okunmayan yâ dikkate alındığında ince okuyuş tercih edilir."
+  },
+  "silent": {
+    "wasla": "Önceki kelimeden vasıl yapılınca vasıl hemzesi okunmaz. Buradan başlamaya uygun bir yerde okuyuşa başlanırsa hemze okunur.",
+    "wasla-after-prefix": "Bu kelimede vasıl hemzesinden önce yazılmış bir ön ek vardır. Ön eki okuyun, ardından gelen hemzeyi okumayın.",
+    "solar": "Belirli tanımlığın lâmı, sonraki şemsî harfe katılır. Şemsî harf şeddeli okunur.",
+    "wasla-solar": "Vasılda el- takısının başındaki hemze düşer. Lâm, ardından gelen şeddeli şemsî harfe katılır.",
+    "wasla-solar-after-prefix": "Kelimenin ön ekinden sonra el- takısının hemzesi okunmaz. Lâm, sonraki şeddeli şemsî harfe katılır.",
+    "alif-after-waw": "Vâvdan sonraki elif yazıda kalır; vasılda ve vakıfta okunmaz.",
+    "wasla-alif-after-waw": "Önceki kelimeden vasıl yapılınca vasıl hemzesi düşer. Vâvdan sonra yazılan elif hem vasılda hem vakıfta okunmaz.",
+    "wasla-prefix-alif-after-waw": "Kelimenin başındaki ön ekten sonra vasıl hemzesi düşer. Vâvdan sonraki elif vasılda ve vakıfta okunmaz.",
+    "extra-waw": "Bu vâv yazıya aittir. Önceki kısa ötreyi okuyun; vâvı vasılda da vakıfta da okumayın.",
+    "noon-idgham": "Vasılda sakin nûn, sonraki kelimenin ilk harfine katılır. Bu kelimede durulursa yazılı nûn okunur.",
+    "tanwin-idgham": "Vasılda tenvinin nûn sesi, sonraki kelimenin ilk harfine katılır.",
+    "noon-iqlab": "Sonraki bâ ile birleştirilerek okununca sakin nûn, gunneyle birlikte gizli bir mîm sesine dönüşür.",
+    "noon-iqlab-within-word": "Aynı kelimede sakin nûnu bâ izler. Nûn, gunneyle gizli bir mîm olarak okunur.",
+    "lam-idgham": "Bu vasılda sakin lâm, râya katılır. Râ şeddeli okunur.",
+    "madd-before-wasla": "Vasılda sonraki vasıl hemzesi düşer. İki sakin ses yan yana gelmesin diye uzun ünlü okunmaz.",
+    "gray": "Yazılı kelimenin bir parçası tecvit hattında gridir. Bu renk, harfe ve okuyuşa göre atlanan ya da sonraki harfe katılan sesi gösterir.",
+    "dal-into-ta-within": "Kelime içinde sakin dâl, tâya katılır. Tâ şeddeli okunur; dâlda ayrı kalkale yapılmaz.",
+    "extra-alif-miah": "Mie kelimesinde mîmden sonra yazılan elif vasılda da vakıfta da okunmaz. Mîmi kısa esreyle, hemzeyi kendi sesiyle okuyun.",
+    "alif-in-ya-shape": "Bu noktasız yâ biçiminin üstündeki küçük elif uzun â sesini gösterir. Elif sesini okuyuşun gerektirdiği biçimde verin.",
+    "extra-ya": "Hemzeden sonra yazılan yâ üzerinde küçük yuvarlak işaret vardır ve yâ okunmaz. Vasılda hemzeyi esreyle okuyun.",
+    "qaf-into-kaf-within": "Şâtıbiyye yolunda kelime içindeki sakin kāf (ق), kâfa (ك) katılır. Kâf şeddeli okunur ve kāfta ayrı kalkale kalmaz.",
+    "extra-alif": "Küçük yuvarlak işaret taşıyan yazılı elif vasılda ve vakıfta okunmaz.",
+    "extra-alif-jia": "Yâdan önce yazılmış elif okunmaz. Med, esreli cîmden sonra gelen yâdan doğar; yâyı hemze izler.",
+    "extra-alif-after-hamza": "Hemzenin taşıyıcısından sonraki gri elif yazılıdır ama vasılda ve vakıfta okunmaz. Hemze okunur.",
+    "extra-alif-and-hamza-seat": "Gri vâv biçimi hemzenin taşıyıcısıdır. Hemzeyi okuyun, sondaki elifi vasılda ve vakıfta okumayın.",
+    "alif-in-waw-shape": "Bu vâv biçiminin üstündeki küçük elif uzun â sesini gösterir. Elif sesini okuyuşun gerektirdiği biçimde verin.",
+    "hamza-on-alif": "Gri elif biçimi hemzenin taşıyıcısıdır. Önceki medde uyarak hemzeyi okuyun.",
+    "hamza-on-ya": "Gri yâ, hemzenin yazılı biçimine aittir. Vasılda hemzeyi esreyle ve önceki meddi gözeterek okuyun. Ayrı bir yâ sesi çıkarılmaz.",
+    "sad-read-sin": "Kelime sâd (ص) ile yazılır. Küçük sîn, Hafs’ın Şâtıbiyye yolunda burada sîn (س) okunduğunu gösterir.",
+    "two-wasla-alifs": "Bi’se el-ismu birbirine bağlandığında iki vasıl hemzesi de düşer ve lâm esre alır. Buradan başlarken el-ismu ve lismu okuyuşlarının ikisi de mümkündür.",
+    "qawarira-first": "İlk kavârîrâ kelimesinin son elifi vasılda okunmaz; kelimede durulunca okunur.",
+    "salasila-final-alif": "Selâsilâ kelimesinin son elifi vasılda okunmaz. Bu kelimede durulursa son elifi okumak veya bırakmak mümkündür.",
+    "dal-into-ta-between": "Kelimeler birleştirildiğinde sakin dâl sonraki tâya katılır ve tâ şeddeli okunur. Dâlda ayrı kalkale kalmaz.",
+    "ta-into-ta-heavy": "Vasılda sakin ince tâ (ت) sonraki kalın tâya (ط) katılır. Sonraki harf kalın ve şeddeli okunur.",
+    "ta-into-dal-between": "Bu iki kelimeye vasıl yapılınca sakin tâ sonraki dâla katılır. Dâl şeddeli okunur.",
+    "dhal-into-zha": "Bu kelimeler birleştirildiğinde sakin zâl (ذ) sonraki zâya (ظ) katılır. Zâ kalın ve şeddeli okunur.",
+    "extra-ya-byayyikum": "Yazıdaki fazladan yânın ayrı sesi yoktur. Bi-eyyikümü kelimesinde şeddeli yâyı çift okuyun.",
+    "gray-tanwin-closed-ta": "Gri çizgiler tâ-i merbûta üzerindeki üstün tenvinidir. Vasılda tâ ve tenvinin nûn sesi, inne kelimesinin hemzesinden önce açık okunur. Sükûnla dururken tenvinsiz hâ okunur."
+  },
+  "stop-frame": {
+    "vowel": "Çerçeve son harekeyi gösterir. Vasılda hareke okunur, sükûnla durunca düşer.",
+    "closed-ta": "Çerçeve kelime sonundaki tâ-i merbûtayı gösterir. Vasıl sırasında harekeli tâ, vakıfta sakin hâ okunur.",
+    "closed-ta-tanwin": "Çerçeve tâ-i merbûta üzerindedir. Vasılda tâ okunur ve sonraki harfe göre tenvin hükmü uygulanır. Vakıfta sakin hâ okunur.",
+    "tanwin-fath": "Çerçeve üstün tenvinini gösterir. Vasılda sonraki harfe göre tenvin hükmü uygulanır. Vakıfta tenvin uzun â olur ve medd-i ivaz yapılır.",
+    "tanwin": "Çerçeve tenvini gösterir. Vasılda sonraki harfe göre tenvin hükmü uygulanır. Sükûnla durunca tenvin okunmaz.",
+    "silah": "Çerçeveler zamir hâsının harekesini ve küçük sıla harfini gösterir. Vasılda sıla okunur. Hâ üzerinde sükûnla durunca sıla düşer.",
+    "frame": "Tecvit hattındaki küçük çerçeve, kelimenin yazılı işaretlerinden birini çevreler. Nerede durulacağını anlamak için bağlama ve yakındaki vakıf işaretlerine bakın.",
+    "frame-separated-madd": "Çerçeve med işaretini çevreler. Vasılda sonraki kelime hemzeyle başladığından med munfasıldır. Bu kelimede durmak uygunsa med doğal uzunluğu olan iki hareke okunur.",
+    "frame-closed-ta-before-waw": "İki çerçeve ötre tenvinini ve tâ-i merbûtanın iki noktasını gösterir. Vasılda tâ okunur ve tenvinin nûn sesi gunneyle vâva katılır. Vakıfta sakin hâ okunur.",
+    "frame-closed-ta-before-fa": "İki çerçeve üstün tenvinini ve tâ-i merbûtanın noktalarını gösterir. Vasılda tâ okunur ve fâdan önce tenvin ihfâ edilir. Vakıfta sakin hâ okunur.",
+    "frame-silah-kubra": "Çerçeveler zamir hâsının esresini, küçük sıla yâsını ve med işaretini gösterir. Sonraki kelime hemzeyle başladığı için vasılda sıla-i kübrâ yapılır. Sükûnlu vakıfta hâ sakin okunur ve sıla düşer.",
+    "frame-kasr-tanwin-before-dhal": "Çerçeve esre tenvinini gösterir. Vasılda zâldan (ذ) önce tenvinin nûn sesi ihfâ edilir. Sükûnlu vakıfta tenvin düşer ve son hemze sükûn alır.",
+    "frame-kasr-tanwin-before-waw": "Çerçeve esre tenvinini gösterir. Vasılda tenvinin nûn sesi gunneyle vâva katılır. Sükûnlu vakıfta tenvin düşer ve son hemze sükûn alır.",
+    "frame-fath-tanwin-before-ba": "Çerçeve fethayı ve iklâbı gösteren küçük mîmi çevreler. Vasılda bâdan önce tenvinin nûn sesi gunneli gizli mîme dönüşür. Vakıfta üstün tenvini iki harekelik uzun â olur.",
+    "frame-final-nun-with-shaddah": "Çerçevelerden biri son nûnun fethasını, diğeri şeddesini gösterir. Vasılda fethalı, şeddeli nûn gunneyle okunur. Sükûnlu vakıfta fetha düşer, şeddeli nûnun gunnesi kalır.",
+    "frame-fath-tanwin-before-waw": "Çerçeve üstün tenvinini gösterir. Vasılda tenvinin nûn sesi gunneyle vâva katılır. Vakıfta tenvin iki harekelik uzun â olur."
+  }
+}

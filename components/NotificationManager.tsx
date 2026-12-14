@@ -633,7 +633,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="app-modal dialog-harmonized fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
             <div className="bg-[var(--bg-card)] rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-[var(--border-primary)]">
@@ -1548,7 +1548,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             </div>
             {/* Battery Optimization Custom Modal */}
             {showBatteryModal && (
-                <div className="app-modal fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
+                <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
                     <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95">
                         <button
                             onClick={() => setShowBatteryModal(false)}
@@ -1633,7 +1633,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
             {/* FCM Token Display Custom Modal */}
             {/*
             showTokenPopup && fcmToken && (
-                <div className="app-modal fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
+                <div className="app-modal dialog-harmonized fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 animate-in fade-in">
                     <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in zoom-in-95" style={{ direction: isArabic ? 'rtl' : 'ltr' }}>
                         <button
                             onClick={() => setShowTokenPopup(false)}

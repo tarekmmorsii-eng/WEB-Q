@@ -58,7 +58,7 @@ export default function PushNotificationCenter({
 
   return (
     <div
-      className="app-modal fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
+      className="app-modal dialog-harmonized fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
       style={{ direction: isRTL ? 'rtl' : 'ltr' }}
     >
       <div className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden border border-[var(--border-primary)]">

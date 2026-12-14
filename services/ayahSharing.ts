@@ -8,6 +8,8 @@ import type { Mutashabiha } from '../types';
 import { translations } from '../i18n/translations';
 import { notesLocale } from '../i18n/ayahToolsText';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import { tafsirSourceLabel } from '../i18n/guideTafsirText';
+import { getRecitationAudio, isLocalReciter } from './personalRecitations';
 
 const files=registerPlugin<{prepareFile(options:{name:string;base64:string}):Promise<{url:string}>;saveBackup(options:{text:string}):Promise<void>}>('AyahFiles');
 let quran:Promise<any>|undefined;
@@ -24,8 +26,15 @@ async function localVerse(surah:number,ayah:number){
     const data=await quran,chapter=data.data?.surahs?.find((s:any)=>s.number===surah),verse=chapter?.ayahs?.find((a:any)=>a.numberInSurah===ayah);
     if(!verse?.text)throw Error('Verse unavailable');return {text:normalizeSharedVerseText(verse.text,surah,ayah),surahName:chapter.name as string};
 }
-export interface VerseShareContent {verse:string; heading:string; explanation:string; similar:string; words:string; partial:boolean}
-export async function loadVerseShareContent(surah:number,ayah:number,language:string,explanation:string|undefined,groups:Mutashabiha[]):Promise<VerseShareContent>{
+export interface SharedVerseTranslation { text: string; sourceName?: string }
+interface SharedSimilarVerse {
+    surah: number;
+    ayah: number;
+    heading: string;
+    text: string;
+}
+export interface VerseShareContent {verse:string; heading:string; explanation:string; sourceName?:string; similar:SharedSimilarVerse[]; words:string; partial:boolean}
+export async function loadVerseShareContent(surah:number,ayah:number,language:string,translation:SharedVerseTranslation|null,groups:Mutashabiha[]):Promise<VerseShareContent>{
     const names=translations[notesLocale(language)].surahNames;
     const verse=await localVerse(surah,ayah),key=`${surah}:${ayah}`;
     const arabic=(window as any).__ma3anyData?.[key]||{};
@@ -39,17 +48,48 @@ export async function loadVerseShareContent(surah:number,ayah:number,language:st
     for(const group of groups)for(const ref of [group.sourceAyah,...group.similarAyahs]){
         const k=`${ref.surahNumber}:${ref.ayahNumber}`;if(k!==key)refs.set(k,ref);
     }
-    const similar=await Promise.all([...refs.values()].map(async ref=>{const v=await localVerse(ref.surahNumber,ref.ayahNumber);return `${names?.[ref.surahNumber-1]||v.surahName} (${ref.surahNumber}:${ref.ayahNumber})\n${v.text}`}));
-    return {verse:verse.text,heading:`${names?.[surah-1]||verse.surahName} (${surah}:${ayah})`,explanation:explanation&&!explanation.startsWith('__')?explanation:'',similar:similar.join('\n\n'),words:meanings.filter(Boolean).join('\n'),partial:meanings.some(m=>!m)||(language!=='ar'&&!Object.keys(arabic).some(k=>/^\d+$/.test(k)))};
+    const similar = await Promise.all([...refs.values()].map(async ({ surahNumber: surah, ayahNumber: ayah }) => {
+        const verse = await localVerse(surah, ayah);
+        return { surah, ayah, heading: `${names?.[surah - 1] || verse.surahName} (${surah}:${ayah})`, text: verse.text };
+    }));
+    const explanation = language !== 'ar' && translation && !translation.text.startsWith('__') ? translation.text : '';
+    return {verse:verse.text, heading:`${names?.[surah-1]||verse.surahName} (${surah}:${ayah})`,
+        explanation, sourceName: explanation ? translation?.sourceName : undefined,
+        similar, words:meanings.filter(Boolean).join('\n'),
+        partial:meanings.some(m=>!m)||(language!=='ar'&&!Object.keys(arabic).some(k=>/^\d+$/.test(k)))};
 }
-export function formatVerseShare(content:VerseShareContent,language:string,include:{explanation:boolean;similar:boolean;words:boolean}):string{
-    const t=ayahToolsText(language),parts=[content.heading,content.verse];
-    if(include.explanation&&content.explanation)parts.push(`${language==='ar'?t.tafsir:t.translation}\n${content.explanation}`);
-    if(include.similar&&content.similar)parts.push(`${t.similar}\n${content.similar}`);
-    if(include.words&&content.words)parts.push(`${t.words}${content.partial?` (${t.partial})`:''}\n${content.words}`);
-    return parts.join('\n\n');
+interface VerseShareSection { key: string; text: string; sourceName?: string }
+
+export function getVerseShareSections(content: VerseShareContent, language: string, include: {
+    explanation: boolean; similar: boolean; words: boolean;
+}): VerseShareSection[] {
+    const t = ayahToolsText(language);
+    const sections: VerseShareSection[] = [{ key: 'heading', text: content.heading }, { key: 'verse', text: content.verse }];
+    if (language !== 'ar' && include.explanation && content.explanation) {
+        sections.push({ key: 'explanation', text: `${t.translation}\n${content.explanation}`, sourceName: content.sourceName });
+    }
+    if (include.similar && content.similar.length) {
+        const similar = content.similar.map(verse => `${verse.heading}\n${verse.text}`).join('\n\n');
+        sections.push({ key: 'similar', text: `${t.similar}\n${similar}` });
+    }
+    if (include.words && content.words) {
+        sections.push({ key: 'words', text: `${t.words}${content.partial ? ` (${t.partial})` : ''}\n${content.words}` });
+    }
+    return sections;
+}
+
+export function formatVerseShareText(sections: VerseShareSection[], language: string): string {
+    const label = tafsirSourceLabel[notesLocale(language)];
+    return sections.map(({ text, sourceName }) => sourceName ? `${text}\n${label} · ${sourceName}` : text).join('\n\n');
 }
 export async function prepareVerseAudio(surah:number,ayah:number,reciter:string,signal?:AbortSignal):Promise<File>{
+    if (isLocalReciter(reciter)) {
+        const audio = await getRecitationAudio(reciter, surah, ayah);
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (!audio) throw Error('Recording unavailable');
+        const extension = { 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' }[audio.type];
+        return new File([audio], `ayah-${surah}-${ayah}.${extension || 'audio'}`, { type: audio.type });
+    }
     const url=buildAudioUrl(reciter,getGlobalAyahNumber(surah,ayah));if(!url)throw Error('No reciter');
     let blob=await getAudioBlob(url);
     if(signal?.aborted)throw new DOMException('Cancelled','AbortError');

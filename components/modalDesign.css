@@ -24,9 +24,12 @@
     --accent-color: #f59e0b;
 }
 .app-modal.fixed.inset-0 {
-    padding: 16px;
-    padding-top: calc(16px + var(--android-status-bar-height, 0px));
-    padding-bottom: calc(16px + var(--android-navigation-bar-height, 0px));
+    --modal-scale: var(--reading-ui-scale, 1);
+    --modal-safe-top: max(env(safe-area-inset-top, 0px), var(--android-status-bar-height, 0px));
+    --modal-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--android-navigation-bar-height, 0px));
+    padding-block: calc((16px + var(--modal-safe-top)) / var(--modal-scale)) calc((16px + var(--modal-safe-bottom)) / var(--modal-scale));
+    padding-left: calc(max(16px, env(safe-area-inset-left, 0px)) / var(--modal-scale));
+    padding-right: calc(max(16px, env(safe-area-inset-right, 0px)) / var(--modal-scale));
     align-items: center;
     justify-content: center;
     background-color: rgb(0 0 0 / .5);
@@ -59,15 +62,131 @@
     border: 1px solid var(--border-primary);
 }
 .app-modal-panel > :is(header, div:first-child) { flex-shrink: 0; }
-.app-modal:has(> [data-search-panel]) { align-items: flex-start; }
+.app-modal.fixed.inset-0:has(> .modal-size-large) { align-items: flex-start; }
+
+.app-modal > :is(div, section).modal-size-large:not(.absolute, .fixed) {
+    inline-size: 100%;
+    max-inline-size: calc(42rem / var(--modal-scale, 1));
+    block-size: 100%;
+    max-block-size: min(100%, calc(90dvh / var(--modal-scale, 1)));
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.app-modal > :is(div, section).modal-size-large.modal-fit-content:not(.absolute, .fixed) {
+    block-size: auto;
+}
+
+.app-modal > :is(div, section).modal-size-small:not(.absolute, .fixed),
+.app-modal .modal-size-small {
+    inline-size: 100%;
+    max-inline-size: calc(22rem / var(--modal-scale, 1));
+    max-block-size: min(100%, calc(24rem / var(--modal-scale, 1)));
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.app-modal > section.modal-size-small.ayah-recording-modal {
+    max-inline-size: calc(25rem / var(--modal-scale, 1));
+    block-size: calc(33rem / var(--modal-scale, 1));
+    max-block-size: 100%;
+    overflow: hidden;
+}
+
+@media (max-height: 560px) {
+    .ayah-recording-modal > .modal-standard-header {
+        gap: calc(8px / var(--modal-scale));
+        padding: calc(8px / var(--modal-scale)) calc(12px / var(--modal-scale));
+    }
+
+    .ayah-recording-modal .modal-branded-title { gap: calc(8px / var(--modal-scale)); }
+
+    .ayah-recording-modal .modal-standard-header .modal-title-icon {
+        inline-size: calc(40px / var(--modal-scale));
+        block-size: calc(40px / var(--modal-scale));
+    }
+
+    .ayah-recording-modal .modal-standard-header .modal-standard-close {
+        inline-size: calc(44px / var(--modal-scale));
+        block-size: calc(44px / var(--modal-scale));
+        min-inline-size: calc(44px / var(--modal-scale));
+        min-block-size: calc(44px / var(--modal-scale));
+    }
+
+    .ayah-recording-body {
+        padding: calc(12px / var(--modal-scale));
+    }
+
+    .ayah-recording-footer {
+        --recording-action-gap: calc(8px / var(--modal-scale));
+        gap: var(--recording-action-gap);
+        padding: calc(10px / var(--modal-scale));
+        line-height: 1.2;
+    }
+
+    .ayah-recording-footer .grid { gap: var(--recording-action-gap); }
+
+    .ayah-recording-footer .dialog-action {
+        min-block-size: calc(44px / var(--modal-scale));
+        padding: calc(8px / var(--modal-scale));
+    }
+}
+
+.app-modal.fixed.inset-0.app-modal--notes-aligned {
+    /* The initial My Notes panel is centered and about 344px tall at the regular text size. */
+    --notes-reference-height: min(21.5rem, calc(24rem / var(--modal-scale)));
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.app-modal--notes-aligned::before {
+    content: '';
+    /* Give the panel the Notes top edge, then yield space if its content needs more room. */
+    flex: 0 1 max(0px, calc((100% - var(--notes-reference-height)) / 2));
+}
+
+.app-modal.app-modal--notes-aligned > .modal-size-small:not(.absolute, .fixed) {
+    flex: none;
+    max-block-size: none;
+    overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-modal.app-modal--notes-aligned > .modal-size-small:not(.absolute, .fixed) {
+        animation: app-modal-sheet-enter 180ms ease-out both;
+    }
+}
+
+@keyframes app-modal-sheet-enter {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
 
 .app-modal :is(.bg-white, .dark\:bg-slate-800, .dark\:bg-slate-900) { background-color: var(--bg-card); }
 .app-modal :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100) { background-color: var(--bg-secondary); }
 .app-modal :is(.border-gray-200, .border-slate-200, .dark\:border-slate-700, .dark\:border-slate-800) { border-color: var(--border-primary); }
 .app-modal :is(.text-slate-800, .text-gray-800, .dark\:text-slate-100) { color: var(--text-primary); }
 
-.modal-title-logo { width: 36px; height: 36px; flex: 0 0 36px; object-fit: cover; border-radius: 50%; border: 1px solid rgb(245 158 11 / .3); }
 .modal-branded-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.modal-title-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+    color: var(--dialog-accent, var(--reader-dialog-accent, var(--accent-color, currentColor)));
+    background: var(--dialog-selected, var(--bg-secondary, transparent));
+}
+[data-dialog-high-contrast] .modal-title-icon {
+    color: var(--dialog-accent, #252525);
+    background: var(--dialog-selected, #ededed);
+}
 .modal-backdrop-hit-target { background: transparent !important; backdrop-filter: none !important; }
 /* Only the foreground dialog paints glass. Hide the underlying panel too, so
    opening a library over Settings doesn't blur a white panel instead of the app. */
@@ -85,9 +204,25 @@
 [data-verse-display-options] label > div { min-width: 0; }
 
 .modal-standard-header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--bg-secondary); }
-.modal-standard-header .modal-title-logo { width:40px; height:40px; flex-basis:40px; }
-.modal-standard-close { width:44px; height:44px; flex-shrink:0; padding:8px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:var(--text-secondary); }
-.modal-standard-close:hover { background:var(--border-primary); }
+.modal-standard-header .modal-title-icon { inline-size:40px; block-size:40px; }
+.app-modal .modal-standard-close, .unified-reading-controls .modal-standard-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--dialog-muted, var(--text-secondary, var(--text-primary)));
+}
+.modal-standard-close svg { inline-size: 21px; block-size: 21px; }
+.modal-standard-close:disabled { opacity: .4; }
+.modal-standard-close:focus-visible { outline: 2px solid var(--dialog-accent, var(--accent-color)); outline-offset: -2px; }
 
 /* This dialog scrolls its entire surface; the shared clipping rule must not
    override its vertical scroll container. Keep the existing scaled height cap. */
@@ -95,4 +230,148 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+.app-modal.dialog-harmonized {
+    --dialog-surface: #ffffff;
+    --dialog-subtle: #f1f5f9;
+    --dialog-pressed: #e2e8f0;
+    --dialog-ink: #1e293b;
+    --dialog-quran-ink: #005f2d;
+    --dialog-quran-surface: #ddf5e5;
+    --dialog-muted: #475569;
+    --dialog-line: #cbd5e1;
+    --dialog-edge: #64748b;
+    --dialog-accent: var(--reader-dialog-accent, #9a4717);
+    --dialog-selected: color-mix(in srgb, var(--dialog-accent) 8%, var(--dialog-surface));
+    --dialog-primary: #1e293b;
+    --dialog-primary-hover: #334155;
+    --dialog-on-primary: #ffffff;
+    --dialog-danger: #9f1239;
+    --dialog-rating-medium: #854d0e;
+    --dialog-rating-good: #166534;
+    --dialog-chart-good: var(--dialog-rating-good);
+    --dialog-chart-medium: var(--dialog-rating-medium);
+    --dialog-chart-weak: var(--dialog-danger);
+    --bg-primary: var(--dialog-surface);
+    --bg-secondary: var(--dialog-subtle);
+    --bg-card: var(--dialog-surface);
+    --bg-body: var(--dialog-surface);
+    --text-primary: var(--dialog-ink);
+    --text-secondary: var(--dialog-muted);
+    --border-primary: var(--dialog-line);
+    --accent-color: var(--dialog-accent);
+    --accent-primary: var(--dialog-accent);
+}
+
+.dark .app-modal.dialog-harmonized {
+    --dialog-surface: #0f172a;
+    --dialog-subtle: #1e293b;
+    --dialog-pressed: #334155;
+    --dialog-ink: #f1f5f9;
+    --dialog-quran-ink: #71ffb0;
+    --dialog-quran-surface: #123629;
+    --dialog-muted: #cbd5e1;
+    --dialog-line: #475569;
+    --dialog-edge: #94a3b8;
+    --dialog-accent: var(--reader-dialog-accent, #fbbf24);
+    --dialog-primary: #f1f5f9;
+    --dialog-primary-hover: #cbd5e1;
+    --dialog-on-primary: #0f172a;
+    --dialog-danger: #fda4af;
+    --dialog-rating-medium: #fcd34d;
+    --dialog-rating-good: #86efac;
+}
+
+[data-dialog-high-contrast] .app-modal.dialog-harmonized {
+    --dialog-surface: #ffffff;
+    --dialog-subtle: #f2f2f2;
+    --dialog-pressed: #dedede;
+    --dialog-ink: #1a1a1a;
+    --dialog-quran-ink: #004420;
+    --dialog-quran-surface: #e7f8ec;
+    --dialog-muted: #353535;
+    --dialog-line: #737373;
+    --dialog-edge: #494949;
+    --dialog-accent: #252525;
+    --dialog-primary: #1a1a1a;
+    --dialog-primary-hover: #353535;
+    --dialog-on-primary: #ffffff;
+    --dialog-danger: #1a1a1a;
+    --dialog-rating-medium: #1a1a1a;
+    --dialog-rating-good: #1a1a1a;
+    --dialog-chart-good: #1a1a1a;
+    --dialog-chart-medium: #535353;
+    --dialog-chart-weak: #757575;
+}
+
+.dialog-harmonized .dialog-heading { color: var(--dialog-ink); }
+.dialog-harmonized .dialog-muted { color: var(--dialog-muted); }
+.dialog-harmonized .dialog-accent { color: var(--dialog-accent); }
+.dialog-harmonized [data-ayah-irab] [data-irab-quran] { color: var(--dialog-quran-ink); }
+.dialog-harmonized [data-ayah-irab] [data-irab-quran-surface] { background-color: var(--dialog-quran-surface); }
+.dialog-harmonized .dialog-surface-subtle { background-color: var(--dialog-subtle); }
+.dialog-harmonized .dialog-field {
+    color: var(--dialog-ink);
+    background-color: var(--dialog-surface);
+    border-color: var(--dialog-edge);
+}
+.dialog-harmonized .dialog-field[aria-invalid='true'] { border-color: var(--dialog-danger); }
+.dialog-harmonized textarea { border-color: var(--dialog-edge); }
+.dialog-harmonized :is(.dialog-field, textarea)::placeholder { color: var(--dialog-muted); opacity: 1; }
+.dialog-harmonized .dialog-status { color: var(--dialog-status-ink, var(--dialog-muted)); }
+.dialog-harmonized .dialog-status--success { --dialog-status-ink: var(--dialog-rating-good); }
+.dialog-harmonized .dialog-status--warning { --dialog-status-ink: var(--dialog-rating-medium); }
+.dialog-harmonized .dialog-status--error { --dialog-status-ink: var(--dialog-danger); }
+
+.dialog-harmonized .dialog-action {
+    border: 1px solid var(--dialog-edge);
+    background-color: var(--dialog-subtle);
+    color: var(--dialog-ink);
+}
+.dialog-harmonized .dialog-action:not(.dialog-action--primary, .dialog-action--danger) > svg:first-child {
+    color: var(--dialog-accent);
+}
+.dialog-harmonized .dialog-action--primary {
+    border-color: var(--dialog-primary);
+    background-color: var(--dialog-primary);
+    color: var(--dialog-on-primary);
+}
+.dialog-harmonized .dialog-action--danger { color: var(--dialog-danger); }
+.dialog-harmonized .dialog-selection:is([aria-pressed='true'], [aria-selected='true'], [data-selected='true']) {
+    border-color: var(--dialog-accent);
+    background-color: var(--dialog-selected);
+    box-shadow: inset 0 0 0 1px var(--dialog-accent);
+}
+
+.dialog-harmonized .dialog-rating {
+    border-color: var(--dialog-edge);
+    background-color: var(--dialog-subtle);
+    color: var(--dialog-rating-ink);
+}
+.dialog-harmonized .dialog-rating[data-rating='weak'] { --dialog-rating-ink: var(--dialog-danger); }
+.dialog-harmonized .dialog-rating[data-rating='medium'] { --dialog-rating-ink: var(--dialog-rating-medium); }
+.dialog-harmonized .dialog-rating[data-rating='good'] { --dialog-rating-ink: var(--dialog-rating-good); }
+.dialog-harmonized .dialog-rating[aria-pressed='true'] {
+    border-color: var(--dialog-rating-ink);
+    background-color: var(--dialog-selected);
+    box-shadow: inset 0 0 0 1px var(--dialog-rating-ink);
+}
+.dialog-harmonized .dialog-rating-label { color: var(--dialog-ink); }
+.dialog-harmonized :is(.dialog-action, .dialog-selection, .dialog-rating, input, select, textarea):focus-visible {
+    outline: 2px solid var(--dialog-accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .app-modal .modal-standard-close:not(:disabled):hover {
+        background-color: var(--dialog-selected, var(--bg-secondary));
+    }
+    .dialog-harmonized :is(.dialog-action, .dialog-rating):not(:disabled):hover {
+        background-color: var(--dialog-pressed);
+    }
+    .dialog-harmonized .dialog-action--primary:not(:disabled):hover {
+        border-color: var(--dialog-primary-hover);
+        background-color: var(--dialog-primary-hover);
+    }
 }

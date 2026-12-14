@@ -13,3 +13,16 @@
     flex-shrink: 1;
 }
 .search-dialog-content { overscroll-behavior: contain; overflow-anchor: none; }
+
+.search-details-toggle::-webkit-details-marker { display: none; }
+
+.search-dialog.dialog-harmonized .search-match {
+    padding: 0 2px;
+    border-radius: 4px;
+    background-color: var(--dialog-selected);
+    color: var(--dialog-ink);
+    font-weight: bold;
+    text-decoration: underline;
+    text-decoration-color: var(--dialog-accent);
+    text-underline-offset: .15em;
+}

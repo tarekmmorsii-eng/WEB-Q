@@ -96,3 +96,50 @@
 @media (min-width: 1024px) {
     .web-tajweed-overlay { inset-block-end: 20px; inset-inline: 100px; }
 }
+
+.qpc-v2-text[data-tajweed-witness-word] {
+    border-radius: .2em;
+    background: color-mix(in srgb, var(--accent-color) 26%, transparent);
+    outline: 2px solid var(--accent-color);
+    outline-offset: .08em;
+}
+
+.app-modal.fixed.inset-0.web-more-backdrop {
+    align-items: end;
+    justify-content: center;
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.web-more-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 4px;
+}
+
+.web-more-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px 10px 12px;
+}
+
+.web-more-actions .web-edition-action {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    min-height: 44px;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 0;
+    background: transparent;
+    font-size: .875rem;
+}
+
+.web-more-actions .web-edition-action:hover,
+.web-more-actions .web-edition-action[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent-color) 13%, var(--bg-card));
+}
+
+.web-more-actions .web-edition-action:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}

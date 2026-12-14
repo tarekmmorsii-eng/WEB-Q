@@ -1,18 +1,17 @@
-/* Shared neutral palette, matching MemorizationStats regardless of reading theme. */
 .library-design {
-    --library-card: #fff;
-    --library-list: #fcfcfd;
-    --library-header: #f9fafb;
-    --library-border: #e5e7eb;
-    --library-text: #1e293b;
-    --library-muted: #64748b;
-    --library-accent: #b45309;
-    --library-hover: #f3f4f6;
-    --library-danger: #dc2626;
-    --library-title: #92400e;
-    --library-verse: #0f766e;
-    --library-body: #334155;
-    --library-word: #1d4ed8;
+    --library-card: var(--dialog-surface);
+    --library-list: var(--dialog-subtle);
+    --library-header: var(--dialog-surface);
+    --library-border: var(--dialog-line);
+    --library-text: var(--dialog-ink);
+    --library-muted: var(--dialog-muted);
+    --library-accent: var(--dialog-accent);
+    --library-hover: var(--dialog-pressed);
+    --library-danger: var(--dialog-danger);
+    --library-title: var(--dialog-ink);
+    --library-verse: var(--dialog-ink);
+    --library-body: var(--dialog-muted);
+    --library-word: var(--dialog-accent);
     --bg-primary: var(--library-list);
     --bg-card: var(--library-card);
     --bg-secondary: var(--library-header);
@@ -28,21 +27,6 @@
     overflow: hidden;
     min-height: 0;
 }
-.dark .library-design {
-    --library-card: #0f172a;
-    --library-list: #080f20;
-    --library-header: #0f172a;
-    --library-border: #1e293b;
-    --library-text: #f1f5f9;
-    --library-muted: #94a3b8;
-    --library-accent: #f59e0b;
-    --library-hover: #1e293b;
-    --library-danger: #f87171;
-    --library-title: #fbbf24;
-    --library-verse: #5eead4;
-    --library-body: #cbd5e1;
-    --library-word: #93c5fd;
-}
 .library-design .library-header {
     display: flex;
     align-items: center;
@@ -54,16 +38,16 @@
     background: var(--library-header);
     border-bottom: 1px solid var(--library-border);
 }
-.library-logo { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 1px solid #f59e0b4d; flex-shrink: 0; }
+.library-header .modal-title-icon { inline-size:40px; block-size:40px; }
 .library-design .library-header h2 { min-width: 0; flex: 1; font-size: 20px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .library-header h2 small { display: block; color: var(--library-muted); font-size: 12px; font-weight: 400; }
 .library-design button, .library-design input, .library-design select { font-family: inherit; }
 .library-design button { min-height: 44px; transition: background-color .15s, border-color .15s; }
 .library-design button:disabled { opacity: .4; }
-.library-design .library-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 8px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: var(--library-muted); }
 .library-design button:not(:disabled):hover { background: var(--library-hover); }
-.library-design :is(button, input, select, textarea):focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
-.library-design :is(input:not([type=checkbox]), select, textarea) { min-height: 44px; min-width: 0; border: 1px solid var(--library-border); border-radius: 10px; background: var(--library-card); color: var(--library-text); font-size: 16px; }
+.library-design :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--library-accent); outline-offset: 2px; }
+.library-design :is(input:not([type=checkbox]), select, textarea) { min-height: 44px; min-width: 0; border: 1px solid var(--dialog-edge); border-radius: 10px; background: var(--library-card); color: var(--library-text); font-size: 16px; }
+.library-design input::placeholder { color: var(--library-muted); opacity: 1; }
 .library-design :is(.library-controls, .words-library-controls) { background: var(--library-card); border-bottom: 1px solid var(--library-border); padding: 16px; }
 .library-design :is(.library-list, .words-library-list) { padding: 16px; scroll-padding-block: 16px; background: var(--library-list); }
 .library-design :is(.library-card, .words-library-card) { padding: 16px; border-radius: 12px; overflow-wrap: anywhere; }
@@ -91,24 +75,22 @@
 .library-design [data-review-word] { color: var(--library-word); }
 .library-design :is(.words-library-expand, .library-go, .words-library-actions button:has(.lucide-map-pin)) { color:var(--library-verse); }
 .library-design :is(.library-edit, .words-library-actions button:has(.lucide-pencil)) { color:var(--library-word); }
-/* Opaque semantic colors stay recognizable on both light and dark surfaces. */
-.library-design .words-library-status .forgotten { background:#facc15; color:#422006; border-color:#ca8a04; }
-.library-design .words-library-status .pronunciation { background:#fb923c; color:#431407; border-color:#ea580c; }
+.library-design .words-library-status .forgotten { background:var(--dialog-subtle); color:var(--dialog-rating-medium); border-color:currentColor; }
+.library-design .words-library-status .pronunciation { background:var(--dialog-subtle); color:var(--dialog-danger); border-color:currentColor; }
 .library-design .words-library-status span:not(.forgotten):not(.pronunciation) { color:var(--library-muted); }
 
 /* Bulk actions live in the existing title bar, never in a separate list row. */
 .library-design .library-header-actions { display:flex; gap:2px; flex-shrink:0; position:relative; }
-.library-design .library-header-actions button { width:40px; min-width:40px; padding:7px; border:0; background:transparent; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; color:var(--library-muted); }
+.library-design .library-header-actions button:not(.modal-standard-close) { width:40px; min-width:40px; padding:7px; border:0; background:transparent; display:inline-flex; align-items:center; justify-content:center; border-radius:9px; color:var(--library-muted); }
 .library-design .library-header-actions .library-danger { color:var(--library-danger); }
 .library-design .library-export-menu { position:absolute; top:100%; inset-inline-end:0; z-index:20; width:220px; max-width:75vw; padding:6px; background:var(--library-card); border:1px solid var(--library-border); border-radius:10px; box-shadow:0 8px 28px #0003; }
 .library-design .library-export-menu button { width:100%; justify-content:flex-start; text-align:start; gap:8px; }
-.library-design .library-bulk-overlay { position:absolute; inset:0; z-index:100; background:#0006; display:flex; align-items:center; justify-content:center; padding:16px; }
-.library-design .library-bulk-confirm { max-width:420px; max-height:100%; overflow-y:auto; background:var(--library-card); color:var(--library-text); border:1px solid var(--library-border); border-radius:14px; padding:20px; box-shadow:0 12px 40px #0004; }
-.library-bulk-confirm h3 { font-weight:700; margin-bottom:12px; }
+.library-design .library-bulk-confirm { background:var(--library-card); color:var(--library-text); border:1px solid var(--library-border); border-radius:14px; padding:20px; box-shadow:0 12px 40px #0004; }
+.library-bulk-confirm h3 { font-weight:700; }
 .library-bulk-confirm p { line-height:1.8; margin-bottom:16px; }
 .library-bulk-confirm > div { display:flex; flex-wrap:wrap; gap:8px; }
-.library-design .library-bulk-confirm button { padding:8px 12px; border:1px solid var(--library-border); border-radius:9px; background:var(--library-header); }
-@media(max-width:420px) { .library-design .library-header { gap:6px; padding-inline:10px; } .library-design .library-header h2 { font-size:16px; } .library-design .library-header .library-logo { width:32px; height:32px; } }
+.library-design .library-bulk-confirm button:not(.modal-standard-close) { padding:8px 12px; border:1px solid var(--dialog-edge); border-radius:9px; background:var(--dialog-subtle); }
+@media(max-width:420px) { .library-design .library-header { gap:6px; padding-inline:10px; } .library-design .library-header h2 { font-size:16px; } .library-header .modal-title-icon { inline-size:32px; block-size:32px; } }
 
 /* Keep destructive actions toward the center, away from the edge close button. */
 .library-design .library-header-actions .library-header-delete { margin-inline-end:24px; }

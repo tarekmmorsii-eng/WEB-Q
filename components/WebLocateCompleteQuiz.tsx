@@ -157,7 +157,7 @@ export default function WebLocateCompleteQuiz({ page, data, labels, initialRevie
     }
 
     return (
-        <div className="app-modal fixed inset-0 z-[1250] flex" dir={t.dir}>
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir}>
             <section role="dialog" aria-modal="true" aria-labelledby="locate-complete-title" lang={language} data-locate-complete-quiz
                 onKeyDown={event => handleWebQuizKeys(event, onClose)} className="web-quiz-panel flex max-w-[40rem] flex-col overflow-hidden">
                 <header className="modal-standard-header">

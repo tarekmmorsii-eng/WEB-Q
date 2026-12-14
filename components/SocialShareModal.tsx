@@ -88,7 +88,7 @@ export default function SocialShareModal({
     };
 
     return (
-        <div className="app-modal fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300 backdrop-blur-sm">
+        <div className="app-modal dialog-harmonized fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300 backdrop-blur-sm">
             <div 
                 className="bg-[var(--bg-card)] rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-[var(--border-primary)] animate-in zoom-in duration-300"
                 onClick={(e) => e.stopPropagation()}

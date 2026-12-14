@@ -1,6 +1,8 @@
+import { useDialogBack } from '../hooks/useDialogBack';
+import AyahPronunciation from './AyahTransliteration';
 import DeleteIcon from './DeleteIcon';
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Star, Search, Pencil, MapPin,  Volume2, Square, Loader2 } from 'lucide-react';
+import { X, Star, Search, Pencil, MapPin, Volume2, Square, Loader2, BookOpenText } from 'lucide-react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { translations, Language } from '../i18n/translations';
 import { SURAHS } from '../constants/surahData';
@@ -9,6 +11,7 @@ import { loadWordReviewVerses, loadReviewWordFont, ReviewVerse } from '../servic
 import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
 import LibraryDeleteAllDialog from './LibraryDeleteAllDialog';
 import WordReviewEditor from './WordReviewEditor';
+import ModalTitleIcon from './ModalTitleIcon';
 import './wordsLibrary.css';
 import './libraryDesign.css';
 
@@ -107,12 +110,20 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
         if (!audioVisible) { audioRequest.current++; setLoadingWord(null); stopAudio(); }
     }, [audioVisible, stopAudio]);
 
-    return <div className="app-modal library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel words-library library-design">
+    const close = () => void run(async () => { stopWordAudio(); await dismissKeyboard(); onClose(); });
+    useDialogBack('settings', true, () => {
+        if (busy) return;
+        if (deleteAll) setDeleteAll(false);
+        else if (deleting) setDeleting(null);
+        else if (editing) void run(async () => { await dismissKeyboard(); setEditing(null); });
+        else close();
+    });
+    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel modal-size-large modal-fit-content words-library library-design">
         <header className="words-library-header library-header">
-            <img src="/final_logo.png" alt="" className="library-logo" /><h2>{text.wordsTitle}</h2>
+            <ModalTitleIcon icon={BookOpenText} /><h2>{text.wordsTitle}</h2>
             <div className="library-header-actions">
                 <button type="button" className="library-danger library-header-delete" aria-label={bulk.deleteAllWords} title={bulk.deleteAllWords} disabled={busy||!words.length} onClick={()=>void run(async()=>{await dismissKeyboard();setDeleteAll(true)})}><DeleteIcon size={20}/></button>
-                <button className="library-close" aria-label={text.closeWords} disabled={busy} onClick={() => void run(async () => { stopWordAudio(); await dismissKeyboard(); onClose(); })}><X size={20} /></button>
+                <button className="library-close modal-standard-close" aria-label={text.closeWords} disabled={busy} onClick={close}><X size={20} /></button>
             </div>
         </header>
         <div className="words-library-controls">
@@ -142,7 +153,9 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
                         </button>
                     </div>
                     <div className="words-library-status">{record.forgotten && <span className="forgotten">{text.forgotten}</span>}{record.pronunciation && <span className="pronunciation">{text.pronunciation}</span>}{!record.forgotten && !record.pronunciation && <span>{text.noteOnlyStatus}</span>}</div>
-                    {verse ? <div><p data-review-verse dir="rtl" className={`words-library-verse ${expanded[record.key] ? '' : 'words-library-preview'}`}>{verse.text}</p><button className="words-library-expand" aria-expanded={!!expanded[record.key]} onClick={() => setExpanded(value => ({ ...value, [record.key]: !value[record.key] }))}>{expanded[record.key] ? text.collapseVerse : text.expandVerse}</button></div> : <p className="words-library-reference">{verseState === 'loading' ? text.verseLoading : text.verseUnavailable}</p>}
+                    {verse ? <div><p data-review-verse dir="rtl" className={`words-library-verse ${expanded[record.key] ? '' : 'words-library-preview'}`}>{verse.text}</p>
+                        <AyahPronunciation language={language} surah={record.surah} ayah={record.ayah} />
+                        <button className="words-library-expand" aria-expanded={!!expanded[record.key]} onClick={() => setExpanded(value => ({ ...value, [record.key]: !value[record.key] }))}>{expanded[record.key] ? text.collapseVerse : text.expandVerse}</button></div> : <p className="words-library-reference">{verseState === 'loading' ? text.verseLoading : text.verseUnavailable}</p>}
                     {record.note && editing !== record.key && <p data-review-note dir="auto" className="words-library-note">{record.note}</p>}
                     {editing === record.key && <div className="words-library-editor"><WordReviewEditor record={record} language={language} /><button disabled={busy} onClick={() => void run(async () => { await dismissKeyboard(); setEditing(null); })}>{text.done}</button></div>}
                     <div className="words-library-actions">

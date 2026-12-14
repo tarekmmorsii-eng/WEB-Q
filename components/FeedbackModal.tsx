@@ -157,7 +157,7 @@ const FeedbackModal = () => {
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div
                 className="w-full max-w-md max-h-[90dvh] flex flex-col bg-[var(--bg-card)] rounded-2xl shadow-2xl border border-[var(--border-primary)] overflow-hidden transform scale-100 transition-all"
                 dir={t.dir === 'rtl' ? 'rtl' : 'ltr'}

@@ -1,7 +1,8 @@
-import ModalLogo from './ModalLogo';
+import AyahPronunciation from './AyahTransliteration';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useRef } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { X, Search as SearchIcon, Loader2 } from 'lucide-react';
+import { ChevronDown, X, Search as SearchIcon, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import './searchModal.css';
 
@@ -10,6 +11,7 @@ const searchKeyboard = registerPlugin<{ hideKeyboard(): Promise<void> }>('Mushaf
 interface SearchResult {
     page: number;
     surahName: string;
+    surahNumber: number;
     ayahNumber: number;
     text: string;
     juz: number;
@@ -89,7 +91,7 @@ const HighlightText = ({ text, highlight }: { text: string; highlight: string })
         }
 
         resultElements.push(
-            <span key={i} className="highlighted-word">
+            <span key={i} className="search-match">
                 {text.substring(originalStart, originalEnd)}
             </span>
         );
@@ -241,7 +243,6 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
                                 ayahNumber: 0,
                                 text: surah.name, // Fixed: duplicate "Surah" removed
                                 juz: firstAyah.juz,
-                                // @ts-ignore
                                 surahNumber: surah.number,
                                 isSurahResult: true
                             });
@@ -271,7 +272,6 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
                                 ayahNumber: ayah.numberInSurah,
                                 text: textToSearch,
                                 juz: ayah.juz,
-                                // @ts-ignore
                                 surahNumber: surah.number
                             });
                         }
@@ -312,8 +312,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
 
     const handleResultClick = (result: SearchResult) => {
         void finishSearch(() => {
-        // Use extended result with surahNumber if possible
-        const surahNum = (result as any).surahNumber;
+        const surahNum = result.surahNumber;
         if (onSelectResult && surahNum) {
             onSelectResult(result.page, surahNum, result.ayahNumber);
         } else {
@@ -328,21 +327,23 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
     return (
         <div
             data-search-dialog
-            className="search-dialog app-modal fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center p-4"
+            className="search-dialog app-modal dialog-harmonized fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center p-4"
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div data-search-panel className="bg-[var(--bg-card)] rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
+            <div data-search-panel className="modal-size-large modal-fit-content bg-[var(--bg-card)] rounded-xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-[var(--border-primary)] bg-[var(--bg-secondary)] shrink-0">
-                    <h2 className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2"><ModalLogo />
-                        <SearchIcon size={20} className="text-amber-600" />
+                <div className="dialog-surface-subtle flex items-center justify-between p-4 border-b border-[var(--border-primary)] shrink-0">
+                    <h2 className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+                        <ModalTitleIcon icon={SearchIcon} />
                         {t.search}
                     </h2>
                     <button
+                        type="button"
                         onClick={closeSearch}
-                        className="p-2 hover:bg-[var(--bg-secondary)] rounded-full transition-colors text-[var(--text-primary)] opacity-50"
+                        aria-label={t.close}
+                        className="modal-standard-close"
                     >
-                        <X size={24} />
+                        <X size={22} />
                     </button>
                 </div>
 
@@ -351,8 +352,8 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
 
                     {/* Section 1: Page Search */}
                     <div className="space-y-3">
-                        <h3 className="text-base font-bold text-[var(--text-primary)] opacity-70 flex items-center gap-2">
-                            <span className="w-1 h-4 bg-amber-500 rounded-full"></span>
+                        <h3 className="dialog-heading text-base font-bold flex items-center gap-2">
+                            <span className="w-1 h-4 bg-[var(--dialog-accent)] rounded-full"></span>
                             {t.searchByPage}
                         </h3>
                         <div className="flex gap-2">
@@ -373,182 +374,191 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
                                     e.stopPropagation();
                                     if (e.key === 'Enter') handlePageSearch();
                                 }}
-                                className="flex-1 px-4 py-3 border border-[var(--border-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)] text-lg placeholder-[var(--text-primary)] placeholder-opacity-40 transition-all font-sans"
+                                className="dialog-field flex-1 min-w-0 px-4 py-3 border rounded-lg text-lg font-sans"
                                 placeholder={t.enterPageNumber.replace('{max}', formatNum(totalPages).toString())}
                             />
                             <button
                                 onClick={handlePageSearch}
                                 disabled={!pageInput}
-                                className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all font-bold text-lg shadow-sm active:scale-95"
+                                className="dialog-action px-6 py-3 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed font-bold text-lg"
                             >
                                 {t.go}
                             </button>
                         </div>
                     </div>
 
-                    {/* Divider */}
-                    <hr className="border-t border-[var(--border-primary)] my-2" />
+                    <details className="group border-t border-[var(--border-primary)] pt-4">
+                        <summary className="search-details-toggle dialog-action flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-base font-bold">
+                            {t.detailedSearch}
+                            <ChevronDown size={20} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
+                        </summary>
+                        <div className="mt-5 space-y-6">
+                            {/* Section 1.5: Ayah Search */}
+                            <div className="space-y-3">
+                                <h3 className="dialog-heading text-base font-bold flex items-center gap-2">
+                                    <span className="w-1 h-4 bg-[var(--dialog-accent)] rounded-full"></span>
+                                    {t.searchByAyah}
+                                </h3>
+                                <div className="flex flex-col gap-3">
+                                    <select
+                                        value={selectedSurah}
+                                        onChange={(e) => {
+                                            setSelectedSurah(parseInt(e.target.value, 10));
+                                            setAyahInput(''); // Reset ayah input when surah changes
+                                        }}
+                                        className="dialog-field w-full px-4 py-3 border rounded-lg text-lg"
+                                        dir="rtl"
+                                    >
+                                        {t.surahNames.map((name: string, index: number) => (
+                                            <option key={index + 1} value={index + 1}>
+                                                {formatNum(index + 1)}. {name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {(() => {
+                                        const currentSurah = quranData?.surahs?.find((s: any) => s.number === selectedSurah);
+                                        const maxAyahs = currentSurah?.ayahs?.length || 0;
+                                        return (
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    max={maxAyahs}
+                                                    value={ayahInput}
+                                                    onChange={(e) => {
+                                                        const val = parseInt(e.target.value, 10);
+                                                        if (isNaN(val)) {
+                                                            setAyahInput('');
+                                                        } else {
+                                                            setAyahInput(Math.min(val, maxAyahs).toString());
+                                                        }
+                                                    }}
+                                                    onKeyDown={(e) => {
+                                                        e.stopPropagation();
+                                                        if (e.key === 'Enter') handleAyahSearch();
+                                                    }}
+                                                    className="dialog-field flex-1 min-w-0 px-4 py-3 border rounded-lg text-lg font-sans"
+                                                    placeholder={maxAyahs > 0 ? `${t.verse} (١ - ${formatNum(maxAyahs)})` : t.verse}
+                                                />
+                                                <button
+                                                    onClick={handleAyahSearch}
+                                                    disabled={!ayahInput}
+                                                    className="dialog-action px-6 py-3 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed font-bold text-lg"
+                                                >
+                                                    {t.go}
+                                                </button>
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            </div>
 
-                    {/* Section 1.5: Ayah Search */}
-                    <div className="space-y-3">
-                        <h3 className="text-base font-bold text-[var(--text-primary)] opacity-70 flex items-center gap-2">
-                            <span className="w-1 h-4 bg-amber-500 rounded-full"></span>
-                            {t.searchByAyah}
-                        </h3>
-                        <div className="flex flex-col gap-3">
-                            <select
-                                value={selectedSurah}
-                                onChange={(e) => {
-                                    setSelectedSurah(parseInt(e.target.value, 10));
-                                    setAyahInput(''); // Reset ayah input when surah changes
-                                }}
-                                className="w-full px-4 py-3 border border-[var(--border-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)] text-lg transition-all"
-                                dir="rtl"
-                            >
-                                {t.surahNames.map((name: string, index: number) => (
-                                    <option key={index + 1} value={index + 1}>
-                                        {formatNum(index + 1)}. {name}
-                                    </option>
-                                ))}
-                            </select>
-                            {(() => {
-                                const currentSurah = quranData?.surahs?.find((s: any) => s.number === selectedSurah);
-                                const maxAyahs = currentSurah?.ayahs?.length || 0;
-                                return (
-                                    <div className="flex gap-2">
+                            {/* Section 2: Word Search */}
+                            <div className="space-y-3">
+                                <h3 className="dialog-heading text-base font-bold flex items-center gap-2">
+                                    <span className="w-1 h-4 bg-[var(--dialog-accent)] rounded-full"></span>
+                                    {t.searchByWord}
+                                </h3>
+                                <div className="space-y-3">
+                                    <div className="relative">
                                         <input
-                                            type="number"
-                                            min="1"
-                                            max={maxAyahs}
-                                            value={ayahInput}
+                                            type="text"
+                                            value={textInput}
                                             onChange={(e) => {
-                                                const val = parseInt(e.target.value, 10);
-                                                if (isNaN(val)) {
-                                                    setAyahInput('');
-                                                } else {
-                                                    setAyahInput(Math.min(val, maxAyahs).toString());
-                                                }
+                                                // Remove any digits (0-9) and Arabic digits (٠-٩) from the input
+                                                const cleanValue = e.target.value.replace(/[0-9\u0660-\u0669]/g, '');
+                                                setTextInput(cleanValue);
                                             }}
                                             onKeyDown={(e) => {
                                                 e.stopPropagation();
-                                                if (e.key === 'Enter') handleAyahSearch();
+                                                if (e.key === 'Enter') handleTextSearch();
                                             }}
-                                            className="flex-1 px-4 py-3 border border-[var(--border-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)] text-lg placeholder-[var(--text-primary)] placeholder-opacity-40 transition-all font-sans"
-                                            placeholder={maxAyahs > 0 ? `${t.verse} (١ - ${formatNum(maxAyahs)})` : t.verse}
+                                            className="dialog-field w-full px-4 py-3 pl-12 border rounded-lg text-lg font-sans"
+                                            placeholder={t.searchPlaceholder}
+                                            dir="rtl"
                                         />
-                                        <button
-                                            onClick={handleAyahSearch}
-                                            disabled={!ayahInput}
-                                            className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all font-bold text-lg shadow-sm active:scale-95"
-                                        >
-                                            {t.go}
-                                        </button>
-                                    </div>
-                                );
-                            })()}
-                        </div>
-                    </div>
-
-                    {/* Section 2: Word Search */}
-                    <div className="space-y-3">
-                        <h3 className="text-base font-bold text-[var(--text-primary)] opacity-70 flex items-center gap-2">
-                            <span className="w-1 h-4 bg-amber-500 rounded-full"></span>
-                            {t.searchByWord}
-                        </h3>
-                        <div className="space-y-3">
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    value={textInput}
-                                    onChange={(e) => {
-                                        // Remove any digits (0-9) and Arabic digits (٠-٩) from the input
-                                        const cleanValue = e.target.value.replace(/[0-9\u0660-\u0669]/g, '');
-                                        setTextInput(cleanValue);
-                                    }}
-                                    onKeyDown={(e) => {
-                                        e.stopPropagation();
-                                        if (e.key === 'Enter') handleTextSearch();
-                                    }}
-                                    className="w-full px-4 py-3 pl-12 border border-[var(--border-primary)] rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)] text-lg placeholder-[var(--text-primary)] placeholder-opacity-40 transition-all font-sans"
-                                    placeholder={t.searchPlaceholder}
-                                    dir="rtl"
-                                />
-                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-primary)] opacity-40">
-                                    {isSearching ? <Loader2 className="animate-spin" size={20} /> : <SearchIcon size={20} />}
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={handleTextSearch}
-                                disabled={!textInput.trim() || isSearching}
-                                className="w-full py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-bold text-lg shadow-sm flex items-center justify-center gap-2 active:scale-[0.98]"
-                            >
-                                {isSearching ? t.searching : t.search}
-                            </button>
-                        </div>
-
-                        {/* Search Results */}
-                        {hasSearched && !isSearching && (
-                            <div className="mt-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                                <div className="mb-4 text-sm text-[var(--text-primary)] opacity-60 font-bold px-1">
-                                    {searchResults.length > 0
-                                        ? t.resultsFound.replace('{count}', formatNum(searchResults.length).toString())
-                                        : t.noResultsFound}
-                                </div>
-
-                                <div className="space-y-3 pb-4">
-                                    {searchResults.map((result, index) => (
-                                        <div
-                                            key={index}
-                                            onClick={() => handleResultClick(result)}
-                                            className={clsx(
-                                                "p-4 rounded-xl cursor-pointer transition-all border group relative overflow-hidden",
-                                                result.isSurahResult
-                                                    ? "bg-[var(--bg-secondary)] border-amber-200 hover:border-amber-400 shadow-sm"
-                                                    : "bg-[var(--bg-card)] border-[var(--border-primary)] hover:border-amber-300 hover:shadow-md"
-                                            )}
-                                        >
-                                            {result.isSurahResult && (
-                                                <div className="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
-                                            )}
-
-                                            <div className="flex justify-between items-center mb-3">
-                                                <div className={clsx(
-                                                    "text-lg font-bold font-sans",
-                                                    result.isSurahResult ? "text-amber-700 dark:text-amber-400 text-xl" : "text-[var(--text-primary)]"
-                                                )}>
-                                                    {result.isSurahResult
-                                                        ? result.surahName
-                                                        : result.ayahNumber === 0
-                                                            ? `${result.surahName} - ${t.basmallah}`
-                                                            : `${result.surahName} - ${t.verse} ${formatNum(result.ayahNumber)}`
-                                                    }
-                                                </div>
-                                                <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30 px-2.5 py-1 rounded-full font-bold">
-                                                    {t.page} {formatNum(result.page)}
-                                                </div>
-                                            </div>
-
-                                            {!result.isSurahResult && (
-                                                <div className="text-right text-[var(--text-primary)] leading-loose text-lg" style={{ fontFamily: 'Amiri' }}>
-                                                    <HighlightText text={result.text} highlight={textInput} />
-                                                </div>
-                                            )}
-
-                                            {/* For Surah Result, maybe show some metadata or just the highlight if matched */}
-                                            {result.isSurahResult && (
-                                                <div className="text-right text-amber-800/70 dark:text-amber-200/50 text-sm">
-                                                    <span className="bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-700/50">
-                                                        {t.surah} {formatNum((result as any).surahNumber)}
-                                                    </span>
-                                                </div>
-                                            )}
+                                        <div className="dialog-muted absolute left-4 top-1/2 -translate-y-1/2">
+                                            {isSearching ? <Loader2 className="animate-spin" size={20} /> : <SearchIcon size={20} />}
                                         </div>
-                                    ))}
+                                    </div>
+
+                                    <button
+                                        onClick={handleTextSearch}
+                                        disabled={!textInput.trim() || isSearching}
+                                        className="dialog-action dialog-action--primary w-full py-3 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed font-bold text-lg flex items-center justify-center gap-2"
+                                    >
+                                        {isSearching ? t.searching : t.search}
+                                    </button>
                                 </div>
+
+                                {/* Search Results */}
+                                {hasSearched && !isSearching && (
+                                    <div className="mt-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                                        <div className="dialog-muted mb-4 text-sm font-bold px-1">
+                                            {searchResults.length > 0
+                                                ? t.resultsFound.replace('{count}', formatNum(searchResults.length).toString())
+                                                : t.noResultsFound}
+                                        </div>
+
+                                        <div className="space-y-3 pb-4">
+                                            {searchResults.map((result, index) => (
+                                                <div
+                                                    key={index}
+                                                    onClick={() => handleResultClick(result)}
+                                                    className={clsx(
+                                                        "p-4 rounded-xl cursor-pointer transition-all border group relative overflow-hidden",
+                                                        result.isSurahResult
+                                                            ? "dialog-surface-subtle border-[var(--dialog-line)] hover:border-[var(--dialog-edge)] shadow-sm"
+                                                            : "bg-[var(--bg-card)] border-[var(--dialog-line)] hover:border-[var(--dialog-edge)] hover:shadow-md"
+                                                    )}
+                                                >
+                                                    {result.isSurahResult && (
+                                                        <div className="absolute top-0 left-0 w-1 h-full bg-[var(--dialog-accent)]"></div>
+                                                    )}
+
+                                                    <div className="flex justify-between items-center mb-3">
+                                                        <div className={clsx(
+                                                            "text-lg font-bold font-sans",
+                                                            result.isSurahResult ? "dialog-heading text-xl" : "text-[var(--text-primary)]"
+                                                        )}>
+                                                            {result.isSurahResult
+                                                                ? result.surahName
+                                                                : result.ayahNumber === 0
+                                                                    ? `${result.surahName} - ${t.basmallah}`
+                                                                    : `${result.surahName} - ${t.verse} ${formatNum(result.ayahNumber)}`
+                                                            }
+                                                        </div>
+                                                        <div className="dialog-surface-subtle dialog-muted text-xs px-2.5 py-1 rounded-full font-bold">
+                                                            {t.page} {formatNum(result.page)}
+                                                        </div>
+                                                    </div>
+
+                                                    {!result.isSurahResult && (
+                                                        <div className="text-right text-[var(--text-primary)] leading-loose text-lg" style={{ fontFamily: 'Amiri' }}>
+                                                            <HighlightText text={result.text} highlight={textInput} />
+                                                        </div>
+                                                    )}
+
+                                                    {!result.isSurahResult && result.text && (
+                                                        <AyahPronunciation language={language} surah={result.surahNumber} ayah={result.ayahNumber} />
+                                                    )}
+
+                                                    {/* For Surah Result, maybe show some metadata or just the highlight if matched */}
+                                                    {result.isSurahResult && (
+                                                        <div className="dialog-muted text-right text-sm">
+                                                            <span className="bg-[var(--bg-card)] px-2 py-0.5 rounded border border-[var(--dialog-line)]">
+                                                                {t.surah} {formatNum(result.surahNumber)}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    </details>
 
                 </div>
             </div>

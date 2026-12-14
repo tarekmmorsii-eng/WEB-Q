@@ -51,7 +51,7 @@ export default function MeasurementConsent({ language, ready, onVisibilityChange
         window.dispatchEvent(new CustomEvent('measurement-choice-changed', { detail: next }));
     };
     if (!ready || (choice && !editing)) return null;
-    return <div className="app-modal fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
+    return <div className="app-modal dialog-harmonized fixed inset-0 z-[100000] bg-black/60 flex items-center justify-center p-4" dir={dir}>
         <section role="dialog" aria-modal="true" aria-labelledby="measurement-title" className="w-full max-w-md max-h-[90dvh] min-h-0 flex flex-col overflow-hidden rounded-2xl bg-white text-slate-800 shadow-xl">
             <div data-age-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-6 pb-4">
             <h2 id="measurement-title" className="modal-branded-title text-xl font-bold mb-3"><ModalLogo />{copy.title}</h2>

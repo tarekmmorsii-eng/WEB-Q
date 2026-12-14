@@ -1,12 +1,13 @@
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState } from 'react';
-import { X, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon } from 'lucide-react';
+import { X, BarChart3, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 import { SURAHS } from '../constants/surahData';
 
 interface SurahRatingModalProps {
     isOpen: boolean;
+    onboardingPreview?: boolean;
     onClose: () => void;
     surahNumber: number;
     currentRating: 'weak' | 'medium' | 'good' | null;
@@ -18,6 +19,7 @@ interface SurahRatingModalProps {
 
 export default function SurahRatingModal({
     isOpen,
+    onboardingPreview,
     onClose,
     surahNumber,
     currentRating,
@@ -91,19 +93,26 @@ export default function SurahRatingModal({
 
     return (
         <div
-            className="app-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+            className="app-modal dialog-harmonized fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
             onClick={handleBackdropClick}
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
             <div
-                className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)]"
+                data-reading-onboarding-surah-menu={onboardingPreview || undefined}
+                className="modal-size-small w-full rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)]"
             >
                 {/* Header */}
                 <div className="text-center mb-3">
-                    <h2 className="modal-branded-title text-base font-bold text-[var(--text-primary)] mb-1"><ModalLogo />
-                        {t.rateSurah} {surahName}
-                    </h2>
-                    <p className="text-[var(--text-primary)] opacity-60 text-[10px]">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                        <h2 className="modal-branded-title flex-1 text-base font-bold text-[var(--text-primary)]">
+                            <ModalTitleIcon icon={BarChart3} />
+                            {isArabic ? `تقييم سورة ${surahName}` : `${t.rateSurah} ${surahName}`}
+                        </h2>
+                        <button type="button" onClick={onClose} aria-label={t.close} className="modal-standard-close">
+                            <X size={22} />
+                        </button>
+                    </div>
+                    <p className="dialog-muted text-[10px]">
                         {t.rateEntireSurah}
                     </p>
                 </div>
@@ -113,13 +122,12 @@ export default function SurahRatingModal({
                     {/* Weak */}
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
                             onClick={() => handleRate('weak')}
-                            className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'weak'
-                                    ? "bg-red-600 border-red-400 text-white shadow-[0_0_12px_rgba(220,38,38,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 hover:border-red-400"
-                            )}
+                            data-rating="weak"
+                            aria-label={t.weak}
+                            aria-pressed={currentRating === 'weak'}
+                            className={clsx("dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2", currentRating === 'weak' && "scale-110")}
                         >
                             <WeakIcon
                                 className={clsx(
@@ -131,7 +139,7 @@ export default function SurahRatingModal({
                                 fill="currentColor"
                             />
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'weak' ? "text-red-500" : "text-[var(--text-primary)] opacity-50")}>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">
                             {t.weak}
                         </span>
                     </div>
@@ -139,17 +147,16 @@ export default function SurahRatingModal({
                     {/* Medium */}
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
                             onClick={() => handleRate('medium')}
-                            className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'medium'
-                                    ? "bg-yellow-500 border-yellow-300 text-white shadow-[0_0_12px_rgba(234,179,8,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-yellow-200 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-950/30 hover:border-yellow-400"
-                            )}
+                            data-rating="medium"
+                            aria-label={t.medium}
+                            aria-pressed={currentRating === 'medium'}
+                            className={clsx("dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2", currentRating === 'medium' && "scale-110")}
                         >
                             <span className={clsx("text-base transition-transform grayscale-0", currentRating === 'medium' && "scale-110")}>👌</span>
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'medium' ? "text-yellow-600" : "text-[var(--text-primary)] opacity-50")}>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">
                             {t.medium}
                         </span>
                     </div>
@@ -157,13 +164,12 @@ export default function SurahRatingModal({
                     {/* Good */}
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
                             onClick={() => handleRate('good')}
-                            className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'good'
-                                    ? "bg-green-600 border-green-400 text-white shadow-[0_0_12px_rgba(22,163,74,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-green-200 text-green-500 hover:bg-green-50 dark:hover:bg-green-950/30 hover:border-green-400"
-                            )}
+                            data-rating="good"
+                            aria-label={t.good}
+                            aria-pressed={currentRating === 'good'}
+                            className={clsx("dialog-rating w-10 h-10 rounded-full flex items-center justify-center transition-all border-2", currentRating === 'good' && "scale-110")}
                         >
                             <GoodIcon
                                 className={clsx(
@@ -175,7 +181,7 @@ export default function SurahRatingModal({
                                 fill="currentColor"
                             />
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'good' ? "text-green-600" : "text-[var(--text-primary)] opacity-50")}>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">
                             {t.good}
                         </span>
                     </div>
@@ -189,35 +195,37 @@ export default function SurahRatingModal({
                     <h3 className="text-xs font-bold text-[var(--text-primary)] mb-1.5 text-center">
                         {t.rateRange}
                     </h3>
-                    <p className="text-[var(--text-primary)] opacity-50 text-[9px] mb-2 text-center">
+                    <p className="dialog-muted text-[9px] mb-2 text-center">
                         {t.rateMultipleAyahs}
                     </p>
 
                     {/* Input Fields */}
                     <div className="flex gap-2 mb-2 justify-center items-center">
                         <div className="flex flex-col items-center">
-                            <label className="text-[9px] text-[var(--text-primary)] opacity-60 mb-0.5">{t.fromAyah}</label>
+                            <label className="dialog-muted text-[9px] mb-0.5">{t.fromAyah}</label>
                             <input
                                 type="number"
                                 min="1"
                                 max={ayahCount}
+                                aria-label={t.fromAyah}
                                 value={fromAyah}
                                 onChange={(e) => setFromAyah(parseInt(e.target.value) || 1)}
                                 onFocus={(e) => e.target.select()}
-                                className="w-14 px-1 py-1 border border-[var(--border-primary)] rounded-md text-center text-xs focus:outline-none focus:ring-1 focus:ring-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)]"
+                                className="dialog-field w-14 px-1 py-1 border rounded-md text-center text-xs"
                             />
                         </div>
-                        <span className="text-slate-400 mt-3 text-xs">←</span>
+                        <span className="dialog-muted mt-3 text-xs">←</span>
                         <div className="flex flex-col items-center">
-                            <label className="text-[9px] text-[var(--text-primary)] opacity-60 mb-0.5">{t.toAyah}</label>
+                            <label className="dialog-muted text-[9px] mb-0.5">{t.toAyah}</label>
                             <input
                                 type="number"
                                 min="1"
                                 max={ayahCount}
+                                aria-label={t.toAyah}
                                 value={toAyah}
                                 onChange={(e) => setToAyah(parseInt(e.target.value) || ayahCount)}
                                 onFocus={(e) => e.target.select()}
-                                className="w-14 px-1 py-1 border border-[var(--border-primary)] rounded-md text-center text-xs focus:outline-none focus:ring-1 focus:ring-amber-500 bg-[var(--bg-card)] text-[var(--text-primary)]"
+                                className="dialog-field w-14 px-1 py-1 border rounded-md text-center text-xs"
                             />
                         </div>
                     </div>
@@ -225,35 +233,32 @@ export default function SurahRatingModal({
                     {/* Range Rating Buttons */}
                     <div className="flex justify-center items-center gap-2 mb-2">
                         <button
+                            type="button"
                             onClick={() => setRangeRating('weak')}
-                            className={clsx(
-                                "w-8 h-8 rounded-full flex items-center justify-center transition-all border-2",
-                                rangeRating === 'weak'
-                                    ? "bg-red-600 border-red-400 text-white scale-110"
-                                    : "bg-[var(--bg-secondary)] border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-                            )}
+                            data-rating="weak"
+                            aria-label={t.weak}
+                            aria-pressed={rangeRating === 'weak'}
+                            className={clsx("dialog-rating w-8 h-8 rounded-full flex items-center justify-center transition-all border-2", rangeRating === 'weak' && "scale-110")}
                         >
                             <WeakIcon size={12} strokeWidth={2} fill="currentColor" />
                         </button>
                         <button
+                            type="button"
                             onClick={() => setRangeRating('medium')}
-                            className={clsx(
-                                "w-8 h-8 rounded-full flex items-center justify-center transition-all border-2",
-                                rangeRating === 'medium'
-                                    ? "bg-yellow-500 border-yellow-300 text-white scale-110"
-                                    : "bg-[var(--bg-secondary)] border-yellow-200 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-950/30"
-                            )}
+                            data-rating="medium"
+                            aria-label={t.medium}
+                            aria-pressed={rangeRating === 'medium'}
+                            className={clsx("dialog-rating w-8 h-8 rounded-full flex items-center justify-center transition-all border-2", rangeRating === 'medium' && "scale-110")}
                         >
                             <span className="text-xs">👌</span>
                         </button>
                         <button
+                            type="button"
                             onClick={() => setRangeRating('good')}
-                            className={clsx(
-                                "w-8 h-8 rounded-full flex items-center justify-center transition-all border-2",
-                                rangeRating === 'good'
-                                    ? "bg-green-600 border-green-400 text-white scale-110"
-                                    : "bg-[var(--bg-secondary)] border-green-200 text-green-500 hover:bg-green-50 dark:hover:bg-green-950/30"
-                            )}
+                            data-rating="good"
+                            aria-label={t.good}
+                            aria-pressed={rangeRating === 'good'}
+                            className={clsx("dialog-rating w-8 h-8 rounded-full flex items-center justify-center transition-all border-2", rangeRating === 'good' && "scale-110")}
                         >
                             <GoodIcon size={12} strokeWidth={2} fill="currentColor" />
                         </button>
@@ -261,31 +266,19 @@ export default function SurahRatingModal({
 
                     {/* Apply Button */}
                     <button
+                        type="button"
                         onClick={handleApplyRangeRating}
                         disabled={!rangeRating}
-                        className={clsx(
-                            "w-full py-1.5 rounded-md font-medium text-[10px] transition-all",
-                            rangeRating
-                                ? "bg-amber-600 text-white hover:bg-amber-700"
-                                : "bg-[var(--bg-secondary)] text-[var(--text-primary)] opacity-40 cursor-not-allowed"
-                        )}
+                        className={clsx("dialog-action w-full py-1.5 rounded-md font-medium text-[10px] disabled:cursor-not-allowed disabled:opacity-60", rangeRating && "dialog-action--primary")}
                     >
                         {t.applyRating}
                     </button>
 
                     {/* Error Message */}
                     {errorMessage && (
-                        <p className="text-red-500 text-[9px] mt-1 text-center">{errorMessage}</p>
+                        <p className="dialog-status dialog-status--error text-[9px] mt-1 text-center">{errorMessage}</p>
                     )}
                 </div>
-
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="w-full text-[var(--text-primary)] opacity-60 hover:opacity-100 py-1 transition-colors text-[10px] font-medium"
-                >
-                    {t.close}
-                </button>
             </div>
         </div>
     );

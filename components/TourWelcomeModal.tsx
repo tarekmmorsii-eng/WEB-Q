@@ -27,7 +27,7 @@ export default function TourWelcomeModal({ isOpen, onStart, onClose, t }: TourWe
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[200] flex items-center justify-center p-4">
             {/* Blurred Backdrop */}
             <div
                 className={clsx(

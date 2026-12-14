@@ -13,7 +13,7 @@ async function openReader(page: Page, location: number) {
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
 
-async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
+async function openMore(page: Page) {
     const navigation = page.locator('#navigation-bar');
     const opener = page.locator('[data-open-web-reading-more]');
     const more = page.locator('[data-web-reading-more]');
@@ -24,6 +24,11 @@ async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
         }
         await opener.click({ timeout: 2200 });
     }).toPass({ timeout: 12_000 });
+    return more;
+}
+
+async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
+    const more = await openMore(page);
     await expect(more.locator('[data-web-reading-edition]')).toHaveCount(2);
     await more.locator('[data-web-reading-edition="' + edition + '"]').click();
     await expect(more).toHaveCount(0);
@@ -69,4 +74,73 @@ test('reads Tafsir from the beginning and returns to the original reading layout
     await chooseEdition(page, 'tafsir');
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-word-surah="1"]').first()).toBeVisible();
+});
+
+test('opens the reference Tajweed lessons, changes language, and completes a rule quiz', async ({ page }) => {
+    await openReader(page, 2);
+    await openMore(page);
+    await page.locator('[data-reading-action="tajweed-lessons"]').click();
+    const lesson = page.locator('.tajweed-learning-sheet');
+    await expect(lesson).toBeVisible();
+    await expect(lesson.locator('[data-lesson-rule]')).not.toHaveCount(0);
+    await lesson.locator('[data-tajweed-lesson-language]').click();
+    await lesson.locator('[data-tajweed-language-option="en"]').click();
+    await expect(lesson).toHaveAttribute('lang', 'en');
+    await lesson.locator('[data-lesson-rule="ikhfa"]').click();
+    await expect(lesson.locator('[data-ikhfa-letters] li')).toHaveCount(15);
+    await lesson.locator('[data-start-quiz]').click();
+    const result = lesson.locator('[data-quiz-result]');
+    for (let step = 0; step < 30 && !(await result.isVisible()); step += 1) {
+        await lesson.locator('[data-quiz-option]').first().click();
+        await expect(lesson.locator('[data-quiz-feedback]')).toBeVisible();
+        await lesson.locator('[data-quiz-next]').click();
+    }
+    await expect(result).toBeVisible();
+    await page.goBack();
+    await expect(lesson.locator('[data-ikhfa-letters]')).toBeVisible();
+    await page.goBack();
+    await expect(lesson.locator('[data-lesson-rule="ikhfa"]')).toBeVisible();
+});
+
+test('runs a current-page quiz and opens a real witness in the Mushaf', async ({ page }) => {
+    await openReader(page, 2);
+    await openMore(page);
+    await page.locator('[data-reading-action="tajweed-lessons"]').click();
+    const lesson = page.locator('.tajweed-learning-sheet');
+    await lesson.locator('[data-lesson-rule="ikhfa"]').click();
+    await lesson.locator('[data-start-surah-witnesses]').click();
+    await expect(lesson.locator('[data-open-witness-verse]').first()).toBeVisible();
+    await page.goBack();
+    await lesson.locator('[data-start-witnesses]').click();
+    await expect(lesson.locator('[data-witnesses-page="2"]')).toBeVisible();
+    await lesson.locator('[data-start-page-quiz]').click();
+    await lesson.locator('[data-quiz-option]').first().click();
+    await expect(lesson.locator('[data-quiz-feedback]')).toBeVisible();
+    await page.goBack();
+    const witness = lesson.locator('[data-open-witness-verse]').first();
+    const [surah, ayah] = (await witness.getAttribute('data-open-witness-verse'))!.split(':');
+    const focusedWords = (await witness.getAttribute('data-open-witness-words'))!.split(',');
+    await witness.click();
+    await expect(lesson).toHaveCount(0);
+    for (const position of focusedWords) {
+        await expect(page.locator('.swiper-slide-active ' +
+            '[data-word-surah="' + surah + '"][data-word-ayah="' + ayah + '"][data-tajweed-witness-word="' + position + '"]')).toBeVisible();
+    }
+});
+
+test('uses the app Ayah menu and opens its local I’rab and explanation', async ({ page }) => {
+    await openReader(page, 1);
+    const menu = page.locator('[data-ayah-options]');
+    await page.locator('.swiper-slide-active [data-open-ayah-options="1:6"]').click();
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('[data-rating]')).toHaveCount(3);
+    await expect(menu.locator('[data-ayah-options-actions] .dialog-action').first()).toBeVisible();
+    await menu.getByTestId('ayah-irab-trigger').click();
+    await expect(page.locator('[data-ayah-irab]')).toBeVisible();
+    await expect(page.locator('[data-ayah-irab]')).not.toContainText('خطأ');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeVisible();
+    await menu.locator('[data-ayah-tafsir-trigger]').click();
+    await expect(menu).toHaveAttribute('data-tafsir-panel', 'true');
+    await expect(menu.locator('[data-guide-tafsir="1:6"], .tafsir-source-credit').first()).toBeVisible();
 });

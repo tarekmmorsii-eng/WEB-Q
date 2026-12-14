@@ -1,0 +1,2474 @@
+{
+  "natural": {
+    "title": "Mad asli",
+    "first": "Temukan harakat pendek dan huruf mad yang sesuai",
+    "next": "Periksa apa yang mengikuti huruf mad",
+    "rule": "Mad asli adalah panjang dasar alif, wau, atau ya. Bacalah dua harakat jika hamzah atau sukun di dekatnya tidak mengubah hukum bacaannya.",
+    "terms": "Alif didahului fathah, wau sukun didahului damah, atau ya sukun didahului kasrah.",
+    "how": "Panjangkan vokal dua harakat: ā untuk alif, ū untuk wau, dan ī untuk ya. Sesuaikan hitungan dengan kecepatan membaca.",
+    "join": "Saat disambung, panjangnya dua harakat jika huruf mad tetap dibaca. Jika hamzah wasal tidak dibaca sehingga dua huruf sukun bertemu, bunyi huruf mad sebelumnya gugur.",
+    "stop": "Mad asli dapat tetap berlaku saat wakaf, seperti alif terakhir dalam قَلَىٰ. Jika huruf tepat setelah mad menjadi sukun karena wakaf, hukum mad dapat berubah.",
+    "examples": [
+      {
+        "title": "Alif mad setelah ra",
+        "why": "Dalam ٱلصِّرَٰطَ, alif kecil berada setelah ra berfathah dan sebelum tha berharakat. Panjangkan bunyi ā dua harakat."
+      },
+      {
+        "title": "Wau mad setelah ya berdamah",
+        "why": "Dalam يُولَدْ, wau berada setelah ya berdamah dan sebelum lam berfathah. Bunyi ū dibaca dua harakat."
+      },
+      {
+        "title": "Ya mad setelah dal berkasrah",
+        "why": "Dalam يَهۡدِي, ya mengikuti dal berkasrah. Jika disambung ke لِلَّتِي, sesudahnya ada lam berharakat, sehingga bunyi ī dibaca dua harakat."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Apa huruf mad setelah mim?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Huruf mad setelah mim adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang bunyi setelah dal?",
+        "options": [
+          "Empat atau lima harakat",
+          "Enam harakat",
+          "Dua harakat"
+        ],
+        "why": "Huruf mad setelah dal adalah wau yang didahului damah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului huruf mad setelah lam?",
+        "options": [
+          "Damah",
+          "Fathah",
+          "Kasrah"
+        ],
+        "why": "Huruf mad setelah lam adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Vokal panjang apa yang terdengar pada akhir kata setelah lam?",
+        "options": [
+          "ū",
+          "ā",
+          "ī"
+        ],
+        "why": "Huruf mad di akhir kata setelah lam adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Apa huruf mad setelah mim?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Huruf mad setelah mim adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang bunyi setelah lam?",
+        "options": [
+          "Empat atau lima harakat",
+          "Enam harakat",
+          "Dua harakat"
+        ],
+        "why": "Huruf mad setelah lam adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului huruf mad setelah ba kedua?",
+        "options": [
+          "Kasrah",
+          "Fathah",
+          "Damah"
+        ],
+        "why": "Huruf mad setelah ba kedua adalah ya yang didahului kasrah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Vokal panjang apa yang terdengar setelah mim?",
+        "options": [
+          "ū",
+          "ā",
+          "ī"
+        ],
+        "why": "Huruf mad setelah mim adalah wau yang didahului damah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Apa huruf mad setelah qaf?",
+        "options": [
+          "Wau",
+          "Ya",
+          "Alif"
+        ],
+        "why": "Huruf mad setelah qaf adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang bunyi setelah sin?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf mad setelah sin adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului huruf mad setelah dal?",
+        "options": [
+          "Fathah",
+          "Kasrah",
+          "Damah"
+        ],
+        "why": "Huruf mad setelah dal adalah ya yang didahului kasrah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Vokal panjang apa yang terdengar setelah ha?",
+        "options": [
+          "ā",
+          "ū",
+          "ī"
+        ],
+        "why": "Huruf mad setelah ha adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Apa huruf mad setelah mim?",
+        "options": [
+          "Wau",
+          "Ya",
+          "Alif"
+        ],
+        "why": "Huruf mad setelah mim adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang bunyi setelah wau kedua?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf mad setelah wau kedua adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului huruf mad setelah jim?",
+        "options": [
+          "Damah",
+          "Fathah",
+          "Kasrah"
+        ],
+        "why": "Huruf mad setelah jim adalah wau yang didahului damah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Vokal panjang apa yang terdengar setelah ain saat disambung?",
+        "options": [
+          "ā",
+          "ī",
+          "ū"
+        ],
+        "why": "Huruf mad setelah ain saat disambung adalah wau yang didahului damah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Apa huruf mad setelah sin?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Huruf mad setelah sin adalah ya yang didahului kasrah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang bunyi setelah ra?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf mad setelah ra adalah alif yang didahului fathah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului huruf mad setelah ba saat disambung?",
+        "options": [
+          "Damah",
+          "Fathah",
+          "Kasrah"
+        ],
+        "why": "Huruf mad setelah ba saat disambung adalah wau yang didahului damah. Mad asli dibaca dua harakat."
+      },
+      {
+        "prompt": "Vokal panjang apa yang terdengar setelah qaf?",
+        "options": [
+          "ā",
+          "ū",
+          "ī"
+        ],
+        "why": "Huruf mad setelah qaf adalah ya yang didahului kasrah. Mad asli dibaca dua harakat."
+      }
+    ]
+  },
+  "separated": {
+    "title": "Mad jaiz munfasil",
+    "first": "Huruf mad di akhir kata pertama",
+    "next": "Hamzah yang dibaca di awal kata berikutnya",
+    "rule": "Jika huruf mad berada di akhir kata pertama dan kata berikutnya dimulai dengan hamzah yang dibaca, panjangkan huruf mad itu. Disebut munfasil karena keduanya berada pada dua kata berbeda.",
+    "terms": "Hamzah qata dibaca saat memulai maupun menyambung. Panjangkan akhir kata pertama, lalu ucapkan hamzahnya.",
+    "how": "Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama.",
+    "join": "Saat menyambung dua kata, bunyi vokal panjang terdengar terlebih dahulu, kemudian hamzah.",
+    "stop": "Jika berhenti pada kata pertama dalam contoh ini, hamzah berikutnya tidak dibaca. Vokal tersisa adalah mad asli dua harakat.",
+    "examples": [
+      {
+        "title": "Alif di akhir kata pertama",
+        "why": "Alif panjang mengakhiri إِنَّآ, dan hamzah mengawali أَنزَلۡنَٰهُ. Saat disambung, panjangkan alif sebelum mengucapkan hamzah."
+      },
+      {
+        "title": "Wau mad sebelum hamzah kata berikutnya",
+        "why": "Bunyi terakhir قَالُوٓاْ adalah wau panjang. Alif tertulis setelahnya tidak dibaca. Saat disambung, bunyi berikutnya ialah hamzah di awal ءَامَنَّا."
+      },
+      {
+        "title": "Ya mad sebelum hamzah kata berikutnya",
+        "why": "Bunyi terakhir إِنِّيٓ adalah ya panjang, diikuti hamzah yang dibaca pada أَنَا۠. Panjangkan ya saat menyambung bacaan."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf mad apa yang mengakhiri kata yang ditandai?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad ini?",
+        "options": [
+          "Dalam kata yang sama",
+          "Sebelum huruf mad",
+          "Pada awal kata berikutnya"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Apa penyebab mad munfasil ketika bacaan disambungkan di sini?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Kapan huruf mad dan hamzah bertemu dalam bacaan?",
+        "options": [
+          "Saat berhenti pada kata pertama",
+          "Saat kedua kata disambung",
+          "Saat mulai dari kata kedua saja"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf ya panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang mengakhiri kata yang ditandai?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Huruf wau panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad ini?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf wau panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Apa penyebab mad munfasil ketika bacaan disambungkan di sini?",
+        "options": [
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf wau panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Kapan huruf mad dan hamzah bertemu dalam bacaan?",
+        "options": [
+          "Saat berhenti pada kata pertama",
+          "Saat mulai dari kata kedua saja",
+          "Saat kedua kata disambung"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang mengakhiri kata yang ditandai?",
+        "options": [
+          "Wau",
+          "Alif",
+          "Ya"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad ini?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Apa penyebab mad munfasil ketika bacaan disambungkan di sini?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf",
+          "Hamzah yang dibaca tepat setelah huruf mad"
+        ],
+        "why": "Huruf ya panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Kapan huruf mad dan hamzah bertemu dalam bacaan?",
+        "options": [
+          "Saat kedua kata disambung",
+          "Saat berhenti pada kata pertama",
+          "Saat mulai dari kata kedua saja"
+        ],
+        "why": "Huruf ya panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang mengakhiri kata yang ditandai?",
+        "options": [
+          "Wau",
+          "Ya",
+          "Alif"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad ini?",
+        "options": [
+          "Dalam kata yang sama",
+          "Pada awal kata berikutnya",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Apa penyebab mad munfasil ketika bacaan disambungkan di sini?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf wau panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Kapan huruf mad dan hamzah bertemu dalam bacaan?",
+        "options": [
+          "Saat kedua kata disambung",
+          "Saat berhenti pada kata pertama",
+          "Saat mulai dari kata kedua saja"
+        ],
+        "why": "Huruf alif panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Huruf ya panjang mengakhiri kata yang ditandai. Hamzah mengawali kata berikutnya, sehingga saat disambung berlaku mad munfasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      }
+    ]
+  },
+  "connected": {
+    "title": "Mad wajib muttasil",
+    "first": "Cari huruf mad",
+    "next": "Hamzah tepat setelahnya dalam kata yang sama",
+    "rule": "Jika hamzah mengikuti huruf mad dalam satu kata, panjangkan huruf mad lebih dari panjang aslinya. Disebut muttasil karena kedua bunyi berada dalam satu kata.",
+    "terms": "Hamzah dapat berdiri sendiri, seperti dalam جَآءَ, atau memiliki tempat tulis, seperti dalam ٱلسَّآئِلَ. Cari hamzah setelah vokal panjang pada kedua bentuk.",
+    "how": "Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama.",
+    "join": "Saat disambung, huruf mad dan hamzah tetap berada dalam satu kata. Panjangkan vokal kemudian ucapkan hamzah dengan harakatnya.",
+    "stop": "Wakaf tidak memisahkan huruf mad dari hamzah. Jika hamzah berada di akhir kata dan diwakafkan dengan sukun penuh, enam harakat juga boleh menurut jalur Syatibiyyah.",
+    "examples": [
+      {
+        "title": "Alif mad sebelum hamzah dalam satu kata",
+        "why": "Dalam جَآءَ alif panjang berada di antara jim berfathah dan hamzah. Panjangkan alif itu."
+      },
+      {
+        "title": "Wau mad sebelum hamzah dalam satu kata",
+        "why": "Dalam بِٱلسُّوٓءِ wau panjang mengikuti sin berdamah. Hamzah langsung mengikutinya dalam kata yang sama."
+      },
+      {
+        "title": "Ya mad sebelum hamzah dalam satu kata",
+        "why": "Dalam وَجِاْيٓءَ vokal panjangnya adalah ya setelah jim berkasrah, lalu hamzah. Alif yang tertulis sebelum ya tidak dibaca."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf mad apa yang tepat sebelum hamzah?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Di mana huruf mad dan hamzah bertemu?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Sebelum huruf mad",
+          "Dalam kata yang sama"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Apa yang menyebabkan mad pada kata yang ditandai lebih panjang?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang tepat sebelum hamzah?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Di mana huruf mad dan hamzah bertemu?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Sebelum huruf mad",
+          "Dalam kata yang sama"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Apa yang menyebabkan mad pada kata yang ditandai lebih panjang?",
+        "options": [
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang tepat sebelum hamzah?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Di mana huruf mad dan hamzah bertemu?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Apa yang menyebabkan mad pada kata yang ditandai lebih panjang?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang tepat sebelum hamzah?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Huruf wau panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Di mana huruf mad dan hamzah bertemu?",
+        "options": [
+          "Dalam kata yang sama",
+          "Pada awal kata berikutnya",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf ya panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Apa yang menyebabkan mad pada kata yang ditandai lebih panjang?",
+        "options": [
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf ya panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Huruf ya panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      },
+      {
+        "prompt": "Huruf mad apa yang tepat sebelum hamzah?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Huruf ya panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Di mana huruf mad dan hamzah bertemu?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Huruf ya panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Apa yang menyebabkan mad pada kata yang ditandai lebih panjang?",
+        "options": [
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil."
+      },
+      {
+        "prompt": "Berapa panjang mad ini saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Huruf alif panjang langsung diikuti hamzah dalam kata yang sama. Rangkaian ini merupakan mad muttasil. Saat disambung menurut Hafs jalur Syatibiyyah, baca empat atau lima harakat. Gunakan panjang yang konsisten untuk mad muttasil dan munfasil dalam bacaan yang sama."
+      }
+    ]
+  },
+  "necessary": {
+    "title": "Mad lazim",
+    "first": "Cari huruf mad dalam kata atau nama huruf pembuka surah",
+    "next": "Sukun asli tepat setelah huruf mad",
+    "rule": "Jika huruf mad langsung diikuti sukun asli, berlaku mad lazim. Pada contoh pelajaran ini panjangnya enam harakat. Salah satu contohnya ialah alif sebelum huruf bertasydid, yang bagian pertamanya bersukun.",
+    "terms": "Disebut kilmi bila terjadi dalam kata dan harfi bila dalam nama huruf pembuka surah. Pada bentuk mutsaqqal huruf sukun melebur pada huruf berikutnya, sedangkan pada bentuk mukhaffaf tetap terpisah. Huruf pembuka ain memiliki ketentuan tersendiri, empat atau enam harakat.",
+    "how": "Tahan vokal enam harakat, lalu ucapkan geminasi pada huruf bertasydid, atau baca huruf akhir dengan sukun dalam nama seperti قَافْ.",
+    "join": "Saat menyambung, sebab mad tetap ada pada contoh ini karena sukun merupakan bagian dari kata atau nama huruf.",
+    "stop": "Saat wakaf panjangnya tetap enam harakat pada contoh ini karena sukun aslinya tetap ada.",
+    "examples": [
+      {
+        "title": "Dalam kata · alif sebelum lam bertasydid",
+        "why": "Dalam ٱلضَّآلِّينَ alif mendahului lam bertasydid. Tahan alif enam harakat, lalu baca lam dengan tasydid."
+      },
+      {
+        "title": "Dalam nama huruf · lam dalam الم",
+        "why": "Baca nama huruf لَامْ. Setelah alif ada mim sukun yang melebur dengan mim berikutnya saat disambung. Alif dibaca enam harakat."
+      },
+      {
+        "title": "Dalam nama huruf · qaf di awal surah",
+        "why": "Baca nama huruf قَافْ. Fa bersukun asli mengikuti alif, sehingga alif dibaca enam harakat."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf apa yang mengikuti mad lazim dalam kata ini?",
+        "options": [
+          "ج",
+          "ق",
+          "ل"
+        ],
+        "why": "Pada contoh, alif diikuti jim bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Apa penyebab mad lazim di sini?",
+        "options": [
+          "Sukun yang timbul karena wakaf",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad"
+        ],
+        "why": "Pada contoh, alif diikuti jim bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad lazim dalam kata ini?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Pada contoh, alif diikuti qaf bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Huruf apa yang mengikuti mad lazim dalam kata ini?",
+        "options": [
+          "ج",
+          "ر",
+          "ق"
+        ],
+        "why": "Pada contoh, alif diikuti ra bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Apa penyebab mad lazim di sini?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf",
+          "Hamzah yang dibaca tepat setelah huruf mad"
+        ],
+        "why": "Pada contoh, wau diikuti nun bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad lazim dalam kata ini?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Pada contoh, alif diikuti qaf bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Huruf apa yang mengikuti mad lazim dalam kata ini?",
+        "options": [
+          "م",
+          "ج",
+          "ق"
+        ],
+        "why": "Pada contoh, alif diikuti mim bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Apa penyebab mad lazim di sini?",
+        "options": [
+          "Sukun asli setelah huruf mad",
+          "Sukun yang timbul karena wakaf",
+          "Hamzah yang dibaca tepat setelah huruf mad"
+        ],
+        "why": "Pada contoh, alif diikuti kha bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad lazim dalam kata ini?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Pada contoh, alif diikuti qaf bertasydid. Sukunnya merupakan bagian dari pengucapan, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Huruf bersukun apa yang mengikuti vokal panjang dalam صَادْ?",
+        "options": [
+          "ج",
+          "د",
+          "ق"
+        ],
+        "why": "Baca nama huruf صَادْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad dalam nama huruf لَامْ?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Baca nama huruf لَامْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Dalam bentuk apa mad pada مِيمْ terjadi di sini?",
+        "options": [
+          "Dalam nama huruf pembuka surah",
+          "Dalam kata biasa",
+          "Pada pertemuan dua kata"
+        ],
+        "why": "Baca nama huruf مِيمْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Apa penyebab mad lazim pada كَافْ?",
+        "options": [
+          "Sukun yang timbul karena wakaf",
+          "Hamzah yang dibaca tepat setelah huruf mad",
+          "Sukun asli setelah huruf mad"
+        ],
+        "why": "Baca nama huruf كَافْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Huruf bersukun apa yang mengikuti vokal panjang dalam سِينْ?",
+        "options": [
+          "ن",
+          "ج",
+          "ق"
+        ],
+        "why": "Baca nama huruf سِينْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad dalam nama huruf مِيمْ?",
+        "options": [
+          "Enam harakat",
+          "Dua harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Baca nama huruf مِيمْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Dalam bentuk apa mad pada سِينْ terjadi di sini?",
+        "options": [
+          "Dalam kata biasa",
+          "Pada pertemuan dua kata",
+          "Dalam nama huruf pembuka surah"
+        ],
+        "why": "Baca nama huruf سِينْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Apa penyebab mad lazim pada صَادْ?",
+        "options": [
+          "Sukun yang timbul karena wakaf",
+          "Sukun asli setelah huruf mad",
+          "Hamzah yang dibaca tepat setelah huruf mad"
+        ],
+        "why": "Baca nama huruf صَادْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Huruf bersukun apa yang mengikuti vokal panjang dalam مِيمْ?",
+        "options": [
+          "ج",
+          "م",
+          "ق"
+        ],
+        "why": "Baca nama huruf مِيمْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Berapa harakat panjang mad dalam nama huruf قَافْ?",
+        "options": [
+          "Enam harakat",
+          "Dua harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Baca nama huruf قَافْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      },
+      {
+        "prompt": "Dalam bentuk apa mad pada نُونْ terjadi di sini?",
+        "options": [
+          "Dalam kata biasa",
+          "Pada pertemuan dua kata",
+          "Dalam nama huruf pembuka surah"
+        ],
+        "why": "Baca nama huruf نُونْ. Setelah vokal panjang ada huruf dengan sukun asli, sehingga mad dibaca enam harakat."
+      }
+    ]
+  },
+  "silah-kubra": {
+    "title": "Mad silah kubra",
+    "first": "Ha damir orang ketiga tunggal di antara dua huruf berharakat",
+    "next": "Hamzah yang dibaca di awal kata berikutnya",
+    "rule": "Saat disambung, ha damir di antara dua huruf berharakat mendapat vokal wau panjang jika berdamah atau ya panjang jika berkasrah. Jika kata berikutnya dimulai dengan hamzah yang dibaca, panjangkan vokal penghubung itu.",
+    "terms": "Ha damir adalah akhiran untuk pronomina orang ketiga tunggal laki-laki seperti مَالَهُۥٓ. Pada contoh, vokal penghubung dilambangkan wau kecil atau ya kecil setelah ha.",
+    "how": "Ucapkan ha dengan harakatnya, lalu panjangkan bunyi yang sesuai sebelum hamzah. Menurut Hafs jalur Syatibiyyah gunakan empat atau lima harakat, sama dengan mad munfasil pada bacaan yang sama.",
+    "join": "Saat disambungkan, setelah ha terdengar vokal panjang, lalu hamzah pada awal kata berikutnya.",
+    "stop": "Saat berhenti pada ha damir di contoh ini, sukunkan ha dan hilangkan vokal penghubung.",
+    "examples": [
+      {
+        "title": "Ha berdamah sebelum hamzah berfathah",
+        "why": "Ha berdamah pada مَالَهُۥٓ didahului lam berfathah. Saat disambung ke أَخۡلَدَهُۥ, panjangkan wau kecil sebelum hamzah yang dibaca."
+      },
+      {
+        "title": "Ha berkasrah sebelum hamzah berfathah",
+        "why": "Ha pada بِهِۦٓ berkasrah dan didahului ba berkasrah. Saat disambung ke أَزۡرِي, panjangkan bunyi ya kecil setelah ha."
+      },
+      {
+        "title": "Ha berdamah sebelum hamzah berkasrah",
+        "why": "Pada أَمۡرُهُۥٓ, ha dan ra sebelumnya berdamah. Kata إِذَآ diawali hamzah berkasrah yang dibaca. Panjangkan wau kecil setelah ha damir."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Vokal panjang apa yang menyambung ha damir di sini?",
+        "options": [
+          "Wau",
+          "Ya",
+          "Alif"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad silah kubra?",
+        "options": [
+          "Dalam kata yang sama",
+          "Sebelum huruf mad",
+          "Pada awal kata berikutnya"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Harakat apa yang ada pada ha damir sebelum vokal penghubung?",
+        "options": [
+          "Damah",
+          "Kasrah",
+          "Fathah"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha."
+      },
+      {
+        "prompt": "Berapa panjang silah kubra saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Empat atau lima harakat",
+          "Enam harakat"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha. Gunakan panjang yang sama dengan mad munfasil dalam bacaan ini."
+      },
+      {
+        "prompt": "Apa yang terjadi pada vokal penghubung jika berhenti pada kata yang ditandai?",
+        "options": [
+          "Ha disukunkan dan vokal penghubung dihilangkan",
+          "Vokal penghubung tetap panjang",
+          "Vokal penghubung dibaca dua harakat"
+        ],
+        "why": "Vokal penghubung hanya terdengar saat disambung. Saat wakaf, sukunkan ha dan hilangkan tambahan bunyi wau atau ya."
+      },
+      {
+        "prompt": "Vokal panjang apa yang menyambung ha damir di sini?",
+        "options": [
+          "Ya",
+          "Alif",
+          "Wau"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad silah kubra?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha."
+      },
+      {
+        "prompt": "Harakat apa yang ada pada ha damir sebelum vokal penghubung?",
+        "options": [
+          "Damah",
+          "Kasrah",
+          "Fathah"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Berapa panjang silah kubra saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Dua harakat",
+          "Enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha. Gunakan panjang yang sama dengan mad munfasil dalam bacaan ini."
+      },
+      {
+        "prompt": "Apa yang terjadi pada vokal penghubung jika berhenti pada kata yang ditandai?",
+        "options": [
+          "Vokal penghubung tetap panjang",
+          "Ha disukunkan dan vokal penghubung dihilangkan",
+          "Vokal penghubung dibaca dua harakat"
+        ],
+        "why": "Vokal penghubung hanya terdengar saat disambung. Saat wakaf, sukunkan ha dan hilangkan tambahan bunyi wau atau ya."
+      },
+      {
+        "prompt": "Vokal panjang apa yang menyambung ha damir di sini?",
+        "options": [
+          "Wau",
+          "Ya",
+          "Alif"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad silah kubra?",
+        "options": [
+          "Pada awal kata berikutnya",
+          "Dalam kata yang sama",
+          "Sebelum huruf mad"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Harakat apa yang ada pada ha damir sebelum vokal penghubung?",
+        "options": [
+          "Damah",
+          "Fathah",
+          "Kasrah"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha."
+      },
+      {
+        "prompt": "Berapa panjang silah kubra saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha. Gunakan panjang yang sama dengan mad munfasil dalam bacaan ini."
+      },
+      {
+        "prompt": "Apa yang terjadi pada vokal penghubung jika berhenti pada kata yang ditandai?",
+        "options": [
+          "Ha disukunkan dan vokal penghubung dihilangkan",
+          "Vokal penghubung tetap panjang",
+          "Vokal penghubung dibaca dua harakat"
+        ],
+        "why": "Vokal penghubung hanya terdengar saat disambung. Saat wakaf, sukunkan ha dan hilangkan tambahan bunyi wau atau ya."
+      },
+      {
+        "prompt": "Vokal panjang apa yang menyambung ha damir di sini?",
+        "options": [
+          "Ya",
+          "Alif",
+          "Wau"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Di mana letak hamzah penyebab mad silah kubra?",
+        "options": [
+          "Dalam kata yang sama",
+          "Pada awal kata berikutnya",
+          "Sebelum huruf mad"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha."
+      },
+      {
+        "prompt": "Harakat apa yang ada pada ha damir sebelum vokal penghubung?",
+        "options": [
+          "Kasrah",
+          "Damah",
+          "Fathah"
+        ],
+        "why": "Ha damir berdamah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi wau panjang setelah ha."
+      },
+      {
+        "prompt": "Berapa panjang silah kubra saat disambung menurut jalur Syatibiyyah?",
+        "options": [
+          "Empat atau lima harakat",
+          "Dua harakat",
+          "Enam harakat"
+        ],
+        "why": "Ha damir berkasrah dan kata berikutnya diawali hamzah yang dibaca. Saat menyambung, tambahkan bunyi ya panjang setelah ha. Gunakan panjang yang sama dengan mad munfasil dalam bacaan ini."
+      },
+      {
+        "prompt": "Apa yang terjadi pada vokal penghubung jika berhenti pada kata yang ditandai?",
+        "options": [
+          "Vokal penghubung tetap panjang",
+          "Vokal penghubung dibaca dua harakat",
+          "Ha disukunkan dan vokal penghubung dihilangkan"
+        ],
+        "why": "Vokal penghubung hanya terdengar saat disambung. Saat wakaf, sukunkan ha dan hilangkan tambahan bunyi wau atau ya."
+      }
+    ]
+  },
+  "arid": {
+    "title": "Mad arid lissukun",
+    "first": "Cari huruf mad tepat sebelum huruf terakhir",
+    "next": "Periksa apakah huruf terakhir menjadi sukun ketika berhenti",
+    "rule": "Jika huruf mad tepat mendahului huruf akhir yang berharakat, lalu huruf akhir disukunkan karena wakaf, hukumnya mad arid lissukun. Pada contoh ini bacaan kembali menjadi mad asli saat disambung.",
+    "terms": "Arid berarti sementara karena sukun timbul saat wakaf. Huruf mad ialah alif setelah fathah, wau sukun setelah damah, dan ya sukun setelah kasrah. Warna yang sama dapat menandai mad lin, dengan wau atau ya sukun setelah fathah.",
+    "how": "Panjangkan huruf mad, lalu ucapkan huruf terakhir dengan sukun. Berhenti dengan sukun penuh pada contoh ini membolehkan dua, empat, atau enam harakat. Sesuaikan hitungan dengan laju bacaan dan jaga konsistensinya.",
+    "join": "Saat contoh ini disambung dengan bacaan berikutnya, ucapkan harakat huruf terakhir dan baca mad asli dua harakat.",
+    "stop": "Saat berhenti dengan sukun, harakat huruf terakhir gugur dan huruf mad sebelumnya tetap ada. Pilih dua, empat, atau enam harakat dalam contoh ini.",
+    "examples": [
+      {
+        "title": "Bunyi ū pada تَذْهَبُونَ",
+        "why": "Wau mengikuti damah pada ba. Saat wakaf, nun menjadi sukun dan ū sebelumnya dapat dipanjangkan. Saat disambung, fathah pada nun tetap dibaca dan wau dibaca dua harakat."
+      },
+      {
+        "title": "Bunyi ī pada الْعَالَمِينَ",
+        "why": "Ya mengikuti kasrah pada mim. Saat wakaf di akhir ayat, nun menjadi sukun sesudah ī. Saat disambung, fathah pada nun tetap dibaca dan ya dibaca dua harakat."
+      },
+      {
+        "title": "Bunyi ā pada النَّاسِ",
+        "why": "Alif mengikuti fathah pada nun bertasydid. Saat wakaf, sin menjadi sukun sesudah ā. Saat disambung, kasrah pada sin tetap dibaca dan alif dibaca dua harakat."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Bunyi mana yang dipanjangkan saat berhenti pada تَذْهَبُونَ?",
+        "options": [
+          "Wau",
+          "Nun",
+          "Ba"
+        ],
+        "why": "Wau bersukun didahului damah, sehingga menjadi huruf mad. Nun setelahnya disukunkan saat wakaf."
+      },
+      {
+        "prompt": "Huruf mana yang mendapat sukun sementara saat berhenti?",
+        "options": [
+          "Wau",
+          "Nun",
+          "Dzal"
+        ],
+        "why": "Nun merupakan huruf terakhir. Fathahnya terdengar saat disambung, dan berubah menjadi sukun ketika berhenti di sini."
+      },
+      {
+        "prompt": "Berapa pilihan panjang yang boleh dibaca di sini saat wakaf dengan sukun?",
+        "options": [
+          "Satu atau tiga harakat",
+          "Hanya empat atau lima harakat",
+          "Dua, empat, atau enam harakat"
+        ],
+        "why": "Sukun pada nun setelah ū memungkinkan bacaan pendek, sedang, atau panjang, yaitu dua, empat, atau enam harakat."
+      },
+      {
+        "prompt": "Jika bacaan diteruskan setelah تَذْهَبُونَ, berapa panjang waunya di sini?",
+        "options": [
+          "Dua harakat",
+          "Empat harakat",
+          "Enam harakat"
+        ],
+        "why": "Saat disambung, nun berfathah dan wau dibaca dua harakat sebagai mad asli."
+      },
+      {
+        "prompt": "Apa huruf mad tepat setelah mim pada الْعَالَمِينَ?",
+        "options": [
+          "Alif",
+          "Ya",
+          "Wau"
+        ],
+        "why": "Ya bersukun mengikuti mim berkasrah. Sesudahnya ada nun yang disukunkan saat wakaf."
+      },
+      {
+        "prompt": "Apa penyebab mad arid di akhir الْعَالَمِينَ?",
+        "options": [
+          "Hamzah pada awal kata",
+          "Sukun pada mim saat disambung",
+          "Sukun pada nun saat wakaf"
+        ],
+        "why": "Saat wakaf, nun akhir mendapat sukun sementara tepat setelah ya mad."
+      },
+      {
+        "prompt": "Huruf mad mana pada الْعَالَمِينَ yang tetap mad asli saat berhenti di akhir kata?",
+        "options": [
+          "Alif setelah ain",
+          "Ya sebelum nun",
+          "Keduanya menjadi mad arid"
+        ],
+        "why": "Alif setelah ain tetap diikuti lam berharakat. Ya yang bertetangga langsung dengan nun terpengaruh oleh sukun itu."
+      },
+      {
+        "prompt": "Vokal panjang apa yang berada tepat sebelum sin pada النَّاسِ?",
+        "options": [
+          "Bunyi ī",
+          "Bunyi ā",
+          "Bunyi ū"
+        ],
+        "why": "Alif setelah nun berfathah menghasilkan bunyi ā, kemudian terdengar sin."
+      },
+      {
+        "prompt": "Huruf mana yang kehilangan harakat terakhirnya saat berhenti pada النَّاسِ?",
+        "options": [
+          "Nun",
+          "Alif",
+          "Sin"
+        ],
+        "why": "Kasrah pada sin akhir gugur saat wakaf dengan sukun. Tasydid pada nun sebelumnya tetap dibaca."
+      },
+      {
+        "prompt": "Apa huruf mad tepat sebelum sin terakhir pada الْخَنَّاسِ?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Ya"
+        ],
+        "why": "Alif datang tepat sebelum sin. Saat wakaf, sin disukunkan setelah bunyi ā."
+      },
+      {
+        "prompt": "Apa harakat lam sebelum wau mad pada تَعْلَمُونَ?",
+        "options": [
+          "Kasrah",
+          "Damah",
+          "Fathah"
+        ],
+        "why": "Lam berdamah sebelum wau bersukun. Itulah pola wau mad."
+      },
+      {
+        "prompt": "Mad apa yang berlaku pada wau يَكْذِبُونَ saat bacaan disambung?",
+        "options": [
+          "Mad lin",
+          "Mad arid lissukun",
+          "Mad asli"
+        ],
+        "why": "Nun berfathah saat bacaan disambung. Wau dibaca dua harakat sebagai mad asli."
+      },
+      {
+        "prompt": "Bagaimana memastikan bahwa wau berwarna di sini terkena mad arid?",
+        "options": [
+          "Huruf mad diikuti nun yang disukunkan saat wakaf",
+          "Sukun asli tetap ada saat disambung maupun wakaf",
+          "Tanwin fathah mengikuti wau"
+        ],
+        "why": "Wau mad mendahului nun yang berharakat saat disambung. Sukun sementara pada nun saat berhenti menjadi sebab mad arid."
+      },
+      {
+        "prompt": "Bunyi mana yang dapat dipanjangkan saat berhenti pada لِلْكَافِرِينَ?",
+        "options": [
+          "Alif sebelum fa",
+          "Ya sebelum nun",
+          "Nun itu sendiri"
+        ],
+        "why": "Bunyi ī yang dipanjangkan. Nun sesudahnya disukunkan karena wakaf."
+      },
+      {
+        "prompt": "خَالِدُونَ memuat alif dan wau. Huruf mana yang terkena mad arid saat wakaf?",
+        "options": [
+          "Alif",
+          "Keduanya",
+          "Wau"
+        ],
+        "why": "Wau tepat sebelum nun yang disukunkan saat wakaf. Alif yang lebih awal tetap mad asli."
+      },
+      {
+        "prompt": "Pada sumber pewarnaan, wau pada الْمَوْتِ berwarna. Apa nama madnya ketika berhenti?",
+        "options": [
+          "Mad lin",
+          "Mad asli",
+          "Mad iwad"
+        ],
+        "why": "Wau bersukun mengikuti mim berfathah, sehingga merupakan huruf lin. Jika ta disukunkan saat wakaf, berlaku mad lin."
+      },
+      {
+        "prompt": "Apa yang menjadikan ya pada الْبَيْتِ sebagai huruf lin?",
+        "options": [
+          "Didahului kasrah",
+          "Sukun dan didahului fathah",
+          "Berharakat damah"
+        ],
+        "why": "Ba berfathah dan ya sesudahnya bersukun. Wakaf dengan sukun pada ta menghasilkan mad lin."
+      },
+      {
+        "prompt": "خَوْفٍ memuat wau sebelum fa. Harakat apa sebelum wau yang menjadikannya contoh lin saat wakaf?",
+        "options": [
+          "Kasrah",
+          "Damah",
+          "Fathah"
+        ],
+        "why": "Kha berfathah dan wau bersukun. Itulah ciri wau lin. Fa disukunkan saat wakaf."
+      },
+      {
+        "prompt": "Mengapa tidak ada mad arid saat berhenti pada أَحَدٌ?",
+        "options": [
+          "Dal terakhir didahului huruf berharakat, tanpa huruf mad",
+          "Sukun terdapat pada alif",
+          "Dal berharakat tanwin fathah"
+        ],
+        "why": "Dal disukunkan dan dibaca dengan qalqalah saat wakaf. Sebelumnya ada ha berfathah pendek, sehingga tidak ada huruf mad."
+      },
+      {
+        "prompt": "Saat berhenti pada أَفْوَاجًا, apa nama mad di akhir kata yang timbul dari tanwin fathah?",
+        "options": [
+          "Mad arid lissukun",
+          "Mad iwad",
+          "Mad lin"
+        ],
+        "why": "Saat wakaf, tanwin fathah berubah menjadi ā panjang. Mad pada akhir kata itu disebut mad iwad."
+      }
+    ]
+  },
+  "leen": {
+    "title": "Mad lin saat wakaf",
+    "first": "Cari wau atau ya sukun yang didahului fathah",
+    "next": "Pastikan huruf tepat setelahnya berada di akhir kata dan disukunkan saat wakaf",
+    "rule": "Jika huruf akhir yang semula berharakat disukunkan saat wakaf dan tepat sebelumnya terdapat huruf lin, bunyi lin dapat dipanjangkan dua, empat, atau enam harakat.",
+    "terms": "Huruf lin ialah wau dan ya bersukun yang didahului fathah, seperti dalam khauf dan Quraisy. Sukun sementara timbul pada huruf terakhir ketika pembaca berhenti.",
+    "how": "Pertahankan fathah sebelum wau atau ya. Panjangkan bunyi lin sesuai panjang yang dipilih saat wakaf, lalu baca huruf terakhir dengan sukun.",
+    "join": "Saat disambung, baca bunyi lin biasa dan beri harakat pada huruf setelahnya. Ukuran panjang khusus wakaf tidak berlaku, dan huruf lin tidak otomatis dibaca dua harakat saat disambung.",
+    "stop": "Saat wakaf dengan sukun, huruf terakhir menjadi tidak berharakat. Bunyi lin sebelumnya dapat dibaca pendek, sedang, atau panjang, yaitu dua, empat, atau enam harakat. Berhentilah pada tempat yang sesuai dengan makna.",
+    "examples": [
+      {
+        "title": "Ya lin sebelum syin · Quraisy 106:1",
+        "why": "Ya bersukun didahului fathah. Syin menjadi sukun saat wakaf di akhir ayat, sehingga ya dapat dipanjangkan dua, empat, atau enam harakat."
+      },
+      {
+        "title": "Ya lin sebelum fa · Quraisy 106:2",
+        "why": "Pada was-saif, ya bersukun didahului fathah. Fa di akhir ayat menjadi sukun saat wakaf, sehingga ya dapat dipanjangkan."
+      },
+      {
+        "title": "Wau lin sebelum fa · Quraisy 106:4",
+        "why": "Wau bersukun didahului fathah. Saat wakaf dengan sukun, tanwin akhir gugur dan fa disukunkan, sehingga wau dapat dipanjangkan."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf mana yang merupakan huruf lin pada kata yang ditandai?",
+        "options": [
+          "ي",
+          "ر",
+          "ش"
+        ],
+        "why": "Ya bersukun didahului fathah, sehingga merupakan huruf lin."
+      },
+      {
+        "prompt": "Huruf mana yang merupakan huruf lin pada kata yang ditandai?",
+        "options": [
+          "ف",
+          "و",
+          "خ"
+        ],
+        "why": "Wau bersukun didahului fathah, sehingga merupakan huruf lin."
+      },
+      {
+        "prompt": "Harakat apa yang mendahului ya lin?",
+        "options": [
+          "Damah",
+          "Kasrah",
+          "Fathah"
+        ],
+        "why": "Ya bersukun didahului fathah, sehingga merupakan huruf lin."
+      },
+      {
+        "prompt": "Huruf mana yang disukunkan karena berhenti di akhir ayat ini?",
+        "options": [
+          "ش",
+          "ر",
+          "ي"
+        ],
+        "why": "Syin mengakhiri kata. Ya sebelumnya sudah bersukun."
+      },
+      {
+        "prompt": "Berapa ukuran panjang yang boleh digunakan saat wakaf dengan sukun?",
+        "options": [
+          "Hanya dua harakat",
+          "Dua, empat, atau enam harakat",
+          "Empat atau lima harakat"
+        ],
+        "why": "Dengan wakaf sukun di sini, dapat dipilih panjang pendek, sedang, atau panjang, yaitu dua, empat, atau enam harakat."
+      },
+      {
+        "prompt": "Huruf mana yang dipanjangkan saat berhenti pada kata ini dengan sukun?",
+        "options": [
+          "ف",
+          "ص",
+          "ي"
+        ],
+        "why": "Yang dipanjangkan ialah ya. Fa menerima sukun karena wakaf dan menjadi sebab pemanjangan."
+      },
+      {
+        "prompt": "Unsur apa yang bertemu saat berhenti di akhir ayat?",
+        "options": [
+          "Ya lin diikuti ta yang disukunkan",
+          "Wau mad diikuti ta berharakat",
+          "Ya berkasrah diikuti ta bertasydid"
+        ],
+        "why": "Ya didahului fathah. Ta di akhir al-bait disukunkan saat berhenti."
+      },
+      {
+        "prompt": "Kata mana yang ditandai dan mengandung wau lin?",
+        "options": [
+          "Kedua kata",
+          "خَوْفٍ",
+          "جُوعٍ"
+        ],
+        "why": "Pada khauf, wau didahului fathah. Pada ju’, wau didahului damah dan berfungsi sebagai huruf mad."
+      },
+      {
+        "prompt": "Manakah dari dua huruf ya yang dapat dipanjangkan saat berhenti di akhir ayat?",
+        "options": [
+          "Ya pertama, sesudah ain",
+          "Kedua huruf ya",
+          "Ya kedua, sebelum nun terakhir"
+        ],
+        "why": "Nun terakhir mendapat sukun sementara. Hanya ya kedua yang tepat mendahuluinya."
+      },
+      {
+        "prompt": "Huruf mana yang disukunkan setelah ya lin saat berhenti?",
+        "options": [
+          "ن",
+          "ت",
+          "ف"
+        ],
+        "why": "Nun terakhir pada wa syafataini disukunkan saat wakaf. Ya lin tepat berada sebelumnya."
+      },
+      {
+        "prompt": "Bagaimana membaca ya ketika meneruskan bacaan setelah kata yang ditandai?",
+        "options": [
+          "Tahan enam harakat",
+          "Bunyi lin biasa tanpa tambahan panjang karena wakaf",
+          "Hilangkan bunyinya"
+        ],
+        "why": "Nun terakhir tetap berharakat saat disambung, sehingga tidak ada sukun sementara yang memicu pemanjangan."
+      },
+      {
+        "prompt": "Mengapa ya dapat dipanjangkan saat berhenti pada akhir ayat ini?",
+        "options": [
+          "Hamzah mengikuti ya",
+          "Nun sudah bersukun asli",
+          "Nun terakhir mendapat sukun sementara sesudah ya lin"
+        ],
+        "why": "Nun berkasrah saat disambung dan disukunkan saat wakaf. Sebelumnya ada ya sukun yang didahului fathah."
+      },
+      {
+        "prompt": "Untuk mengenali huruf lin dalam tulisan, ya mana yang perlu dicari?",
+        "options": [
+          "Ya bersukun sebelum nun terakhir",
+          "Ya pertama yang berharakat",
+          "Kedua huruf ya"
+        ],
+        "why": "Ya setelah ta berfathah memiliki sukun. Soal ini meminta Anda mengenali huruf lin saat membaca kata tersebut."
+      },
+      {
+        "prompt": "Apa yang sama pada kedua kata tepat sebelum nun akhirnya?",
+        "options": [
+          "Wau bersukun setelah fathah",
+          "Ya bersukun setelah fathah",
+          "Ya mad setelah kasrah"
+        ],
+        "why": "Setiap kata memuat ya bersukun yang didahului fathah. Soal ini meminta Anda mengenali huruf lin dalam tulisan."
+      },
+      {
+        "prompt": "Bagaimana membaca ya dalam khairun ketika disambungkan ke kata berikutnya?",
+        "options": [
+          "Dengan mad asli dua harakat",
+          "Panjangkan enam harakat karena tanwin",
+          "Bunyi lin biasa tanpa tambahan panjang karena wakaf"
+        ],
+        "why": "Ya adalah huruf lin. Ra tidak disukunkan saat dibaca sambung, sehingga ya tetap dibaca dengan bunyi lin biasa."
+      },
+      {
+        "prompt": "Apa yang menjadikan ya ini sebagai huruf lin?",
+        "options": [
+          "Sukun sesudah fathah",
+          "Berharakat setelah fathah",
+          "Sukun sesudah kasrah"
+        ],
+        "why": "Ya bersukun didahului fathah, sehingga merupakan huruf lin."
+      },
+      {
+        "prompt": "Mengapa huruf lin dalam waz-zaitun tidak dipanjangkan karena wakaf di akhir ayat ini?",
+        "options": [
+          "Kata itu tidak memiliki ya sukun",
+          "Posisi ya tidak tepat sebelum huruf terakhir",
+          "Ya mempunyai damah"
+        ],
+        "why": "Ya setelah fathah adalah huruf lin di dalam kata. Tepat sebelum nun terakhir terdapat wau mad."
+      },
+      {
+        "prompt": "Apa perbedaan antara dua contoh yang ditandai?",
+        "options": [
+          "Keduanya disebabkan hamzah setelah huruf mad",
+          "Keduanya mad lin saat wakaf",
+          "Asy-syita’i memuat mad muttasil, sedangkan was-saif memuat mad lin saat wakaf"
+        ],
+        "why": "Pada asy-syita’i, hamzah mengikuti alif mad dalam satu kata. Pada was-saif, fa akhir disukunkan sesudah ya lin ketika wakaf."
+      },
+      {
+        "prompt": "Jika bacaan diteruskan melewati akhir ayat, apakah ya wajib ditahan dua harakat?",
+        "options": [
+          "Tidak, baca bunyi lin biasa",
+          "Ya, harus dua harakat",
+          "Wajib empat harakat"
+        ],
+        "why": "Ya di sini adalah huruf lin. Pemanjangan karena wakaf bergantung pada sukun syin, yang tidak ada saat bacaan disambung."
+      },
+      {
+        "prompt": "Urutan mana yang menjelaskan mad lin saat berhenti pada kata yang ditandai?",
+        "options": [
+          "Kha berdamah, wau mad, lalu fa berharakat",
+          "Kha berfathah, wau sukun, lalu fa yang disukunkan karena wakaf",
+          "Kha bersukun, wau berharakat, dan fa bertasydid"
+        ],
+        "why": "Wau sukun sesudah fathah merupakan huruf lin. Saat wakaf, fa berikutnya disukunkan dan menjadi sebab pemanjangan."
+      }
+    ]
+  },
+  "ghunnah": {
+    "title": "Gunnah pada nun dan mim bertasydid",
+    "first": "Cari huruf nun atau mim",
+    "next": "Periksa apakah huruf itu bertasydid",
+    "rule": "Dengungkan nun atau mim yang bertasydid selama dua harakat.",
+    "terms": "Gunnah merupakan sifat bunyi dengung pada nun dan mim. Tasydid berarti huruf dibaca rangkap. Pelajaran ini berfokus pada dengung yang jelas ketika salah satu dari keduanya bertasydid.",
+    "how": "Ucapkan nun dengan ujung lidah di makhrajnya dan mim dengan kedua bibir tertutup. Pertahankan dengung lewat hidung selama dua harakat, lalu lanjutkan dengan lancar.",
+    "join": "Saat menyambung, tahan dengung pada konsonan rangkap itu, lalu lanjutkan. Bacalah harakat sebelumnya dengan panjang biasa.",
+    "stop": "Dengung pada nun atau mim bertasydid tetap ada saat berhenti pada kata yang memuatnya. Jika huruf bertasydid ada di akhir kata dan dibaca wakaf dengan sukun, pertahankan rangkapnya, tetapi gugurkan harakat atau tanwin akhir, seperti pada shummun.",
+    "examples": [
+      {
+        "title": "Nun bertasydid · Al-Baqarah 2:20",
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "title": "Mim bertasydid · Al-Baqarah 2:17",
+        "why": "Mim bertasydid. Tutup kedua bibir untuk mengucapkan mim dan tahan dengungnya dua harakat."
+      },
+      {
+        "title": "Mim bertasydid di akhir kata · Al-Baqarah 2:18",
+        "why": "Dengung yang ditahan ada pada mim bertasydid. Tanwin di atasnya adalah tanda terpisah yang hukumnya berlaku tersendiri saat disambung."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf rangkap mana yang berdengung pada kata yang ditandai?",
+        "options": [
+          "ن",
+          "م",
+          "ل"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Huruf rangkap mana yang berdengung pada kata yang ditandai?",
+        "options": [
+          "ل",
+          "م",
+          "ن"
+        ],
+        "why": "Mim bertasydid. Tutup bibir saat mengucapkan mim dan tahan dengung dua harakat."
+      },
+      {
+        "prompt": "Tanda apa yang menunjukkan bahwa mim dibaca rangkap?",
+        "options": [
+          "Damah",
+          "Tanwin",
+          "Tasydid"
+        ],
+        "why": "Tasydid menandakan huruf rangkap. Tanwin yang tertulis di atasnya memiliki hukum tersendiri saat disambung."
+      },
+      {
+        "prompt": "Dari mana bunyi dengung nun bertasydid keluar?",
+        "options": [
+          "Rongga hidung",
+          "Bibir",
+          "Bagian dalam tenggorokan"
+        ],
+        "why": "Dengung keluar melalui rongga hidung. Ujung lidah membentuk bunyi nun dari makhrajnya."
+      },
+      {
+        "prompt": "Apa yang dilakukan bibir saat membaca mim bertasydid?",
+        "options": [
+          "Tetap terbuka",
+          "Kedua bibir menutup",
+          "Bibir bawah menyentuh gigi"
+        ],
+        "why": "Mim bertasydid. Tutup bibir saat mengucapkan mim dan tahan dengung dua harakat."
+      },
+      {
+        "prompt": "Berapa lama dengung nun bertasydid ditahan?",
+        "options": [
+          "Satu harakat",
+          "Enam harakat",
+          "Dua harakat"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Huruf rangkap mana yang berdengung pada kata yang ditandai?",
+        "options": [
+          "س",
+          "ن",
+          "و"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Bunyi apa yang dipertahankan sebelum berpindah dari nun ke alif?",
+        "options": [
+          "Dengung",
+          "Pantulan qalqalah",
+          "Bunyi ra"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Kata ini memuat nun bertasydid dan fa. Mana yang memiliki gunnah?",
+        "options": [
+          "ف",
+          "ت",
+          "ن"
+        ],
+        "why": "Gunnah ini terdapat pada nun bertasydid. Tasydid pada fa tidak menjadikannya huruf gunnah."
+      },
+      {
+        "prompt": "Tanda apa yang menunjukkan bahwa dengung perlu ditahan di sini?",
+        "options": [
+          "Nun sukun sebelum jim",
+          "Tasydid pada nun",
+          "Kasrah pada jim"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Bagian mana pada kata yang ditandai yang mendapat gunnah dua harakat?",
+        "options": [
+          "Dengung nun bertasydid",
+          "Kasrah pada hamzah awal",
+          "Fathah pada nun"
+        ],
+        "why": "Dua harakat itu berlaku pada dengung nun. Alif setelahnya memiliki ukuran panjang mad tersendiri."
+      },
+      {
+        "prompt": "Huruf rangkap mana yang berdengung pada kata yang ditandai?",
+        "options": [
+          "ح",
+          "ل",
+          "م"
+        ],
+        "why": "Mim bertasydid. Tutup bibir saat mengucapkan mim dan tahan dengung dua harakat."
+      },
+      {
+        "prompt": "Apa yang tetap ada pada mim saat wakaf dengan sukun?",
+        "options": [
+          "Hanya tanwin akhir",
+          "Huruf rangkap dan gunnahnya",
+          "Damah tunggal menggantikan gunnah"
+        ],
+        "why": "Saat wakaf dengan sukun, hilangkan tanwin akhir dan pertahankan mim rangkap beserta dengungnya."
+      },
+      {
+        "prompt": "Apakah nun bertasydid tetap berdengung saat disambung ke kata berikutnya?",
+        "options": [
+          "Ya, tetap pada nun bertasydid",
+          "Gugur karena syin",
+          "Berpindah pada syin"
+        ],
+        "why": "Syin pada kata berikutnya tidak mengubah gunnah pada nun bertasydid ini."
+      },
+      {
+        "prompt": "Tanda apa yang menunjukkan nun yang sedang dipelajari?",
+        "options": [
+          "Kasrah",
+          "Sukun",
+          "Tasydid"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Huruf rangkap mana yang berdengung pada kata yang ditandai?",
+        "options": [
+          "ه",
+          "ن",
+          "ك"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Kesalahan apa yang perlu dihindari pada nun bertasydid?",
+        "options": [
+          "Menghilangkan dengungnya",
+          "Mengucapkan huruf sebagai bunyi rangkap",
+          "Mengalirkan dengung melalui hidung"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Apa perbedaan kedua huruf bertasydid dalam contoh ini?",
+        "options": [
+          "Hanya ba yang berdengung",
+          "Kedua huruf berdengung dua harakat",
+          "Nun berdengung, sedangkan ba tidak"
+        ],
+        "why": "Gunnah berlaku pada nun dan mim. Tasydid pada ba bukan tanda gunnah."
+      },
+      {
+        "prompt": "Pilihan mana yang menunjukkan tanda dan cara membacanya?",
+        "options": [
+          "Nun sukun dengan qalqalah",
+          "Nun bertasydid dengan gunnah dua harakat",
+          "Mim bertasydid dengan gunnah dua harakat"
+        ],
+        "why": "Nun bertasydid. Tahan dengungnya dua harakat."
+      },
+      {
+        "prompt": "Apa yang perlu dikenali sebelum menerapkan hukum ini?",
+        "options": [
+          "Mim yang memiliki tasydid",
+          "Huruf pertama pada kata berikutnya",
+          "Harakat pada kata sebelumnya"
+        ],
+        "why": "Mim bertasydid. Tutup bibir saat mengucapkan mim dan tahan dengung dua harakat."
+      }
+    ]
+  },
+  "qalqalah": {
+    "title": "Qalqalah",
+    "first": "Cari salah satu dari lima huruf qalqalah",
+    "next": "Periksa apakah huruf itu bersukun dalam bacaan",
+    "rule": "Qalqalah adalah pantulan bunyi ketika salah satu dari lima huruf dibaca sukun, baik sukun asli maupun sukun karena wakaf.",
+    "terms": "Hurufnya qaf, tha, ba, jim, dan dal, yang dirangkum dalam قُطْبُ جَدٍّ. Sukun berarti tidak ada harakat yang terdengar setelah konsonan.",
+    "how": "Rapatkan makhraj huruf, lalu lepaskan agar terdengar pantulan singkat. Jangan menambahkan harakat.",
+    "join": "Saat disambung, lakukan qalqalah pada huruf yang sudah bersukun, seperti jim dalam taj’alu. Huruf qalqalah yang berharakat tetap dibaca dengan harakatnya.",
+    "stop": "Saat wakaf dengan sukun, huruf akhir dari kelompok ini dibaca dengan qalqalah. Pantulan lebih jelas bila huruf akhir bertasydid, seperti ba dalam wa-tabb.",
+    "examples": [
+      {
+        "title": "Sukun di dalam kata · Al-Baqarah 2:22",
+        "why": "Jim di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "title": "Qaf saat wakaf · At-Tariq 86:1",
+        "why": "Wakaf dengan sukun membuat qaf akhir tidak berharakat, sehingga dibaca dengan qalqalah."
+      },
+      {
+        "title": "Ba bertasydid saat wakaf · Al-Masad 111:1",
+        "why": "Ayat berakhir pada ba bertasydid. Saat berhenti, pertahankan rangkapnya dan lepaskan dengan pantulan tanpa menambah harakat."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf apa yang dibaca qalqalah pada kata yang ditandai?",
+        "options": [
+          "ج",
+          "ع",
+          "ل"
+        ],
+        "why": "Jim di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf apa yang dibaca qalqalah pada kata yang ditandai?",
+        "options": [
+          "ص",
+          "ب",
+          "ر"
+        ],
+        "why": "Ba di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Mengapa jim dibaca dengan qalqalah?",
+        "options": [
+          "Bertasydid",
+          "Terletak di akhir kata",
+          "Termasuk huruf qalqalah dan bersukun"
+        ],
+        "why": "Jim di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf apa yang dibaca qalqalah pada kata yang ditandai?",
+        "options": [
+          "ب",
+          "ص",
+          "ط"
+        ],
+        "why": "Ba di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf apa dalam kata ini yang bersukun dan termasuk huruf qalqalah?",
+        "options": [
+          "ق",
+          "ب",
+          "ك"
+        ],
+        "why": "Ba di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf apa yang dibaca qalqalah pada kata yang ditandai?",
+        "options": [
+          "د",
+          "ع",
+          "ب"
+        ],
+        "why": "Ba di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Di mana letak qalqalah pada kata yang ditandai?",
+        "options": [
+          "Pada dal sukun sebelum ain",
+          "Pada ain setelah dal",
+          "Pada wau terakhir"
+        ],
+        "why": "Dal di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf bersukun mana yang dibaca qalqalah di sini?",
+        "options": [
+          "ي",
+          "ل",
+          "ج"
+        ],
+        "why": "Jim di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Huruf apa yang dibaca qalqalah pada kata yang ditandai?",
+        "options": [
+          "خ",
+          "د",
+          "ل"
+        ],
+        "why": "Dal di sini bersukun dan termasuk salah satu dari lima huruf qalqalah."
+      },
+      {
+        "prompt": "Kapan dal yang ditandai dibaca qalqalah?",
+        "options": [
+          "Saat disambung maupun berhenti",
+          "Saat wakaf dengan sukun",
+          "Hanya ketika disambung"
+        ],
+        "why": "Dal pada yalid sudah bersukun saat disambung. Sukun itu tetap bila berhenti pada kata ini."
+      },
+      {
+        "prompt": "Huruf mana pada kedua kata yang ditandai dibaca qalqalah?",
+        "options": [
+          "ل",
+          "ي",
+          "د"
+        ],
+        "why": "Dal bersukun baik di akhir yalid maupun di akhir yulad."
+      },
+      {
+        "prompt": "Kapan qaf dalam kata ini dibaca qalqalah?",
+        "options": [
+          "Saat disambung maupun berhenti",
+          "Saat wakaf dengan sukun",
+          "Hanya ketika disambung"
+        ],
+        "why": "Wakaf dengan sukun membuat qaf terakhir bersukun. Lepaskan bunyinya dengan qalqalah."
+      },
+      {
+        "prompt": "Jika berhenti pada kata yang ditandai, huruf mana yang dibaca dengan qalqalah?",
+        "options": [
+          "ط",
+          "ح",
+          "م"
+        ],
+        "why": "Wakaf dengan sukun membuat tha terakhir bersukun. Lepaskan bunyinya dengan qalqalah."
+      },
+      {
+        "prompt": "Apa yang membuat qalqalah di akhir ayat ini lebih jelas saat berhenti?",
+        "options": [
+          "Tanwin setelah ba",
+          "Kasrah pada ba",
+          "Wakaf pada ba bertasydid"
+        ],
+        "why": "Ba terakhir pada wa-tabb bertasydid. Saat wakaf, pertahankan rangkapnya dan gugurkan fathah."
+      },
+      {
+        "prompt": "Apa yang terjadi pada ba ketika berhenti di akhir ayat dengan sukun?",
+        "options": [
+          "Kasrahnya tetap",
+          "Disukunkan dan dibaca qalqalah",
+          "Tidak dibaca"
+        ],
+        "why": "Wakaf dengan sukun membuat ba terakhir bersukun. Lepaskan bunyinya dengan qalqalah."
+      },
+      {
+        "prompt": "Bagaimana membaca qaf ketika kata yang ditandai disambung dengan kata berikutnya?",
+        "options": [
+          "Harakat tetap dibaca, sehingga tidak ada pantulan karena sukun",
+          "Disukunkan dan dibaca dengan qalqalah",
+          "Hilangkan bunyinya"
+        ],
+        "why": "Qaf dalam wa-barqun berharakat saat disambung. Wakaf dengan sukun membuatnya bersukun."
+      },
+      {
+        "prompt": "Apakah qaf berharakat ini dibaca dengan qalqalah saat disambung?",
+        "options": [
+          "Ya, karena qaf dibaca tebal",
+          "Ya, karena diikuti dal",
+          "Tidak, karena qaf di sini berharakat"
+        ],
+        "why": "Qalqalah mensyaratkan huruf bersukun. Qaf di sini berfathah."
+      },
+      {
+        "prompt": "Bagaimana melepas bunyi jim bersukun?",
+        "options": [
+          "Tambahkan fathah pendek",
+          "Lepaskan bunyinya tanpa menambah harakat",
+          "Ganti dengan dengung"
+        ],
+        "why": "Qalqalah adalah pantulan konsonan yang singkat. Pertahankan sukunnya tanpa menambah harakat."
+      },
+      {
+        "prompt": "Jika harus berhenti pada kata ini dengan sukun, huruf mana yang dibaca qalqalah?",
+        "options": [
+          "ب",
+          "ر",
+          "ي"
+        ],
+        "why": "Wakaf dengan sukun membuat ba terakhir bersukun. Lepaskan bunyinya dengan qalqalah."
+      },
+      {
+        "prompt": "Apa dua syarat yang terpenuhi pada dal saat berhenti di sini?",
+        "options": [
+          "Tasydid dan huruf mad yang mengikutinya",
+          "Harakat sebelumnya dan damah pada dal",
+          "Dal termasuk huruf qalqalah dan menjadi sukun"
+        ],
+        "why": "Wakaf dengan sukun membuat dal terakhir bersukun. Lepaskan bunyinya dengan qalqalah."
+      }
+    ]
+  },
+  "tafkhim": {
+    "title": "Tafkhim",
+    "first": "Bedakan huruf isti’la dari huruf ra",
+    "next": "Untuk ra, periksa harakat dan konteksnya",
+    "rule": "Tujuh huruf yang dihimpun dalam خُصَّ ضَغْطٍ قِظْ selalu dibaca tebal dengan tingkat ketebalan yang berbeda. Ra dapat dibaca tebal atau tipis menurut harakat dan konteksnya.",
+    "terms": "Tafkhim berarti menebalkan bunyi konsonan, sedangkan tarqiq berarti menipiskannya. Huruf isti’la ialah kha, shad, dhad, ghain, tha, qaf, dan zha. Pelajaran ini juga memuat contoh umum huruf ra. Mushaf memberi warna pada contoh tertentu.",
+    "how": "Pertahankan makhraj dan harakat aslinya saat menebalkan huruf. Pangkal lidah naik untuk huruf isti’la. Ra berfathah atau berdamah dibaca tebal, sedangkan ra berkasrah dibaca tipis.",
+    "join": "Saat menyambung, ikuti harakat yang benar-benar terdengar. Ra sukun setelah fathah atau damah dibaca tebal. Salah satu contoh tarqiq adalah ra sukun setelah kasrah asli dalam kata yang sama, tanpa huruf isti’la sesudahnya dalam kata itu.",
+    "stop": "Periksa kembali konteks saat ra di akhir kata disukunkan karena wakaf. Dalam qadir, ra dibaca tebal ketika disambung karena berdamah, dan tipis saat wakaf karena didahului ya sukun.",
+    "examples": [
+      {
+        "title": "Qaf tebal · Al-Baqarah 2:17",
+        "why": "Qaf termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "title": "Ra sukun setelah fathah · Al-Baqarah 2:22",
+        "why": "Ra bersukun setelah fathah dalam satu kata, sehingga dibaca tebal."
+      },
+      {
+        "title": "Ra saat disambung dan wakaf · Al-Baqarah 2:20",
+        "why": "Ra pada qadir dibaca tebal saat disambung dan tipis saat wakaf dengan sukun. Rekaman lengkap berhenti di akhir ayat."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Huruf apa pada kata yang ditandai yang termasuk isti’la?",
+        "options": [
+          "ق",
+          "س",
+          "د"
+        ],
+        "why": "Qaf termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "prompt": "Huruf apa pada kata yang ditandai yang tetap dibaca tebal?",
+        "options": [
+          "م",
+          "ص",
+          "ن"
+        ],
+        "why": "Shad termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "prompt": "Huruf apa di sini yang bersukun dan termasuk isti’la?",
+        "options": [
+          "ل",
+          "م",
+          "ظ"
+        ],
+        "why": "Zha termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "prompt": "Pasangan huruf apa pada kata yang ditandai yang termasuk isti’la?",
+        "options": [
+          "ص · ط",
+          "ص · ر",
+          "ر · ط"
+        ],
+        "why": "Shad dan tha termasuk huruf isti’la. Ra di sini juga tebal karena berfathah."
+      },
+      {
+        "prompt": "Apakah kasrah membuat qaf ini dibaca tipis?",
+        "options": [
+          "Ya, qaf menjadi tipis",
+          "Tetap tebal karena termasuk huruf isti’la",
+          "Menjadikannya huruf qalqalah yang bersukun"
+        ],
+        "why": "Qaf termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "prompt": "Bagaimana membaca ra pada kata yang ditandai saat disambung?",
+        "options": [
+          "Tarqiq (tipis)",
+          "Gunnah",
+          "Tafkhim (tebal)"
+        ],
+        "why": "Ra berfathah sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Bagaimana membaca ra pada kata yang ditandai saat disambung?",
+        "options": [
+          "Tarqiq (tipis)",
+          "Tafkhim (tebal)",
+          "Gunnah"
+        ],
+        "why": "Ra berkasrah sehingga dibaca tipis."
+      },
+      {
+        "prompt": "Mengapa ra pada kata yang ditandai dibaca tebal?",
+        "options": [
+          "Berharakat kasrah",
+          "Berharakat fathah",
+          "Bersukun sesudah kasrah"
+        ],
+        "why": "Ra berfathah sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Apa yang membuat ra bertasydid ini dibaca tebal?",
+        "options": [
+          "Karena kasrahnya",
+          "Karena tasydid saja",
+          "Karena damahnya"
+        ],
+        "why": "Ra berdamah sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Mengapa ra sukun ini dibaca tebal?",
+        "options": [
+          "Didahului fathah dalam kata ini",
+          "Diikuti damah",
+          "Semua ra sukun dibaca tebal"
+        ],
+        "why": "Ra bersukun setelah fathah dalam kata yang sama, sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Pernyataan apa yang tepat tentang ra dan qaf pada kata ini?",
+        "options": [
+          "Keduanya tipis",
+          "Ra dibaca tipis dan qaf dibaca tebal",
+          "Ra dibaca tebal dan qaf dibaca tipis"
+        ],
+        "why": "Ra berkasrah sehingga dibaca tipis. Qaf termasuk huruf isti’la dan dibaca tebal."
+      },
+      {
+        "prompt": "Ra bersukun setelah kasrah. Mengapa di sini dibaca tebal?",
+        "options": [
+          "Didahului hamzah wasal",
+          "Ra berdamah saat disambung",
+          "Diikuti tha dalam kata yang sama"
+        ],
+        "why": "Ra sukun diikuti tha berfathah dalam kata yang sama. Tha termasuk huruf isti’la, sehingga ra dibaca tebal pada contoh ini."
+      },
+      {
+        "prompt": "Bagaimana membaca ra pada kata yang ditandai saat disambung?",
+        "options": [
+          "Tarqiq (tipis)",
+          "Tafkhim (tebal)",
+          "Gunnah"
+        ],
+        "why": "Ra berkasrah sehingga dibaca tipis."
+      },
+      {
+        "prompt": "Jika melanjutkan bacaan setelah kata ini, bagaimana ra dibaca?",
+        "options": [
+          "Tarqiq (tipis)",
+          "Tafkhim (tebal)",
+          "Gunnah"
+        ],
+        "why": "Saat disambung, ra berdamah sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Mengapa ra dibaca tipis ketika berhenti pada kata ini dengan sukun?",
+        "options": [
+          "Didahului alif mad",
+          "Damahnya tetap",
+          "Ra disukunkan setelah ya mad"
+        ],
+        "why": "Saat wakaf dengan sukun, harakat ra gugur. Ya mad yang sukun sebelumnya membuat ra dibaca tipis di sini."
+      },
+      {
+        "prompt": "Bagaimana ra di akhir ayat ini dibaca saat wakaf dengan sukun?",
+        "options": [
+          "Tafkhim (tebal)",
+          "Tarqiq (tipis)",
+          "Gunnah"
+        ],
+        "why": "Ra bersukun setelah fathah dalam kata yang sama, sehingga dibaca tebal."
+      },
+      {
+        "prompt": "Bagaimana ra di sini dibaca saat disambung dan saat wakaf dengan sukun?",
+        "options": [
+          "Tebal pada keduanya",
+          "Tipis pada keduanya",
+          "Tipis saat disambung dan tebal saat wakaf"
+        ],
+        "why": "Ra berkasrah saat disambung dan bersukun setelah ya sukun saat berhenti. Pada kedua keadaan ra dibaca tipis."
+      },
+      {
+        "prompt": "Huruf apa setelah alif lam ta’rif yang termasuk huruf isti’la?",
+        "options": [
+          "د",
+          "ل",
+          "ض"
+        ],
+        "why": "Dhad termasuk huruf isti’la, sehingga tetap dibaca tebal."
+      },
+      {
+        "prompt": "Apakah tha tetap dibaca tebal bila berhenti padanya dengan sukun?",
+        "options": [
+          "Ya, karena termasuk huruf isti’la",
+          "Tidak, wakaf menipiskan semua huruf sukun",
+          "Tidak, karena termasuk huruf qalqalah"
+        ],
+        "why": "Tha dibaca tebal saat disambung maupun berhenti. Ketika disukunkan karena wakaf, tha juga dibaca dengan qalqalah."
+      },
+      {
+        "prompt": "Huruf apa setelah ra sukun yang memengaruhi bacaannya di sini?",
+        "options": [
+          "د",
+          "ص",
+          "م"
+        ],
+        "why": "Shad berfathah setelahnya termasuk huruf isti’la dan menjadikan ra di sini dibaca tebal."
+      }
+    ]
+  },
+  "silent": {
+    "title": "Abu-abu · Bunyi yang tidak dibaca dalam konteks tertentu",
+    "first": "Cari huruf atau tanda berwarna abu-abu",
+    "next": "Periksa letaknya serta huruf-huruf di sekitarnya",
+    "rule": "Abu-abu menandai bagian tulisan yang bunyi biasanya tidak terdengar pada konteks itu. Contohnya ialah hamzah wasal ketika disambung, huruf yang melebur ke huruf sesudahnya, atau huruf yang hanya ada dalam tulisan.",
+    "terms": "Wasal berarti menyambungkan bacaan suatu kata ke kata selanjutnya. Ibtida berarti memulai dari tempat yang sesuai. Alif pemisah tertulis setelah wau jamak seperti dalam كَانُوا.",
+    "how": "Baca bagian lain dari kata sesuai tanda bacanya. Lam qamariah tetap terdengar. Setelah alif lam syamsiah, huruf syamsiah dibaca rangkap. Alif pemisah setelah wau jamak tidak menambah bunyi.",
+    "join": "Saat disambung, hamzah wasal gugur dalam pelafalan. Lam syamsiah melebur ke huruf berikutnya.",
+    "stop": "Jika memulai lagi pada alif lam, ucapkan hamzahnya dengan fathah. Alif yang tertulis setelah wau jamak tetap tidak berbunyi saat wakaf.",
+    "examples": [
+      {
+        "title": "Hamzah wasal dengan lam qamariah",
+        "why": "Saat لَكُمُ الْأَرْضَ disambung, hamzah pertama dari alif lam tidak terdengar. Lam dan hamzah pada أَرْض tetap dibaca. Saat mulai dari الْأَرْضَ, baca hamzah alif lam dengan fathah."
+      },
+      {
+        "title": "Lam syamsiah sebelum sin",
+        "why": "Saat مِنَ السَّمَاءِ disambung, hamzah wasal tidak terdengar dan lam melebur ke sin. Jika mulai dari السَّمَاءِ, baca hamzah awal dengan fathah dan sin tetap rangkap."
+      },
+      {
+        "title": "Alif setelah wau jamak",
+        "why": "Dalam كَانُوا يَكْذِبُونَ, wau terdengar sedangkan alif tertulis sesudahnya tidak. Saat latihan berhenti pada كَانُوا, bunyi terakhir tetap ū panjang."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Bunyi apa yang gugur di awal الْأَرْضَ ketika disambung dari لَكُمُ?",
+        "options": [
+          "Hamzah wasal",
+          "Lam",
+          "Hamzah pada أَرْض"
+        ],
+        "why": "Hamzah pertama pada alif lam tidak dibaca saat disambung. Lam qamariah dan hamzah pada أَرْض tetap terdengar."
+      },
+      {
+        "prompt": "Jika mulai dari الْأَرْضَ saat berlatih, bagaimana cara membacanya?",
+        "options": [
+          "Dengan lam saja",
+          "Dengan hamzah wasal berfathah",
+          "Dengan hamzah wasal berkasrah"
+        ],
+        "why": "Jika memulai dari kata ini, baca hamzah alif lam dengan fathah, disusul lam qamariah."
+      },
+      {
+        "prompt": "Hamzah mana yang tetap dibaca dalam لَكُمُ الْأَرْضَ ketika disambung?",
+        "options": [
+          "Hamzah pertama",
+          "Kedua hamzah",
+          "Hamzah pada أَرْض setelah lam"
+        ],
+        "why": "Hamzah pada أَرْض adalah hamzah qata. Karena itu, hamzah setelah lam tetap dibaca saat disambung."
+      },
+      {
+        "prompt": "Mengapa tidak ada bunyi lam yang berdiri sendiri dalam السَّمَاءِ?",
+        "options": [
+          "Sin huruf syamsiah sehingga lam melebur ke dalamnya",
+          "Lamnya qamariah",
+          "Karena hamzah terakhir"
+        ],
+        "why": "Sin adalah huruf syamsiah. Lam melebur ke sin dan sin dibaca rangkap."
+      },
+      {
+        "prompt": "Huruf mana yang dibaca rangkap di awal السَّمَاءِ?",
+        "options": [
+          "Lam",
+          "Sin",
+          "Mim"
+        ],
+        "why": "Tasydid pada sin menunjukkan bahwa lam alif lam melebur ke dalamnya."
+      },
+      {
+        "prompt": "Apa yang terjadi pada hamzah alif lam dan lam dalam مِنَ السَّمَاءِ ketika disambung?",
+        "options": [
+          "Keduanya dibaca terpisah",
+          "Hamzah dibaca dan lam gugur",
+          "Hamzah gugur dan lam melebur ke sin"
+        ],
+        "why": "Hamzah wasal gugur saat disambung. Lam melebur karena huruf sesudahnya adalah sin."
+      },
+      {
+        "prompt": "Keterangan apa yang tepat tentang lam pada الصِّرَاطَ?",
+        "options": [
+          "Lam syamsiah pada alif lam ta’rif",
+          "Lam qamariah yang dibaca",
+          "Lam di akhir kata"
+        ],
+        "why": "Shad adalah huruf syamsiah. Huruf itu dibaca rangkap setelah lam melebur ke dalamnya."
+      },
+      {
+        "prompt": "Bagaimana lam pada الْمُسْتَقِيمَ dibaca ketika disambung dari kata sebelumnya?",
+        "options": [
+          "Melebur ke mim",
+          "Terdengar sebagai lam sukun",
+          "Dibaca sebagai mim rangkap"
+        ],
+        "why": "Mim adalah huruf qamariah, sehingga lam tetap dibaca. Hamzah alif lam tidak dibaca ketika disambung."
+      },
+      {
+        "prompt": "Ke huruf apa lam melebur dalam الثَّمَرَاتِ?",
+        "options": [
+          "Ra",
+          "Ta terakhir",
+          "Tsa"
+        ],
+        "why": "Tsa syamsiah berada tepat setelah lam alif lam dan dibaca rangkap."
+      },
+      {
+        "prompt": "Dalam آمَنَ النَّاسُ, mengapa lam tidak terdengar secara terpisah?",
+        "options": [
+          "Melebur ke nun",
+          "Damah terakhir pada النَّاسُ",
+          "Fathah pada آمَنَ"
+        ],
+        "why": "Nun adalah huruf syamsiah. Baca nun rangkap karena lam alif lam melebur ke dalamnya."
+      },
+      {
+        "prompt": "Huruf apa yang ditulis setelah wau dalam كَانُوا?",
+        "options": [
+          "Hamzah qata",
+          "Alif yang tertulis setelah wau jamak",
+          "Ya mad"
+        ],
+        "why": "Alif tertulis ini berada sesudah wau jamak. Alif itu tidak berbunyi baik saat disambung maupun saat wakaf."
+      },
+      {
+        "prompt": "Jika berhenti pada كَانُوا saat latihan, apa bunyi terakhirnya?",
+        "options": [
+          "Bunyi ā panjang setelah wau",
+          "Hamzah setelah wau",
+          "Bunyi ū panjang tanpa bunyi setelahnya"
+        ],
+        "why": "Bunyi akhir adalah wau mad, yaitu ū panjang. Alif yang tertulis setelahnya tidak menambah bunyi."
+      },
+      {
+        "prompt": "Huruf apa di akhir تَجْعَلُوا yang tertulis tetapi tidak berbunyi?",
+        "options": [
+          "Alif",
+          "Wau",
+          "Lam"
+        ],
+        "why": "Huruf itu ialah alif setelah wau jamak. Wau tetap terdengar ketika contoh disambungkan dengan لِلَّهِ."
+      },
+      {
+        "prompt": "Mengapa alif terakhir dalam آمِنُوا tidak dibaca?",
+        "options": [
+          "Lam syamsiah pada alif lam ta’rif",
+          "Alif yang tertulis setelah wau jamak",
+          "Hamzah wasal"
+        ],
+        "why": "Alif akhir mengikuti wau jamak dan menjadi penandanya dalam tulisan. Hamzah pertama آمِنُوا tetap dibaca."
+      },
+      {
+        "prompt": "Saat قَالُوا أَنُؤْمِنُ disambung, alif mana yang tidak dibaca?",
+        "options": [
+          "Alif mad setelah qaf",
+          "Hamzah pada أَنُؤْمِنُ",
+          "Alif setelah wau dalam قَالُوا"
+        ],
+        "why": "Alif terakhir قَالُوا ditulis setelah wau jamak. Hamzah qata pada أَنُؤْمِنُ tetap terdengar."
+      },
+      {
+        "prompt": "Kapan alif setelah wau dalam كَفَرُوا tidak dibaca?",
+        "options": [
+          "Baik saat disambung maupun saat berhenti",
+          "Hanya saat berhenti",
+          "Hanya saat disambung"
+        ],
+        "why": "Alif tertulis setelah wau jamak tetap ada dalam tulisan, baik untuk bacaan sambung maupun wakaf."
+      },
+      {
+        "prompt": "Huruf apa yang tertulis setelah hamzah pertama أُولَٰئِكَ tetapi tidak dibaca?",
+        "options": [
+          "Lam",
+          "Wau",
+          "Kaf"
+        ],
+        "why": "Wau setelah hamzah pertama hanya bagian dari tulisan. Baca kata mulai dari hamzah dengan damah pendek."
+      },
+      {
+        "prompt": "Jika berhenti pada تَفْعَلُوا saat latihan, huruf apa yang menjadi bunyi akhir?",
+        "options": [
+          "Alif",
+          "Lam",
+          "Wau"
+        ],
+        "why": "Pengucapan berakhir pada wau mad. Alif yang tertulis sesudahnya tidak terdengar."
+      },
+      {
+        "prompt": "Dalam إِنَّ اللَّهَ, apa yang terjadi pada hamzah awal kata Allah?",
+        "options": [
+          "Tidak terdengar ketika kedua kata disambungkan",
+          "Dibaca dengan kasrah saat disambung",
+          "Dibaca panjang dua harakat saat disambung"
+        ],
+        "why": "Hamzah wasal di awal kata Allah gugur jika bacaan dari إِنَّ disambungkan."
+      },
+      {
+        "prompt": "Mengapa nun pada فَإِنْ tidak terdengar terpisah saat disambung ke لَمْ?",
+        "options": [
+          "Alif yang tertulis setelah wau jamak",
+          "Nun sukun melebur ke lam",
+          "Hamzah wasal"
+        ],
+        "why": "Saat dua kata disambung, lam mengikuti nun sukun. Nun melebur ke lam tanpa dengung."
+      }
+    ]
+  },
+  "stop-frame": {
+    "title": "Bingkai · Perubahan bunyi akhir saat wakaf",
+    "first": "Cari bagian berbingkai di akhir kata",
+    "next": "Bandingkan akhir kata saat disambung dan berhenti",
+    "rule": "Pada contoh ini, bingkai mengelilingi harakat atau tanda yang pengucapannya berubah ketika berhenti. Baca kata itu dengan hukum wakaf yang sesuai bagi akhirannya.",
+    "terms": "Wakaf berarti berhenti sejenak untuk mengambil napas dengan niat melanjutkan bacaan. Tanda seperti jim atau shila membantu memilih letak berhenti. Pada contoh pelajaran ini, bingkai menarik perhatian pada cara membaca akhir kata.",
+    "how": "Kenali huruf terakhir terlebih dahulu. Saat wakaf dengan sukun, gugurkan harakat pendek. Baca ta marbutah sebagai ha sukun. Pada kata seperti دِينًا, ubah tanwin fathah menjadi ā panjang.",
+    "join": "Saat disambung, ikuti harakat tertulis atau hukum tanwin sesuai konteks. Ta marbutah dibaca sebagai ta.",
+    "stop": "Saat berhenti di tempat yang sesuai, gunakan hukum wakaf untuk akhiran itu. Perhatikan tanda wakaf pada mushaf dan makna bacaan sebelum berhenti.",
+    "examples": [
+      {
+        "title": "Kasrah terakhir pada الْمَوْتِ",
+        "why": "Saat الْمَوْتِ disambung ke وَاللَّهُ, kasrah ta terdengar. Jika berhenti pada tanda jim kecil setelah kata itu, baca ta dengan sukun. Bingkai mengelilingi kasrah, sedangkan jim terletak setelah kata."
+      },
+      {
+        "title": "Ta marbutah pada الْحِجَارَةُ",
+        "why": "Font rujukan memberi bingkai terpisah pada damah dan dua titiknya. Saat disambung ke أُعِدَّتْ, akhir kata dibaca ta dengan damah. Saat berhenti pada وَالْحِجَارَةُ, baca sebagai ha sukun."
+      },
+      {
+        "title": "Tanwin fathah pada دِينًا",
+        "why": "Saat دِينًا disambung dengan فَمَنِ, lakukan ikhfa tanwin sebelum fa. Saat berhenti pada دِينًا, tanwin diganti dengan ā panjang melalui mad iwad."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Harakat apa yang diberi bingkai dalam الْمَوْتِ?",
+        "options": [
+          "Kasrah",
+          "Fathah",
+          "Damah"
+        ],
+        "why": "Bingkai mengelilingi kasrah pada ta terakhir. Kasrah terdengar saat disambung dan gugur saat wakaf dengan sukun."
+      },
+      {
+        "prompt": "Jika berhenti pada الْمَوْتِ, huruf apa yang menjadi bunyi terakhir?",
+        "options": [
+          "Wau sukun",
+          "Ta sukun",
+          "Ha sukun"
+        ],
+        "why": "Ta yang tertulis bukan ta marbutah dan tetap dibaca ta. Kasrahnya gugur saat berhenti di sini."
+      },
+      {
+        "prompt": "Tanda mana, yang terpisah dari bingkai kasrah, memperbolehkan berhenti di sini?",
+        "options": [
+          "Tasydid pada ta",
+          "Penanda nomor ayat",
+          "Tanda jim kecil setelah kata"
+        ],
+        "why": "Jim kecil setelah kata menandai tempat yang membolehkan berhenti. Bingkai pada harakat menunjukkan bunyi yang berubah."
+      },
+      {
+        "prompt": "Bagaimana bunyi akhir وَالْحِجَارَةُ saat wakaf?",
+        "options": [
+          "Ha sukun",
+          "Ta berdamah",
+          "Bunyi ā panjang"
+        ],
+        "why": "Kata itu berakhir dengan ta marbutah yang dibaca sebagai ha sukun ketika wakaf."
+      },
+      {
+        "prompt": "Jika وَالْحِجَارَةُ disambung ke أُعِدَّتْ, bagaimana ta marbutah dibaca?",
+        "options": [
+          "Ha sukun",
+          "Ta diikuti bunyi damahnya",
+          "Ta diikuti bunyi kasrah"
+        ],
+        "why": "Saat disambung, ta marbutah dibaca sebagai ta. Harakat yang tertulis di sini adalah damah."
+      },
+      {
+        "prompt": "Mengapa ada dua bingkai di akhir الْحِجَارَةُ dalam font rujukan?",
+        "options": [
+          "Ayat berakhir di sini",
+          "Ta mempunyai dua tasydid",
+          "Bingkai menandai damah dan dua titik ta marbutah"
+        ],
+        "why": "Font memberi bingkai tersendiri pada damah dan dua titik. Saat berhenti, huruf akhirnya dibaca sebagai ha sukun."
+      },
+      {
+        "prompt": "Bagaimana bunyi akhir دِينًا saat wakaf?",
+        "options": [
+          "Dengan bunyi ā panjang karena mad iwad",
+          "Dengan bunyi nun dari tanwin",
+          "Dengan bunyi ha sukun"
+        ],
+        "why": "Tanwin fathah pada دِينًا diganti bunyi ā panjang saat wakaf. Ini adalah mad iwad."
+      },
+      {
+        "prompt": "Hukum apa yang berlaku saat دِينًا disambung dengan فَمَنِ?",
+        "options": [
+          "Mad iwad saat wakaf",
+          "Ikhfa tanwin sebelum fa",
+          "Bunyi nun tanwin yang dibaca jelas"
+        ],
+        "why": "Fa termasuk huruf ikhfa. Saat bacaan disambung, lakukan ikhfa pada tanwin sebelumnya."
+      },
+      {
+        "prompt": "Kata yang ditandai mempunyai tanwin fathah. Bagaimana membacanya di akhir saat wakaf?",
+        "options": [
+          "Ta dengan tanwin",
+          "Bunyi ā panjang pengganti setelah ta",
+          "Ha sukun"
+        ],
+        "why": "Tanwin di sini berada pada ta marbutah. Saat wakaf, baca huruf itu sebagai ha sukun."
+      },
+      {
+        "prompt": "Huruf mana yang langsung mengikuti tanwin bila kata yang ditandai disambung ke فَاذْكُرُوا?",
+        "options": [
+          "Fa",
+          "Dzal",
+          "Hamzah wasal"
+        ],
+        "why": "Fa di awal فَاذْكُرُوا langsung mengikuti tanwin dan menjadi penyebab ikhfa."
+      },
+      {
+        "prompt": "Apa yang terjadi pada fathah terakhir saat berhenti pada ذَٰلِكَ?",
+        "options": [
+          "Menjadi bunyi ā panjang",
+          "Kaf disukunkan dan fathahnya gugur",
+          "Menjadi damah"
+        ],
+        "why": "Bingkai mengelilingi fathah pada kaf. Fathah terdengar saat disambung; kata berakhir dengan kaf saat wakaf dengan sukun."
+      },
+      {
+        "prompt": "Apa yang dibantu dikenali oleh bingkai dalam ذَٰلِكَ?",
+        "options": [
+          "Kata berikutnya",
+          "Alif kecil setelah dzal",
+          "Harakat kaf yang gugur saat berhenti"
+        ],
+        "why": "Bingkai mengelilingi fathah yang terakhir. Dzal, bunyi ā panjang, lam, dan kaf tetap dibaca saat berhenti."
+      },
+      {
+        "prompt": "Harakat apa pada ra terakhir ketika الْأَنْهَارُ disambung ke كُلَّمَا?",
+        "options": [
+          "Damah",
+          "Kasrah",
+          "Sukun"
+        ],
+        "why": "Damah tetap ada saat disambung. Saat wakaf dengan sukun, harakatnya gugur."
+      },
+      {
+        "prompt": "Huruf terakhir apa yang menjadi sukun ketika berhenti pada قَبْلُ?",
+        "options": [
+          "Ba",
+          "Lam",
+          "Qaf"
+        ],
+        "why": "Lam adalah huruf terakhir. Damahnya gugur saat wakaf dengan sukun."
+      },
+      {
+        "prompt": "Bunyi akhir apa yang terdengar ketika berhenti pada مُتَشَابِهًا?",
+        "options": [
+          "Ha sukun tanpa pemanjangan",
+          "Nun sukun",
+          "Ha diikuti bunyi ā panjang"
+        ],
+        "why": "Ha merupakan bagian dari kata. Tanwin fathah yang mengikutinya menjadi bunyi ā panjang saat wakaf."
+      },
+      {
+        "prompt": "Bunyi apa yang mengakhiri ta marbutah pada مُطَهَّرَةٌ saat wakaf?",
+        "options": [
+          "Ha sukun",
+          "Ta berdamah",
+          "Bunyi nun dari tanwin"
+        ],
+        "why": "Saat berhenti, tanwin damah gugur dan ta marbutah menjadi ha sukun."
+      },
+      {
+        "prompt": "Huruf mana yang tetap dibaca di akhir سَمَاوَاتٍ saat berhenti?",
+        "options": [
+          "Ha sukun",
+          "Ta sukun",
+          "Nun sukun"
+        ],
+        "why": "Huruf terakhir yang tertulis adalah ta terbuka. Huruf itu tetap dibaca ta, sedangkan tanwin kasrah gugur saat berhenti."
+      },
+      {
+        "prompt": "Apa yang dibaca setelah kaf pada لَكَ ketika disambung ke قَالَ?",
+        "options": [
+          "Kasrah",
+          "Damah",
+          "Fathah"
+        ],
+        "why": "Kaf berfathah ketika disambung dan bersukun saat wakaf dengan sukun."
+      },
+      {
+        "prompt": "Apa yang terdengar pada dhad terakhir الْأَرْضِ saat wakaf dengan sukun?",
+        "options": [
+          "Sukun",
+          "Kasrah",
+          "Fathah"
+        ],
+        "why": "Saat wakaf dengan sukun, kasrah akhir gugur, tetapi bunyi dhad tetap dibaca."
+      },
+      {
+        "prompt": "Apa yang berubah saat berhenti pada بِالْأَزْلَامِ dibanding saat menyambungkannya?",
+        "options": [
+          "Mim tidak dibaca",
+          "Kasrah gugur dan mim dibaca dengan sukun",
+          "Mim berubah menjadi nun"
+        ],
+        "why": "Kasrah dihilangkan saat wakaf dengan sukun. Konsonan terakhir tetap terdengar."
+      }
+    ]
+  }
+}

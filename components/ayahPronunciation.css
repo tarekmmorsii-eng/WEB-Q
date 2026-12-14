@@ -1,0 +1,10 @@
+[data-ayah-transliteration] {
+    color: #115e59;
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: 1rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.dark [data-ayah-transliteration] { color: #5eead4; }
+.dark img[data-ayah-transliteration] { filter: invert(1); }

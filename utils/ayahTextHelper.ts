@@ -1,47 +1,54 @@
 import { SURAHS } from '../constants/surahData';
 
-/**
- * Get ayah text from local data or API
- * For now, returns a placeholder. In production, this should fetch from quran.json or API
- */
-let quranDataCache: any = null;
+type BundledQuran = { data?: { surahs?: Array<{
+    number: number;
+    ayahs?: Array<{ numberInSurah: number; text: string; page: number }>;
+}> } };
+
+let bundledQuran: Promise<BundledQuran> | null = null;
+
+function loadBundledQuran() {
+    if (!bundledQuran) {
+        bundledQuran = fetch('/quran.json').then(response => {
+            if (!response.ok) throw new Error('Bundled Quran text is unavailable');
+            return response.json() as Promise<BundledQuran>;
+        }).catch(error => {
+            bundledQuran = null;
+            throw error;
+        });
+    }
+    return bundledQuran;
+}
+
+export async function getLocalAyahText(surahNumber: number, ayahNumber: number): Promise<string | null> {
+    const data = await loadBundledQuran();
+    const surah = data.data?.surahs?.[surahNumber - 1];
+    const ayah = surah?.ayahs?.find(entry => entry.numberInSurah === ayahNumber);
+    if (!ayah?.text) return null;
+
+    if (surahNumber !== 1 && ayahNumber === 1) {
+        const basmalahs = [
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
+            "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ"
+        ];
+        const prefix = basmalahs.find(basmalah => ayah.text.startsWith(basmalah));
+        if (prefix) return ayah.text.slice(prefix.length).trim();
+    }
+    return ayah.text;
+}
+
+export async function getLocalQuranSurahs() {
+    return (await loadBundledQuran()).data?.surahs ?? [];
+}
 
 /**
  * Get ayah text from local data or API
  */
 export async function getAyahText(surahNumber: number, ayahNumber: number): Promise<string> {
     try {
-        if (!quranDataCache) {
-            const response = await fetch('/quran.json');
-            if (response.ok) {
-                quranDataCache = await response.json();
-            }
-        }
-
-        if (quranDataCache) {
-            const surah = quranDataCache.data?.surahs?.[surahNumber - 1];
-            if (surah) {
-                const ayah = surah.ayahs?.find((a: any) => a.numberInSurah === ayahNumber);
-                if (ayah && ayah.text) {
-                    let text = ayah.text;
-                    // Clean Basmalah from first ayah (except Fatiha)
-                    if (surahNumber !== 1 && ayahNumber === 1) {
-                        const basmalahs = [
-                            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                            "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ",
-                            "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ"
-                        ];
-                        for (const b of basmalahs) {
-                            if (text.startsWith(b)) {
-                                text = text.replace(b, "").trim();
-                                break;
-                            }
-                        }
-                    }
-                    return text;
-                }
-            }
-        }
+        const text = await getLocalAyahText(surahNumber, ayahNumber);
+        if (text !== null) return text;
     } catch (error) {
         console.warn('Failed to load from local quran.json, trying API', error);
     }
@@ -87,20 +94,14 @@ export async function getAyahTexts(ayahRefs: Array<{ surahNumber: number; ayahNu
 
     // Try loading from local cache first
     try {
-        if (!quranDataCache) {
-            const response = await fetch('/quran.json');
-            if (response.ok) {
-                quranDataCache = await response.json();
-            }
-        }
-
-        if (quranDataCache && quranDataCache.data && quranDataCache.data.surahs) {
+        const data = await loadBundledQuran();
+        if (data.data?.surahs) {
             // Index cache for fast lookup
             const surahLookup = new Map<number, Map<number, string>>();
-            quranDataCache.data.surahs.forEach((s: any) => {
+            data.data.surahs.forEach(s => {
                 const ayahMap = new Map<number, string>();
                 if (s.ayahs) {
-                    s.ayahs.forEach((a: any) => ayahMap.set(a.numberInSurah, a.text));
+                    s.ayahs.forEach(a => ayahMap.set(a.numberInSurah, a.text));
                 }
                 surahLookup.set(s.number, ayahMap);
             });

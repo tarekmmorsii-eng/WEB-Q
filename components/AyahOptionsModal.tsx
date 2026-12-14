@@ -1,23 +1,35 @@
+import AyahGuideTafsir from './AyahGuideTafsir';
+import { useGuideTafsir } from '../hooks/useGuideTafsir';
+import { useDialogBack } from '../hooks/useDialogBack';
 import AyahDialogButton from './AyahDialogButton';
-import ModalLogo from './ModalLogo';
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import ModalTitleIcon from './ModalTitleIcon';
+import TafsirSourceCredit from './TafsirSourceCredit';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import TajweedModal from './TajweedModal';
 import JuzOneTajweedModal from './JuzOneTajweedModal';
 import { isJuzOne, tajweedTrialEnabled } from '../services/juzOneTajweed';
-import { Bookmark, Check, StickyNote, Share2, ThumbsUp as GoodIcon, Circle as MediumIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
+import { hasMushafIrab, loadIrabCatalog } from '../services/ayahIrabCorpus';
+import { AudioLines, Bookmark, BookOpen, BookOpenText, Check, ListChecks, Mic, Play, ScrollText, StickyNote, Share2, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon, Settings as SettingsIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
+import { arabicAyahSourceName } from '../i18n/guideTafsirText';
 import { getTranslation } from '../services/translationStorageService';
 import { useLanguageDataVersion } from '../hooks/useLanguageDataVersion';
-import { TRANSLATION_EDITIONS } from '../utils/translationMapper';
+import { extractAyahText } from '../utils/extractAyahTranslation';
+import { getEditionInfo, TRANSLATION_EDITIONS } from '../utils/translationMapper';
 import type { Mutashabiha } from '../types';
 import { getAyahNote } from '../services/ayahNotes';
 import { ayahToolsText } from '../i18n/ayahToolsText';
+import { personalRecitationText } from '../i18n/personalRecitationText';
+import irabText from '../i18n/webIrabText.json';
+import { hasOwnRecitation } from '../services/personalRecitations';
 const AyahToolsModal=lazy(()=>import('./AyahToolsModal'));
+const AyahIrabModal = lazy(() => import('./AyahIrabModal'));
 const EMPTY_SIMILAR:Mutashabiha[]=[];
 
 interface AyahOptionsModalProps {
     isOpen: boolean;
+    onboardingPreview?: boolean;
     onClose: () => void;
     surahNumber: number;
     ayahNumber: number;
@@ -29,84 +41,16 @@ interface AyahOptionsModalProps {
     hasMutashabihat?: boolean;
     onOpenMutashabihat?: () => void;
     onPlay?: () => void;
+    onRecord?: () => void;
     tafsir?: string;
     onOpenTranslationManager?: () => void;
     selectedReciterId?: string;
     shareMutashabihat?: Mutashabiha[];
 }
 
-/**
- * دالة مساعدة لاستخراج نص آية من بيانات الترجمة المحفوظة
- * تدعم هيكلين مختلفين:
- * 1. Al Quran Cloud: { surahs: [{ number, ayahs: [{ numberInSurah, text }] }] }
- * 2. FawazAhmed: { surahs: [{ [ayahKey]: text }] }
- */
-function extractAyahText(data: any, surahNumber: number, ayahNumber: number): string | null {
-    if (!data || !data.surahs) return null;
-
-    try {
-        if (Array.isArray(data.surahs) && data.surahs.length > 0) {
-            const surah = data.surahs.find(
-                (s: any) => s.number === surahNumber || (s.surah && s.surah.number === surahNumber)
-            );
-
-            if (surah) {
-                // Al Quran Cloud format
-                if (surah.ayahs && Array.isArray(surah.ayahs)) {
-                    const ayah = surah.ayahs.find(
-                        (a: any) => a.numberInSurah === ayahNumber
-                    );
-                    if (ayah && ayah.text) return ayah.text;
-                }
-
-                // FawazAhmed format: surah object with numbered keys
-                const verseKey = String(ayahNumber);
-                if (surah[verseKey] !== undefined) {
-                    const verse = surah[verseKey];
-                    if (typeof verse === 'string') return verse;
-                    if (verse && typeof verse === 'object' && verse.text) return verse.text;
-                }
-
-                // Nested under surah number key
-                const surahKey = String(surahNumber);
-                if (surah[surahKey]) {
-                    const nestedSurah = surah[surahKey];
-                    const vKey = String(ayahNumber);
-                    if (nestedSurah[vKey] !== undefined) {
-                        const verse = nestedSurah[vKey];
-                        if (typeof verse === 'string') return verse;
-                        if (verse && typeof verse === 'object' && verse.text) return verse.text;
-                    }
-                }
-            }
-
-            // FawazAhmed: array index = surahNumber - 1
-            const surahIndex = surahNumber - 1;
-            const surahData = data.surahs[surahIndex];
-            if (surahData && typeof surahData === 'object') {
-                const verseKey = String(ayahNumber);
-                if (surahData[verseKey] !== undefined) {
-                    const verse = surahData[verseKey];
-                    if (typeof verse === 'string') return verse;
-                    if (verse && typeof verse === 'object' && verse.text) return verse.text;
-                }
-                const surahKey = String(surahNumber);
-                if (surahData[surahKey] && surahData[surahKey][verseKey] !== undefined) {
-                    const verse = surahData[surahKey][verseKey];
-                    if (typeof verse === 'string') return verse;
-                    if (verse && typeof verse === 'object' && verse.text) return verse.text;
-                }
-            }
-        }
-    } catch (err) {
-        console.warn('Error extracting ayah text from translation data:', err);
-    }
-
-    return null;
-}
-
 export default function AyahOptionsModal({
     isOpen,
+    onboardingPreview,
     onClose,
     surahNumber,
     ayahNumber,
@@ -118,32 +62,58 @@ export default function AyahOptionsModal({
     hasMutashabihat,
     onOpenMutashabihat,
     onPlay,
+    onRecord,
     tafsir,
     onOpenTranslationManager,
     selectedReciterId='husary',
     shareMutashabihat=EMPTY_SIMILAR
 }: AyahOptionsModalProps) {
     const [showTafsir, setShowTafsir] = useState(false);
+    const hasArabicTafsir = language === 'ar' && !tafsir?.trim();
+    const localExplanation = useGuideTafsir('ar', isOpen && showTafsir && hasArabicTafsir);
+    const dialogBackdrop = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => { dialogBackdrop.current?.scrollTo(0, 0); }, [showTafsir]);
     const [showTajweed, setShowTajweed] = useState(false);
-    const [translatedText, setTranslatedText] = useState<string | null>(null);
+    const [showIrab, setShowIrab] = useState(false);
+    const irabTrigger = useRef<HTMLButtonElement>(null);
+    const restoreIrabFocus = useRef(false);
+    const [hasIrabCorpus, setHasIrabCorpus] = useState(false);
+    const hasIrab = hasIrabCorpus && hasMushafIrab(surahNumber, ayahNumber);
+    useEffect(() => {
+        if (!isOpen) return;
+        let active = true;
+        void loadIrabCatalog().then(() => { if (active) setHasIrabCorpus(true); }).catch(() => {});
+        return () => { active = false; };
+    }, [isOpen]);
+    const irabOpen = isOpen && hasIrab && showIrab;
+    const handleIrabBack = useCallback(() => {
+        restoreIrabFocus.current = true;
+        setShowIrab(false);
+    }, []);
+    const [storedVerse, setStoredVerse] = useState<{ text: string; sourceName?: string } | null>(null);
+    const translatedText = storedVerse?.text ?? null;
     const [tools,setTools]=useState<'notes'|'share'|null>(null);
     const [hasNote,setHasNote]=useState(false);
+    const [hasRecording, setHasRecording] = useState(false);
+    useEffect(() => {
+        if (!isOpen || !onRecord || onboardingPreview) return;
+        let active = true;
+        setHasRecording(false);
+        hasOwnRecitation(surahNumber, ayahNumber).then(exists => {
+            if (active) setHasRecording(exists);
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [isOpen, surahNumber, ayahNumber, Boolean(onRecord), onboardingPreview]);
     useEffect(()=>{let cancelled=false;setHasNote(false);if(isOpen&&!tools)getAyahNote(surahNumber,ayahNumber).then(value=>{if(!cancelled)setHasNote(!!value.trim())}).catch(()=>{});return()=>{cancelled=true}},[isOpen,surahNumber,ayahNumber,tools]);
 
     const t = translations[language as Language] || translations['ar'];
     const languageDataVersion = useLanguageDataVersion(language);
-
     // جلب الترجمة من IndexedDB عند فتح المودال
     useEffect(() => {
-        if (!isOpen) return;
-
-        if (language === 'ar') {
-            setTranslatedText(tafsir || null);
-            return;
-        }
+        if (!isOpen || language === 'ar') return;
 
         let cancelled = false;
-        setTranslatedText(null);
+        setStoredVerse(null);
 
         const fetchTranslation = async () => {
             try {
@@ -152,18 +122,18 @@ export default function AyahOptionsModal({
 
                 if (stored && stored.data) {
                     const text = extractAyahText(stored.data, surahNumber, ayahNumber);
-                    if (text) {
-                        setTranslatedText(text);
+                    if (typeof text === 'string' && text.trim()) {
+                        setStoredVerse({ text, sourceName: stored.data?._meta?.author || getEditionInfo(stored.languageCode)?.author });
                     } else {
-                        setTranslatedText('__NOT_FOUND__');
+                        setStoredVerse({ text: '__NOT_FOUND__' });
                     }
                 } else {
-                    setTranslatedText('__NO_TRANSLATION__');
+                    setStoredVerse({ text: '__NO_TRANSLATION__' });
                 }
             } catch (err) {
                 console.warn('Error fetching translation:', err);
                 if (!cancelled) {
-                    setTranslatedText('__NO_TRANSLATION__');
+                    setStoredVerse({ text: '__NO_TRANSLATION__' });
                 }
             }
         };
@@ -171,19 +141,42 @@ export default function AyahOptionsModal({
         fetchTranslation();
 
         return () => { cancelled = true; };
-    }, [isOpen, surahNumber, ayahNumber, language, tafsir, languageDataVersion]);
+    }, [isOpen, surahNumber, ayahNumber, language, languageDataVersion]);
 
     // إعادة تعيين حالة العرض عند إغلاق المودال
     useEffect(() => {
         if (!isOpen) {
             setShowTafsir(false);
             setShowTajweed(false);
+            setShowIrab(false);
+            restoreIrabFocus.current = false;
             setTools(null);
         }
     }, [isOpen]);
 
+    useDialogBack('ayah', isOpen && !onboardingPreview, () => {
+        if (irabOpen) handleIrabBack();
+        else if (showTajweed) setShowTajweed(false);
+        else if (showTafsir) setShowTafsir(false);
+        else if (tools) setTools(null);
+        else return false;
+    });
+
+    useLayoutEffect(() => {
+        if (!irabOpen && restoreIrabFocus.current && irabTrigger.current) {
+            irabTrigger.current.focus();
+            restoreIrabFocus.current = false;
+        }
+    }, [irabOpen]);
+
     if (!isOpen) return null;
-    if(tools)return <Suspense fallback={<div role="status" className="app-modal fixed inset-0 z-[70] flex items-center justify-center bg-black/60 text-white">{t.loading}</div>}><AyahToolsModal mode={tools} surah={surahNumber} ayah={ayahNumber} language={language} reciter={selectedReciterId} explanation={language==='ar'?tafsir:translatedText||undefined} groups={shareMutashabihat} onBack={()=>setTools(null)} onClose={onClose}/></Suspense>;
+    if (irabOpen) {
+        return <Suspense fallback={<div role="status" className="app-modal dialog-harmonized fixed inset-0 z-[70] flex items-center justify-center bg-black/60"><div className="modal-size-small px-4 py-3 text-center">{t.loading}</div></div>}>
+            <AyahIrabModal key={`${surahNumber}:${ayahNumber}`} surahNumber={surahNumber} ayahNumber={ayahNumber} language={language}
+                onBack={handleIrabBack} onClose={onClose} />
+        </Suspense>;
+    }
+    if(tools)return <Suspense fallback={<div role="status" className="app-modal dialog-harmonized fixed inset-0 z-[70] flex items-center justify-center bg-black/60"><div className="modal-size-small px-4 py-3 text-center">{t.loading}</div></div>}><AyahToolsModal mode={tools} surah={surahNumber} ayah={ayahNumber} language={language} reciter={selectedReciterId} translation={language === 'ar' ? null : storedVerse} groups={shareMutashabihat} onBack={()=>setTools(null)} onClose={onClose}/></Suspense>;
     if (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber) && showTajweed) return <JuzOneTajweedModal surahNumber={surahNumber} ayahNumber={ayahNumber} language={language} onBack={() => setShowTajweed(false)} onClose={onClose} />;
     if (import.meta.env.DEV && showTajweed) return <TajweedModal surahNumber={surahNumber} ayahNumber={ayahNumber} language={language} onBack={() => setShowTajweed(false)} onClose={onClose} />;
 
@@ -206,24 +199,45 @@ export default function AyahOptionsModal({
         onClose();
     };
 
-    const hasTafsirContent = language === 'ar' ? !!tafsir : !!translatedText;
+    const arabicTafsir = tafsir;
+    const hasTafsirContent = language === 'ar' || !!translatedText;
     const tafsirButtonLabel = language === 'ar' ? t.tafsirAyah : ((t as any).translationAyah || t.tafsirAyah);
     const tafsirPanelTitle = language === 'ar' ? t.tafsirAyah : ((t as any).translationAyah || t.tafsirAyah);
 
     const editionInfo = TRANSLATION_EDITIONS[language];
     const translationDir = editionInfo?.direction || 'ltr';
+    const actionClass = 'dialog-action min-w-0 min-h-[var(--ayah-menu-touch-size)] w-full rounded-lg flex !flex-nowrap items-center justify-center gap-[var(--ayah-menu-space)] p-1 transition-colors font-bold text-xs leading-tight [&>span]:min-w-0 [&>span]:break-words [&>svg]:shrink-0';
+    const ratingClass = 'dialog-rating size-[var(--ayah-menu-touch-size)] rounded-full flex items-center justify-center transition-all border-2';
 
     return (
         <div
-            className="app-modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+            ref={dialogBackdrop}
+            dir={t.dir} lang={language}
+            className={clsx('app-modal dialog-harmonized fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200', showTafsir ? 'items-center justify-center' : 'app-modal--notes-aligned')}
             onClick={handleBackdropClick}
-            style={{ fontFamily: "'Almarai', sans-serif" }}
+            style={{
+                fontFamily: "'Almarai', sans-serif",
+                ...(!showTafsir && {
+                    '--ayah-menu-touch-size': 'calc(clamp(32px, 8dvh, 44px) / var(--modal-scale, 1))',
+                    '--ayah-menu-space': 'calc(clamp(3px, .75dvh, 8px) / var(--modal-scale, 1))',
+                    '--ayah-menu-padding': 'calc(clamp(8px, 2dvh, 12px) / var(--modal-scale, 1))',
+                }),
+            } as React.CSSProperties}
         >
-            <div className="w-full max-w-[280px] rounded-xl shadow-xl border border-[var(--border-primary)] p-3 relative animate-in zoom-in-95 duration-200 bg-[var(--bg-card)] text-[var(--text-primary)]">
+            <div role="dialog" aria-modal="true" aria-labelledby="ayah-options-title" data-ayah-options
+                onKeyDown={event => {
+                    if (event.key !== "Escape") return;
+                    event.stopPropagation();
+                    if (showTafsir) setShowTafsir(false);
+                    else onClose();
+                }} data-reading-onboarding-ayah-menu={!showTafsir && onboardingPreview || undefined}
+                data-tafsir-panel={showTafsir || undefined}
+                className={clsx('modal-size-small w-full min-h-0 flex flex-col rounded-xl shadow-xl border border-[var(--border-primary)] relative bg-[var(--bg-card)] text-[var(--text-primary)]', showTafsir ? 'p-3 animate-in zoom-in-95 duration-200' : 'p-[var(--ayah-menu-padding)]')}>
+                {!showTafsir && <>
                 {/* Header */}
-                <div className="mb-3 flex items-start gap-2">
+                <header className="mb-[var(--ayah-menu-space)] grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                     <div className="min-w-0 flex-1 text-center">
-                    <h2 className="modal-branded-title text-base font-bold text-[var(--text-primary)] mb-1"><ModalLogo />
+                    <h2 id="ayah-options-title" className="dialog-heading modal-branded-title text-base font-bold"><ModalTitleIcon icon={ListChecks} />
                         {t.ayahOptions.replace('{ayah}', (() => {
                             if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                             if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
@@ -231,165 +245,203 @@ export default function AyahOptionsModal({
                             return ayahNumber.toString();
                         })())}
                     </h2>
-                    <p className="text-[var(--text-primary)] opacity-50 text-[10px]">{t.rateMemorization}</p>
+                    <p className="dialog-muted text-[10px] leading-tight">{t.rateMemorization}</p>
                     </div>
-                    <AyahDialogButton kind="close" language={language} label={t.close} onClick={onClose}/>
-                </div>
+                    <AyahDialogButton language={language} label={t.close} onClick={onClose}/>
+                </header>
 
                 {/* Rating Buttons */}
-                <div className="flex justify-between items-center gap-2 mb-3 px-1">
+                <div className="mb-[var(--ayah-menu-space)] grid grid-cols-3 items-start gap-2">
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
+                            data-rating="weak"
+                            aria-label={t.weak}
+                            aria-pressed={currentRating === 'weak'}
                             onClick={() => handleRate('weak')}
                             className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'weak'
-                                    ? "bg-red-600 border-red-400 text-white shadow-[0_0_12px_rgba(220,38,38,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-red-500/20 text-red-500 hover:bg-red-500/10 hover:border-red-500/40"
+                                ratingClass,
+                                currentRating === 'weak' && "scale-110"
                             )}
                         >
-                            <WeakIcon className={clsx("transition-transform", currentRating === 'weak' && "scale-110")} size={16} strokeWidth={2} fill="currentColor" />
+                            <WeakIcon aria-hidden="true" className={clsx("dialog-rating-icon transition-transform", currentRating === 'weak' && "scale-110")} size={16} strokeWidth={2} fill="currentColor" />
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'weak' ? "text-red-500" : "text-[var(--text-primary)] opacity-50")}>{t.weak}</span>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">{t.weak}</span>
                     </div>
 
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
+                            data-rating="medium"
+                            aria-label={t.medium}
+                            aria-pressed={currentRating === 'medium'}
                             onClick={() => handleRate('medium')}
                             className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'medium'
-                                    ? "bg-yellow-500 border-yellow-300 text-white shadow-[0_0_12px_rgba(234,179,8,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-yellow-500/20 text-yellow-500 hover:bg-yellow-500/10 hover:border-yellow-500/40"
+                                ratingClass,
+                                currentRating === 'medium' && "scale-110"
                             )}
                         >
-                            <span className={clsx("text-base transition-transform grayscale-0", currentRating === 'medium' && "scale-110")}>👌</span>
+                            <span aria-hidden="true" className={clsx("dialog-rating-icon text-base transition-transform", currentRating === 'medium' && "scale-110")}>👌</span>
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'medium' ? "text-yellow-600" : "text-[var(--text-primary)] opacity-50")}>{t.medium}</span>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">{t.medium}</span>
                     </div>
 
                     <div className="flex flex-col items-center gap-1">
                         <button
+                            type="button"
+                            data-rating="good"
+                            aria-label={t.good}
+                            aria-pressed={currentRating === 'good'}
                             onClick={() => handleRate('good')}
                             className={clsx(
-                                "w-10 h-10 rounded-full flex items-center justify-center transition-all border-2",
-                                currentRating === 'good'
-                                    ? "bg-green-600 border-green-400 text-white shadow-[0_0_12px_rgba(22,163,74,0.4)] scale-110"
-                                    : "bg-[var(--bg-secondary)] border-green-500/20 text-green-500 hover:bg-green-500/10 hover:border-green-500/40"
+                                ratingClass,
+                                currentRating === 'good' && "scale-110"
                             )}
                         >
-                            <GoodIcon className={clsx("transition-transform", currentRating === 'good' && "scale-110")} size={16} strokeWidth={2} fill="currentColor" />
+                            <GoodIcon aria-hidden="true" className={clsx("dialog-rating-icon transition-transform", currentRating === 'good' && "scale-110")} size={16} strokeWidth={2} fill="currentColor" />
                         </button>
-                        <span className={clsx("text-[10px] font-bold transition-colors", currentRating === 'good' ? "text-green-600" : "text-[var(--text-primary)] opacity-50")}>{t.good}</span>
+                        <span className="dialog-rating-label text-[10px] font-bold" aria-hidden="true">{t.good}</span>
                     </div>
                 </div>
 
-                <div className="w-full h-px bg-[var(--border-primary)] mb-3 opacity-30" />
-
                 {/* Action Buttons */}
-                <div className="flex flex-col gap-1.5 mb-2">
+                <div data-ayah-options-actions className="flex flex-col gap-[var(--ayah-menu-space)]">
                     <button
+                        type="button"
                         onClick={() => { onPlay?.(); onClose(); }}
-                        className="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition-colors font-bold text-xs shadow-md"
+                        className={`${actionClass} dialog-action--primary`}
                     >
-                        <span className="text-sm">▶️</span>{t.playAyah}
+                        <Play size={16} fill="currentColor" aria-hidden="true" /><span>{t.playAyah}</span>
                     </button>
 
+                    {onRecord && (
+                        <button type="button" data-has-recording={hasRecording} onClick={onRecord}
+                            className={actionClass}>
+                            <Mic size={16} aria-hidden="true" />
+                            <span>{hasRecording ? personalRecitationText(language).savedRecording : personalRecitationText(language).recordAyah}</span>
+                        </button>
+                    )}
+
                     <button
+                        type="button"
                         onClick={() => { onOpenMutashabihat?.(); onClose(); }}
-                        className="w-full bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition-colors font-bold text-xs shadow-md"
+                        className={actionClass}
                     >
-                        <span className="text-sm">📖</span>
-                        {hasMutashabihat ? t.viewMutashabihat : t.addMutashabihat}
+                        <BookOpen size={16} aria-hidden="true" />
+                        <span>{hasMutashabihat ? t.viewMutashabihat : t.addMutashabihat}</span>
                     </button>
 
 
                     {hasTafsirContent && (
                         <button
-                            onClick={event => {
-                                // A scaled dialog may have scrolled to reach this action.
-                                // Start its nested tafsir screen at the heading and close button.
-                                event.currentTarget.closest('[data-reading-dialog="panel"]')
-                                    ?.querySelector<HTMLElement>(':scope > .fixed > div')?.scrollTo(0, 0);
-                                setShowTafsir(!showTafsir);
-                            }}
-                            className="w-full bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition-colors font-bold text-xs shadow-md"
+                            type="button"
+                            data-ayah-tafsir-trigger
+                            onClick={() => setShowTafsir(true)}
+                            className={actionClass}
                         >
-                            <span className="text-sm">📜</span>
-                            {tafsirButtonLabel} <span className="text-red-300">{(() => {
+                            <ScrollText size={16} aria-hidden="true" />
+                            <span>{tafsirButtonLabel} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');
                                 return ayahNumber.toString();
-                            })()}</span>
+                            })()}</span></span>
                         </button>
                     )}
 
-                    <button type="button" aria-label={ayahToolsText(language).notes} data-has-note={hasNote?'true':'false'} onClick={()=>setTools('notes')} className="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-2 rounded-lg flex items-center justify-center gap-2 font-bold text-xs"><StickyNote size={16}/>{ayahToolsText(language).notes}{hasNote&&<Check data-note-check aria-label={ayahToolsText(language).hasNote} size={18}/>}</button>
-                    <button type="button" onClick={()=>setTools('share')} className="w-full bg-sky-700 hover:bg-sky-600 text-white py-2 rounded-lg flex items-center justify-center gap-2 font-bold text-xs"><Share2 size={16}/>{ayahToolsText(language).share}</button>
-                    <button
-                        onClick={handleBookmark}
-                        className="w-full bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] opacity-90 hover:opacity-100 text-[var(--text-primary)] py-2 rounded-lg flex items-center justify-center gap-2 transition-colors font-medium text-xs shadow-md border border-[var(--border-primary)]"
-                    >
-                        <Bookmark size={14} fill={isBookmarked ? "currentColor" : "none"} className={isBookmarked ? "text-amber-400" : ""} />
-                        {isBookmarked ? t.removeBookmark : t.addBookmark}
-                    </button>
-                    {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && <button onClick={() => setShowTajweed(true)} className="w-full bg-amber-700 hover:bg-amber-600 text-white py-2 rounded-lg font-bold text-xs">{language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}</button>}
-                </div>
+                    {hasIrab && (
+                        <button
+                            type="button"
+                            ref={irabTrigger}
+                            data-testid="ayah-irab-trigger"
+                            onClick={() => { if (!onboardingPreview) setShowIrab(true); }}
+                            className={actionClass}
+                        >
+                            <BookOpenText size={16} aria-hidden="true" />
+                            <span>{(irabText[language as Language] ?? irabText.ar).title}</span>
+                        </button>
+                    )}
 
-                {/* Tafsir / Translation Overlay Panel */}
-                {showTafsir && (
-                    <div data-tafsir-panel className="absolute inset-0 bg-[var(--bg-card)] rounded-xl z-20 flex flex-col p-3 animate-in slide-in-from-bottom-5 duration-300">
-                        <div className="flex justify-between items-center mb-2">
-                            <AyahDialogButton kind="back" language={language} onClick={()=>setShowTafsir(false)}/>
-                            <h3 className="modal-branded-title min-w-0 flex-1 text-sm font-bold text-[var(--text-primary)]"><ModalLogo />{tafsirPanelTitle} <span className="text-red-500">{(() => {
+                    <button type="button" aria-label={ayahToolsText(language).notes} data-has-note={hasNote?'true':'false'} onClick={()=>setTools('notes')} className={actionClass}><StickyNote size={16} aria-hidden="true"/><span>{ayahToolsText(language).notes}</span>{hasNote&&<Check data-note-check aria-label={ayahToolsText(language).hasNote} size={14}/>}</button>
+                    <button type="button" onClick={()=>setTools('share')} className={actionClass}><Share2 size={16} aria-hidden="true"/><span>{ayahToolsText(language).share}</span></button>
+                    {(import.meta.env.DEV || (tajweedTrialEnabled && isJuzOne(surahNumber, ayahNumber))) && (
+                        <button type="button" onClick={() => setShowTajweed(true)} className={actionClass}>
+                            <AudioLines size={16} aria-hidden="true" />
+                            <span>{language === 'ar' ? 'أحكام التجويد' : 'Tajweed rules'}</span>
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        data-ayah-bookmark
+                        onClick={handleBookmark}
+                        data-selected={isBookmarked || undefined}
+                        className={`${actionClass} dialog-selection`}
+                    >
+                        <Bookmark size={16} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
+                        <span>{isBookmarked ? t.removeBookmark : t.addBookmark}</span>
+                    </button>
+                </div>
+                </>}
+
+                {showTafsir && <>
+                        <header className="flex shrink-0 justify-between items-center gap-2 mb-2">
+                            <h3 id="ayah-options-title" className="dialog-heading modal-branded-title min-w-0 flex-1 text-sm font-bold"><ModalTitleIcon icon={ScrollText} />{tafsirPanelTitle} <span className="dialog-muted">{(() => {
                                 if (language === 'ar') return ayahNumber.toLocaleString('ar-EG');
                                 if (language === 'ur') return ayahNumber.toLocaleString('ur-PK');
                                 if (language === 'fa') return ayahNumber.toLocaleString('fa-IR');
                                 return ayahNumber.toString();
                             })()}</span></h3>
-                            <AyahDialogButton kind="close" language={language} label={t.close} onClick={()=>{setShowTafsir(false);onClose();}}/>
-                        </div>
+                            <AyahDialogButton language={language} label={t.close} onClick={() => setShowTafsir(false)}/>
+                        </header>
                         <div
                             className={clsx(
-                                "flex-1 overflow-y-auto text-[var(--text-primary)] opacity-80 leading-relaxed text-sm pb-2 px-1",
+                                "min-h-0 flex-1 overflow-y-auto text-[var(--text-primary)] leading-relaxed text-sm pb-2 px-1",
                                 language === 'ar' ? "text-right" : translationDir === 'rtl' ? "text-right" : "text-left"
                             )}
                             dir={language === 'ar' ? 'rtl' : translationDir}
                             style={{ fontFamily: language === 'ar' ? "'Amiri', serif" : "'Almarai', sans-serif" }}
                         >
-                            {language === 'ar' ? (
-                                tafsir
-                            ) : translatedText === '__NO_TRANSLATION__' ? (
+                            {language !== 'ar' && translatedText === '__NO_TRANSLATION__' ? (
                                 <div className="flex flex-col items-center justify-center text-center gap-3 py-4">
                                     <span className="text-2xl">📥</span>
-                                    <p className="text-xs opacity-70">
+                                    <p className="dialog-muted text-xs">
                                         {(t as any).translationNotAvailable || 'يرجى تحميل ترجمة هذه اللغة من شاشة الإعدادات لعرضها هنا'}
                                     </p>
                                     {onOpenTranslationManager && (
                                         <button
-                                            onClick={() => { setShowTafsir(false); onClose(); onOpenTranslationManager(); }}
-                                            className="flex items-center gap-1.5 text-[10px] font-bold text-blue-400 hover:text-blue-300 transition-colors bg-blue-500/10 px-3 py-1.5 rounded-full"
+                                            onClick={onOpenTranslationManager}
+                                            className="dialog-action flex items-center gap-1.5 text-[10px] font-bold transition-colors px-3 py-1.5 rounded-full"
                                         >
                                             <SettingsIcon size={12} />
                                             {(t as any).manageTranslations || 'إدارة التفاسير واللغات'}
                                         </button>
                                     )}
                                 </div>
+                            ) : language === 'ar' ? (
+                                <>
+                                    {hasArabicTafsir
+                                        ? localExplanation
+                                            ? <AyahGuideTafsir ayah={{ surahNumber, ayahNumber }} tafsir={localExplanation}
+                                                t={t} showSource unavailableNoticeLanguage="ar" />
+                                            : <p role="status">{t.loading}</p>
+                                        : <>{arabicTafsir}<TafsirSourceCredit name={arabicAyahSourceName} language="ar" /></>}
+                                </>
                             ) : translatedText === '__NOT_FOUND__' ? (
                                 <div className="flex flex-col items-center justify-center text-center gap-3 py-4">
                                     <span className="text-2xl">⚠️</span>
-                                    <p className="text-xs opacity-70">
+                                    <p className="dialog-muted text-xs">
                                         {(t as any).translationAyahNotFound || 'لم يتم العثور على نص هذه الآية في البيانات المحملة'}
                                     </p>
                                 </div>
                             ) : (
-                                translatedText
+                                <>
+                                    {translatedText}
+                                    <TafsirSourceCredit name={storedVerse?.sourceName} language={language as Language} />
+                                </>
                             )}
                         </div>
 
-                    </div>
-                )}
+                </>}
             </div>
         </div>
     );

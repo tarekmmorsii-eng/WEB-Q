@@ -79,7 +79,7 @@ export default function HelpModal({ isOpen, onClose, language }: HelpModalProps)
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal fixed inset-0 z-[150] flex items-center justify-center p-4 animate-in fade-in duration-300">
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[150] flex items-center justify-center p-4 animate-in fade-in duration-300">
             {/* Blurred Backdrop */}
             <div
                 className="modal-backdrop-hit-target absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity"

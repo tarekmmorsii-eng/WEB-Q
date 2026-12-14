@@ -1,0 +1,139 @@
+{
+  "natural": {
+    "ordinary": "Huruf mad didahului harakat pendek yang sesuai. Tanpa sebab tambahan, panjangnya dua harakat.",
+    "joining": "Saat wasal, huruf berikutnya berharakat sehingga mad dibaca dua harakat. Saat berhenti, hukum dapat berubah jika huruf berikutnya menjadi sukun.",
+    "wasl": "Jika berhenti di sini, huruf mad dibaca dua harakat. Saat wasal, hamzah wasal gugur dan vokal panjang tidak dibaca agar dua sukun tidak bertemu.",
+    "stopAlif": "Alif ini dibaca dua harakat saat wakaf dan tidak dibaca saat wasal.",
+    "optionalStopAlif": "Dalam riwayat Hafs, ketika wakaf boleh membaca alif dua harakat atau menghilangkannya dan berhenti dengan lam sukun. Saat wasal alif tidak dibaca.",
+    "separatedStop": "Saat berhenti, hamzah pada kata berikutnya tidak tercapai sehingga huruf mad hanya dibaca dua harakat.",
+    "imalah": "Hafs membaca alif panjang pertama dalam majraha dengan imalah. Panjangnya tetap dua harakat.",
+    "initial": "Nama huruf muqatta’ah ini berakhir dengan bunyi alif panjang dua harakat."
+  },
+  "arid": {
+    "final": "Wakaf dengan sukun murni membuat huruf terakhir sesudah huruf mad menjadi sukun. Panjang mad yang dibolehkan ialah dua, empat, atau enam harakat.",
+    "feminine": "Saat wakaf, ta marbutah dibaca sebagai ha sukun setelah huruf mad. Panjangnya boleh dua, empat, atau enam harakat."
+  },
+  "leen": {
+    "final": "Huruf lin bersukun dan didahului fathah. Jika berhenti dengan sukun pada huruf berikutnya, panjangnya boleh dua, empat, atau enam harakat. Saat wasal dibaca sebagai bunyi lin biasa.",
+    "feminine": "Saat wakaf, ta marbutah tepat setelah huruf lin dibaca sebagai ha sukun. Panjangnya boleh dua, empat, atau enam harakat."
+  },
+  "connected": {
+    "sameWord": "Hamzah yang dibaca langsung mengikuti huruf mad dalam satu kata. Saat wasal melalui jalur Syatibiyyah, panjangnya empat atau lima harakat.",
+    "finalHamzah": "Hamzah terakhir mengikuti huruf mad dalam satu kata. Saat berhenti, hukumnya tetap mad muttasil; enam harakat juga dibolehkan jika wakaf dengan sukun murni."
+  },
+  "separated": {
+    "twoWords": "Kata pertama berakhir dengan bunyi mad dan kata berikutnya diawali hamzah yang dibaca. Saat wasal melalui jalur Syatibiyyah, panjangnya empat atau lima harakat.",
+    "nextVerse": "Jika kedua ayat disambung, huruf mad di akhir ayat diikuti hamzah yang dibaca pada awal ayat berikutnya. Jalur Syatibiyyah membolehkan empat atau lima harakat saat menyambung ini.",
+    "fused": "Hamzah yang dibaca mengikuti alif panjang di akhir partikel panggilan ya atau partikel perhatian ha. Hukumnya mad munfasil karena kedua bagian adalah kata terpisah dalam bacaan, meski ditulis bersambung."
+  },
+  "silah-kubra": {
+    "waw": "Hamzah yang dibaca mengikuti ha dhamir berharakat dammah. Saat wasal, waw kecil dipanjangkan empat atau lima harakat. Saat wakaf, silah tidak dibaca.",
+    "ya": "Hamzah yang dibaca mengikuti ha dhamir berharakat kasrah. Saat wasal, ya kecil dipanjangkan empat atau lima harakat. Saat wakaf, silah tidak dibaca.",
+    "demonstrative": "Ha terakhir kata hadzihi di sini mendapat silah seperti ha dhamir. Bila disambungkan dengan hamzah berikutnya yang dibaca, bunyi ya dipanjangkan empat atau lima harakat."
+  },
+  "necessary": {
+    "doubled": "Huruf bertasydid langsung mengikuti huruf mad dalam satu kata. Bagian pertama tasydid mengandung sukun asli, sehingga mad dibaca enam harakat saat wakaf maupun wasal.",
+    "undoubled": "Huruf mad diikuti huruf bersukun asli dalam satu kata. Panjangnya enam harakat saat wakaf maupun wasal.",
+    "substitution": "Dalam cara ibdal, hamzah wasal berubah menjadi alif sebelum sukun asli, sehingga panjangnya enam harakat. Ada pula cara tashil yang diriwayatkan tanpa pemanjangan itu.",
+    "initial": "Dalam nama huruf muqatta’ah ini, huruf mad mendahului sukun asli. Panjangnya enam harakat.",
+    "initialAyn": "Pada nama huruf ‘ain, ya lin mendahului sukun asli. Dalam riwayat Hafs melalui Syatibiyyah, panjangnya boleh empat atau enam harakat.",
+    "aliImranMim": "Mim pada Alif Lam Mim dipanjangkan enam harakat jika berhenti. Jika disambungkan ke lafaz Allah pada ayat berikutnya, mim terakhir berharakat fathah dan madnya boleh enam atau dua harakat."
+  },
+  "qalqalah": {
+    "internal": "Huruf ini bersukun asli di dalam kata. Qalqalah dilakukan saat bacaan disambung dan ketika berhenti di akhir kata.",
+    "finalSukun": "Huruf terakhir bersukun asli. Baca dengan qalqalah saat wasal; pantulannya lebih jelas jika berhenti dengan sukun.",
+    "endStop": "Jika wakaf dengan sukun di akhir ayat, huruf terakhir dibaca dengan qalqalah. Saat wasal, huruf itu dibaca dengan harakatnya.",
+    "doubledEnd": "Saat wakaf dengan sukun, harakat terakhir gugur dan tasydid tetap ada, sehingga qalqalah sangat jelas. Saat wasal, baca huruf bertasydid dengan harakatnya.",
+    "markedStop": "Mushaf menandai tempat ini sebagai tempat berhenti. Jika berhenti dengan sukun, huruf terakhir dibaca dengan qalqalah.",
+    "doubledMark": "Jika berhenti dengan sukun di tanda ini, pertahankan tasydid pada huruf terakhir dan perjelas qalqalahnya.",
+    "pairedStop": "Ini salah satu dari sepasang tanda wakaf. Jika berhenti dengan sukun di sini, baca qalqalah dan teruskan bacaan pada tanda pasangannya.",
+    "linkedEnd": "Saat berhenti, sukun asli menyebabkan qalqalah. Saat wasal, kata berikutnya mengubah cara mengucapkan huruf ini.",
+    "basmalaStop": "Ba sukun dibaca dengan qalqalah saat berhenti. Jika bacaan langsung disambung dengan basmalah, ba itu melebur ke dalam ba pertama basmalah.",
+    "requiredStop": "Ini tanda wakaf lazim. Jika berhenti dengan sukun, huruf terakhir dibaca dengan qalqalah.",
+    "sadName": "Nama huruf shad berakhir dengan dal sukun yang dibaca dengan qalqalah."
+  },
+  "ghunnah": {
+    "nun": "Nun ini bertasydid. Dengungkan bunyinya selama dua harakat.",
+    "mim": "Mim ini bertasydid. Rapatkan kedua bibir dan pertahankan dengung selama dua harakat.",
+    "ishmamYusuf": "Pada cara isymam, kedua nun melebur sehingga nun bertasydid dibaca dengan ghunnah. Pada cara ikhtilas, kedua nun tetap diucapkan terpisah."
+  },
+  "tafkhim": {
+    "istila": "Huruf ini termasuk huruf isti’la dan selalu dibaca tebal. Tingkat ketebalannya bergantung pada harakat dan konteksnya.",
+    "sadChoice": "Ketebalan berlaku ketika dibaca dengan shad, yang diutamakan. Kata ini juga dapat dibaca dengan sin tipis.",
+    "taMerged": "Tha (ط) melebur ke dalam ta (ت), dengan sifat ithbaq tetap dipertahankan. Tidak ada pantulan qalqalah terpisah untuk tha yang melebur.",
+    "raName": "Nama huruf ra diucapkan dengan fathah, sehingga bunyi ra-nya tebal.",
+    "raFatha": "Ra berharakat fathah di sini, sehingga dibaca tebal.",
+    "raDamma": "Ra berharakat dammah di sini, sehingga dibaca tebal.",
+    "raIwad": "Saat wasal, ra bertanwin fathah. Saat wakaf, fathah dipertahankan sebelum alif pengganti.",
+    "raJoining": "Saat wasal, ra dengan fathah atau dammah dibaca tebal. Jika wakaf dengan sukun, hukumnya ditentukan oleh bunyi sebelumnya.",
+    "raJoinStopLight": "Ra dibaca tebal bersama harakatnya saat wasal. Jika wakaf dengan sukun, ra dibaca tipis karena didahului ya sukun atau kasrah.",
+    "raBoth": "Saat wasal, ra dibaca tebal dengan fathah atau dammah. Bunyi sebelumnya juga membuat ra tetap tebal saat wakaf dengan sukun.",
+    "raStop": "Saat wasal ra berkasrah dibaca tipis. Jika wakaf dengan sukun, fathah atau dammah sebelumnya membuat ra tebal, meskipun dipisahkan oleh konsonan sukun.",
+    "raRequiredStop": "Ini tanda wakaf lazim. Ketika berhenti dengan sukun, bunyi sebelumnya membuat ra dibaca tebal.",
+    "raStill": "Ra bersukun setelah fathah atau dammah, sehingga dibaca tebal.",
+    "raStillStart": "Hamzah wasal mendahului ra sukun. Kasrah sementara saat memulai atau kasrah pada kata sebelumnya tidak membuat ra tipis.",
+    "raBeforeIstila": "Ra sukun mengikuti kasrah asli. Huruf isti’la yang tidak berkasrah mengikutinya dalam satu kata, sehingga ra dibaca tebal.",
+    "raFirq": "Pada kata firq, ra boleh dibaca tebal karena diikuti qaf, atau tipis karena qaf berkasrah. Pelajari kedua cara itu dengan mendengarkan guru.",
+    "raMisr": "Ra pada kata misra dibaca tebal saat wasal. Jika wakaf dengan sukun, tebal dan tipis dibolehkan, dengan tebal lebih diutamakan.",
+    "raQitr": "Ra pada kata al-qitr dibaca tipis saat wasal. Jika wakaf dengan sukun, kedua cara dibolehkan, dengan tipis lebih diutamakan.",
+    "raRemovedYa": "Ra dibaca tipis saat wasal. Jika wakaf dengan sukun, tebal dan tipis dibolehkan. Bacaan tipis lebih diutamakan dengan mempertimbangkan ya yang dihilangkan."
+  },
+  "silent": {
+    "wasla": "Hamzah wasal gugur saat kata ini disambung dengan kata sebelumnya. Hamzah dibaca jika memulai pada kata ini di tempat yang diperbolehkan.",
+    "wasla-after-prefix": "Ada awalan sebelum hamzah wasal pada kata ini. Ucapkan awalannya dan hilangkan bunyi hamzah sesudahnya.",
+    "solar": "Lam dari kata sandang melebur ke huruf syamsiah berikutnya. Huruf syamsiah dibaca bertasydid.",
+    "wasla-solar": "Saat wasal, bunyi hamzah awal pada al- gugur. Lam melebur ke huruf syamsiah berikutnya, yang dibaca bertasydid.",
+    "wasla-solar-after-prefix": "Hamzah pada al- gugur setelah awalan. Lam melebur ke huruf syamsiah berikutnya, yang dibaca bertasydid.",
+    "alif-after-waw": "Alif yang ditulis setelah waw tetap ada dalam tulisan, tetapi tidak dibaca saat wasal maupun wakaf.",
+    "wasla-alif-after-waw": "Hamzah wasal gugur ketika bacaan disambung dari kata sebelumnya. Alif yang tertulis setelah waw tidak dibaca saat wasal maupun wakaf.",
+    "wasla-prefix-alif-after-waw": "Hamzah wasal gugur setelah awalan pada kata ini. Alif setelah waw tidak dibaca saat wasal maupun wakaf.",
+    "extra-waw": "Waw ini merupakan bagian dari tulisan. Baca dammah pendek sebelumnya tanpa mengucapkan waw, baik saat wasal maupun wakaf.",
+    "noon-idgham": "Saat wasal, nun sukun melebur ke huruf awal kata berikutnya. Jika berhenti, nun yang tertulis tetap terdengar.",
+    "tanwin-idgham": "Saat wasal, bunyi nun pada tanwin melebur ke huruf awal kata berikutnya.",
+    "noon-iqlab": "Jika bacaan disambung ke ba berikutnya, nun sukun berubah menjadi mim samar disertai ghunnah.",
+    "noon-iqlab-within-word": "Ba mengikuti nun sukun dalam satu kata. Nun dibaca sebagai mim samar disertai ghunnah.",
+    "lam-idgham": "Dalam bacaan yang bersambung ini, lam sukun melebur ke dalam ra. Ra dibaca bertasydid.",
+    "madd-before-wasla": "Saat wasal, hamzah wasal berikutnya gugur dan vokal panjang dihilangkan agar dua bunyi sukun tidak bertemu.",
+    "gray": "Sebagian tulisan kata ini berwarna abu-abu pada font tajwid. Warna tersebut menandai bunyi yang dihilangkan atau dilebur menurut huruf dan konteks bacaan.",
+    "dal-into-ta-within": "Dal sukun melebur ke dalam ta di satu kata. Baca ta bertasydid tanpa qalqalah terpisah pada dal.",
+    "extra-alif-miah": "Pada kata mi’ah, alif yang ditulis setelah mim tidak dibaca saat wasal maupun wakaf. Baca mim dengan kasrah pendek lalu ucapkan hamzah.",
+    "alif-in-ya-shape": "Alif kecil di atas bentuk ya tanpa titik menandai bunyi a panjang. Baca alif sesuai konteksnya.",
+    "extra-ya": "Ya yang ditulis setelah hamzah bertanda bulat kecil dan tidak dibaca. Saat wasal, hamzah dibaca dengan kasrah.",
+    "qaf-into-kaf-within": "Pada jalur Syatibiyyah, qaf sukun melebur ke dalam kaf dalam satu kata. Kaf dibaca bertasydid tanpa qalqalah terpisah pada qaf.",
+    "extra-alif": "Alif tertulis dengan tanda bulat kecil tidak dibaca saat wasal maupun wakaf.",
+    "extra-alif-jia": "Alif yang ditulis sebelum ya tidak dibaca. Mad berasal dari ya setelah jim berkasrah, dan sesudah ya terdapat hamzah.",
+    "extra-alif-after-hamza": "Alif abu-abu setelah penyangga hamzah tertulis tetapi tidak dibaca saat wasal maupun wakaf. Hamzah tetap diucapkan.",
+    "extra-alif-and-hamza-seat": "Bentuk waw abu-abu menjadi penyangga hamzah. Baca hamzah dan abaikan alif terakhir saat wasal maupun wakaf.",
+    "alif-in-waw-shape": "Alif kecil di atas bentuk waw menandai a panjang. Baca bunyi alif sesuai konteksnya.",
+    "hamza-on-alif": "Bentuk alif abu-abu menjadi penyangga hamzah. Ucapkan hamzah dan terapkan mad sebelumnya.",
+    "hamza-on-ya": "Bentuk ya abu-abu merupakan penyangga hamzah. Saat wasal, baca hamzah berkasrah dengan mad sebelumnya; tidak ada bunyi ya terpisah.",
+    "sad-read-sin": "Kata ini ditulis dengan shad. Sin kecil menandakan bahwa dalam riwayat Hafs jalur Syatibiyyah huruf itu dibaca sebagai sin.",
+    "two-wasla-alifs": "Saat bi’sa disambung dengan al-ismu, kedua hamzah wasal gugur dan lam berkasrah. Jika memulai di sini, alismu dan lismu sama-sama diperbolehkan.",
+    "qawarira-first": "Pada qawarira yang pertama, alif di akhir tidak dibaca saat wasal dan dibaca saat wakaf.",
+    "salasila-final-alif": "Alif terakhir pada salasila dilewati saat wasal. Jika berhenti pada kata ini, alif boleh dibaca atau dihilangkan.",
+    "dal-into-ta-between": "Saat dua kata ini disambung, dal sukun melebur ke ta berikutnya yang dibaca bertasydid. Dal tidak memiliki qalqalah tersendiri.",
+    "ta-into-ta-heavy": "Saat disambung, ta sukun (ت) melebur ke dalam tha (ط) berikutnya, yang dibaca tebal dan bertasydid.",
+    "ta-into-dal-between": "Saat kata-kata ini disambung, ta sukun melebur ke dal berikutnya, yang dibaca bertasydid.",
+    "dhal-into-zha": "Saat kata-kata ini disambung, dzal sukun melebur ke zha berikutnya, yang dibaca tebal dan bertasydid.",
+    "extra-ya-byayyikum": "Ya tambahan dalam tulisan tidak berbunyi sendiri. Dalam bi-ayyikumu, baca ya bertasydid sebagai huruf rangkap.",
+    "gray-tanwin-closed-ta": "Garis abu-abu menunjukkan tanwin fathah pada ta marbutah. Saat wasal, ucapkan ta dan bunyi nun tanwin dengan jelas sebelum hamzah inna. Saat wakaf dengan sukun, baca ha tanpa tanwin."
+  },
+  "stop-frame": {
+    "vowel": "Bingkai menandai harakat akhir. Harakat dibaca saat wasal dan gugur saat berhenti dengan sukun.",
+    "closed-ta": "Bingkai menandai akhiran ta marbutah. Saat wasal, baca ta dengan harakatnya. Saat wakaf, baca ha sukun.",
+    "closed-ta-tanwin": "Bingkai berada pada ta marbutah. Saat wasal, baca ta dan terapkan hukum tanwin sesuai huruf berikutnya. Saat wakaf, baca ha sukun.",
+    "tanwin-fath": "Bingkai menandai tanwin fathah. Saat wasal, terapkan hukum tanwin sesuai huruf berikutnya. Saat wakaf, ganti tanwin dengan a panjang, yaitu mad iwad.",
+    "tanwin": "Bingkai menandai tanwin. Saat wasal, terapkan hukum tanwin sesuai huruf berikutnya. Saat berhenti dengan sukun, tanwin gugur.",
+    "silah": "Bingkai menandai harakat ha dhamir dan huruf silah kecilnya. Silah dibaca saat wasal dan gugur ketika berhenti pada ha sukun.",
+    "frame": "Bingkai kecil pada font tajwid mengelilingi sebagian tanda pada kata. Perhatikan konteks dan tanda wakaf di sekitarnya untuk menentukan tempat berhenti.",
+    "frame-separated-madd": "Bingkai mengelilingi tanda mad. Saat wasal, kata berikutnya diawali hamzah sehingga hukumnya mad munfasil. Jika tepat berhenti di kata ini, mad dibaca sepanjang dua harakat.",
+    "frame-closed-ta-before-waw": "Dua bingkai mengelilingi tanwin dammah dan dua titik ta marbutah. Saat wasal, baca ta dan leburkan bunyi nun tanwin ke waw dengan ghunnah. Saat wakaf, baca akhirannya sebagai ha sukun.",
+    "frame-closed-ta-before-fa": "Dua bingkai mengelilingi tanwin fathah dan dua titik ta marbutah. Saat wasal, baca ta dan samarkan tanwin sebelum fa. Saat wakaf, baca ha sukun.",
+    "frame-silah-kubra": "Bingkai mengelilingi kasrah ha dhamir, ya silah kecil, dan tanda mad. Kata berikutnya diawali hamzah sehingga saat wasal berlaku silah kubra. Saat wakaf dengan sukun, ha dibaca sukun dan silah gugur.",
+    "frame-kasr-tanwin-before-dhal": "Bingkai mengelilingi tanwin kasrah. Saat wasal, samarkan bunyi nun tanwin sebelum dzal. Saat wakaf dengan sukun, tanwin gugur dan hamzah akhir disukunkan.",
+    "frame-kasr-tanwin-before-waw": "Bingkai mengelilingi tanwin kasrah. Saat wasal, leburkan bunyi nun tanwin ke waw dengan ghunnah. Saat wakaf dengan sukun, tanwin gugur dan hamzah akhir disukunkan.",
+    "frame-fath-tanwin-before-ba": "Bingkai mengelilingi fathah dan mim kecil tanda iqlab. Saat wasal, bunyi nun tanwin berubah menjadi mim samar dengan ghunnah sebelum ba. Saat wakaf, tanwin fathah berubah menjadi a panjang dua harakat.",
+    "frame-final-nun-with-shaddah": "Satu bingkai mengelilingi fathah pada nun akhir dan satu lagi pada tasydidnya. Saat wasal, baca nun bertasydid dengan fathah dan ghunnah. Saat wakaf dengan sukun, fathah gugur dan ghunnah tetap ada.",
+    "frame-fath-tanwin-before-waw": "Bingkai mengelilingi tanwin fathah. Saat wasal, leburkan bunyi nun tanwin ke waw dengan ghunnah. Saat wakaf, tanwin berubah menjadi a panjang dua harakat."
+  }
+}

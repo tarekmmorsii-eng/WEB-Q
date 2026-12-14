@@ -54,7 +54,7 @@ export default function WebMutashabihatQuiz(props: Props) {
     ] as const;
 
     return (
-        <div className="app-modal fixed inset-0 z-[1250] flex" dir={t.dir} lang={language}>
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir} lang={language}>
             <section ref={menu} data-web-mutashabihat-quiz role="dialog" aria-modal="true" aria-labelledby="web-quiz-title"
                 onKeyDown={event => handleWebQuizKeys(event, onClose)} className="web-quiz-panel flex max-w-[40rem] flex-col">
                 <header className="modal-standard-header shrink-0">

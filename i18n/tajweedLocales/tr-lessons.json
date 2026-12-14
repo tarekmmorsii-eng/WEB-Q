@@ -1,0 +1,2474 @@
+{
+  "ghunnah": {
+    "title": "Şeddeli nûn ve mîmde gunne",
+    "first": "Bir nûn veya mîm bulun.",
+    "next": "Üzerinde şedde olup olmadığına bakın.",
+    "rule": "Şeddeli nûn veya mîmin gunnesini iki hareke miktarı sürdürün.",
+    "terms": "Gunne, nûn ve mîmle birlikte duyulan geniz sesidir. Şedde harfi çift okutur. Bu derste şeddeli harfin belirgin gunnesi ele alınır.",
+    "how": "Nûnu dil ucunun mahrecinden, mîmi dudakları kapatarak okuyun. Gunneyi iki hareke kadar sürdürüp sonraki harfe geçin.",
+    "join": "Birleştirerek okurken gunneyi şeddeli harfin üzerinde yapın. Önceki harekeyi kendi uzunluğunda okuyun.",
+    "stop": "Şeddeli nûn veya mîm içeren kelimede durunca gunne kalır. صُمٌّ gibi şeddeli harfle biten bir kelimede sükûnla vakıf yaparken şedde kalır, son hareke veya tenvin okunmaz.",
+    "examples": [
+      {
+        "title": "Şeddeli nûn · Bakara 2:20",
+        "why": "Nûn şeddelidir. Gunnesini iki hareke kadar sürdürün."
+      },
+      {
+        "title": "Şeddeli mîm · Bakara 2:17",
+        "why": "Mîm şeddelidir. Dudaklarınızı kapatıp gunnesini iki hareke kadar sürdürün."
+      },
+      {
+        "title": "Kelime sonunda şeddeli mîm · Bakara 2:18",
+        "why": "Gunne şeddeli mîme aittir. Üzerindeki tenvin ayrı işarettir ve vasılda kendi kuralına tâbidir."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "İşaretli kelimede hangi şeddeli harfin gunnesi uzatılır?",
+        "options": [
+          "ن",
+          "م",
+          "ل"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi şeddeli harfin gunnesi uzatılır?",
+        "options": [
+          "ل",
+          "م",
+          "ن"
+        ],
+        "why": "Mîm şeddelidir. Dudaklar kapatılır ve gunne iki hareke sürdürülür."
+      },
+      {
+        "prompt": "Mîmin çift okunduğunu hangi işaret gösterir?",
+        "options": [
+          "Ötre",
+          "Tenvin",
+          "Şedde"
+        ],
+        "why": "Şedde, harfin çift okunacağını gösterir. Üzerinde yazılan tenvinin vasılda ayrı bir kuralı vardır."
+      },
+      {
+        "prompt": "Şeddeli nûnun gunnesi nereden çıkar?",
+        "options": [
+          "Geniz",
+          "Dudaklar",
+          "Boğazın iç kısmı"
+        ],
+        "why": "Gunne genizden çıkar. Nûnun kendisinin çıkarılmasına dil ucu yardım eder."
+      },
+      {
+        "prompt": "Şeddeli mîmi okurken dudaklar nasıl durur?",
+        "options": [
+          "Açık kalır",
+          "Kapanır",
+          "Alt dudak dişlere değdirilir"
+        ],
+        "why": "Mîm şeddelidir. Dudaklar kapatılır ve gunne iki hareke sürdürülür."
+      },
+      {
+        "prompt": "Şeddeli nûnun gunnesi ne kadar sürer?",
+        "options": [
+          "Bir hareke",
+          "Altı hareke",
+          "İki hareke"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi şeddeli harfin gunnesi uzatılır?",
+        "options": [
+          "س",
+          "ن",
+          "و"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "Nûndan elife geçmeden önce hangi sesi korursunuz?",
+        "options": [
+          "Gunne sesi",
+          "Kalkale yankısı",
+          "Râ sesi"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "Kelime şeddeli nûn ve şeddeli fe içeriyor. Hangisinde gunne vardır?",
+        "options": [
+          "ف",
+          "ت",
+          "ن"
+        ],
+        "why": "Gunne şeddeli nûna aittir. Fe şeddeli olsa da gunne harfi değildir."
+      },
+      {
+        "prompt": "Burada gunneyi uzatmanız gerektiğini ne gösterir?",
+        "options": [
+          "Cîmden önceki harekesiz nûn",
+          "Nûnun üzerindeki şedde",
+          "Cîmin esresi"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "İşaretli kelimenin hangi bölümünde iki harekelik gunne vardır?",
+        "options": [
+          "Şeddeli nûnun gunnesi",
+          "İlk hemzenin esresi",
+          "Nûnun üstünü"
+        ],
+        "why": "İki hareke, nûnun kendi gunnesi içindir. Sonraki elifin med süresi ayrıdır."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi şeddeli harfin gunnesi uzatılır?",
+        "options": [
+          "ح",
+          "ل",
+          "م"
+        ],
+        "why": "Mîm şeddelidir. Dudaklar kapatılır ve gunne iki hareke sürdürülür."
+      },
+      {
+        "prompt": "Sükûnla vakıf yapınca mîmde hangi özellik kalır?",
+        "options": [
+          "Yalnız son tenvin",
+          "Şedde ve gunne",
+          "Gunne yerine tek ötre"
+        ],
+        "why": "Sükûnla durduğunuzda son tenvin düşer ama şeddeli mîm ve gunnesi kalır."
+      },
+      {
+        "prompt": "Sonraki kelimeye geçince şeddeli nûnun gunnesi kalır mı?",
+        "options": [
+          "Evet, şeddeli nûnda kalır",
+          "Şîn sebebiyle düşer",
+          "Şîne geçer"
+        ],
+        "why": "Sonraki kelimedeki şîn, buradaki şeddeli nûnun gunnesini değiştirmez."
+      },
+      {
+        "prompt": "İncelenen nûnu hangi işaret gösterir?",
+        "options": [
+          "Esre",
+          "Sükûn",
+          "Şedde"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi şeddeli harfin gunnesi uzatılır?",
+        "options": [
+          "ه",
+          "ن",
+          "ك"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "Şeddeli nûnu okurken hangi hatadan kaçınmalısınız?",
+        "options": [
+          "Gunneyi bırakmak",
+          "Şeddeli okumak",
+          "Gunneyi genizden vermek"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "Bu iki kelimedeki şeddeli harfler nasıl farklıdır?",
+        "options": [
+          "Yalnız bede gunne vardır",
+          "İkisinde de iki harekelik gunne vardır",
+          "Nûnda uzatılan gunne vardır, bede yoktur"
+        ],
+        "why": "Gunne nûn ve mîme aittir. Bede şedde olması gunneye işaret etmez."
+      },
+      {
+        "prompt": "Hem işareti hem okunuşunu hangi seçenek doğru açıklar?",
+        "options": [
+          "Sâkin nûn ve kalkale",
+          "Şeddeli nûn ve iki harekelik gunne",
+          "Şeddeli mîm ve iki harekelik gunne"
+        ],
+        "why": "Nûn şeddelidir. Gunnesi iki hareke sürer."
+      },
+      {
+        "prompt": "Kuralı uygulamadan önce neyi belirlemelisiniz?",
+        "options": [
+          "Üzerinde şedde bulunan mîm",
+          "Sonraki kelimenin ilk harfi",
+          "Önceki kelimenin harekesi"
+        ],
+        "why": "Mîm şeddelidir. Dudaklar kapatılır ve gunne iki hareke sürdürülür."
+      }
+    ]
+  },
+  "qalqalah": {
+    "title": "Kalkale",
+    "first": "Beş kalkale harfinden birini bulun.",
+    "next": "Okuyuşta harekesiz olup olmadığına bakın.",
+    "rule": "Kalkale, beş harften biri aslen veya vakıf sebebiyle sâkin olduğunda, çıkışında kısa bir yankının duyulmasıdır.",
+    "terms": "Harfler ق، ط، ب، ج، د olup قُطْبُ جَدٍّ ifadesinde toplanır. Sükûn, ünsüzden sonra hareke sesi gelmemesidir.",
+    "how": "Harfin mahrecini kapatıp kısa yankıyı duyuracak şekilde açın. Sonuna hareke eklemeyin.",
+    "join": "Vasılda zaten sâkin olan harfe kalkale uygulayın. تَجْعَلُوا kelimesindeki cîm buna örnektir. Harekeli harfi kendi harekesiyle okuyun.",
+    "stop": "Sükûnla vakıfta kelimenin sonu bu beş harften biriyse kalkale yapılır. وَتَبَّ örneğindeki gibi şeddeli sonda daha belirgin duyulur.",
+    "examples": [
+      {
+        "title": "Kelime içinde sükûn · Bakara 2:22",
+        "why": "Buradaki cîm harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "title": "Vakıfta kâf (ق) · Târık 86:1",
+        "why": "Sükûnla durunca son kâf harekesiz kalır, kalkale ile duyurulur."
+      },
+      {
+        "title": "Vakıfta şeddeli be · Tebbet 111:1",
+        "why": "Ayet şeddeli be ile biter. Durunca şeddeyi koruyun ve hareke eklemeden kalkaleyi duyurun."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "İşaretli kelimede hangi harfe kalkale uygulanır?",
+        "options": [
+          "ج",
+          "ع",
+          "ل"
+        ],
+        "why": "Cîm burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harfe kalkale uygulanır?",
+        "options": [
+          "ص",
+          "ب",
+          "ر"
+        ],
+        "why": "Be burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "Cîme neden kalkale uygulanır?",
+        "options": [
+          "Üzerinde şedde var",
+          "Kelimenin son harfi",
+          "Harekesiz bir kalkale harfi"
+        ],
+        "why": "Cîm burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harfe kalkale uygulanır?",
+        "options": [
+          "ب",
+          "ص",
+          "ط"
+        ],
+        "why": "Be burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "Bu kelimedeki sâkin kalkale harfi hangisidir?",
+        "options": [
+          "ق",
+          "ب",
+          "ك"
+        ],
+        "why": "Be burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harfe kalkale uygulanır?",
+        "options": [
+          "د",
+          "ع",
+          "ب"
+        ],
+        "why": "Be burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretli kelimede kalkale nerede yapılır?",
+        "options": [
+          "Ayndan önceki sâkin dâlde",
+          "Dâlden sonraki aynda",
+          "Son vavda"
+        ],
+        "why": "Dâl burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "Burada hangi harekesiz harfe kalkale uygulanır?",
+        "options": [
+          "ي",
+          "ل",
+          "ج"
+        ],
+        "why": "Cîm burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harfe kalkale uygulanır?",
+        "options": [
+          "خ",
+          "د",
+          "ل"
+        ],
+        "why": "Dâl burada harekesizdir ve beş kalkale harfinden biridir."
+      },
+      {
+        "prompt": "İşaretlenen dâle ne zaman kalkale yapılır?",
+        "options": [
+          "Vasılda ve vakıfta",
+          "Sükûnla vakıfta",
+          "Yalnızca vasılda"
+        ],
+        "why": "يَلِدْ kelimesindeki dâl vasılda zaten sâkindir. Bu kelimede durulursa sükûn kalır."
+      },
+      {
+        "prompt": "İşaretli iki kelimede de hangi harfe kalkale yapılır?",
+        "options": [
+          "ل",
+          "ي",
+          "د"
+        ],
+        "why": "Hem يَلِدْ hem يُولَدْ kelimesinin son dâli sâkindir."
+      },
+      {
+        "prompt": "Bu kelimedeki kâfa (ق) ne zaman kalkale yapılır?",
+        "options": [
+          "Vasılda ve vakıfta",
+          "Sükûnla vakıfta",
+          "Yalnızca vasılda"
+        ],
+        "why": "Sükûnla vakıfta son kâfa (ق) kalkale yapılır."
+      },
+      {
+        "prompt": "İşaretli kelimede durunca hangi harfe kalkale yapılır?",
+        "options": [
+          "ط",
+          "ح",
+          "م"
+        ],
+        "why": "Sükûnla vakıfta son tıya kalkale yapılır."
+      },
+      {
+        "prompt": "Bu ayetin sonunda durunca kalkaleyi ne daha belirgin yapar?",
+        "options": [
+          "Beden sonraki tenvin",
+          "Bedeki esre",
+          "Şeddeli bede durmak"
+        ],
+        "why": "وَتَبَّ kelimesinin son besi şeddelidir. Dururken şeddeyi koruyun, üstünü bırakın."
+      },
+      {
+        "prompt": "Ayette sükûnla durunca beye ne olur?",
+        "options": [
+          "Esresini korur",
+          "Sâkinleşir ve kalkale yapılır",
+          "Okunmaz"
+        ],
+        "why": "Vakıfta son be sâkinleşir. Kısa kalkale yankısını duyurun."
+      },
+      {
+        "prompt": "İşaretli kelimeyi sonrakine bağlarken kâfı (ق) nasıl okursunuz?",
+        "options": [
+          "Harekesini korur, sükûn yankısı yapılmaz",
+          "Sükûn ve kalkale uygulanır",
+          "Okunuştan çıkarılır"
+        ],
+        "why": "وَبَرْقٌ kelimesindeki kâf (ق) vasılda harekelidir, sükûnla vakıfta sâkinleşir."
+      },
+      {
+        "prompt": "Bu harekeli kâfa (ق) vasılda kalkale yapılır mı?",
+        "options": [
+          "Evet, çünkü kâf (ق) kalındır",
+          "Evet, çünkü ardından dâl gelir",
+          "Hayır, burada kâf (ق) harekelidir"
+        ],
+        "why": "Kalkale için harf harekesiz olmalıdır. Buradaki kâf (ق) üstünlüdür."
+      },
+      {
+        "prompt": "Sâkin cîmi mahrecinden nasıl ayırırsınız?",
+        "options": [
+          "Kısa bir üstün ekleyin",
+          "Hareke eklemeden mahrecinden ayırın",
+          "Yerine gunne uygulayın"
+        ],
+        "why": "Kalkale, ünsüzün sükûnunu koruyarak kısa bir yankıyı duyurmaktır."
+      },
+      {
+        "prompt": "Bu kelimede sükûnla durmanız gerekirse hangi harfe kalkale yapılır?",
+        "options": [
+          "ب",
+          "ر",
+          "ي"
+        ],
+        "why": "Vakıfta son be sâkinleşir. Kısa kalkale yankısını duyurun."
+      },
+      {
+        "prompt": "Burada durduğunuzda dâl hangi iki şartı taşır?",
+        "options": [
+          "Şeddeli oluşu ve ardından gelen med",
+          "Önceki hareke ve kendi ötresi",
+          "Kalkale harfidir ve sâkinleşir"
+        ],
+        "why": "Vakıfta son dâl sâkinleşir. Kısa kalkale yankısını duyurun."
+      }
+    ]
+  },
+  "tafkhim": {
+    "title": "Tefhîm (kalın okuma)",
+    "first": "İsti‘lâ harfleriyle râ harfini ayırt edin.",
+    "next": "Rânın harekesine ve çevresine bakın.",
+    "rule": "خُصَّ ضَغْطٍ قِظْ ifadesindeki yedi harf her durumda kalın okunur. Kalınlığın derecesi değişir. Râ, harekesine ve çevresine göre kalın veya ince okunur.",
+    "terms": "Tefhîm harfin sesini kalınlaştırmak, terkîk ise inceltmektir. İsti‘lâ harfleri خ، ص، ض، غ، ط، ق، ظ harfleridir. Mushaf seçili örnekleri renkle gösterir.",
+    "how": "Harfi mahrecinden çıkarın. İsti‘lâ harflerinde dilin arkası yükselir. Harekeyi koruyun. Üstünlü ve ötreli râ kalın, esreli râ ince okunur.",
+    "join": "Vasılda gerçekten okunan harekeye bakın. Öncesi üstün veya ötre olan sâkin râ kalındır. Aynı kelimede öncesi aslî esre olan ve sonrasında isti‘lâ harfi bulunmayan sâkin râ ince okunur.",
+    "stop": "Kelimenin sonundaki râ vakıf sebebiyle sâkinleşirse hükmüne tekrar bakın. قَدِيرٌ kelimesinde râ vasılda ötreyle kalın, sükûnla vakıfta önündeki sâkin yâ sebebiyle ince okunur.",
+    "examples": [
+      {
+        "title": "Kalın kâf (ق) · Bakara 2:17",
+        "why": "Kâf (ق) isti‘lâ harflerindendir ve kalın okunur."
+      },
+      {
+        "title": "Üstünden sonra sâkin râ · Bakara 2:22",
+        "why": "Aynı kelimede râ, üstünden sonra sâkin olduğu için kalın okunur."
+      },
+      {
+        "title": "Vasıl ve vakıfta râ · Bakara 2:20",
+        "why": "قَدِيرٌ kelimesindeki râ vasılda kalın, sükûnla vakıfta incedir. Ayet kaydı ayet sonunda durur."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "İşaretli kelimedeki isti‘lâ harfi hangisidir?",
+        "options": [
+          "ق",
+          "س",
+          "د"
+        ],
+        "why": "Kâf (ق) isti‘lâ harfi olduğu için kalın kalır."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harf kalın kalır?",
+        "options": [
+          "م",
+          "ص",
+          "ن"
+        ],
+        "why": "Sâd isti‘lâ harfi olduğu için kalın kalır."
+      },
+      {
+        "prompt": "Burada sâkin olan isti‘lâ harfi hangisi?",
+        "options": [
+          "ل",
+          "م",
+          "ظ"
+        ],
+        "why": "Zı isti‘lâ harfi olduğu için kalın kalır."
+      },
+      {
+        "prompt": "İşaretli kelimede hangi harf çifti isti‘lâ harflerindendir?",
+        "options": [
+          "ص · ط",
+          "ص · ر",
+          "ر · ط"
+        ],
+        "why": "Sâd ve tı isti‘lâ harflerindendir. Buradaki râ da üstünlü olduğu için kalındır."
+      },
+      {
+        "prompt": "Esre, bu kâfı (ق) ince yapar mı?",
+        "options": [
+          "Evet, kâf (ق) ince olur",
+          "İsti‘lâ harfi olduğu için kalın kalır",
+          "Sâkin kalkale harfi hâline getirir"
+        ],
+        "why": "Kâf (ق) isti‘lâ harfi olduğu için kalın kalır."
+      },
+      {
+        "prompt": "İşaretli kelimedeki râyı vasılda nasıl okursunuz?",
+        "options": [
+          "Terkîk, yani ince okuma",
+          "Gunne",
+          "Tefhîm, yani kalın okuma"
+        ],
+        "why": "Burada râ üstünü sebebiyle kalındır."
+      },
+      {
+        "prompt": "İşaretli kelimedeki râyı vasılda nasıl okursunuz?",
+        "options": [
+          "Terkîk, yani ince okuma",
+          "Tefhîm, yani kalın okuma",
+          "Gunne"
+        ],
+        "why": "Buradaki râ esresi sebebiyle incedir."
+      },
+      {
+        "prompt": "İşaretli kelimedeki râ neden kalın okunur?",
+        "options": [
+          "Esrelidir",
+          "Üstünlüdür",
+          "Esreden sonra sâkindir"
+        ],
+        "why": "Burada râ üstünü sebebiyle kalındır."
+      },
+      {
+        "prompt": "Bu şeddeli râyı ne kalın yapar?",
+        "options": [
+          "Esresi",
+          "Yalnız şeddesi",
+          "Ötresi"
+        ],
+        "why": "Buradaki râ ötresi sebebiyle kalındır."
+      },
+      {
+        "prompt": "Sâkin râ burada neden kalın okunur?",
+        "options": [
+          "Bu kelimede üstünden sonra gelir",
+          "Arkasından ötre gelir",
+          "Her sâkin râ kalındır"
+        ],
+        "why": "Râ aynı kelime içinde üstünden sonra sâkin geldiği için kalın okunur."
+      },
+      {
+        "prompt": "Bu kelimedeki râ ve kâfı (ق) hangi ifade doğru tanımlar?",
+        "options": [
+          "İkisi de ince okunur",
+          "Râ ince, kâf (ق) kalın okunur",
+          "Râ kalın, kâf (ق) ince okunur"
+        ],
+        "why": "Râ esreli olduğu için ince, kâf (ق) isti‘lâ harfi olduğu için kalındır."
+      },
+      {
+        "prompt": "Râ esreden sonra sâkindir. Burada niçin kalın okunur?",
+        "options": [
+          "Önünde vasıl hemzesi vardır",
+          "Vasılda ötre alır",
+          "Aynı kelimede arkasından tı gelir"
+        ],
+        "why": "Sâkin râdan sonra aynı kelimede üstünlü tı gelir. Tı bir isti‘lâ harfidir ve bu örnekte râ kalın okunur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki râyı vasılda nasıl okursunuz?",
+        "options": [
+          "Terkîk, yani ince okuma",
+          "Tefhîm, yani kalın okuma",
+          "Gunne"
+        ],
+        "why": "Buradaki râ esresi sebebiyle incedir."
+      },
+      {
+        "prompt": "Bu kelimeden sonra okumaya devam ederseniz râ nasıl okunur?",
+        "options": [
+          "Terkîk, yani ince okuma",
+          "Tefhîm, yani kalın okuma",
+          "Gunne"
+        ],
+        "why": "Vasılda râ ötreli olduğu için kalındır."
+      },
+      {
+        "prompt": "Bu kelimede sükûnla durunca râyı ne ince yapar?",
+        "options": [
+          "Önünde med elifi vardır",
+          "Ötresini korur",
+          "Med yâsından sonra sâkinleşir"
+        ],
+        "why": "Sükûnla vakıfta rânın harekesi düşer. Önündeki sâkin med yâsı burada râyı ince yapar."
+      },
+      {
+        "prompt": "Sükûnla vakıfta ayet sonundaki râ nasıl okunur?",
+        "options": [
+          "Tefhîm, yani kalın okuma",
+          "Terkîk, yani ince okuma",
+          "Gunne"
+        ],
+        "why": "Râ aynı kelime içinde üstünden sonra sâkin geldiği için kalın okunur."
+      },
+      {
+        "prompt": "Râ burada vasılda ve sükûnla vakıfta nasıl okunur?",
+        "options": [
+          "Her iki durumda kalın",
+          "Her iki durumda ince",
+          "Vasılda ince, vakıfta kalın"
+        ],
+        "why": "Vasılda esrelidir. Vakıfta sâkin yâdan sonra sükûn alır. Her iki durumda ince okunur."
+      },
+      {
+        "prompt": "Belirli artikelden sonra gelen hangi harf isti‘lâ harfidir?",
+        "options": [
+          "د",
+          "ل",
+          "ض"
+        ],
+        "why": "Dâd isti‘lâ harflerindendir ve kalın kalır."
+      },
+      {
+        "prompt": "Tı üzerinde sükûnla durulursa harf kalın kalır mı?",
+        "options": [
+          "Evet, bir isti‘lâ harfidir",
+          "Hayır, durunca bütün sâkin harfler ince olur",
+          "Hayır, kalkale harfidir"
+        ],
+        "why": "Tı vasılda da vakıfta da kalın kalır. Sükûnla vakıfta ayrıca kalkale yapılır."
+      },
+      {
+        "prompt": "Sâkin râdan sonraki hangi harf burada onun okunuşunu etkiler?",
+        "options": [
+          "د",
+          "ص",
+          "م"
+        ],
+        "why": "Arkasındaki üstünlü sâd isti‘lâ harflerindendir. Burada rânın kalın okunmasına sebep olur."
+      }
+    ]
+  },
+  "natural": {
+    "title": "Medd-i tabîî",
+    "first": "Kısa harekeyi ve ona uygun med harfini bulun.",
+    "next": "Med harfinden sonra hangi harfin geldiğine bakın.",
+    "rule": "Medd-i tabîî, elif, vav veya yânın uzun okunduğu temel süredir. Yakındaki hemze veya sükûn hükmü değiştirmiyorsa iki hareke uzatın.",
+    "terms": "Üstünden sonra elif, ötreden sonra sâkin vav veya esreden sonra sâkin yâ bulunur.",
+    "how": "Elifte â, vavda û ve yâda î sesini iki hareke uzatın. Ölçüyü okuyuş hızınızla uyumlu tutun.",
+    "join": "Med harfi duyuluyor ve kural değişmiyorsa vasılda iki hareke uzar. Vasıl hemzesi düşüp harekesiz iki ses yan yana gelirse önceki med harfi okunuşta düşer.",
+    "stop": "قَلَىٰ kelimesinin son elifi gibi yerlerde hüküm vakıfta da aynıdır. Med harfinden hemen sonra gelen ünsüz vakıf sebebiyle sâkinleşirse medd-i ârız oluşabilir.",
+    "examples": [
+      {
+        "title": "Râdan sonra uzun elif",
+        "why": "⁧ٱلصِّرَٰطَ⁩ kelimesinde küçük elif, üstünlü râ ile harekeli tı arasındadır. Â sesi iki hareke sürer."
+      },
+      {
+        "title": "Ötreli yâdan sonra uzun vav",
+        "why": "⁧يُولَدْ⁩ kelimesinde vav, ötreli yâ ile üstünlü lâm arasındadır. Û sesi iki hareke sürer."
+      },
+      {
+        "title": "Esreli dâlden sonra uzun yâ",
+        "why": "⁧يَهۡدِي⁩ kelimesinde yâ, esreli dâlden sonra gelir. ⁧لِلَّتِي⁩ ile birleştirince harekeli lâm bundan sonra gelir ve î sesi iki hareke sürer."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Mîmden sonra hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "Mîmden sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Dâlden sonraki sesi kaç hareke uzatırsınız?",
+        "options": [
+          "Dört veya beş hareke",
+          "Altı hareke",
+          "İki hareke"
+        ],
+        "why": "Dâlden sonraki med harfi, ötreden sonra gelen vavdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Lâmdan sonraki med harfinden önce hangi kısa hareke gelir?",
+        "options": [
+          "Ötre",
+          "Üstün",
+          "Esre"
+        ],
+        "why": "Lâmdan sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Kelime sonunda lâmdan sonra hangi uzun ünlü duyulur?",
+        "options": [
+          "û",
+          "â",
+          "î"
+        ],
+        "why": "Kelimenin sonunda lâmdan sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Mîmden sonra hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "Mîmden sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Lâmdan sonraki sesi kaç hareke uzatırsınız?",
+        "options": [
+          "Dört veya beş hareke",
+          "Altı hareke",
+          "İki hareke"
+        ],
+        "why": "Lâmdan sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "İkinci beden sonraki med harfinden önce hangi kısa hareke gelir?",
+        "options": [
+          "Esre",
+          "Üstün",
+          "Ötre"
+        ],
+        "why": "İkinci beden sonraki med harfi, esreden sonra gelen yâdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Mîmden sonra hangi uzun ünlü okunur?",
+        "options": [
+          "û",
+          "â",
+          "î"
+        ],
+        "why": "Mîmden sonraki med harfi, ötreden sonra gelen vavdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Kâftan sonra (ق) hangi med harfi gelir?",
+        "options": [
+          "Vav",
+          "Yâ",
+          "Elif"
+        ],
+        "why": "Kâftan (ق) sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Sînden sonraki sesi kaç hareke uzatırsınız?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Sînden sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Dâlden sonraki med harfinden önce hangi kısa hareke gelir?",
+        "options": [
+          "Üstün",
+          "Esre",
+          "Ötre"
+        ],
+        "why": "Dâlden sonraki med harfi, esreden sonra gelen yâdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Hâdan (ح) sonra hangi uzun ünlü okunur?",
+        "options": [
+          "â",
+          "û",
+          "î"
+        ],
+        "why": "Hâdan (ح) sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Mîmden sonra hangi med harfi gelir?",
+        "options": [
+          "Vav",
+          "Yâ",
+          "Elif"
+        ],
+        "why": "Mîmden sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "İkinci vavdan sonraki sesi kaç hareke uzatırsınız?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "İkinci vavdan sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Cîmden sonraki med harfinden önce hangi kısa hareke gelir?",
+        "options": [
+          "Ötre",
+          "Üstün",
+          "Esre"
+        ],
+        "why": "Cîmden sonraki med harfi, ötreden sonra gelen vavdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Vasılda ayndan sonra hangi uzun ünlü okunur?",
+        "options": [
+          "â",
+          "î",
+          "û"
+        ],
+        "why": "Vasılda ayndan sonraki med harfi, ötreden sonra gelen vavdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Sînden sonra hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "Sînden sonraki med harfi, esreden sonra gelen yâdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Râdan sonraki sesi kaç hareke uzatırsınız?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Râdan sonraki med harfi, üstünden sonra gelen eliftir. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Vasılda beden sonraki med harfinden önce hangi kısa hareke gelir?",
+        "options": [
+          "Ötre",
+          "Üstün",
+          "Esre"
+        ],
+        "why": "Vasılda beden sonraki med harfi, ötreden sonra gelen vavdır. Medd-i tabîî iki harekedir."
+      },
+      {
+        "prompt": "Kâftan (ق) sonra hangi uzun ünlü okunur?",
+        "options": [
+          "â",
+          "û",
+          "î"
+        ],
+        "why": "Kâftan (ق) sonraki med harfi, esreden sonra gelen yâdır. Medd-i tabîî iki harekedir."
+      }
+    ]
+  },
+  "separated": {
+    "title": "Medd-i munfasıl",
+    "first": "İlk kelimenin sonunda med harfini bulun.",
+    "next": "Sonraki kelimenin başında okunan bir hemze arayın.",
+    "rule": "Bir kelime med harfiyle biter, sonraki kelime okunan bir hemzeyle başlarsa ilk kelimenin med harfi uzatılır. İki ses ayrı kelimelerde bulunduğu için bu med munfasıldır.",
+    "terms": "Kat‘ hemzesi hem vasılda hem başlangıçta okunur. İlk kelimenin sonundaki sesi uzatıp hemzeyi okuyun.",
+    "how": "Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatın. Aynı okuyuş boyunca muttasıl ve munfasıl medde seçtiğiniz ölçüyü koruyun.",
+    "join": "İki kelimeyi birleştirince önce uzun ünlüyü, sonra hemzeyi duyarsınız. Örnekte ikisini bu sırayla bulun.",
+    "stop": "Bu örneklerde ilk kelimede durunca sonraki kelimenin başındaki hemze okunmaz. Kalan uzun ünlü medd-i tabîî olarak iki hareke okunur.",
+    "examples": [
+      {
+        "title": "İlk kelimenin sonunda elif",
+        "why": "⁧إِنَّآ⁩ uzun elifle biter, ⁧أَنزَلۡنَٰهُ⁩ hemzeyle başlar. Birleştirirken önce elifi uzatıp sonra hemzeyi okuyun."
+      },
+      {
+        "title": "Sonraki kelimenin hemzesinden önce uzun vav",
+        "why": "⁧قَالُوٓاْ⁩ kelimesinin son duyulan sesi uzun vavdır. Sonraki elif yazılır ama okunmaz. Vasılda ⁧ءَامَنَّا⁩ kelimesinin başındaki hemze gelir."
+      },
+      {
+        "title": "Sonraki kelimenin hemzesinden önce uzun yâ",
+        "why": "⁧إِنِّيٓ⁩ kelimesinin son sesi uzun yâdır. Vasılda hemen ardından ⁧أَنَا۠⁩ kelimesinin hemzesi gelir. Yâyı uzatın."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "İşaretli kelime hangi med harfiyle biter?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Bu medde sebep olan hemze nerededir?",
+        "options": [
+          "Aynı kelimede",
+          "Med harfinin önünde",
+          "Sonraki kelimenin başında"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Burada vasılda medd-i munfasılın sebebi nedir?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze okuyuşta ne zaman karşılaşır?",
+        "options": [
+          "İlk kelimenin sonunda durunca",
+          "Kelimeleri birleştirdiğinizde",
+          "Yalnız ikinci kelimeyle başlandığında"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "İşaretli kelime uzun yâyla biter, sonraki kelime hemzeyle başlar. Vasılda medd-i munfasıl oluşur. Hafs’ın Şâtıbiyye yolunda dört veya beş hareke uzatılır. Aynı okuyuşta muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "İşaretli kelime hangi med harfiyle biter?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "İşaretli kelime uzun vavla biter. Ardından gelen kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Bu medde sebep olan hemze nerededir?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "İşaretli kelime uzun vavla biter. Ardından gelen kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Burada vasılda medd-i munfasılın sebebi nedir?",
+        "options": [
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "İşaretli kelime uzun vavla biter. Ardından gelen kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze okuyuşta ne zaman karşılaşır?",
+        "options": [
+          "İlk kelimenin sonunda durunca",
+          "Yalnız ikinci kelimeyle başlandığında",
+          "Kelimeleri birleştirdiğinizde"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "İşaretli kelime uzun elifle biter, sonraki kelime hemzeyle başlar. Vasılda medd-i munfasıl oluşur. Hafs’ın Şâtıbiyye yolunda dört veya beş hareke uzatılır. Aynı okuyuşta muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "İşaretli kelime hangi med harfiyle biter?",
+        "options": [
+          "Vav",
+          "Elif",
+          "Yâ"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Bu medde sebep olan hemze nerededir?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Burada vasılda medd-i munfasılın sebebi nedir?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden hemen sonra okunan hemze"
+        ],
+        "why": "İşaretli kelime uzun yâyla biter. Sonraki kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze okuyuşta ne zaman karşılaşır?",
+        "options": [
+          "Kelimeleri birleştirdiğinizde",
+          "İlk kelimenin sonunda durunca",
+          "Yalnız ikinci kelimeyle başlandığında"
+        ],
+        "why": "İşaretli kelime uzun yâyla biter. Sonraki kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "İşaretli kelime uzun elifle biter, sonraki kelime hemzeyle başlar. Vasılda medd-i munfasıl oluşur. Hafs’ın Şâtıbiyye yolunda dört veya beş hareke uzatılır. Aynı okuyuşta muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "İşaretli kelime hangi med harfiyle biter?",
+        "options": [
+          "Vav",
+          "Yâ",
+          "Elif"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Bu medde sebep olan hemze nerededir?",
+        "options": [
+          "Aynı kelimede",
+          "Sonraki kelimenin başında",
+          "Med harfinin önünde"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Burada vasılda medd-i munfasılın sebebi nedir?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "İşaretli kelime uzun vavla biter. Ardından gelen kelime hemzeyle başlar, dolayısıyla vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze okuyuşta ne zaman karşılaşır?",
+        "options": [
+          "Kelimeleri birleştirdiğinizde",
+          "İlk kelimenin sonunda durunca",
+          "Yalnız ikinci kelimeyle başlandığında"
+        ],
+        "why": "İşaretli kelime uzun elifle biter. Sonraki kelime hemzeyle başladığından vasılda medd-i munfasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "İşaretli kelime uzun yâyla biter, sonraki kelime hemzeyle başlar. Vasılda medd-i munfasıl oluşur. Hafs’ın Şâtıbiyye yolunda dört veya beş hareke uzatılır. Aynı okuyuşta muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      }
+    ]
+  },
+  "connected": {
+    "title": "Medd-i muttasıl",
+    "first": "Med harfini bulun.",
+    "next": "Aynı kelimede hemen sonrasında hemze arayın.",
+    "rule": "Aynı kelimede med harfinden sonra hemze gelirse med harfi doğal süresinden fazla uzatılır. İki ses aynı kelimede bulunduğu için bu med muttasıldır.",
+    "terms": "Hemze ⁧جَآءَ⁩ örneğindeki gibi tek başına veya ⁧ٱلسَّآئِلَ⁩ örneğindeki gibi bir taşıyıcı üzerinde olabilir. Her iki yazımda da uzun ünlüden sonraki hemzeyi bulun.",
+    "how": "Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatın. Aynı okuyuş boyunca muttasıl ve munfasıl medde seçtiğiniz ölçüyü koruyun.",
+    "join": "Med harfi ile hemze aynı kelimededir. Uzun ünlüyü uzattıktan sonra hemzeyi harekesiyle okuyun.",
+    "stop": "Vakıfta med harfi ile hemze ayrılmaz. Hemze kelime sonunda olup tam sükûnla durulursa Şâtıbiyye yolunda altı hareke de mümkündür.",
+    "examples": [
+      {
+        "title": "Aynı kelimede hemzeden önce uzun elif",
+        "why": "⁧جَآءَ⁩ kelimesinde uzun elif, üstünlü cîm ile hemze arasındadır. Elifi uzatın."
+      },
+      {
+        "title": "Aynı kelimede hemzeden önce uzun vav",
+        "why": "⁧بِٱلسُّوٓءِ⁩ kelimesinde uzun vav, ötreli sînden sonra gelir. Aynı kelimede hemen arkasından hemze gelir."
+      },
+      {
+        "title": "Aynı kelimede hemzeden önce uzun yâ",
+        "why": "⁧وَجِاْيٓءَ⁩ kelimesinde uzun ses esreli cîmden sonraki yâdır ve arkasından hemen hemze gelir. Yâdan önce yazılan elif okunmaz."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Hemzeden hemen önce hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze nerede karşılaşır?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Med harfinin önünde",
+          "Aynı kelimede"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki meddi ne uzatır?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu, medd-i muttasıldır. Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatılır. Aynı okuyuşun muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "Hemzeden hemen önce hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze nerede karşılaşır?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Med harfinin önünde",
+          "Aynı kelimede"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki meddi ne uzatır?",
+        "options": [
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Aynı kelimede uzun vavın hemen sonrasında hemze bulunur. Bu, medd-i muttasıldır. Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatılır. Aynı okuyuşun muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "Hemzeden hemen önce hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "Uzun vavı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze nerede karşılaşır?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "Uzun vavı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki meddi ne uzatır?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "Uzun vavı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Aynı kelimede uzun vavın hemen sonrasında hemze bulunur. Bu, medd-i muttasıldır. Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatılır. Aynı okuyuşun muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "Hemzeden hemen önce hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "Uzun vavı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze nerede karşılaşır?",
+        "options": [
+          "Aynı kelimede",
+          "Sonraki kelimenin başında",
+          "Med harfinin önünde"
+        ],
+        "why": "Uzun yâyı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki meddi ne uzatır?",
+        "options": [
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "Uzun yâyı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Uzun yâyı aynı kelimede hemen hemze izler. Bu, medd-i muttasıldır. Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatılır. Aynı okuyuşun muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      },
+      {
+        "prompt": "Hemzeden hemen önce hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "Uzun yâyı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Med harfi ile hemze nerede karşılaşır?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "Uzun yâyı aynı kelimede hemen hemze izler. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "İşaretli kelimedeki meddi ne uzatır?",
+        "options": [
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu sırada medd-i muttasıl oluşur."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda bu med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Aynı kelimede uzun elifin hemen sonrasında hemze bulunur. Bu, medd-i muttasıldır. Hafs’ın Şâtıbiyye yolunda vasılda dört veya beş hareke uzatılır. Aynı okuyuşun muttasıl ve munfasıl med ölçüsü tutarlı olmalıdır."
+      }
+    ]
+  },
+  "necessary": {
+    "title": "Medd-i lâzım",
+    "first": "Kelime içinde veya bir mukattaa harfinin adında med harfi bulun.",
+    "next": "Hemen ardından aslî bir sükûn arayın.",
+    "rule": "Med harfinden sonra aslî sükûn gelirse medd-i lâzım olur. Bu dersteki yerlerde altı hareke uzatın. Örneklerden biri, şeddeli bir harften önceki eliftir. Şeddeli harfin ilk parçası sâkindir.",
+    "terms": "Kelime içindeyse kelimî, mukattaa harfinin adındaysa harfîdir. Müsakkal çeşidinde sâkin harf ardından gelene katılır. Muhaffef çeşidinde ayrı okunur. Mukattaa harflerinden ayn dört veya altı hareke okunabilir.",
+    "how": "Uzun ünlüyü altı hareke sürdürün. Ardından şeddeli harfi tam çıkarın veya ⁧قَافْ⁩ gibi bir harf adının sonundaki sâkin harfi okuyun.",
+    "join": "Sükûn kelimenin veya harf adının parçasıdır. Bu yüzden sebep vasılda da kalır.",
+    "stop": "Bu derste gösterilen yerlerde aslî sükûn vakıfta da kaldığından altı hareke uygulanır.",
+    "examples": [
+      {
+        "title": "Kelime içinde, şeddeli lâmdan önce elif",
+        "why": "⁧ٱلضَّآلِّينَ⁩ kelimesinde elif şeddeli lâmdan önce gelir. Elifi altı hareke uzatın, sonra şeddeli lâmı okuyun."
+      },
+      {
+        "title": "Harf adında, ⁧الم⁩ içindeki lâm",
+        "why": "Harf adını ⁧لَامْ⁩ diye okuyun. Eliften sonra gelen sâkin mîm, vasılda sonraki mîme katılır. Elif altı hareke sürer."
+      },
+      {
+        "title": "Harf adında, sûrenin başındaki kâf (ق)",
+        "why": "Harf adını ⁧قَافْ⁩ diye okuyun. İsminde eliften sonra aslî sükûnlu fe vardır, bu yüzden elif altı hareke uzatılır."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Kelimedeki medd-i lâzımdan sonra hangi harf gelir?",
+        "options": [
+          "ج",
+          "ق",
+          "ل"
+        ],
+        "why": "Eliften sonra şeddeli cîm gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Burada medd-i lâzımın sebebi nedir?",
+        "options": [
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn"
+        ],
+        "why": "Eliften sonra şeddeli cîm gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Bu kelimede medd-i lâzım kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Eliften sonra şeddeli kâf (ق) gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Kelimedeki medd-i lâzımdan sonra hangi harf gelir?",
+        "options": [
+          "ج",
+          "ر",
+          "ق"
+        ],
+        "why": "Eliften sonra şeddeli râ gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Burada medd-i lâzımın sebebi nedir?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden hemen sonra okunan hemze"
+        ],
+        "why": "Vavdan sonra şeddeli nûn gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Bu kelimede medd-i lâzım kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "Eliften sonra şeddeli kâf (ق) gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Kelimedeki medd-i lâzımdan sonra hangi harf gelir?",
+        "options": [
+          "م",
+          "ج",
+          "ق"
+        ],
+        "why": "Eliften sonra şeddeli mîm gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Burada medd-i lâzımın sebebi nedir?",
+        "options": [
+          "Med harfinden sonra aslî sükûn",
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden hemen sonra okunan hemze"
+        ],
+        "why": "Eliften sonra şeddeli hı gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "Bu kelimede medd-i lâzım kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "Eliften sonra şeddeli kâf (ق) gelir. Sükûn harfin okunuşunda aslî olduğu için med altı harekedir."
+      },
+      {
+        "prompt": "⁧صَادْ⁩ adında uzun ünlüden sonra hangi sâkin harf gelir?",
+        "options": [
+          "ج",
+          "د",
+          "ق"
+        ],
+        "why": "Harfin adı ⁧صَادْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧لَامْ⁩ harf adında med kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Harfin adı ⁧لَامْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "Buradaki ⁧مِيمْ⁩ harf adında med nerededir?",
+        "options": [
+          "Sûre başındaki bir harfin adında",
+          "Bir kelime içinde",
+          "İki kelime arasında"
+        ],
+        "why": "Harfin adı ⁧مِيمْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧كَافْ⁩ harf adında med neden lâzımdır?",
+        "options": [
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden hemen sonra okunan hemze",
+          "Med harfinden sonra aslî sükûn"
+        ],
+        "why": "Harfin adı ⁧كَافْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧سِينْ⁩ adında uzun ünlüden sonra hangi sâkin harf gelir?",
+        "options": [
+          "ن",
+          "ج",
+          "ق"
+        ],
+        "why": "Harfin adı ⁧سِينْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧مِيمْ⁩ harf adında med kaç harekedir?",
+        "options": [
+          "Altı hareke",
+          "İki hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Harfin adı ⁧مِيمْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "Buradaki ⁧سِينْ⁩ harf adında med nerededir?",
+        "options": [
+          "Bir kelime içinde",
+          "İki kelime arasında",
+          "Sûre başındaki bir harfin adında"
+        ],
+        "why": "Harfin adı ⁧سِينْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧صَادْ⁩ adında med neden lâzımdır?",
+        "options": [
+          "Vakıf sebebiyle oluşan sükûn",
+          "Med harfinden sonra aslî sükûn",
+          "Med harfinden hemen sonra okunan hemze"
+        ],
+        "why": "Harfin adı ⁧صَادْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧مِيمْ⁩ adında uzun ünlüden sonra hangi sâkin harf gelir?",
+        "options": [
+          "ج",
+          "م",
+          "ق"
+        ],
+        "why": "Harfin adı ⁧مِيمْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "⁧قَافْ⁩ harf adında med kaç harekedir?",
+        "options": [
+          "Altı hareke",
+          "İki hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Harfin adı ⁧قَافْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      },
+      {
+        "prompt": "Buradaki ⁧نُونْ⁩ harf adında med nerededir?",
+        "options": [
+          "Bir kelime içinde",
+          "İki kelime arasında",
+          "Sûre başındaki bir harfin adında"
+        ],
+        "why": "Harfin adı ⁧نُونْ⁩ diye okunur. Uzun ünlüden sonra aslî sükûnlu bir harf vardır. Bu yüzden med altı harekedir."
+      }
+    ]
+  },
+  "silah-kubra": {
+    "title": "Büyük sıla meddi",
+    "first": "İki harekeli harf arasındaki tekil üçüncü şahıs zamirinin hâsını bulun.",
+    "next": "Sonraki kelimenin başında okunan bir hemze arayın.",
+    "rule": "Vasılda iki harekeli harf arasındaki zamir hâsı ötreliyse uzun vav, esreliyse uzun yâ sesiyle bağlanır. Sonraki kelimenin başında okunan hemze varsa bu bağ sesi uzatılır.",
+    "terms": "Zamir hâsı, ⁧مَالَهُۥٓ⁩ örneğindeki gibi üçüncü tekil eril kişiyi gösteren ektir. Örneklerde bağ sesi hâdan sonra küçük vav veya yâ ile gösterilir.",
+    "how": "Hâyı harekesiyle okuyup hemzeden önce ona uygun sesi uzatın. Hafs’ın Şâtıbiyye yolunda aynı okuyuşun munfasıl med ölçüsüne uygun dört veya beş hareke kullanın.",
+    "join": "Vasılda önce hâdan sonraki uzun ünlü, sonra sonraki kelimenin hemzesi duyulur.",
+    "stop": "Bu örneklerde zamir hâsının bulunduğu kelimede durunca hâ sâkin okunur, bağ sesi düşer.",
+    "examples": [
+      {
+        "title": "Üstünlü hemzeden önce ötreli hâ",
+        "why": "⁧مَالَهُۥٓ⁩ kelimesinde ötreli hâdan önce üstünlü lâm gelir. ⁧أَخۡلَدَهُۥ⁩ ile vasılda okunan hemzeden önce küçük vavı uzatın."
+      },
+      {
+        "title": "Üstünlü hemzeden önce esreli hâ",
+        "why": "⁧بِهِۦٓ⁩ örneğinde hâ ve önündeki be esrelidir. ⁧أَزۡرِي⁩ ile vasılda hâdan sonraki küçük yâ sesini uzatın."
+      },
+      {
+        "title": "Esreli hemzeden önce ötreli hâ",
+        "why": "⁧أَمۡرُهُۥٓ⁩ örneğinde hâ ve önündeki râ ötrelidir. ⁧إِذَآ⁩ okunan esreli hemzeyle başlar. Zamir hâsından sonraki küçük vavı uzatın."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Burada zamir hâsını hangi uzun ünlü bağlar?",
+        "options": [
+          "Vav",
+          "Yâ",
+          "Elif"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bu sılayı büyük sıla yapan hemze nerede?",
+        "options": [
+          "Aynı kelimede",
+          "Med harfinin önünde",
+          "Sonraki kelimenin başında"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bağ ünlüsünden önce zamir hâsında hangi kısa hareke vardır?",
+        "options": [
+          "Ötre",
+          "Esre",
+          "Üstün"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda büyük sıla meddi kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Dört veya beş hareke",
+          "Altı hareke"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın. O okuyuşta munfasıl medle aynı ölçüyü kullanın."
+      },
+      {
+        "prompt": "İşaretli kelimede durunca bağ ünlüsüne ne olur?",
+        "options": [
+          "Hâ sâkinleşir ve bağ ünlüsü düşer",
+          "Bağ ünlüsü tam uzunluğunu korur",
+          "Bağ ünlüsü iki hareke sürer"
+        ],
+        "why": "Bağ ünlüsü vasılda duyulur. Bu kelimede durulursa hâ sâkin okunur ve ek vav ya da yâ sesi düşer."
+      },
+      {
+        "prompt": "Burada zamir hâsını hangi uzun ünlü bağlar?",
+        "options": [
+          "Yâ",
+          "Elif",
+          "Vav"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bu sılayı büyük sıla yapan hemze nerede?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bağ ünlüsünden önce zamir hâsında hangi kısa hareke vardır?",
+        "options": [
+          "Ötre",
+          "Esre",
+          "Üstün"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda büyük sıla meddi kaç harekedir?",
+        "options": [
+          "İki hareke",
+          "Altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın. O okuyuşta munfasıl medle aynı ölçüyü kullanın."
+      },
+      {
+        "prompt": "İşaretli kelimede durunca bağ ünlüsüne ne olur?",
+        "options": [
+          "Bağ ünlüsü tam uzunluğunu korur",
+          "Hâ sâkinleşir ve bağ ünlüsü düşer",
+          "Bağ ünlüsü iki hareke sürer"
+        ],
+        "why": "Bağ ünlüsü vasılda duyulur. Bu kelimede durulursa hâ sâkin okunur ve ek vav ya da yâ sesi düşer."
+      },
+      {
+        "prompt": "Burada zamir hâsını hangi uzun ünlü bağlar?",
+        "options": [
+          "Vav",
+          "Yâ",
+          "Elif"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bu sılayı büyük sıla yapan hemze nerede?",
+        "options": [
+          "Sonraki kelimenin başında",
+          "Aynı kelimede",
+          "Med harfinin önünde"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bağ ünlüsünden önce zamir hâsında hangi kısa hareke vardır?",
+        "options": [
+          "Ötre",
+          "Üstün",
+          "Esre"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda büyük sıla meddi kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın. O okuyuşta munfasıl medle aynı ölçüyü kullanın."
+      },
+      {
+        "prompt": "İşaretli kelimede durunca bağ ünlüsüne ne olur?",
+        "options": [
+          "Hâ sâkinleşir ve bağ ünlüsü düşer",
+          "Bağ ünlüsü tam uzunluğunu korur",
+          "Bağ ünlüsü iki hareke sürer"
+        ],
+        "why": "Bağ ünlüsü vasılda duyulur. Bu kelimede durulursa hâ sâkin okunur ve ek vav ya da yâ sesi düşer."
+      },
+      {
+        "prompt": "Burada zamir hâsını hangi uzun ünlü bağlar?",
+        "options": [
+          "Yâ",
+          "Elif",
+          "Vav"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bu sılayı büyük sıla yapan hemze nerede?",
+        "options": [
+          "Aynı kelimede",
+          "Sonraki kelimenin başında",
+          "Med harfinin önünde"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın."
+      },
+      {
+        "prompt": "Bağ ünlüsünden önce zamir hâsında hangi kısa hareke vardır?",
+        "options": [
+          "Esre",
+          "Ötre",
+          "Üstün"
+        ],
+        "why": "Zamir hâsı ötrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun vav sesiyle bağlayın."
+      },
+      {
+        "prompt": "Şâtıbiyye yolunda vasılda büyük sıla meddi kaç harekedir?",
+        "options": [
+          "Dört veya beş hareke",
+          "İki hareke",
+          "Altı hareke"
+        ],
+        "why": "Zamir hâsı esrelidir ve sonraki kelime okunan hemzeyle başlar. Vasılda hâyı uzun yâ sesiyle bağlayın. O okuyuşta munfasıl medle aynı ölçüyü kullanın."
+      },
+      {
+        "prompt": "İşaretli kelimede durunca bağ ünlüsüne ne olur?",
+        "options": [
+          "Bağ ünlüsü tam uzunluğunu korur",
+          "Bağ ünlüsü iki hareke sürer",
+          "Hâ sâkinleşir ve bağ ünlüsü düşer"
+        ],
+        "why": "Bağ ünlüsü vasılda duyulur. Bu kelimede durulursa hâ sâkin okunur ve ek vav ya da yâ sesi düşer."
+      }
+    ]
+  },
+  "silent": {
+    "title": "Gri · Okuyuşta düşen sesler",
+    "first": "Gri harfi veya işareti bulun.",
+    "next": "Konumuna ve yanındaki harflere bakın.",
+    "rule": "Gri, yazıda bulunan fakat normal sesi o bağlamda okunmayan bir yeri gösterir. Bu, vasılda düşen vasıl hemzesi, sonraki harfe katılan bir ünsüz veya yalnız yazıda bulunan bir harf olabilir.",
+    "terms": "Vasıl kelimeleri birbirine bağlayarak okumaktır. İbtidâ, uygun bir yerden okumaya başlamaktır. كَانُوا gibi kelimelerde çoğul vavından sonra ayırıcı bir elif yazılır.",
+    "how": "Kelimenin kalanını yazıldığı gibi okuyun. Kamerî lâm duyulur. Şemsî harf, belirli artikelin ardından şeddeli okunur. Çoğul vavından sonraki elif ayrı ses vermez.",
+    "join": "Önceki kelimeden durmadan geçilince vasıl hemzesi düşer. Şemsî lâm, arkasındaki harfe katılır.",
+    "stop": "Durup ال takısıyla başlayan bir kelimeye yeniden başlarken onun hemzesini üstünle okuyun. Çoğul vavından sonraki elif vakıfta da okunmaz.",
+    "examples": [
+      {
+        "title": "Kamerî lâmla vasıl hemzesi",
+        "why": "لَكُمُ الْأَرْضَ birleştirilince ال takısının ilk hemzesi düşer. Lâm ve أَرْض kelimesinin hemzesi duyulur. الْأَرْضَ ile başlanırsa takının hemzesi üstünle okunur."
+      },
+      {
+        "title": "Sînden önce şemsî lâm",
+        "why": "مِنَ السَّمَاءِ vaslında hemze düşer ve lâm sîne katılır. السَّمَاءِ kelimesiyle başlayınca ilk hemzeyi üstünle, sîni yine şeddeli okuyun."
+      },
+      {
+        "title": "Çoğul vavından sonraki elif",
+        "why": "كَانُوا يَكْذِبُونَ ifadesinde vav duyulur, arkasından yazılan elif okunmaz. كَانُوا üzerinde alıştırma için durunca da son ses uzun ûdur."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "الْأَرْضَ kelimesi لَكُمُ ile birleştirilince başındaki hangi ses düşer?",
+        "options": [
+          "Vasıl hemzesi",
+          "Lâm",
+          "أَرْض kelimesinin hemzesi"
+        ],
+        "why": "ال takısının ilk hemzesi vasılda düşer. Ardından kamerî lâm ve أَرْض kelimesinin hemzesi okunur."
+      },
+      {
+        "prompt": "Alıştırmada doğrudan الْأَرْضَ kelimesinden okumaya nasıl başlarsınız?",
+        "options": [
+          "Yalnız lâm ile",
+          "Vasıl hemzesini üstünle okuyarak",
+          "Vasıl hemzesini esreyle okuyarak"
+        ],
+        "why": "Buradan başlarken ال takısının hemzesini üstünle, ardından kamerî lâmı okuyun."
+      },
+      {
+        "prompt": "لَكُمُ الْأَرْضَ birleştirilince hangi hemze okunmaya devam eder?",
+        "options": [
+          "İlk hemze",
+          "İki hemze de",
+          "Lâmdan sonraki أَرْض hemzesi"
+        ],
+        "why": "أَرْض kelimesinin hemzesi kat‘ hemzesidir. Bu yüzden lâmdan sonraki hemze vasılda duyulur."
+      },
+      {
+        "prompt": "السَّمَاءِ kelimesinde niçin ayrı lâm sesi yoktur?",
+        "options": [
+          "Sîn şemsî harftir ve lâm ona katılır",
+          "Lâm kamerîdir",
+          "Sondaki hemze sebebiyle"
+        ],
+        "why": "Sîn bir şemsî harftir. Lâm ona katılır ve sîn şeddeli okunur."
+      },
+      {
+        "prompt": "السَّمَاءِ kelimesinin başında hangi harf şeddeli okunur?",
+        "options": [
+          "Lâm",
+          "Sîn",
+          "Mîm"
+        ],
+        "why": "Sînin şeddesi, ال takısının lâmının sîne katıldığını gösterir."
+      },
+      {
+        "prompt": "مِنَ السَّمَاءِ birleştirilince ال takısının hemzesine ve lâma ne olur?",
+        "options": [
+          "İkisi de ayrı ayrı okunur",
+          "Hemze duyulur ve lâm düşer",
+          "Hemze düşer, lâm sîne katılır"
+        ],
+        "why": "Kelimeler birleştiği için vasıl hemzesi düşer. Ardından sîn geldiği için lâm ona katılır."
+      },
+      {
+        "prompt": "الصِّرَاطَ kelimesinin lâmına hangi açıklama uyar?",
+        "options": [
+          "Belirli artikelin şemsî lâmı",
+          "Okunan kamerî lâm",
+          "Kelime sonundaki lâm"
+        ],
+        "why": "Sâd bir şemsî harftir. Lâm ona katılır ve sâd şeddeli okunur."
+      },
+      {
+        "prompt": "الْمُسْتَقِيمَ öncesinden bağlanınca lâmı nasıl okunur?",
+        "options": [
+          "Mîme katılır",
+          "Sâkin lâm olarak duyulur",
+          "Şeddeli mîm olarak okunur"
+        ],
+        "why": "Mîm kamerî harftir; bu yüzden lâm okunur. ال takısının hemzesi ise vasılda düşer."
+      },
+      {
+        "prompt": "الثَّمَرَاتِ kelimesinde lâm hangi harfe katılır?",
+        "options": [
+          "Râ",
+          "Sondaki te",
+          "Se (ث)"
+        ],
+        "why": "Takının lâmından hemen sonra şemsî se (ث) gelir ve şeddeli okunur."
+      },
+      {
+        "prompt": "آمَنَ النَّاسُ ifadesinde niçin ayrı lâm sesi duyulmaz?",
+        "options": [
+          "Nûna katılır",
+          "النَّاسُ kelimesinin son ötresi",
+          "آمَنَ kelimesinin üstünü"
+        ],
+        "why": "Nûn şemsî harftir. Takının lâmı ona katılır ve nûn şeddeli okunur."
+      },
+      {
+        "prompt": "كَانُوا kelimesinde vavdan sonra hangi harf yazılmıştır?",
+        "options": [
+          "Kat‘ hemzesi",
+          "Çoğul vavından sonra yazılan elif",
+          "Med yâsı"
+        ],
+        "why": "Elif, çoğul vavından sonra yazılır. Hem vasılda hem vakıfta okunmaz."
+      },
+      {
+        "prompt": "Alıştırmada كَانُوا üzerinde durursanız kelime hangi sesle biter?",
+        "options": [
+          "Vavdan sonra uzun â",
+          "Vavdan sonra hemze",
+          "Ardından başka ses gelmeyen uzun û"
+        ],
+        "why": "Son ses med vavının uzun ûsudur. Ardından yazılı elif yeni ses vermez."
+      },
+      {
+        "prompt": "تَجْعَلُوا kelimesinin sonunda hangi harf yazıldığı hâlde okunmaz?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Lâm"
+        ],
+        "why": "Bu, çoğul vavından sonraki eliftir. Bu örnek لِلَّهِ ile birleştirilince vav duyulur."
+      },
+      {
+        "prompt": "آمِنُوا kelimesinin sonundaki elif neden okunmaz?",
+        "options": [
+          "Belirli artikelin şemsî lâmı",
+          "Çoğul vavından sonra yazılan elif",
+          "Vasıl hemzesi"
+        ],
+        "why": "Sondaki elif çoğul vavından sonra yazılı bir işarettir. آمِنُوا kelimesinin ilk hemzesi okunur."
+      },
+      {
+        "prompt": "قَالُوا أَنُؤْمِنُ birleştirilince hangi elif okunmaz?",
+        "options": [
+          "Kâftan (ق) sonraki med elifi",
+          "أَنُؤْمِنُ kelimesinin hemzesi",
+          "قَالُوا kelimesinde vavdan sonraki elif"
+        ],
+        "why": "قَالُوا kelimesinin yazılı son elifi çoğul vavından sonra gelir. أَنُؤْمِنُ kelimesinin kat‘ hemzesi ise duyulur."
+      },
+      {
+        "prompt": "كَفَرُوا kelimesinde vavdan sonraki elif ne zaman okunmaz?",
+        "options": [
+          "Hem vasılda hem vakıfta",
+          "Yalnızca vakıfta",
+          "Yalnızca vasılda"
+        ],
+        "why": "Bu elif çoğul vavından sonraki yazılı harftir. Her iki okuyuşta da yazıda bulunur."
+      },
+      {
+        "prompt": "أُولَٰئِكَ kelimesinin ilk hemzesinden sonra yazılan hangi harf okunmaz?",
+        "options": [
+          "Lâm",
+          "Vav",
+          "Kef (ك)"
+        ],
+        "why": "İlk hemzeden sonraki vav yazıya aittir. Okunuş ötreli kısa hemze sesiyle başlar."
+      },
+      {
+        "prompt": "Alıştırmada تَفْعَلُوا üzerinde durursanız son duyulan harf hangisidir?",
+        "options": [
+          "Elif",
+          "Lâm",
+          "Vav"
+        ],
+        "why": "Okunuş med vavıyla biter. Ardından yazılan elif okunmaz."
+      },
+      {
+        "prompt": "إِنَّ اللَّهَ ifadesinde Allah lafzının başındaki hemzeye ne olur?",
+        "options": [
+          "İki kelime birleştirilince düşer",
+          "Vasılda esre alır",
+          "Vasılda iki hareke uzatılır"
+        ],
+        "why": "إِنَّ ile Allah lafzı birleştirilince Allah lafzının başındaki vasıl hemzesi düşer."
+      },
+      {
+        "prompt": "فَإِنْ ile لَمْ birleştirilince nûn neden ayrı duyulmaz?",
+        "options": [
+          "Çoğul vavından sonra yazılan elif",
+          "Sâkin nûn lâma katılır",
+          "Vasıl hemzesi"
+        ],
+        "why": "Kelimeler birleştirilince sâkin nûndan sonra lâm gelir. Nûn gunnesiz olarak lâma katılır."
+      }
+    ]
+  },
+  "stop-frame": {
+    "title": "Çerçeve · Vakıfta kelime sonu",
+    "first": "Kelime sonundaki çerçeveli yeri bulun.",
+    "next": "Kelime sonunun vasılda ve vakıfta okunuşunu karşılaştırın.",
+    "rule": "Bu örneklerde çerçeve, durunca okunuşu değişen harekeyi veya işareti gösterir. Kelime sonuna uygun vakıf kuralını uygulayın.",
+    "terms": "Vakıf, daha sonra devam etmek üzere nefes için durmaktır. Küçük cîm ve صِلَى gibi işaretler durulabilecek yerleri gösterir. Çerçeve ise kelime sonunun okunuşuna dikkat çeker.",
+    "how": "Önce son harfi belirleyin. Sükûnla vakıfta kısa harekeyi bırakın. Kapalı teyi sâkin hâ olarak okuyun. دِينًا örneğinde üstün tenvini yerine uzun â okuyun.",
+    "join": "Vasılda yazılı harekeyi veya bağlama uygun tenvin kuralını uygulayın. Kapalı teyi te olarak okuyun.",
+    "stop": "Uygun yerde durunca o sona ait vakıf kuralını uygulayın. Duracağınız yeri seçerken mushafın vakıf işaretine ve anlama bakın.",
+    "examples": [
+      {
+        "title": "الْمَوْتِ kelimesinin son esresi",
+        "why": "الْمَوْتِ ile وَاللَّهُ birleştirilince tenin esresi duyulur. Sonraki küçük cîm işaretinde durunca te sükûnla okunur. Çerçeve esreyi çevreler, cîm ise kelimeden sonra gelir."
+      },
+      {
+        "title": "الْحِجَارَةُ kelimesinde kapalı te",
+        "why": "Örnek yazı tipinde ötre ve iki nokta ayrı çerçevededir. أُعِدَّتْ ile birleştirince son harf ötreli te, وَالْحِجَارَةُ üzerinde durunca sâkin hâ okunur."
+      },
+      {
+        "title": "دِينًا kelimesinde üstün tenvini",
+        "why": "دِينًا ile فَمَنِ birleştirilince tenvin fe önünde ihfâ edilir. دِينًا üzerinde durunca medd-i ivazla tenvin yerine uzun â okunur."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "الْمَوْتِ kelimesinde çerçeve hangi harekeyi gösterir?",
+        "options": [
+          "Esre",
+          "Üstün",
+          "Ötre"
+        ],
+        "why": "Çerçeve son tenin esresini çevreler. Esre vasılda okunur, sükûnla vakıfta düşer."
+      },
+      {
+        "prompt": "الْمَوْتِ üzerinde durduğunuzda en son hangi harf okunur?",
+        "options": [
+          "Sâkin vav",
+          "Sâkin te",
+          "Sâkin hâ"
+        ],
+        "why": "Yazıdaki açık te, te olarak kalır. Burada durunca esresi düşer."
+      },
+      {
+        "prompt": "Esrenin çerçevesinden ayrı olan hangi işaret burada durulabileceğini gösterir?",
+        "options": [
+          "Tenin üzerindeki şedde",
+          "Numaralı ayet işareti",
+          "Kelimenin ardındaki küçük cîm"
+        ],
+        "why": "Kelime sonrasındaki küçük cîm, durmanın mümkün olduğu yeri gösterir. Harekeyi çevreleyen çerçeve, okunuşta değişecek yeri gösterir."
+      },
+      {
+        "prompt": "وَالْحِجَارَةُ vakıfta nasıl biter?",
+        "options": [
+          "Sâkin hâ",
+          "Ötreli te",
+          "Uzun â"
+        ],
+        "why": "Kelimenin sonundaki kapalı te, durunca sâkin hâ olarak okunur."
+      },
+      {
+        "prompt": "وَالْحِجَارَةُ ile أُعِدَّتْ birleştirilince kapalı te nasıl okunur?",
+        "options": [
+          "Sâkin hâ",
+          "Ötresiyle birlikte te",
+          "Esreyle birlikte te"
+        ],
+        "why": "Vasılda kapalı te, te olarak okunur. Burada yazılı harekesi ötredir."
+      },
+      {
+        "prompt": "Örnek mushaf yazısında الْحِجَارَةُ kelimesinin sonunda niçin iki çerçeve var?",
+        "options": [
+          "Ayet burada bitiyor",
+          "Te iki şedde taşıyor",
+          "Ötreyi ve kapalı tenin iki noktasını gösterirler"
+        ],
+        "why": "Örnek yazıda ötre ve iki nokta ayrı çerçevelerdedir. Durunca sonda sâkin hâ duyulur."
+      },
+      {
+        "prompt": "دِينًا vakıfta nasıl biter?",
+        "options": [
+          "Medd-i ivazdan gelen uzun â ile",
+          "Tenvinin nûn sesiyle",
+          "Sâkin hâ ile"
+        ],
+        "why": "دِينًا örneğinde üstün tenvini durunca uzun â ile karşılanır. Bu medd-i ivazdır."
+      },
+      {
+        "prompt": "دِينًا ile فَمَنِ birleştirilince hangi kural uygulanır?",
+        "options": [
+          "Vakıfta medd-i ivaz",
+          "Feden önceki tenvine ihfâ",
+          "Açıkça okunan tenvin nûnu"
+        ],
+        "why": "Fe bir ihfâ harfidir. Vasılda önceki tenvine ihfâ uygulanır."
+      },
+      {
+        "prompt": "İşaretli kelimede üstün tenvini var. Durunca sonunu nasıl okursunuz?",
+        "options": [
+          "Tenvinli te",
+          "Teden sonra ivaz olarak uzun â",
+          "Sâkin hâ"
+        ],
+        "why": "Burada tenvin kapalı te üzerindedir. Vakıfta o harfi sâkin hâ okuyun."
+      },
+      {
+        "prompt": "İşaretli kelime فَاذْكُرُوا ile birleştirilince tenvinden hemen sonra hangi harf gelir?",
+        "options": [
+          "Fe",
+          "Zel",
+          "Vasıl hemzesi"
+        ],
+        "why": "فَاذْكُرُوا kelimesinin ilk harfi fe, tenvinden hemen sonra gelerek ihfâya sebep olur."
+      },
+      {
+        "prompt": "ذَٰلِكَ üzerinde durunca sondaki üstün nasıl değişir?",
+        "options": [
+          "Uzun â olur",
+          "Kef sâkinleşir ve üstün düşer",
+          "Ötre olur"
+        ],
+        "why": "Çerçeve kefin üstününü çevreler. Üstün vasılda duyulur. Sükûnla durunca kelime sâkin kefle biter."
+      },
+      {
+        "prompt": "ذَٰلِكَ kelimesindeki çerçeve neyi bulmaya yardım eder?",
+        "options": [
+          "Sonraki kelime",
+          "Zelden sonraki küçük elif",
+          "Kefin vakıfta düşen harekesi"
+        ],
+        "why": "Çerçeve son üstünü çevreler. Kelimenin zel, uzun â, lâm ve kef sesleri vakıfta da okunur."
+      },
+      {
+        "prompt": "الْأَنْهَارُ ile كُلَّمَا birleştirilince son râdan sonra hangi hareke duyulur?",
+        "options": [
+          "Ötre",
+          "Esre",
+          "Sükûn"
+        ],
+        "why": "Ötre vasılda kalır. Sükûnla vakıfta hareke düşer."
+      },
+      {
+        "prompt": "قَبْلُ üzerinde durunca hangi son harf sâkin olur?",
+        "options": [
+          "Be",
+          "Lâm",
+          "Kâf (ق)"
+        ],
+        "why": "Lâm son harftir. Sükûnla durunca ötresi düşer."
+      },
+      {
+        "prompt": "مُتَشَابِهًا üzerinde durunca sonunda ne duyulur?",
+        "options": [
+          "Uzamasız sâkin hâ",
+          "Sâkin nûn",
+          "Sonra uzun â gelen hâ"
+        ],
+        "why": "Hâ kelimenin kendi harfidir. Ardından gelen üstün tenvini vakıfta uzun â olur."
+      },
+      {
+        "prompt": "مُطَهَّرَةٌ kelimesinin kapalı tesinde durduğunuzda son ses nedir?",
+        "options": [
+          "Sâkin hâ",
+          "Ötreli te",
+          "Tenvinin nûn sesi"
+        ],
+        "why": "Vakıfta ötre tenvini düşer ve kapalı te sâkin hâ okunur."
+      },
+      {
+        "prompt": "سَمَاوَاتٍ üzerinde durunca sonda hangi harf okunur?",
+        "options": [
+          "Sâkin hâ",
+          "Sâkin te",
+          "Sâkin nûn"
+        ],
+        "why": "Son yazılı harf açık tedir ve te olarak kalır. Durunca esre tenvini düşer."
+      },
+      {
+        "prompt": "لَكَ ile قَالَ birleştirilince keften sonra hangi sesi okursunuz?",
+        "options": [
+          "Esre",
+          "Ötre",
+          "Üstün"
+        ],
+        "why": "Kef vasılda üstünlü, sükûnla vakıfta sâkindir."
+      },
+      {
+        "prompt": "الْأَرْضِ kelimesinin sonundaki dâd, sükûnla vakıfta nasıl duyulur?",
+        "options": [
+          "Sükûn",
+          "Esre",
+          "Üstün"
+        ],
+        "why": "Sükûnla vakıfta son esre düşer ve dâd harfi okunmaya devam eder."
+      },
+      {
+        "prompt": "بِالْأَزْلَامِ üzerinde durunca okunuşta ne değişir?",
+        "options": [
+          "Mîm okunuştan düşer",
+          "Esre düşer ve mîm sâkin okunur",
+          "Mîm nûna dönüşür"
+        ],
+        "why": "Sükûnla vakıfta esre düşer. Son ünsüz okunur."
+      }
+    ]
+  },
+  "arid": {
+    "title": "Medd-i ârız li’s-sükûn",
+    "first": "Son harften hemen önceki med harfini bulun.",
+    "next": "Son harfin durunca sâkin olup olmadığına bakın.",
+    "rule": "Bir med harfinden sonra kelime sonundaki harekeli ünsüz vakıf sebebiyle sâkinleşirse medd-i ârız li’s-sükûn oluşur. Bu örnekler vasılda medd-i tabîîye döner.",
+    "terms": "Ârız, geçici demektir. Sükûn, duruş sebebiyle oluşur. Med harfleri üstün sonrası elif, ötre sonrası sâkin vav ve esre sonrası sâkin yâdır. Aynı renk, üstün sonrası sâkin vav veya yâ ile oluşan medd-i lîni de gösterebilir.",
+    "how": "Med harfini uzatın ve son ünsüzü sâkin okuyun. Bu örneklerde tam sükûnla durunca iki, dört veya altı hareke mümkündür. Ölçüyü okuyuş hızınıza uygun tutun ve benzer yerlerde aynı ölçüyü koruyun.",
+    "join": "Bu örnekleri sonrasına bağladığınızda son ünsüzün harekesini okuyun ve medd-i tabîîyi iki hareke yapın.",
+    "stop": "Sükûnla vakıf, son harfin harekesini düşürür ve med harfi onun önünde kalır. Bu örneklerde iki, dört veya altı hareke uzatabilirsiniz.",
+    "examples": [
+      {
+        "title": "تَذْهَبُونَ kelimesinde uzun û",
+        "why": "Vav ötreli beden sonra gelir. Durunca nûn sâkin olur ve önceki uzun û uzatılabilir. Vasılda nûnun üstünü ve vavın iki harekesi kalır."
+      },
+      {
+        "title": "الْعَالَمِينَ kelimesinde uzun î",
+        "why": "Yâ esreli mîmden sonra gelir. Ayetin sonunda durulduğunda uzun îden sonraki nûn sâkin olur. Vasılda nûn üstünlü okunur ve yâ iki hareke sürer."
+      },
+      {
+        "title": "النَّاسِ kelimesinde uzun â",
+        "why": "Elif şeddeli ve üstünlü nûndan sonra gelir. Durunca uzun âdan sonraki sîn sâkin olur. Vasılda sîn esresini korur, elif iki hareke sürer."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "تَذْهَبُونَ üzerinde durunca sesi nerede uzatırsınız?",
+        "options": [
+          "Vav",
+          "Nûn",
+          "Be"
+        ],
+        "why": "Vav sâkindir ve ötreden sonra gelir; bu yüzden med harfidir. Sonraki nûn vakıfta sâkinleşir."
+      },
+      {
+        "prompt": "Durunca hangi harfe geçici sükûn gelir?",
+        "options": [
+          "Vav",
+          "Nûn",
+          "Zel"
+        ],
+        "why": "Nûn son harftir. Üstünü vasılda duyulur. Bu duruşta sâkinleşir."
+      },
+      {
+        "prompt": "Sükûnla vakıfta burada hangi ölçülere izin vardır?",
+        "options": [
+          "Bir veya üç hareke",
+          "Yalnız dört veya beş hareke",
+          "İki, dört veya altı hareke"
+        ],
+        "why": "Uzun ûdan sonra nûnda meydana gelen sükûn; iki, dört veya altı harekelik kısa, orta ve uzun biçimlere izin verir."
+      },
+      {
+        "prompt": "تَذْهَبُونَ kelimesinden sonra devam ederseniz vavı kaç hareke uzatırsınız?",
+        "options": [
+          "İki hareke",
+          "Dört hareke",
+          "Altı hareke"
+        ],
+        "why": "Vasılda nûn üstünlüdür ve vav iki harekelik medd-i tabîîdir."
+      },
+      {
+        "prompt": "الْعَالَمِينَ kelimesinde mîmden hemen sonra hangi med harfi gelir?",
+        "options": [
+          "Elif",
+          "Yâ",
+          "Vav"
+        ],
+        "why": "Yâ harekesizdir, esreli mîmden sonra gelir. Ardındaki nûn durunca sâkinleşir."
+      },
+      {
+        "prompt": "الْعَالَمِينَ sonunda medd-i ârızın sebebi nedir?",
+        "options": [
+          "Başta hemze",
+          "Vasılda mîmin üzerinde sükûn",
+          "Vakıfta nûnun üzerinde sükûn"
+        ],
+        "why": "Son nûn, med yâsından hemen sonra gelir ve vakıfta geçici sükûn alır."
+      },
+      {
+        "prompt": "الْعَالَمِينَ sonunda durunca hangi med harfi medd-i tabîî olarak kalır?",
+        "options": [
+          "Ayndan sonraki elif",
+          "Nûndan önceki yâ",
+          "İkisi de medd-i ârız olur"
+        ],
+        "why": "Ayndan sonraki elifin arkasında harekeli lâm kalır. Son nûnun sükûnu yalnız hemen önündeki yâyı etkiler."
+      },
+      {
+        "prompt": "النَّاسِ kelimesinde sînden hemen önce hangi uzun ünlü vardır?",
+        "options": [
+          "Uzun î",
+          "Uzun â",
+          "Uzun û"
+        ],
+        "why": "Üstünlü nûndan sonraki elif uzun â sesini verir. Arkasından sîn gelir."
+      },
+      {
+        "prompt": "النَّاسِ üzerinde durunca hangi harfin son harekesi düşer?",
+        "options": [
+          "Nûn",
+          "Elif",
+          "Sîn"
+        ],
+        "why": "Sükûnla durunca son sînin esresi düşer. Önceki şeddeli nûn olduğu gibi kalır."
+      },
+      {
+        "prompt": "الْخَنَّاسِ kelimesindeki son sînin hemen öncesinde hangi med harfi vardır?",
+        "options": [
+          "Elif",
+          "Vav",
+          "Yâ"
+        ],
+        "why": "Elif sînden hemen önce gelir. Durunca bu uzun âdan sonraki sîn sâkinleşir."
+      },
+      {
+        "prompt": "تَعْلَمُونَ kelimesinde med vavından önce lâma hangi hareke gelir?",
+        "options": [
+          "Esre",
+          "Ötre",
+          "Üstün"
+        ],
+        "why": "Sâkin vavın önündeki lâm ötrelidir. Med vavının düzeni budur."
+      },
+      {
+        "prompt": "يَكْذِبُونَ vasılda vavında hangi med vardır?",
+        "options": [
+          "Medd-i lîn",
+          "Medd-i ârız li’s-sükûn",
+          "Medd-i tabîî"
+        ],
+        "why": "Vasılda nûn üstünlüdür. Vav iki harekelik medd-i tabîîdir."
+      },
+      {
+        "prompt": "Renkli vavda burada medd-i ârız olduğunu nasıl doğrularsınız?",
+        "options": [
+          "Med harfinin arkasındaki nûn vakıfta sâkinleşir",
+          "Aslî sükûn vasılda ve vakıfta kalır",
+          "Vavdan sonra üstün tenvini gelir"
+        ],
+        "why": "Med vavı vasılda harekeli olan nûndan önce gelir. Duruşta meydana gelen geçici sükûn medde sebep olur."
+      },
+      {
+        "prompt": "لِلْكَافِرِينَ kelimesinde durunca hangi bölüm uzatılabilir?",
+        "options": [
+          "Feden önceki elif",
+          "Nûndan önceki yâ",
+          "Nûnun kendisi"
+        ],
+        "why": "Uzun î sesini uzatın. Hemen sonraki nûn, duruş sebebiyle sâkinleşir."
+      },
+      {
+        "prompt": "خَالِدُونَ elif ve vav içerir. Hangisinde vakıfta medd-i ârız olur?",
+        "options": [
+          "Elif",
+          "Her ikisi",
+          "Vav"
+        ],
+        "why": "Vav, duruşta sâkin olan nûndan hemen önce gelir. Önceki elif ise doğal uzunluğunda kalır."
+      },
+      {
+        "prompt": "الْمَوْتِ kelimesindeki vav renklidir. Vakıfta bu medin adı nedir?",
+        "options": [
+          "Medd-i lîn",
+          "Medd-i tabîî",
+          "Medd-i ivaz"
+        ],
+        "why": "Sâkin vav, üstünlü mîmden sonra geldiği için lîn harfidir. Te üzerinde sükûnla vakıf medd-i lîn oluşturur."
+      },
+      {
+        "prompt": "الْبَيْتِ kelimesindeki yâyı lîn harfi yapan nedir?",
+        "options": [
+          "Esreden sonra gelir",
+          "Sâkindir ve üstünden sonra gelir",
+          "Ötrelidir"
+        ],
+        "why": "Be üstünlü, yâ harekesizdir. Te üzerinde sükûnla durunca medd-i lîn oluşur."
+      },
+      {
+        "prompt": "خَوْفٍ kelimesinde feden önce vav var. Önceki hangi hareke vakıfta medd-i lîn örneği oluşturur?",
+        "options": [
+          "Esre",
+          "Ötre",
+          "Üstün"
+        ],
+        "why": "Hı üstünlü ve vav harekesizdir, bu yüzden vav lîn harfidir. Durunca fe sâkin olur."
+      },
+      {
+        "prompt": "أَحَدٌ üzerinde durunca niçin medd-i ârız oluşmaz?",
+        "options": [
+          "Son dâlden önce harekeli bir ünsüz vardır, med harfi yoktur",
+          "Sükûn elifin üzerindedir",
+          "Dâlde üstün tenvini vardır"
+        ],
+        "why": "Durunca dâl sâkin olur ve kalkale yapılır. Önceki hâ (ح) kısa üstünlüdür, gerekli med harfi yoktur."
+      },
+      {
+        "prompt": "أَفْوَاجًا üzerinde durunca üstün tenvininden oluşan son medin adı nedir?",
+        "options": [
+          "Medd-i ârız li’s-sükûn",
+          "Medd-i ivaz",
+          "Medd-i lîn"
+        ],
+        "why": "Durunca üstün tenvini uzun â ile karşılanır. Sondaki bu uzatma medd-i ivazdır."
+      }
+    ]
+  },
+  "leen": {
+    "title": "Vakıfta medd-i lîn",
+    "first": "Üstünden sonra sâkin vav veya yâ bulun.",
+    "next": "Hemen sonraki harfin kelimenin son harfi olduğunu ve vakıfta sâkinleştiğini doğrulayın.",
+    "rule": "Harekeli son ünsüz vakıfta sâkinleşir ve hemen öncesinde lîn harfi varsa lîn harfi iki, dört veya altı hareke uzatılabilir.",
+    "terms": "Lîn harfleri, خَوْف ve قُرَيْش örneklerindeki gibi üstün sonrasındaki sâkin vav ve yâdır. Geçici sükûn, vakıf sebebiyle son ünsüze gelir.",
+    "how": "Vav veya yâdan önceki üstünü koruyun. Vakıfta seçtiğiniz ölçüyle lîn sesini uzatıp son ünsüzü sâkin okuyun.",
+    "join": "Vasılda lîn sesini doğal okuyun ve sonraki ünsüzün harekesini koruyun. Vakıf ölçüleri uygulanmaz. Vasılda lîn harfine iki harekelik sabit med verilmez.",
+    "stop": "Sükûnla vakıfta son ünsüz harekesiz kalır. Önceki lîn harfi iki, dört veya altı hareke uzatılabilir. Anlamın durmaya uygun olduğu yerde uygulayın.",
+    "examples": [
+      {
+        "title": "Şînden önce lîn yâsı · Kureyş 106:1",
+        "why": "Sâkin yâ üstünden sonra gelir. Ayet sonunda şîn sâkin olur. Yâyı iki, dört veya altı hareke uzatmak mümkündür."
+      },
+      {
+        "title": "Feden önce lîn yâsı · Kureyş 106:2",
+        "why": "وَالصَّيْفِ kelimesinin sâkin yâsı üstünden sonra gelir. Ayet sonunda fe sâkin olur ve yâ uzatılabilir."
+      },
+      {
+        "title": "Feden önce lîn vavı · Kureyş 106:4",
+        "why": "Sâkin vav üstünden sonra gelir. Sükûnla durunca tenvin düşer ve fe sâkin olur. Bu durumda vav uzatılabilir."
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "İşaretli kelimedeki lîn harfi hangisidir?",
+        "options": [
+          "ي",
+          "ر",
+          "ش"
+        ],
+        "why": "Sâkin yâ üstünden sonra geldiği için lîn harfidir."
+      },
+      {
+        "prompt": "İşaretli kelimedeki lîn harfi hangisidir?",
+        "options": [
+          "ف",
+          "و",
+          "خ"
+        ],
+        "why": "Sâkin vav üstünden sonra geldiği için lîn harfidir."
+      },
+      {
+        "prompt": "Lîn yâsından önce hangi hareke gelir?",
+        "options": [
+          "Ötre",
+          "Esre",
+          "Üstün"
+        ],
+        "why": "Sâkin yâ üstünden sonra geldiği için lîn harfidir."
+      },
+      {
+        "prompt": "Bu ayetin sonunda durunca hangi harf sâkin olur?",
+        "options": [
+          "ش",
+          "ر",
+          "ي"
+        ],
+        "why": "Kelime şînle biter. Önündeki yâ zaten sâkindir."
+      },
+      {
+        "prompt": "Sükûnla vakıfta hangi uzunlukları kullanabilirsiniz?",
+        "options": [
+          "Yalnız iki hareke",
+          "İki, dört veya altı hareke",
+          "Dört veya beş hareke"
+        ],
+        "why": "Bu yerde sükûnla vakıf; iki, dört veya altı harekelik kısa, orta ve uzun ölçülere izin verir."
+      },
+      {
+        "prompt": "Bu kelimede sükûnla durursanız hangi harf uzatılır?",
+        "options": [
+          "ف",
+          "ص",
+          "ي"
+        ],
+        "why": "Uzatma yâ üzerindedir. Vakıfta fe sâkinleşerek uzatmaya sebep olur."
+      },
+      {
+        "prompt": "Ayet sonunda durulduğunda hangi iki özellik bir araya gelir?",
+        "options": [
+          "Ardından sâkinleşen te bulunan lîn yâsı",
+          "Ardından harekeli te bulunan med vavı",
+          "Esreli yâ ve arkasından şeddeli te"
+        ],
+        "why": "Yâ üstünden sonra gelir. الْبَيْتِ kelimesinin son tesi durunca sâkinleşir."
+      },
+      {
+        "prompt": "İşaretli kelimelerden hangisinde lîn vavı vardır?",
+        "options": [
+          "Her iki kelime",
+          "خَوْفٍ",
+          "جُوعٍ"
+        ],
+        "why": "خَوْفٍ kelimesinde vav üstünden sonra gelir. جُوعٍ kelimesinde ise ötreden sonra gelir ve med harfidir."
+      },
+      {
+        "prompt": "Ayet sonunda durunca iki yâdan hangisi uzatılabilir?",
+        "options": [
+          "Ayndan sonraki ilk yâ",
+          "Her iki yâ",
+          "Son nûndan önceki ikinci yâ"
+        ],
+        "why": "Geçici sükûnu son nûn alır. Hemen önünde yalnız ikinci yâ vardır."
+      },
+      {
+        "prompt": "Durunca lîn yâsından sonra hangi harf sâkinleşir?",
+        "options": [
+          "ن",
+          "ت",
+          "ف"
+        ],
+        "why": "وَشَفَتَيْنِ kelimesinin son nûnu vakıfta sâkinleşir. Lîn yâsı onun hemen önündedir."
+      },
+      {
+        "prompt": "İşaretli kelimeden sonra okumaya devam ederseniz yâyı nasıl okursunuz?",
+        "options": [
+          "Altı hareke uzatın",
+          "Vakıf uzatması olmadan olağan lîn sesi",
+          "Okunuştan çıkarılır"
+        ],
+        "why": "Vasılda son nûnun harekesi kalır. Bu yüzden uzatmaya sebep olacak geçici sükûn yoktur."
+      },
+      {
+        "prompt": "Bu ayet sonunda durunca neden yâyı uzatabilirsiniz?",
+        "options": [
+          "Yâdan sonra hemze gelir",
+          "Nûn aslî sükûnludur",
+          "Lîn yâsından sonraki son nûn geçici sükûn alır"
+        ],
+        "why": "Nûn vasılda esrelidir ve durunca sâkinleşir. Önünde üstünden sonraki sâkin yâ vardır."
+      },
+      {
+        "prompt": "Yazıda lîn harfini bulmak için nasıl bir yâ ararsınız?",
+        "options": [
+          "Son nûndan önceki sâkin yâ",
+          "İlk harekeli yâ",
+          "Her iki yâ"
+        ],
+        "why": "Üstünlü teden sonraki yâ sâkindir. Soru, okurken bu harfi bulmanızı ister."
+      },
+      {
+        "prompt": "Her iki kelimede de son nûndan hemen önce ne vardır?",
+        "options": [
+          "Üstünden sonra sâkin vav",
+          "Üstünden sonra sâkin yâ",
+          "Esreden sonra med yâsı"
+        ],
+        "why": "Her iki kelimede de üstünden sonra sâkin yâ vardır. Soru, yazıdaki lîn harfini bulmanızı ister."
+      },
+      {
+        "prompt": "خَيْرٌ kelimesi sonrakine bağlanınca yâ nasıl okunur?",
+        "options": [
+          "İki harekelik medd-i tabîî ile",
+          "Tenvin sebebiyle altı hareke uzatılır",
+          "Vakıf uzatması olmadan olağan lîn sesi"
+        ],
+        "why": "Yâ bir lîn harfidir. Râ vasılda sükûn almadığından yâ doğal lîn sesiyle okunur."
+      },
+      {
+        "prompt": "Bu yâyı lîn harfi yapan nedir?",
+        "options": [
+          "Üstünden sonra sükûn",
+          "Üstünden sonra harekelidir",
+          "Esreden sonra sükûn"
+        ],
+        "why": "Sâkin yâ üstünden sonra geldiği için lîn harfidir."
+      },
+      {
+        "prompt": "وَالزَّيْتُونِ kelimesindeki lîn harfi niçin ayet sonunda vakıf meddi almaz?",
+        "options": [
+          "Kelime sâkin yâ içermez",
+          "Yâ son harften hemen önce gelmez",
+          "Yâ ötrelidir"
+        ],
+        "why": "Üstünden sonraki yâ kelime içinde lîn harfidir. Son nûndan hemen önce med vavı gelir."
+      },
+      {
+        "prompt": "İşaretli iki örnek nasıl farklıdır?",
+        "options": [
+          "İki medde de med harfinden sonraki hemze sebep olur",
+          "İkisi de vakıfta medd-i lîndir",
+          "الشِّتَاءِ kelimesinde medd-i muttasıl, وَالصَّيْفِ kelimesinde vakıfta medd-i lîn vardır"
+        ],
+        "why": "الشِّتَاءِ örneğinde aynı kelimede med elifinden sonra hemze vardır. وَالصَّيْفِ örneğinde durunca sondaki fe, lîn yâsından sonra sâkinleşir."
+      },
+      {
+        "prompt": "Ayet sonunu durmadan geçerseniz yâyı iki hareke uzatmak gerekir mi?",
+        "options": [
+          "Hayır, olağan lîn sesini okuyun",
+          "Evet, iki hareke gerekir",
+          "Dört hareke gerekir"
+        ],
+        "why": "Buradaki yâ lîn harfidir. Vakfa bağlı uzatma, şînin sükûnuna bağlıdır. Vasılda bu sükûn oluşmaz."
+      },
+      {
+        "prompt": "Hangi sıra, işaretli kelimede dururken medd-i lîni doğru açıklar?",
+        "options": [
+          "Ötreli hı, med vavı ve harekeli fe",
+          "Üstünlü hı, ardından sâkin vav ve vakıfta sâkinleşen fe",
+          "Sâkin hı, harekeli vav ve şeddeli fe"
+        ],
+        "why": "Üstünden sonra sâkin vav lîn harfidir. Ardındaki fe durunca sâkinleşir ve bu, uzatmaya sebep olur."
+      }
+    ]
+  }
+}

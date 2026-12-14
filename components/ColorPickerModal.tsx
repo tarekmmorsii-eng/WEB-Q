@@ -1,115 +1,94 @@
-import ModalLogo from './ModalLogo';
-import React from 'react';
-import { X, Check, Sun, Moon } from 'lucide-react';
-import clsx from 'clsx';
-import { THEMES, Theme, DAY_THEME_ID, NIGHT_THEME_ID } from '../constants/themes';
+import webSettingsLabels from '../i18n/webSettingsText.json';
+import type { Language } from '../i18n/translations';
+import AyahPronunciation from './AyahTransliteration';
+import ModalTitleIcon from './ModalTitleIcon';
+import React, { useState } from 'react';
+import { X, Check, Sun, Moon, Contrast, Palette } from 'lucide-react';
+import { DAY_THEME_ID, HIGH_CONTRAST_THEME_ID, NIGHT_THEME_ID, THEMES, getThemeById, getThemeDisplayName } from '../constants/themes';
+import type { Translations } from '../i18n/translations';
+import './colorPicker.css';
 
 interface ColorPickerModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentThemeId: string;
-    onSelectTheme: (themeId: string) => void;
-    t: any;
+    language: string;
+    onApplyTheme: (themeId: string) => void;
+    t: Translations;
 }
 
-export default function ColorPickerModal({ isOpen, onClose, currentThemeId, onSelectTheme, t }: ColorPickerModalProps) {
+const shortcutsIds = [DAY_THEME_ID, NIGHT_THEME_ID, HIGH_CONTRAST_THEME_ID];
+const swatches = THEMES.filter(theme => !shortcutsIds.includes(theme.id));
+
+// Surah Al-Kawthar 108:2, matching the text bundled in public/quran.json.
+const previewVerse = 'فَصَلِّ لِرَبِّكَ وَانْحَرْ';
+
+export default function ColorPickerModal({ isOpen, onClose, currentThemeId, language, onApplyTheme, t }: ColorPickerModalProps) {
+    const [selectedThemeId, setSelectedThemeId] = useState(currentThemeId);
     if (!isOpen) return null;
 
-    const currentTheme = THEMES.find(t => t.id === currentThemeId);
+    const selectedTheme = getThemeById(selectedThemeId);
+    const { background, text, accent } = selectedTheme.colors;
+    const shortcuts = [
+        { id: DAY_THEME_ID, label: t.lightMode, icon: Sun },
+        { id: NIGHT_THEME_ID, label: t.darkMode, icon: Moon },
+        { id: HIGH_CONTRAST_THEME_ID, label: (webSettingsLabels[language as Language] ?? webSettingsLabels.en).highContrast, icon: Contrast },
+    ];
 
     return (
-        <div className="app-modal fixed inset-0 z-[60] flex items-end justify-center pointer-events-none">
-            {/* Backdrop */}
-            <div
-                className="modal-backdrop-hit-target absolute inset-0 bg-black/50 pointer-events-auto animate-in fade-in duration-300"
-                onClick={onClose}
-            />
-
-            {/* Bottom Sheet */}
-            <div className="w-full max-w-md rounded-t-3xl shadow-2xl relative z-10 animate-in slide-in-from-bottom duration-300 pointer-events-auto pb-10 pt-2 max-h-[85vh] overflow-y-auto bg-[var(--bg-card)] border-t border-[var(--border-primary)]"
-            >
-                {/* Drag Handle & Close */}
-                <div className="relative flex items-center justify-center py-3">
-                    <ModalLogo />
-                    <button
-                        onClick={onClose}
-                        className="absolute right-4 p-2 bg-[var(--bg-secondary)] rounded-full text-[var(--text-primary)] opacity-60 hover:bg-red-900/50 hover:text-red-400 transition-colors"
-                    >
-                        <X size={18} />
+        <div className="app-modal app-modal--notes-aligned dialog-harmonized fixed inset-0 z-[60] flex" dir={t.dir}
+            onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+            onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
+            <div data-color-picker className="modal-size-small color-picker" role="dialog" aria-modal="true" aria-labelledby="color-picker-title">
+                <header className="color-picker-header">
+                    <h2 id="color-picker-title" className="modal-branded-title dialog-heading">
+                        <ModalTitleIcon icon={Palette} />
+                        <span>{t.chooseColor}</span>
+                    </h2>
+                    <button type="button" aria-label={t.close} onClick={onClose} className="modal-standard-close">
+                        <X size={22} aria-hidden="true" />
                     </button>
-                </div>
-
-                <div className="text-center mb-4">
-                    <span className="text-[var(--text-primary)] font-medium text-lg">
-                        {t.chooseColor}
-                    </span>
-                    <div className="text-[var(--text-primary)] opacity-50 text-xs mt-1">
-                        {currentTheme ? (t as any)[`themeName_${currentTheme.id.replace(/-/g, '_')}`] || currentTheme.name : ''}
+                </header>
+                <div className="color-picker-content">
+                    <div className="color-picker-sample">
+                        <div data-theme-preview className="color-picker-verse" dir="rtl" lang="ar" translate="no"
+                            style={{ backgroundColor: background, color: text }}>
+                            <span data-theme-preview-verse>{previewVerse}</span>
+                            <span data-theme-preview-marker className="color-picker-marker" style={{ color: accent }}>٢</span>
+                        </div>
+                        <AyahPronunciation language={language} surah={108} ayah={2} />
+                        <p className="dialog-muted color-picker-name" aria-live="polite">{getThemeDisplayName(selectedTheme, t)}</p>
+                    </div>
+                    <div className="color-picker-choices">
+                        <div className="color-picker-shortcuts">
+                            {shortcuts.map(({ id, label, icon: Icon }) => (
+                                <button key={id} type="button" data-theme-choice={id}
+                                    onClick={() => setSelectedThemeId(id)} aria-pressed={selectedThemeId === id}
+                                    className="dialog-action dialog-selection color-picker-shortcut">
+                                    <Icon size={16} aria-hidden="true" />
+                                    <span>{label}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <div className="color-picker-swatches">
+                            {swatches.map(theme => {
+                                const label = getThemeDisplayName(theme, t);
+                                const selected = selectedThemeId === theme.id;
+                                return (
+                                    <button key={theme.id} type="button" data-theme-choice={theme.id}
+                                        title={label} aria-label={label} aria-pressed={selected}
+                                        onClick={() => setSelectedThemeId(theme.id)}
+                                        className="color-picker-swatch"
+                                        style={{ backgroundColor: theme.colors.background, color: theme.colors.text }}>
+                                        {selected ? <Check size={17} strokeWidth={2.5} aria-hidden="true" /> : <span aria-hidden="true" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
-
-                {/* Day/Night Quick Buttons */}
-                <div className="flex gap-3 mx-6 mb-4">
-                    <button
-                        onClick={() => onSelectTheme(DAY_THEME_ID)}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-all",
-                            currentThemeId === DAY_THEME_ID
-                                ? "border-amber-500 bg-amber-500/20"
-                                : "border-[var(--border-primary)] hover:border-amber-400"
-                        )}
-                    >
-                        <Sun size={20} className="text-amber-400" />
-                        <span className="font-medium text-[var(--text-primary)]">{t.lightMode}</span>
-                    </button>
-                    <button
-                        onClick={() => onSelectTheme(NIGHT_THEME_ID)}
-                        className={clsx(
-                            "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg border-2 transition-all",
-                            currentThemeId === NIGHT_THEME_ID
-                                ? "border-blue-500 bg-blue-500/20"
-                                : "border-[var(--border-primary)] hover:border-blue-400"
-                        )}
-                    >
-                        <Moon size={20} className="text-blue-400" />
-                        <span className="font-medium text-[var(--text-primary)]">{t.darkMode}</span>
-                    </button>
-                </div>
-
-                {/* Color Grid - 4x4 */}
-                <div className="p-6 grid grid-cols-4 gap-4 justify-items-center">
-                    {THEMES.map((theme) => {
-                        const isSelected = currentThemeId === theme.id;
-                        return (
-                            <button
-                                key={theme.id}
-                                onClick={() => onSelectTheme(theme.id)}
-                                className={clsx(
-                                    "w-full aspect-[4/3] rounded-2xl flex items-center justify-center shadow-sm transition-all active:scale-95 border-2 relative overflow-hidden group",
-                                    isSelected
-                                        ? "border-amber-500 ring-2 ring-amber-400 ring-offset-2 ring-offset-[var(--bg-card)]"
-                                        : "border-[var(--border-primary)] hover:border-gray-400 hover:scale-105"
-                                )}
-                                style={{ backgroundColor: theme.colors.background }}
-                                title={(t as any)[`themeName_${theme.id.replace(/-/g, '_')}`] || theme.name}
-                            >
-                                {/* Center Dot / Checkmark */}
-                                <div className="flex items-center justify-center w-full h-full">
-                                    {isSelected ? (
-                                        <div className="bg-amber-500 text-white rounded-full p-1 shadow-md">
-                                            <Check size={14} strokeWidth={3} />
-                                        </div>
-                                    ) : (
-                                        <div
-                                            className="w-2.5 h-2.5 rounded-full opacity-50"
-                                            style={{ backgroundColor: theme.colors.text }}
-                                        />
-                                    )}
-                                </div>
-                            </button>
-                        );
-                    })}
-                </div>
+                <button type="button" data-apply-color-theme className="dialog-action dialog-action--primary color-picker-apply"
+                    onClick={() => onApplyTheme(selectedThemeId)}>{t.apply}</button>
             </div>
         </div>
     );

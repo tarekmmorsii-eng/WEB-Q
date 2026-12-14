@@ -89,3 +89,4 @@ artifacts/tajweed-native-assets/
 /public/data/guide-tafsir/v2/*.json
 !/public/data/guide-tafsir/v2/ar.json
 !/public/data/guide-tafsir/v2/en.json
+/public/data/ayah-irab/

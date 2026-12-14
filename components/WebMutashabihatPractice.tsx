@@ -154,7 +154,7 @@ export default function WebMutashabihatPractice({ page, preset, title, data, con
     };
 
     return (
-        <div className="app-modal fixed inset-0 z-[1250] flex" dir={t.dir}>
+        <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir}>
             <section role="dialog" aria-modal="true" aria-labelledby="mutashabihat-quiz-title" lang={language}
                 data-mutashabihat-quiz onKeyDown={event => handleWebQuizKeys(event, onClose)} className="web-quiz-panel flex max-w-[40rem] flex-col overflow-hidden">
                 <header className="modal-standard-header">

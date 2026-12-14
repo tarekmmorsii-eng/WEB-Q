@@ -1,3 +1,4 @@
+import type { Translations } from '../i18n/translations';
 // Theme definitions - 16 professional color themes
 export interface Theme {
     id: string;
@@ -164,3 +165,8 @@ export const NIGHT_THEME_ID = 'calm-night';
 export const getThemeById = (id: string): Theme => {
     return THEMES.find(t => t.id === id) || THEMES[0];
 };
+
+export function getThemeDisplayName(theme: Theme, t: Translations): string {
+    const label = t[('themeName_' + theme.id.replace(/-/g, '_')) as keyof Translations];
+    return typeof label === 'string' ? label : t.dir === 'rtl' ? theme.nameAr : theme.name;
+}

@@ -36,7 +36,7 @@ export default function InitialLanguageDownload({ language, ready, onDismiss, re
     if (status === 'checking' || status === 'cached') return null;
     const unavailable = !edition?.editionId;
     const offering = status === 'offer' && !unavailable;
-    return <div className="app-modal fixed inset-0 z-[100001] bg-black/60 flex items-center justify-center p-4" dir={t.dir === 'rtl' ? 'rtl' : 'ltr'}>
+    return <div className="app-modal dialog-harmonized fixed inset-0 z-[100001] bg-black/60 flex items-center justify-center p-4" dir={t.dir === 'rtl' ? 'rtl' : 'ltr'}>
         <section role="dialog" aria-modal="true" aria-labelledby="language-download-title" className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white text-slate-800 p-6 text-center shadow-xl">
             {status === 'loading' ? <Loader2 aria-hidden="true" className="animate-spin mx-auto text-amber-600 mb-4" size={36} /> : status === 'done' ? <CheckCircle aria-hidden="true" className="mx-auto text-green-700 mb-4" size={36} /> : null}
             <h2 id="language-download-title" className="modal-branded-title font-bold text-xl" aria-live="polite"><ModalLogo />{unavailable ? t.initialLanguageDownload.unavailable : offering ? (edition.hasWbw ? t.initialLanguageDownload.askBoth : t.initialLanguageDownload.askTafsir) : status === 'done' ? t.initialLanguageDownload.done : t.initialLanguageDownload.title}</h2>

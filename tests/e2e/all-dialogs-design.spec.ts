@@ -10,10 +10,10 @@ test.beforeAll(async()=>{
  import{FeedbackProvider}from'./contexts/FeedbackContext';import{DEFAULT_SETTINGS}from'./utils/settings';import{translations}from'./i18n/translations';
  function App(){const[view,setView]=useState('settings'),[covered,setCovered]=useState(false),[locale,setLocale]=useState('ar');window.setLocale=setLocale;window.calls=[];window.setView=setView;const t=translations[locale];
  return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenIndex={()=>window.calls.push("index")} onOpenSearch={()=>window.calls.push("search")} onOpenMemorization={()=>window.calls.push("stats")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenReminders={()=>window.calls.push("reminders")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
- {covered?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
+ {covered?<Color isOpen currentThemeId="nature" language="ar" onApplyTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
  {view==='stats'?<Stats isOpen ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
  {view==='similar'?<SimilarIndex isOpen language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
- {view==='color'?<Color isOpen currentThemeId="nature" onSelectTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
+ {view==='color'?<Color isOpen currentThemeId="nature" language="ar" onApplyTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
  {view==='calculator'?<Calculator isOpen onClose={()=>setView('none')} currentLanguage="ar" memorizationRatings={[]}/>:null}
  {view==='guide'?<Guide isOpen onClose={()=>setView('none')} language="ar"/>:null}
  {view==='index'?<Index isOpen onClose={()=>setView('none')} onSelectSurah={()=>{}} onSelectPage={()=>{}} language="ar" t={t} bookmarks={[]}/>:null}

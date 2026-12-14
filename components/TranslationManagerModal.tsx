@@ -322,7 +322,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
 
     return (
         <div
-            className="app-modal fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            className="app-modal dialog-harmonized fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm"
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
             <div
