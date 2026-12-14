@@ -2,6 +2,7 @@ import { useWebReadingEditions } from './hooks/useWebReadingEditions';
 import type { TajweedLearningScreen } from './components/TajweedLearningSheet';
 import type { LessonPassage } from './i18n/tajweedLessonTypes';
 import { personalRecitationText } from './i18n/personalRecitationText';
+import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter } from './services/personalRecitations';
 import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors, type ReadingMoreAction } from './components/WebReadingEditions';
 import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
 import { readingViewText } from './i18n/readingViewText';
@@ -41,6 +42,7 @@ const Settings = lazy(() => import('./components/Settings'));
 const TajweedLearningSheet = lazy(() => import('./components/TajweedLearningSheet'));
 const RecordAyahModal = lazy(() => import('./components/RecordAyahModal'));
 const PersonalRecitationsModal = lazy(() => import('./components/PersonalRecitationsModal'));
+const ReciterSurahsSheet = lazy(() => import('./components/ReciterSurahsSheet'));
 const AyahOptionsModal = lazy(() => import('./components/AyahOptionsModal'));
 const SurahRatingModal = lazy(() => import('./components/SurahRatingModal'));
 const MutashabihatModal = lazy(() => import('./components/MutashabihatModal'));
@@ -253,7 +255,15 @@ export default function App() {
     onAudioError: (msg: string) => {
       setToastMessage(msg);
       setPlayingAyahId(null);
-    }
+    },
+    onMissingRecording: globalAyahNumber => {
+      const verse = getAyahFromGlobalNumber(globalAyahNumber);
+      if (!verse) return;
+      const language = settings.language as Language;
+      const name = translations[language]?.surahNames?.[verse.surahNumber - 1] ?? SURAHS[verse.surahNumber - 1].name;
+      setPlayingAyahId(null);
+      setToastMessage(personalRecitationText(language).missing(name, verse.ayahNumber.toLocaleString(language)));
+    },
   });
 
   // ⭐ Wake Lock: إضاءة الشاشة - ساعة واحدة عند الفتح + دائم أثناء التلاوة
@@ -629,6 +639,9 @@ export default function App() {
     return stored;
   });
   const [audioModeActive, setAudioModeActive] = useState(false);
+  const [reciterSurahs, setReciterSurahs] = useState<LocalReciter | null>(null);
+  const [recordedStartPage, setRecordedStartPage] = useState<number | null>(null);
+  const hasRecordedStart = recordedStartPage === currentPage;
   const [playingAyahId, setPlayingAyahId] = useState<string | null>(null);
   const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAudioDownloadOpen, setIsAudioDownloadOpen] = useState(false);
@@ -648,7 +661,9 @@ export default function App() {
 
   // Sync audio settings range with current page
   useEffect(() => {
-    if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {
+    if (hasRecordedStart) return;
+    if (recordedStartPage !== null) setRecordedStartPage(null);
+    if (pageData?.number === currentPage && pageData.ayahs.length > 0) {
       const firstAyah = pageData.ayahs[0];
       const lastAyah = pageData.ayahs[pageData.ayahs.length - 1];
       
@@ -660,8 +675,7 @@ export default function App() {
         endAyah: lastAyah.numberInSurah || 1,
       }));
     }
-  }, [pageData]);
-
+  }, [currentPage, hasRecordedStart, recordedStartPage, pageData]);
 
   const handleToggleSpeed = () => {
     const rates: readonly number[] = PLAYBACK_SPEEDS;
@@ -711,6 +725,25 @@ export default function App() {
       prevReciterIdRef.current = selectedReciterId;
   }, [selectedReciterId, resetAudioSettings]);
 
+  const { stopAudio } = ayahAudio;
+  useEffect(() => {
+    if (!isLocalReciter(selectedReciterId) || selectedReciterId === OWN_RECITER_ID) return;
+    let revision = 0;
+    const refresh = () => {
+      const request = ++revision;
+      void listLocalReciters().then(readers => {
+        if (request !== revision || readers.some(reader => reader.id === selectedReciterId)) return;
+        stopAudio();
+        setPlayingAyahId(null);
+        setRecordedStartPage(null);
+        setSelectedReciterId(current => current === selectedReciterId ? 'husary' : current);
+      }).catch(() => { /* Preserve the selection if the library cannot be inspected. */ });
+    };
+    const unsubscribe = subscribeLocalRecitations(refresh);
+    refresh();
+    return () => { revision++; unsubscribe(); };
+  }, [selectedReciterId, stopAudio]);
+
   // ⭐ Trigger 2: إعادة ضبط عند تغيير السورة يدوياً (ليس تلقائياً أثناء التشغيل)
   useEffect(() => {
       const currentSurah = pageData?.ayahs?.[0]?.surah?.number || null;
@@ -757,10 +790,11 @@ export default function App() {
   }, [selectedReciterId]);
 
   const closeAudioPlayer = useCallback(() => {
-    ayahAudio.stopAudio();
+    stopAudio();
+    setRecordedStartPage(null);
     setAudioModeActive(false);
     setPlayingAyahId(null);
-  }, [ayahAudio]);
+  }, [stopAudio]);
 
   useEffect(() => {
     if (!audioModeActive) setSettingsAudioActive(false);
@@ -778,8 +812,10 @@ export default function App() {
       const globalNum = getGlobalAyahNumber(surah, ayah);
       if (globalNum > 0) {
           closeAudioPlayer();
-          setPlayingAyahId(`${surah}-${ayah}`);
-          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate);
+          const highlight = () => setPlayingAyahId(`${surah}-${ayah}`);
+          const local = isLocalReciter(selectedReciterId);
+          if (!local) highlight();
+          await ayahAudio.playAyahAudio(globalNum, selectedReciterId, audioSettings.playbackRate, undefined, local ? highlight : undefined);
           setPlayingAyahId(null);
       }
   };
@@ -805,7 +841,7 @@ export default function App() {
 
       // Handle navigation to start page if necessary
       const targetStartPage = getAyahPageSync(currentSettings.startSurah, currentSettings.startAyah);
-      if (targetStartPage && targetStartPage !== currentPageRef.current) {
+      if (!isLocalReciter(activeId) && targetStartPage && targetStartPage !== currentPageRef.current) {
           isAudioNavigatingRef.current = true;
           skipSurahResetRef.current = true; // ⭐ تخطي إعادة الضبط عند التنقل البرمجي
           setCurrentPage(targetStartPage);
@@ -817,7 +853,7 @@ export default function App() {
           // If range is not forced, we still start from the selected start but go to the end
           // However, if the user hasn't changed the default start (1:1), 
           // we might want to default to the current page's first ayah for better UX
-          const isDefaultStart = currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
+          const isDefaultStart = !hasRecordedStart && currentSettings.startSurah === 1 && currentSettings.startAyah === 1;
           if (isDefaultStart && pageData && pageData.ayahs && pageData.ayahs.length > 0) {
               const firstAyah = pageData.ayahs[0];
               startGlobal = getGlobalAyahNumber(firstAyah.surah?.number || 1, firstAyah.numberInSurah);
@@ -2614,7 +2650,7 @@ export default function App() {
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
-        e.defaultPrevented || isWebMutashabihatQuizOpen || isReadingMoreOpen || tajweedLearningScreen || recordingVerse || recordings ||
+        e.defaultPrevented || isWebMutashabihatQuizOpen || isReadingMoreOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs ||
         isSearchOpen ||
         isIndexOpen ||
         isSettingsOpen
@@ -2631,7 +2667,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -2822,6 +2858,29 @@ export default function App() {
       setIsSettingsOpen(false);
       setCurrentPage(surah.startPage);
     }
+  };
+
+  const handleOpenRecordedSurah = (readerId: string, surahNumber: number, firstRecordedAyah: number) => {
+    const surah = SURAHS[surahNumber - 1];
+    if (!surah) return;
+    stopAudio();
+    setPlayingAyahId(null);
+    setSelectedReciterId(readerId);
+    setRecordings(null);
+    setReciterSurahs(null);
+    setIsSettingsOpen(false);
+    setRecordedStartPage(surah.startPage);
+    setCurrentPage(surah.startPage);
+    setAudioSettings(previous => ({
+      ...previous,
+      startSurah: surahNumber,
+      startAyah: firstRecordedAyah,
+      endSurah: surahNumber,
+      endAyah: surah.ayahCount,
+      useRangeOnly: false,
+    }));
+    openAudioPlayer();
+    handleUiInteraction();
   };
 
   // Swiper handles touch navigation natively, no need for manual touch state.
@@ -3797,7 +3856,16 @@ export default function App() {
                   setRecordings(null);
                   setRecordingVerse({ surah: verse.surah, ayah: verse.ayah });
                 } : undefined}
+                onOpenImportedSurah={handleOpenRecordedSurah}
                 onClose={() => setRecordings(null)} />}
+            </Suspense>
+          </ReadingDialogScale>
+        )}
+        {reciterSurahs && (
+          <ReadingDialogScale>
+            <Suspense fallback={null}>
+              <ReciterSurahsSheet reader={reciterSurahs} language={settings.language as Language}
+                onOpenSurah={handleOpenRecordedSurah} onClose={() => setReciterSurahs(null)} />
             </Suspense>
           </ReadingDialogScale>
         )}
@@ -3903,25 +3971,24 @@ export default function App() {
         <FloatingAudioPlayer
             isOpen={audioModeActive}
             isUiVisible={showUi}
-            onClose={() => {
-                setAudioModeActive(false);
-                ayahAudio.stopAudio();
-                setPlayingAyahId(null);
-            }}
+            onClose={closeAudioPlayer}
             currentLanguage={settings.language as Language}
             selectedReciterId={selectedReciterId}
-            onSelectReciter={setSelectedReciterId}
+            onSelectReciter={readerId => {
+                setRecordedStartPage(null);
+                setSelectedReciterId(readerId);
+            }}
+            onOpenReciterSurahs={setReciterSurahs}
             isPlaying={ayahAudio.isPlayingSeq || playingAyahId !== null}
             isPaused={ayahAudio.isPaused}
             currentContext={(() => {
                 const activeAyahNum = ayahAudio.currentGlobalAyah;
-                if (activeAyahNum) {
-                    const dest = getAyahFromGlobalNumber(activeAyahNum);
-                    if (dest) {
-                        const surah = SURAHS.find(s => s.number === dest.surahNumber);
-                        const sName = settings.language === 'ar' ? surah?.name : t.surahNames[dest.surahNumber - 1];
-                        return `${sName} - ${t.verse} ${dest.ayahNumber}`;
-                    }
+                const dest = activeAyahNum ? getAyahFromGlobalNumber(activeAyahNum)
+                    : hasRecordedStart ? { surahNumber: audioSettings.startSurah, ayahNumber: audioSettings.startAyah } : null;
+                if (dest) {
+                    const surah = SURAHS[dest.surahNumber - 1];
+                    const sName = settings.language === 'ar' ? surah?.name : t.surahNames[dest.surahNumber - 1];
+                    return `${sName} - ${t.verse} ${dest.ayahNumber}`;
                 }
 
                 if (pageData && pageData.ayahs && pageData.ayahs.length > 0) {
