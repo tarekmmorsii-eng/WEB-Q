@@ -15,10 +15,11 @@ async function openReader(page: Page) {
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
 
-async function clickReaderControl(page: Page, control: Locator) {
+async function clickReaderControl(page: Page, control: Locator, opened?: Locator) {
     const navigation = page.locator('#navigation-bar');
     await expect(navigation).toBeAttached();
     await expect(async () => {
+        if (opened && await opened.isVisible()) return;
         if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
             await page.locator('main').dispatchEvent('click');
         }
@@ -204,7 +205,7 @@ test('organizes settings like the app and keeps drafts until save', async ({ pag
 test('keeps Turkish download text inside the reference dialog on desktop and narrow screens', async ({ page }) => {
     await openReader(page);
     const settings = page.locator('[data-settings-dialog]');
-    await clickReaderControl(page, page.locator('#tour-settings-btn'));
+    await clickReaderControl(page, page.locator('#tour-settings-btn'), settings);
     await settings.locator('[data-settings-section-button="appearance"]').click();
     await settings.getByRole('combobox').first().selectOption('tr');
     await settings.locator('[data-settings-actions] .settings-save').click();
