@@ -142,5 +142,5 @@ test('uses the app Ayah menu and opens its local I’rab and explanation', async
     await expect(menu).toBeVisible();
     await menu.locator('[data-ayah-tafsir-trigger]').click();
     await expect(menu).toHaveAttribute('data-tafsir-panel', 'true');
-    await expect(menu.locator('[data-guide-tafsir="1:6"], .tafsir-source-credit').first()).toBeVisible();
+    await expect(menu.locator('[data-tafsir-source]').first()).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import DeleteIcon from './DeleteIcon';
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 /**
  * TranslationManagerModal
  * واجهة مدير التحميلات - إدارة ترجمات اللغات
@@ -326,25 +326,20 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
             <div
-                className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-[95vw] max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
+                className="modal-size-large bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full flex flex-col overflow-hidden"
+                role="dialog" aria-modal="true" aria-labelledby="translation-manager-title"
                 dir={t.dir}
                 style={{ fontFamily: "'Almarai', sans-serif" }}
             >
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
-                    <div className="flex items-center gap-2">
-                        <Globe size={22} className="text-amber-600" />
-                        <h2 className="modal-branded-title text-lg font-bold text-slate-800 dark:text-slate-100"><ModalLogo />
-                            {t.manageTranslations || 'Download Translation & Word Meanings'}
-                        </h2>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                    >
-                        <X size={20} className="text-slate-500" />
+                <header className="modal-standard-header shrink-0 border-b border-[var(--dialog-line)]">
+                    <h2 id="translation-manager-title" className="modal-branded-title min-w-0 flex-1 text-lg font-bold">
+                        <ModalTitleIcon icon={Globe} />
+                        <span className="min-w-0 break-words">{t.manageTranslations || 'Download Translation & Word Meanings'}</span>
+                    </h2>
+                    <button type="button" aria-label={t.close} onClick={onClose} className="modal-standard-close">
+                        <X size={22} aria-hidden="true" />
                     </button>
-                </div>
+                </header>
 
                 {/* Progress Bar + Message */}
                 {(progressMsg || errorMsg) && (
@@ -377,10 +372,10 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                 )}
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 space-y-2">
                     {/* Arabic - Built-in */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
                             <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-800/60 flex items-center justify-center">
                                 <HardDrive size={16} className="text-amber-600" />
                             </div>
@@ -417,8 +412,8 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                                                 : 'bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600/40 hover:bg-slate-100 dark:hover:bg-slate-700/60'
                                 }`}
                             >
-                                <div className="flex items-center gap-3">
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
                                         isStored ? 'bg-green-100 dark:bg-green-900/40' : 'bg-slate-100 dark:bg-slate-600/60'
                                     }`}>
                                         {isStored ? (
@@ -430,7 +425,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
                                         )}
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex min-w-0 flex-wrap items-center gap-1">
                                             <p className="font-bold text-slate-800 dark:text-slate-100 text-sm">
                                                 {t.dir === 'rtl' ? lang.nameAr : lang.nameEn}
                                             </p>
@@ -502,7 +497,7 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
 
                 {/* Footer */}
                 <div className="p-3 border-t border-slate-200 dark:border-slate-700 space-y-1">
-                    <div className="flex items-center justify-center gap-4 text-xs text-slate-400 dark:text-slate-500">
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                         <span className="flex items-center gap-1">
                             <Wifi size={12} />
                             {storedTranslations.size} {t.downloadedLabel || 'Downloaded'}

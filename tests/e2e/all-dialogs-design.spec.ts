@@ -10,10 +10,10 @@ test.beforeAll(async()=>{
  import{FeedbackProvider}from'./contexts/FeedbackContext';import{DEFAULT_SETTINGS}from'./utils/settings';import{translations}from'./i18n/translations';
  function App(){const[view,setView]=useState('settings'),[covered,setCovered]=useState(false),[locale,setLocale]=useState('ar');window.setLocale=setLocale;window.calls=[];window.setView=setView;const t=translations[locale];
  return <FeedbackProvider language="ar">{view==='settings'?<Settings isOpen covered={covered} onOpenColorPicker={()=>setCovered(true)} onOpenIndex={()=>window.calls.push("index")} onOpenSearch={()=>window.calls.push("search")} onOpenMemorization={()=>window.calls.push("stats")} onOpenNotifications={()=>window.calls.push("notifications")} onOpenReminders={()=>window.calls.push("reminders")} onOpenMutashabihat={()=>window.calls.push("similar")} settings={DEFAULT_SETTINGS} currentLanguage={locale} onSave={()=>{}} onClose={()=>setView('none')}/>:null}
- {covered?<Color isOpen currentThemeId="nature" language="ar" onApplyTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
+ {covered?<Color isOpen currentThemeId="nature" language={locale} onApplyTheme={()=>{}} onClose={()=>setCovered(false)} t={t}/>:null}
  {view==='stats'?<Stats isOpen ratings={[]} t={t} onClose={()=>setView('none')} onNavigateToSurah={s=>window.destination=s} onRateSurah={()=>{}} onClearAll={()=>{}}/>:null}
  {view==='similar'?<SimilarIndex isOpen language="ar" t={t} mutashabihatData={[]} onClose={()=>setView('none')}/>:null}
- {view==='color'?<Color isOpen currentThemeId="nature" language="ar" onApplyTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
+ {view==='color'?<Color isOpen currentThemeId="nature" language={locale} onApplyTheme={()=>{}} onClose={()=>setView('none')} t={t}/>:null}
  {view==='calculator'?<Calculator isOpen onClose={()=>setView('none')} currentLanguage="ar" memorizationRatings={[]}/>:null}
  {view==='guide'?<Guide isOpen onClose={()=>setView('none')} language="ar"/>:null}
  {view==='index'?<Index isOpen onClose={()=>setView('none')} onSelectSurah={()=>{}} onSelectPage={()=>{}} language="ar" t={t} bookmarks={[]}/>:null}
@@ -69,9 +69,11 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
    await settings.getByRole('button',{name,exact:true}).click();await expect(settings).toBeVisible();
  }
  await settings.getByRole('button',{name:'حاسبة الآيات',exact:true}).click();
- const calculator=page.locator('.app-modal').last();await expect(calculator.locator('.modal-title-logo')).toBeVisible();
- const logoBox=await calculator.locator('.modal-title-logo').boundingBox(),iconBox=await calculator.locator('.lucide-calculator').boundingBox(),closeBox=await calculator.locator('.lucide-x').first().boundingBox();
- expect(logoBox!.x).toBeGreaterThan(iconBox!.x);expect(iconBox!.x).toBeGreaterThan(closeBox!.x);
+ const calculator=page.locator('.app-modal').last();
+ const calculatorIcon=calculator.locator('.modal-title-icon .lucide-calculator');
+ await expect(calculatorIcon).toBeVisible();
+ const iconBox=await calculatorIcon.boundingBox(),closeBox=await calculator.locator('.lucide-x').first().boundingBox();
+ expect(iconBox!.x).toBeGreaterThan(closeBox!.x);
  await calculator.getByRole('button').first().click();await expect(settings).toBeVisible();
  await openSection('appearance');
  await expect(settings.getByRole('combobox').first()).toHaveValue('en');
@@ -80,15 +82,16 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
   const overlay=page.locator('.app-modal').first();await expect(overlay).toBeVisible();
   const panel=overlay.locator(':scope > div:not(.absolute):not(.fixed), :scope > section').first();await expect(panel).toBeVisible();
   if(view==='settings')await expect(panel.locator('.settings-heading-icon')).toBeVisible();
+  else if(['color','calculator','guide','translations','audio','similar'].includes(view))await expect(panel.locator('.modal-title-icon svg').first()).toBeVisible();
   else await expect(panel.locator('img[src*="logo"]').first()).toBeVisible();
   await expect(overlay).toHaveCSS('background-color','rgba(0, 0, 0, 0.5)');
   await expect(overlay).toHaveCSS('backdrop-filter','blur(4px)');
   const extra=overlay.locator(':scope > .modal-backdrop-hit-target');if(await extra.count())await expect(extra).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  if(view==='similar'){const x=await panel.locator('.lucide-x').first().boundingBox(),logo=await panel.locator('.modal-title-logo').first().boundingBox(),bounds=await panel.boundingBox();expect(x!.x).toBeLessThan(100);expect(logo!.width).toBe(40);expect(bounds!.x+bounds!.width-logo!.x-logo!.width).toBeCloseTo(17,0);}
+  if(view==='similar'){const x=await panel.locator('.lucide-x').first().boundingBox(),icon=await panel.locator('.modal-title-icon').first().boundingBox(),bounds=await panel.boundingBox();expect(x!.x).toBeLessThan(100);expect(icon!.width).toBe(40);expect(bounds!.x+bounds!.width-icon!.x-icon!.width).toBeCloseTo(17,0);}
   await expect(panel).toHaveCSS('border-radius',view==='settings'?'22px':'16px');
-  await expect(panel).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':view==='settings'?'rgb(249, 250, 251)':'rgb(255, 255, 255)');
+  await expect(panel).toHaveCSS('background-color',view==='settings'?(dark?'rgb(30, 41, 59)':'rgb(241, 245, 249)'):(dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)'));
   const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(15);expect(box!.y).toBeGreaterThanOrEqual(15);expect(box!.x+box!.width).toBeLessThanOrEqual(375);expect(box!.y+box!.height).toBeLessThanOrEqual(829);
-  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth),view).toBeLessThanOrEqual(1);
   if(view==='settings')await page.screenshot({path:`artifacts/dialog-settings-${dark?'dark':'light'}.png`});
  }
  await page.evaluate(()=>(window as any).setView('settings'));

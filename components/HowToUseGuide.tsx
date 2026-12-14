@@ -1,6 +1,6 @@
-import ModalLogo from './ModalLogo';
+import ModalTitleIcon from './ModalTitleIcon';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { X, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown } from 'lucide-react';
+import { X, BookOpenText, Layout, Settings, Maximize2, ChevronRight, ChevronLeft, Info, ChevronDown } from 'lucide-react';
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 
@@ -234,17 +234,17 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
     if (!isOpen) return null;
 
     return (
-        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[200]"><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none">
+        <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[200]"><div className="app-modal-panel bg-[var(--bg-card)] flex flex-col animate-in fade-in slide-in-from-bottom duration-300 select-none" role="dialog" aria-modal="true" aria-labelledby="how-to-use-title" dir={t.dir}>
             {/* Header */}
-            <header className="h-16 md:h-20 flex items-center justify-between px-4 md:px-8 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
-                <div className="flex items-center gap-3">
-                    <ModalLogo />
-                    <h1 className="text-xl md:text-2xl font-bold text-[var(--text-primary)]">
+            <header className="min-h-16 md:min-h-20 flex items-center justify-between gap-2 px-3 md:px-6 border-b border-[var(--border-primary)] bg-[var(--bg-card)] sticky top-0 z-40 shadow-sm">
+                <div className="modal-branded-title flex-1">
+                    <ModalTitleIcon icon={BookOpenText} />
+                    <h1 id="how-to-use-title" className="min-w-0 break-words text-lg md:text-2xl font-bold text-[var(--text-primary)]">
                         {t.howToUse}
                     </h1>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex shrink-0 items-center gap-2">
                     {/* Tabs Control - Desktop */}
                     <div className="hidden md:flex items-center p-1 bg-[var(--bg-secondary)] rounded-xl">
                         <button
@@ -275,8 +275,8 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
 
                     <button
                         onClick={onClose}
-                        className="p-2 md:p-3 rounded-full hover:bg-[var(--bg-primary)] hover:bg-opacity-10 text-[var(--text-primary)] opacity-60 transition-colors"
-                        aria-label="Close"
+                        className="modal-standard-close"
+                        aria-label={t.close}
                     >
                         <X size={24} />
                     </button>
@@ -286,7 +286,7 @@ export default function HowToUseGuide({ isOpen, onClose, language }: HowToUseGui
             {/* Main Content Area */}
             <main
                 ref={scrollContainerRef}
-                className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 custom-scrollbar relative"
+                className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 md:p-8 custom-scrollbar relative"
             >
                 {/* Mobile Tabs */}
                 <div className="flex md:hidden items-center p-1 bg-[var(--bg-secondary)] rounded-xl mb-6 sticky top-0 z-30">

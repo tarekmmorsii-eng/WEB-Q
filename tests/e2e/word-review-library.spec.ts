@@ -17,7 +17,7 @@ const records = [
 ].map(r => ({ ...r, context: 'سياق خاطئ يجب عدم عرضه' }));
 let script: string, css: string;
 test.beforeAll(async () => {
-    const result = await build({ stdin: { contents: `import React from 'react';import{createRoot}from'react-dom/client';import Words from './components/WordsLibrary';window.calls=[];const root=createRoot(document.getElementById('root'));window.unmountWords=()=>root.unmount();root.render(<Words onBeforeWordAudio={()=>window.audioBefore=(window.audioBefore||0)+1} onClose={()=>window.calls.push('close')} onNavigate={async(s,a)=>window.calls.push([s,a])}/>);`, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', outdir: 'out' });
+    const result = await build({ stdin: { contents: `import React from 'react';import{createRoot}from'react-dom/client';import Words from './components/WordsLibrary';window.calls=[];const root=createRoot(document.getElementById('root'));window.unmountWords=()=>root.unmount();root.render(<Words onBeforeWordAudio={()=>window.audioBefore=(window.audioBefore||0)+1} onClose={()=>window.calls.push('close')} onNavigate={async(s,a)=>window.calls.push([s,a])}/>);`, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', outdir: 'out', define: { 'import.meta.env': '{}' } });
     script = result.outputFiles.find(f => f.path.endsWith('.js'))!.text;
     const index = readFileSync('dist/index.html', 'utf8');
     css = readFileSync(path.join('dist', index.match(/href="([^"]+\.css)"/)![1]), 'utf8') + readFileSync('components/wordsLibrary.css', 'utf8') + readFileSync('components/libraryDesign.css', 'utf8') + readFileSync('components/modalDesign.css', 'utf8');
@@ -194,23 +194,24 @@ test('word audio plays the local cache and stops on close or unmount', async ({p
 });
 
 
-test('unified library palette, logo and narrow phone layout in both modes', async ({page}) => {
+test('unified library palette, icon and narrow phone layout in both modes', async ({page}) => {
     await page.setViewportSize({width:320,height:740});
     await open(page);
     const library=page.locator('[data-words-library]');
     await expect(library.locator('header h2')).toHaveText('الكلمات');
     await expect(library.locator('header small')).toHaveCount(0);
     await expect(library.locator('.words-library-results')).toContainText(/[4٤]/);
-    await expect(library.locator('.library-logo')).toBeVisible();
+    await expect(library.locator('.modal-title-icon svg')).toBeVisible();
     for (const dark of [false,true]) {
         await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
         await expect(library).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
-        await expect(library.locator('.forgotten').first()).toHaveCSS('background-color','rgb(250, 204, 21)');
-        await expect(library.locator('.pronunciation').first()).toHaveCSS('background-color','rgb(251, 146, 60)');
-        await expect(library.locator('.forgotten').first()).toHaveCSS('color','rgb(66, 32, 6)');
-        await expect(library.locator('.words-library-card h3').first()).toHaveCSS('color',dark?'rgb(251, 191, 36)':'rgb(146, 64, 14)');
-        await expect(library.locator('.words-library-verse').first()).toHaveCSS('color',dark?'rgb(94, 234, 212)':'rgb(15, 118, 110)');
-        await expect(library.locator('.words-library-note').first()).toHaveCSS('color',dark?'rgb(203, 213, 225)':'rgb(51, 65, 85)');
+        await expect(library.locator('.forgotten').first()).toHaveCSS('background-color',dark?'rgb(30, 41, 59)':'rgb(241, 245, 249)');
+        await expect(library.locator('.pronunciation').first()).toHaveCSS('background-color',dark?'rgb(30, 41, 59)':'rgb(241, 245, 249)');
+        await expect(library.locator('.forgotten').first()).toHaveCSS('color',dark?'rgb(252, 211, 77)':'rgb(133, 77, 14)');
+        await expect(library.locator('.pronunciation').first()).toHaveCSS('color',dark?'rgb(253, 164, 175)':'rgb(159, 18, 57)');
+        await expect(library.locator('.words-library-card h3').first()).toHaveCSS('color',dark?'rgb(241, 245, 249)':'rgb(30, 41, 59)');
+        await expect(library.locator('.words-library-verse').first()).toHaveCSS('color',dark?'rgb(241, 245, 249)':'rgb(30, 41, 59)');
+        await expect(library.locator('.words-library-note').first()).toHaveCSS('color',dark?'rgb(203, 213, 225)':'rgb(71, 85, 105)');
         await expect(card(page,'2:17:1')).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
         expect(await library.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
         await page.screenshot({path:`artifacts/library-words-${dark?'dark':'light'}-320.png`});
