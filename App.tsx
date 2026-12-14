@@ -1,3 +1,6 @@
+import { useWebReadingEditions } from './hooks/useWebReadingEditions';
+import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors } from './components/WebReadingEditions';
+import { readingControlsText } from './i18n/readingControlsText';
 import { PERSONAL_BACKUP_RESTORED, readLocalBookmarksAndRatings } from './services/personalBackup';
 import { resizeMushafPager } from './utils/resizeMushafPager';
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, startTransition, lazy, Suspense } from 'react';
@@ -12,7 +15,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
+import { Ellipsis, Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -871,7 +874,11 @@ export default function App() {
   }, [ayahAudio, startPagePlayback, selectedReciterId, audioSettings]);
 
   const [showUi, setShowUi] = useState(true);
-  const [isEnlargedReading, setIsEnlargedReading] = useState(false);
+  const [hasReadingZoom, setIsEnlargedReading] = useState(false);
+  const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
+  const isEnlargedReading = hasReadingZoom || readingEditions.tafsir;
+  const [isReadingMoreOpen, setIsReadingMoreOpen] = useState(false);
+  const readingMoreButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
   }, [isEnlargedReading]);
@@ -1414,6 +1421,7 @@ export default function App() {
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
     isWebMutashabihatQuizOpen,
+    isReadingMoreOpen,
     isIndexOpen,
     isSearchOpen,
     isSettingsOpen,
@@ -1428,6 +1436,7 @@ export default function App() {
   useEffect(() => {
     stateRef.current = {
       isWebMutashabihatQuizOpen,
+      isReadingMoreOpen,
       isIndexOpen,
       isSearchOpen,
       isSettingsOpen,
@@ -1437,7 +1446,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isWebMutashabihatQuizOpen, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isWebMutashabihatQuizOpen, isReadingMoreOpen, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1500,7 +1509,7 @@ export default function App() {
     // 2. Interaction Trap (Works for strict browsers requiring user gesture)
     const initTrap = () => {
       // If we haven't already trapped (check state or just push again safely)
-      if (!window.history.state?.webMutashabihatQuiz) window.history.pushState({ indexOpen: false }, "");
+      if (!window.history.state?.webMutashabihatQuiz && !window.history.state?.webReadingMore) window.history.pushState({ indexOpen: false }, "");
       // Remove listeners once trapped
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
@@ -1514,6 +1523,12 @@ export default function App() {
       // event.preventDefault(); // popstate is not cancellable, but good for intent
 
       const current = stateRef.current;
+      if (current.isReadingMoreOpen) {
+        setIsReadingMoreOpen(false);
+        setShowUi(true);
+        requestAnimationFrame(() => readingMoreButton.current?.focus());
+        return;
+      }
       if (current.isWebMutashabihatQuizOpen) {
         setIsWebMutashabihatQuizOpen(false);
         setShowUi(true);
@@ -1762,10 +1777,10 @@ export default function App() {
   const handleUiInteraction = useCallback(() => {
     setShowUi(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (!isIndexOpen && !isSettingsOpen && !isTourActive) {
+    if (!isIndexOpen && !isSettingsOpen && !isTourActive && !isReadingMoreOpen) {
       timerRef.current = setTimeout(() => setShowUi(false), 3000);
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingMoreOpen]);
 
   const handleHeaderInteraction = useCallback(() => {
     handleUiInteraction();
@@ -1790,6 +1805,25 @@ export default function App() {
     handleUiInteraction();
   };
 
+  const readingMoreLabel = readingControlsText(settings.language as Language).more;
+  const openReadingMore = () => {
+    window.history.pushState({ indexOpen: false, webReadingMore: true }, "");
+    setIsReadingMoreOpen(true);
+  };
+  const closeReadingMore = () => {
+    if (window.history.state?.webReadingMore) window.history.back();
+    else {
+      setIsReadingMoreOpen(false);
+      requestAnimationFrame(() => readingMoreButton.current?.focus());
+    }
+    handleUiInteraction();
+  };
+  const exitWebReadingView = () => {
+    if (readingEditions.tafsir) readingEditions.closeTafsir();
+    else setIsEnlargedReading(false);
+    handleUiInteraction();
+  };
+
   const toggleDarkMode = () => {
     setSettings(prev => {
       const newThemeId = getThemeById(prev.theme).isDark ? 'classic-mushaf' : 'calm-night';
@@ -1809,13 +1843,13 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (isIndexOpen || isSettingsOpen || isTourActive) {
+    if (isIndexOpen || isSettingsOpen || isTourActive || isReadingMoreOpen) {
       setShowUi(true);
       if (timerRef.current) clearTimeout(timerRef.current);
     } else {
       handleUiInteraction();
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive, handleUiInteraction]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingMoreOpen, handleUiInteraction]);
 
   const handleContentTap = () => {
     if (showUi) {
@@ -2884,6 +2918,8 @@ export default function App() {
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
+      showWebTajweed={readingEditions.tajweed && readingEditions.readyFontPages.has(p)}
+      webReadingTafsir={enlargedFontSize ? readingEditions.edition : undefined}
       isActive={p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
@@ -2921,7 +2957,7 @@ export default function App() {
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
-          isWebMutashabihatQuizOpen, isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
+          isWebMutashabihatQuizOpen, isReadingMoreOpen, isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
           isColorPickerOpen, isSettingsOpen && !settingsAudioActive, isMutashabihatIndexOpen,
           isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
           isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
@@ -3041,8 +3077,21 @@ export default function App() {
                     controlsVisible={showUi}
                     fontSize={readingFontSize} onFontSizeChange={setReadingFontSize}
                     language={settings.language} onNavigate={navigateReadingPage}
-                    onExit={() => { setIsEnlargedReading(false); handleUiInteraction(); }}>
-                    {gestureRef => renderPageSlide(currentPage, readingFontSize, gestureRef)}
+                    onExit={exitWebReadingView}>
+                    {gestureRef => <>
+                      {readingEditions.tafsir && (
+                        <WebTafsirEditionControls t={t} language={settings.language as Language}
+                          selected={readingEditions.tafsirLanguage} available={readingEditions.languages}
+                          onSelect={readingEditions.setTafsirLanguage} />
+                      )}
+                      {readingEditions.tafsir && !readingEditions.edition && (
+                        <div role="status" data-web-tafsir-status className="web-reading-status">
+                          {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
+                          {readingEditions.tafsirError && <button type="button" className="ms-2" onClick={readingEditions.retryTafsir}>{t.retry}</button>}
+                        </div>
+                      )}
+                      {renderPageSlide(currentPage, readingFontSize, gestureRef)}
+                    </>}
                   </EnlargedReadingView>
                 </div>
               ) : (
@@ -3136,6 +3185,14 @@ export default function App() {
               <span className="text-[10px]">{t.settings}</span>
             </button>
 
+            {!isNative && !isTourActive && (
+              <button ref={readingMoreButton} type="button" data-open-web-reading-more
+                aria-haspopup="dialog" aria-expanded={isReadingMoreOpen} onClick={openReadingMore}
+                className="flex min-h-10 shrink-0 flex-col items-center justify-center text-amber-800 hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400">
+                <Ellipsis size={20} aria-hidden="true" />
+                <span className="text-[10px]">{readingMoreLabel}</span>
+              </button>
+            )}
             {!isNative && !isTourActive && (
               <button type="button" data-open-web-mutashabihat-quiz aria-haspopup="dialog"
                 onClick={openWebMutashabihatQuiz}
@@ -3453,7 +3510,10 @@ export default function App() {
           onOpenSearch={() => setIsSearchOpen(true)}
           notificationUnreadCount={totalUnread}
           isEnlargedReading={isEnlargedReading}
-          onToggleEnlargedReading={() => { setIsEnlargedReading(value => !value); handleUiInteraction(); }}
+          onToggleEnlargedReading={() => {
+            if (isEnlargedReading) exitWebReadingView();
+            else { setIsEnlargedReading(true); handleUiInteraction(); }
+          }}
         />
 
         <InAppNotificationsModal
@@ -3592,6 +3652,26 @@ export default function App() {
           t={t}
         />
 
+        {isReadingMoreOpen && (
+          <ReadingDialogScale fullScreen>
+            <WebReadingMore language={settings.language as Language} t={t} title={readingMoreLabel}
+              tajweed={readingEditions.tajweed} tafsir={readingEditions.tafsir} onClose={closeReadingMore}
+              onTajweed={() => { readingEditions.toggleTajweed(); closeReadingMore(); }}
+              onTafsir={() => { readingEditions.toggleTafsir(); closeReadingMore(); }} />
+          </ReadingDialogScale>
+        )}
+        {readingEditions.tajweed && !isReadingMoreOpen && !isSettingsOpen && !isSearchOpen && !isIndexOpen && !isWebMutashabihatQuizOpen && (showUi || readingEditions.tajweedError) && (
+          <div className="web-tajweed-overlay" dir={t.dir}>
+            {readingEditions.readyFontPages.has(currentPage) ? (
+              <WebTajweedColors language={settings.language as Language} dark={currentTheme.isDark} />
+            ) : (
+              <div data-web-tajweed-status role="status" className="web-reading-status">
+                {readingEditions.tajweedError ? t.dataError : t.loadingTexts}
+                {readingEditions.tajweedError && <button type="button" className="ms-2 underline" onClick={readingEditions.retryTajweed}>{t.retry}</button>}
+              </div>
+            )}
+          </div>
+        )}
         {isWebMutashabihatQuizOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen>

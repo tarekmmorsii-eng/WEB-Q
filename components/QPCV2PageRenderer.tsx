@@ -1,3 +1,6 @@
+import { getWebTajweedWordFont, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
+import { getWebTafsirPassage, type WebTafsirEdition } from '../services/webMushafTafsir';
+import { guideTafsirAyahUnavailable } from '../i18n/guideTafsirText';
 import { useWordReviews, wordReviewKey, WordReview } from '../services/wordReview';
 
 /**
@@ -314,6 +317,8 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 // --- Props ---
 
 interface QPCV2PageRendererProps {
+    showWebTajweed?: boolean;
+    webReadingTafsir?: WebTafsirEdition;
     pageNumber: number;
     fontSize?: 'small' | 'medium' | 'large';
     isDarkMode?: boolean;
@@ -348,6 +353,8 @@ interface QPCV2PageRendererProps {
 }
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
+    showWebTajweed = false,
+    webReadingTafsir,
     pageNumber,
     fontSize = 'medium',
     isDarkMode = false,
@@ -1511,6 +1518,36 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         }
     }, [pageNumber]);
 
+    const webCommentary = useMemo(() => {
+        if (!isReadingView || !webReadingTafsir || !pageData) return;
+        const ends: { key: string; surah: number; ayah: number }[] = [];
+        const hiddenVerses = new Set<string>();
+        pageData.lines.forEach((line, lineIndex) => {
+            if (line.lineType !== 'ayah') return;
+            line.words.forEach((word, wordIndex) => {
+                const key = word.surah + ':' + word.ayah;
+                if (word.isEnd) ends.push({ key, surah: word.surah, ayah: word.ayah });
+                else if (mode !== ViewMode.SHOW_ALL && isHidden(lineIndex, wordIndex)) hiddenVerses.add(key);
+            });
+        });
+        const blocks = new Map<string, { first: number; hidden: boolean; passage?: number }>();
+        let previous: typeof ends[number] | undefined;
+        for (const verse of ends) {
+            const passage = getWebTafsirPassage(webReadingTafsir, verse.key);
+            const previousBlock = previous && blocks.get(previous.key);
+            const grouped = passage !== undefined && previousBlock?.passage === passage &&
+                previous?.surah === verse.surah && previous.ayah + 1 === verse.ayah;
+            if (grouped) blocks.delete(previous.key);
+            blocks.set(verse.key, {
+                first: grouped ? previousBlock.first : verse.ayah,
+                hidden: hiddenVerses.has(verse.key) || (grouped && previousBlock.hidden),
+                passage,
+            });
+            previous = verse;
+        }
+        return blocks;
+    }, [isReadingView, webReadingTafsir, pageData, mode, isHidden]);
+
     // --- Styling Helpers ---
     const containerStyles = useMemo<React.CSSProperties>(() => {
         const isTabLandscape = deviceType === 'tablet' && orientation === 'landscape';
@@ -1632,7 +1669,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // قيمة الكمبيوتر (2.2) لم تُمَس.
     const lineHeightVal = deviceType === 'desktop' ? '2.2' : '1.05'; // Standard QPC V2 Line height
 
-    const fontName = `p${pageNumber}-v2`;
+    const fontName = showWebTajweed ? webTajweedFamily(pageNumber) : `p${pageNumber}-v2`;
 
     // --- Renderers ---
     // ... SurahName and Basmallah remain similar ...
@@ -1723,7 +1760,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             fitCacheGen = settingsKey;
             clearFitCache();
         }
-        const cacheKey = `${settingsKey}|p${pageNumber}`;
+        const cacheKey = `${settingsKey}|p${pageNumber}|font:${fontName}`;
 
         const fitLines = () => {
             // Auto-fit applies in BOTH portrait and landscape: in portrait lines
@@ -1948,7 +1985,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             window.removeEventListener('resize', onResize);
             scheduleFitRef.current = null; // effect torn down — drop the stale nudge handle
         };
-    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView]);
+    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName]);
 
     // Clear meaning on page change
     useEffect(() => {
@@ -2034,6 +2071,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 !isReadingView && isSpecialPage && "special-page-frame",
                 className
             )}
+            data-web-tajweed-page={showWebTajweed ? pageNumber : undefined}
             style={{
                 ...(isReadingView ? { fontFamily: fontName } : containerStyles),
                 backgroundColor: 'var(--bg-primary)',
@@ -2145,6 +2183,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             minHeight: (isSpecialPage || orientation === 'landscape') ? 'auto' : '0',
                             maxHeight: 'none',
                             fontFamily: fontName,
+                            fontPalette: showWebTajweed && isDarkMode ? webTajweedPalette(pageNumber) : undefined,
                             direction: 'rtl',
                             lineHeight: isSpecialPage ? '1.4' : lineHeightVal,
                             whiteSpace: 'nowrap',
@@ -2169,6 +2208,11 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                     {line.words.map((word, wIdx) => {
                                         const shouldHide = isHidden(idx, wIdx) && !word.isEnd;
                                         const wordId = getId(idx, wIdx);
+                                        const verseKey = word.surah + ':' + word.ayah;
+                                        const tafsirBlock = word.isEnd ? webCommentary?.get(verseKey) : undefined;
+                                        const tafsirPassage = tafsirBlock?.passage === undefined ? undefined : webReadingTafsir?.passages[tafsirBlock.passage];
+                                        const tajweedWordFont = showWebTajweed && !word.isEnd
+                                            ? getWebTajweedWordFont(pageNumber, verseKey + ':' + word.word, shouldHide, isDarkMode) : undefined;
                                         const review = !word.isEnd ? wordReviews[wordReviewKey(word.surah, word.ayah, word.word)] : undefined;
 
                                         return (
@@ -2190,6 +2234,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             : "hover:text-amber-600 outline-none"
                                                     )}
                                                     style={{
+                                                        ...tajweedWordFont,
                                                         fontSize: isSpecialPage ? '1.5rem' : fontSizeClass,
                                                         lineHeight: '1.2',
                                                         flexShrink: line.isCentered ? 0 : 1,
@@ -2396,7 +2441,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             })()}
                                                         </span>
                                                     ) : (
-                                                        <span dangerouslySetInnerHTML={{
+                                                        <span style={showWebTajweed && shouldHide ? { visibility: 'hidden' } : undefined} dangerouslySetInnerHTML={{
                                                             __html: (() => {
                                                                 const text = word.text || '';
                                                                 if (shouldHide) return text;
@@ -2419,6 +2464,15 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                         }} />
                                                     )}
                                                 </span>
+                                                {webReadingTafsir && tafsirBlock && !tafsirBlock.hidden && (
+                                                    <div data-web-tafsir-verse={verseKey} className="web-tafsir-card"
+                                                        lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
+                                                        <h3>{t.tafsirAyah}{tafsirBlock.first !== word.ayah &&
+                                                            ` · ${formatNumber(tafsirBlock.first, language)}–${formatNumber(word.ayah, language)}`}</h3>
+                                                        <p>{tafsirPassage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
+                                                        {tafsirPassage?.footnotes && <p className="web-tafsir-footnotes">{tafsirPassage.footnotes}</p>}
+                                                    </div>
+                                                )}
                                                 {!isReadingView && !isSpecialPage && !line.isCentered && wIdx < line.words.length - 1 && (() => {
                                                     // In unified shadow modes: skip spacer between hidden words of same ayah
                                                     if (mode === ViewMode.HIDE_ALL_AYAHS || mode === ViewMode.HIDE_RANDOM_AYAHS || (mode === ViewMode.TOGGLE_FIRST_WORD && toggleState === 1) || (mode === ViewMode.TOGGLE_LAST_WORD && toggleState === 1)) {

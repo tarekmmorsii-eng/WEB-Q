@@ -1,0 +1,591 @@
+{
+  "am": {
+    "tajweed": "የተጅዊድ ሙስሐፍ",
+    "colors": {
+      "title": "የተጅዊድ ቀለም አሞሌ",
+      "openLessons": "የተጅዊድ ትምህርቶች",
+      "hide": "የተጅዊድ ቀለም አሞሌን ደብቅ",
+      "show": "የተጅዊድ ቀለም አሞሌን አሳይ",
+      "labels": {
+        "silent": "አይነበብም",
+        "naturalMadd": "ተፈጥሯዊ መድ",
+        "stopMadd": "የመቆም መድ",
+        "hamzahMadd": "የሀምዛ መድ",
+        "necessaryMadd": "ላዚም መድ",
+        "ghunnahIkhfa": "ጉና / ኢኽፋ",
+        "qalqalah": "ቀልቀላ",
+        "tafkhim": "ተፍኺም"
+      }
+    }
+  },
+  "ar": {
+    "tajweed": "مصحف التجويد",
+    "colors": {
+      "title": "شريط ألوان التجويد",
+      "openLessons": "شرح التجويد",
+      "hide": "إخفاء شريط ألوان التجويد",
+      "show": "إظهار شريط ألوان التجويد",
+      "labels": {
+        "silent": "لا يُنطق",
+        "naturalMadd": "مدّ طبيعي",
+        "stopMadd": "مدّ الوقف",
+        "hamzahMadd": "مدّ بالهمز",
+        "necessaryMadd": "مدّ لازم",
+        "ghunnahIkhfa": "غنّة وإخفاء",
+        "qalqalah": "قلقلة",
+        "tafkhim": "تفخيم"
+      }
+    }
+  },
+  "bn": {
+    "tajweed": "তাজবিদ মুসহাফ",
+    "colors": {
+      "title": "তাজবিদের রঙের বার",
+      "openLessons": "তাজবিদের পাঠ",
+      "hide": "তাজবিদের রঙের বার লুকান",
+      "show": "তাজবিদের রঙের বার দেখান",
+      "labels": {
+        "silent": "উচ্চারিত নয়",
+        "naturalMadd": "স্বাভাবিক মাদ",
+        "stopMadd": "ওয়াকফের মাদ",
+        "hamzahMadd": "হামযার মাদ",
+        "necessaryMadd": "মাদ্দে লাযিম",
+        "ghunnahIkhfa": "গুন্নাহ ও ইখফা",
+        "qalqalah": "কলকলা",
+        "tafkhim": "তাফখীম"
+      }
+    }
+  },
+  "bs": {
+    "tajweed": "Tedžvidski mushaf",
+    "colors": {
+      "title": "Traka boja tedžvida",
+      "openLessons": "Lekcije tedžvida",
+      "hide": "Sakrij traku boja tedžvida",
+      "show": "Prikaži traku boja tedžvida",
+      "labels": {
+        "silent": "Ne izgovara se",
+        "naturalMadd": "Prirodni medd",
+        "stopMadd": "Medd pri stajanju",
+        "hamzahMadd": "Medd uz hemze",
+        "necessaryMadd": "Obavezni medd",
+        "ghunnahIkhfa": "Gunna i ihfa",
+        "qalqalah": "Kalkala",
+        "tafkhim": "Tefhim"
+      }
+    }
+  },
+  "de": {
+    "tajweed": "Tadschwīd-Mushaf",
+    "colors": {
+      "title": "Tadschwid-Farbleiste",
+      "openLessons": "Tadschwid-Lektionen",
+      "hide": "Tadschwid-Farbleiste ausblenden",
+      "show": "Tadschwid-Farbleiste anzeigen",
+      "labels": {
+        "silent": "Stumm",
+        "naturalMadd": "Natürlicher Madd",
+        "stopMadd": "Stopp-Madd",
+        "hamzahMadd": "Hamza-Madd",
+        "necessaryMadd": "Madd Lāzim",
+        "ghunnahIkhfa": "Ghunna und Ichfa",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafchim"
+      }
+    }
+  },
+  "en": {
+    "tajweed": "Tajweed Mushaf",
+    "colors": {
+      "title": "Tajweed colour bar",
+      "openLessons": "Tajweed lessons",
+      "hide": "Hide Tajweed colour bar",
+      "show": "Show Tajweed colour bar",
+      "labels": {
+        "silent": "Silent",
+        "naturalMadd": "Natural madd",
+        "stopMadd": "Stop madd",
+        "hamzahMadd": "Hamzah",
+        "necessaryMadd": "Lāzim",
+        "ghunnahIkhfa": "Ghunnah/ikhfāʾ",
+        "qalqalah": "Qalqalah",
+        "tafkhim": "Tafkhīm"
+      }
+    }
+  },
+  "es": {
+    "tajweed": "Mushaf con taywid",
+    "colors": {
+      "title": "Barra de colores del taywid",
+      "openLessons": "Lecciones de taywid",
+      "hide": "Ocultar barra de colores del taywid",
+      "show": "Mostrar barra de colores del taywid",
+      "labels": {
+        "silent": "Letra muda",
+        "naturalMadd": "Madd natural",
+        "stopMadd": "Madd en pausa",
+        "hamzahMadd": "Madd por hamza",
+        "necessaryMadd": "Madd obligatorio",
+        "ghunnahIkhfa": "Gunna e ijfá",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafjim"
+      }
+    }
+  },
+  "fa": {
+    "tajweed": "مصحف تجوید",
+    "colors": {
+      "title": "نوار رنگ‌های تجوید",
+      "openLessons": "درس‌های تجوید",
+      "hide": "پنهان کردن نوار رنگ‌های تجوید",
+      "show": "نمایش نوار رنگ‌های تجوید",
+      "labels": {
+        "silent": "خوانده نمی‌شود",
+        "naturalMadd": "مدّ طبیعی",
+        "stopMadd": "مدّ وقف",
+        "hamzahMadd": "مدّ همزه",
+        "necessaryMadd": "مدّ لازم",
+        "ghunnahIkhfa": "غنّه و اخفا",
+        "qalqalah": "قلقله",
+        "tafkhim": "تفخیم"
+      }
+    }
+  },
+  "fr": {
+    "tajweed": "Mushaf avec tajwid",
+    "colors": {
+      "title": "Barre des couleurs du tajwid",
+      "openLessons": "Leçons de tajwid",
+      "hide": "Masquer la barre des couleurs du tajwid",
+      "show": "Afficher la barre des couleurs du tajwid",
+      "labels": {
+        "silent": "Lettre muette",
+        "naturalMadd": "Madd naturel",
+        "stopMadd": "Madd à l’arrêt",
+        "hamzahMadd": "Madd de hamza",
+        "necessaryMadd": "Madd obligatoire",
+        "ghunnahIkhfa": "Ghounna et ikhfâ",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafkhîm"
+      }
+    }
+  },
+  "ha": {
+    "tajweed": "Mushafin Tajwidi",
+    "colors": {
+      "title": "Sandar launukan tajwidi",
+      "openLessons": "Darussan tajwidi",
+      "hide": "Ɓoye sandar launukan tajwidi",
+      "show": "Nuna sandar launukan tajwidi",
+      "labels": {
+        "silent": "Ba a furtawa",
+        "naturalMadd": "Madd na asali",
+        "stopMadd": "Madd na tsayawa",
+        "hamzahMadd": "Madd na hamza",
+        "necessaryMadd": "Madd na dole",
+        "ghunnahIkhfa": "Gunna da ikhfa",
+        "qalqalah": "Ƙalƙala",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "hi": {
+    "tajweed": "तजवीद मुसहफ़",
+    "colors": {
+      "title": "तजवीद रंग पट्टी",
+      "openLessons": "तजवीद के पाठ",
+      "hide": "तजवीद रंग पट्टी छिपाएँ",
+      "show": "तजवीद रंग पट्टी दिखाएँ",
+      "labels": {
+        "silent": "न पढ़ा जाए",
+        "naturalMadd": "मद्दे तबीई",
+        "stopMadd": "रुकने का मद्द",
+        "hamzahMadd": "हम्ज़ा का मद्द",
+        "necessaryMadd": "मद्दे लाज़िम",
+        "ghunnahIkhfa": "ग़ुन्ना व इख़्फ़ा",
+        "qalqalah": "क़लक़ला",
+        "tafkhim": "तफ़्ख़ीम"
+      }
+    }
+  },
+  "id": {
+    "tajweed": "Mushaf Tajwid",
+    "colors": {
+      "title": "Bilah warna tajwid",
+      "openLessons": "Pelajaran tajwid",
+      "hide": "Sembunyikan bilah warna tajwid",
+      "show": "Tampilkan bilah warna tajwid",
+      "labels": {
+        "silent": "Tak dibaca",
+        "naturalMadd": "Mad asli",
+        "stopMadd": "Mad saat waqaf",
+        "hamzahMadd": "Mad karena hamzah",
+        "necessaryMadd": "Mad lazim",
+        "ghunnahIkhfa": "Ghunnah dan ikhfa",
+        "qalqalah": "Qalqalah",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "ja": {
+    "tajweed": "タジュウィード・ムスハフ",
+    "colors": {
+      "title": "タジュウィードの色分けバー",
+      "openLessons": "タジュウィードのレッスン",
+      "hide": "色分けバーを隠す",
+      "show": "色分けバーを表示",
+      "labels": {
+        "silent": "発音しない",
+        "naturalMadd": "自然延長",
+        "stopMadd": "停止時の延長",
+        "hamzahMadd": "ハムザによる延長",
+        "necessaryMadd": "必須延長",
+        "ghunnahIkhfa": "グンナ・イクファー",
+        "qalqalah": "カルカラ",
+        "tafkhim": "タフヒーム"
+      }
+    }
+  },
+  "kk": {
+    "tajweed": "Тәжуид мұсхафы",
+    "colors": {
+      "title": "Тәжуид түстер жолағы",
+      "openLessons": "Тәжуид сабақтары",
+      "hide": "Тәжуид түстер жолағын жасыру",
+      "show": "Тәжуид түстер жолағын көрсету",
+      "labels": {
+        "silent": "Оқылмайды",
+        "naturalMadd": "Табиғи мадд",
+        "stopMadd": "Уақф мадды",
+        "hamzahMadd": "Һамза мадды",
+        "necessaryMadd": "Мадд ләзим",
+        "ghunnahIkhfa": "Ғұнна және ихфа",
+        "qalqalah": "Қалқала",
+        "tafkhim": "Тафхим"
+      }
+    }
+  },
+  "ko": {
+    "tajweed": "타즈위드 무스하프",
+    "colors": {
+      "title": "타즈위드 색상 표시줄",
+      "openLessons": "타즈위드 학습",
+      "hide": "타즈위드 색상 표시줄 숨기기",
+      "show": "타즈위드 색상 표시줄 표시",
+      "labels": {
+        "silent": "묵음",
+        "naturalMadd": "기본 연장",
+        "stopMadd": "멈춤 시 연장",
+        "hamzahMadd": "함자에 의한 연장",
+        "necessaryMadd": "필수 연장",
+        "ghunnahIkhfa": "군나·이크파",
+        "qalqalah": "칼칼라",
+        "tafkhim": "타프힘"
+      }
+    }
+  },
+  "ku": {
+    "tajweed": "Mushafa Tecwîdê",
+    "colors": {
+      "title": "Rêza rengên tecwîdê",
+      "openLessons": "Dersên tecwîdê",
+      "hide": "Rêza rengên tecwîdê veşêre",
+      "show": "Rêza rengên tecwîdê nîşan bide",
+      "labels": {
+        "silent": "Nayê xwendin",
+        "naturalMadd": "Medda xwezayî",
+        "stopMadd": "Medda rawestanê",
+        "hamzahMadd": "Medda hemzeyê",
+        "necessaryMadd": "Medda lazim",
+        "ghunnahIkhfa": "Xunne û îxfa",
+        "qalqalah": "Qelqele",
+        "tafkhim": "Tefxîm"
+      }
+    }
+  },
+  "ms": {
+    "tajweed": "Mushaf Tajwid",
+    "colors": {
+      "title": "Bar warna tajwid",
+      "openLessons": "Pelajaran tajwid",
+      "hide": "Sembunyikan bar warna tajwid",
+      "show": "Paparkan bar warna tajwid",
+      "labels": {
+        "silent": "Tidak dibaca",
+        "naturalMadd": "Mad asli",
+        "stopMadd": "Mad ketika wakaf",
+        "hamzahMadd": "Mad kerana hamzah",
+        "necessaryMadd": "Mad lazim",
+        "ghunnahIkhfa": "Ghunnah dan ikhfa",
+        "qalqalah": "Qalqalah",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "om": {
+    "tajweed": "Mushafa Tajwiidaa",
+    "colors": {
+      "title": "Sarara halluu tajwiidaa",
+      "openLessons": "Barnoota tajwiidaa",
+      "hide": "Sarara halluu tajwiidaa dhoksi",
+      "show": "Sarara halluu tajwiidaa agarsiisi",
+      "labels": {
+        "silent": "Hin dubbifamu",
+        "naturalMadd": "Maddi uumamaa",
+        "stopMadd": "Maddi dhaabbii",
+        "hamzahMadd": "Maddi hamzaa",
+        "necessaryMadd": "Maddi laazim",
+        "ghunnahIkhfa": "Ghunnaa fi ikhfa",
+        "qalqalah": "Qalqalaa",
+        "tafkhim": "Tafkhiim"
+      }
+    }
+  },
+  "ru": {
+    "tajweed": "Мусхаф с таджвидом",
+    "colors": {
+      "title": "Цветная шкала таджвида",
+      "openLessons": "Уроки таджвида",
+      "hide": "Скрыть цветную шкалу таджвида",
+      "show": "Показать цветную шкалу таджвида",
+      "labels": {
+        "silent": "Не читается",
+        "naturalMadd": "Естеств. мадд",
+        "stopMadd": "Мадд при паузе",
+        "hamzahMadd": "Мадд из-за хамзы",
+        "necessaryMadd": "Мадд лязим",
+        "ghunnahIkhfa": "Гунна и ихфа",
+        "qalqalah": "Калькаля",
+        "tafkhim": "Тафхим"
+      }
+    }
+  },
+  "rw": {
+    "tajweed": "Mushaf ya Tajwidi",
+    "colors": {
+      "title": "Umurongo w’amabara ya tajwidi",
+      "openLessons": "Amasomo ya tajwidi",
+      "hide": "Hisha umurongo w’amabara ya tajwidi",
+      "show": "Erekana umurongo w’amabara ya tajwidi",
+      "labels": {
+        "silent": "Ntisomwa",
+        "naturalMadd": "Madd isanzwe",
+        "stopMadd": "Madd yo guhagarara",
+        "hamzahMadd": "Madd ya hamza",
+        "necessaryMadd": "Madd ya ngombwa",
+        "ghunnahIkhfa": "Gunna na ikhfa",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "si": {
+    "tajweed": "තජ්වීද් මුෂ්හෆය",
+    "colors": {
+      "title": "තජ්වීද් වර්ණ තීරුව",
+      "openLessons": "තජ්වීද් පාඩම්",
+      "hide": "තජ්වීද් වර්ණ තීරුව සඟවන්න",
+      "show": "තජ්වීද් වර්ණ තීරුව පෙන්වන්න",
+      "labels": {
+        "silent": "උච්චාරණය නොවේ",
+        "naturalMadd": "ස්වාභාවික මද්",
+        "stopMadd": "නැවතුම් මද්",
+        "hamzahMadd": "හම්සා මද්",
+        "necessaryMadd": "මද් ලාසිම්",
+        "ghunnahIkhfa": "ගුන්නා හා ඉක්ෆා",
+        "qalqalah": "කල්කලා",
+        "tafkhim": "තෆ්ඛීම්"
+      }
+    }
+  },
+  "sq": {
+    "tajweed": "Mus'hafi me texhvid",
+    "colors": {
+      "title": "Shiriti i ngjyrave të texhvidit",
+      "openLessons": "Mësimet e texhvidit",
+      "hide": "Fshih shiritin e ngjyrave të texhvidit",
+      "show": "Shfaq shiritin e ngjyrave të texhvidit",
+      "labels": {
+        "silent": "Nuk shqiptohet",
+        "naturalMadd": "Medd natyror",
+        "stopMadd": "Medd në ndalesë",
+        "hamzahMadd": "Medd nga hemzeja",
+        "necessaryMadd": "Medd i detyrueshëm",
+        "ghunnahIkhfa": "Gunne dhe ihfa",
+        "qalqalah": "Kalkale",
+        "tafkhim": "Tefhim"
+      }
+    }
+  },
+  "sw": {
+    "tajweed": "Msahafu wa Tajwidi",
+    "colors": {
+      "title": "Upau wa rangi za tajwidi",
+      "openLessons": "Masomo ya tajwidi",
+      "hide": "Ficha upau wa rangi za tajwidi",
+      "show": "Onyesha upau wa rangi za tajwidi",
+      "labels": {
+        "silent": "Haitamkwi",
+        "naturalMadd": "Maddi asili",
+        "stopMadd": "Maddi ya kusimama",
+        "hamzahMadd": "Maddi ya hamza",
+        "necessaryMadd": "Maddi lazima",
+        "ghunnahIkhfa": "Ghunna na ikhfa",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "ta": {
+    "tajweed": "தஜ்வீத் முஸ்ஹஃப்",
+    "colors": {
+      "title": "தஜ்வீத் வண்ணப் பட்டை",
+      "openLessons": "தஜ்வீத் பாடங்கள்",
+      "hide": "தஜ்வீத் வண்ணப் பட்டையை மறை",
+      "show": "தஜ்வீத் வண்ணப் பட்டையைக் காட்டு",
+      "labels": {
+        "silent": "ஒலிக்காது",
+        "naturalMadd": "இயல்பு மத்",
+        "stopMadd": "நிறுத்த மத்",
+        "hamzahMadd": "ஹம்ஸா மத்",
+        "necessaryMadd": "லாஸிம் மத்",
+        "ghunnahIkhfa": "குன்னா, இஃக்ஃபா",
+        "qalqalah": "கல்கலா",
+        "tafkhim": "தஃப்கீம்"
+      }
+    }
+  },
+  "tl": {
+    "tajweed": "Mushaf na may Tajweed",
+    "colors": {
+      "title": "Bar ng mga kulay ng tajwid",
+      "openLessons": "Mga aralin sa tajwid",
+      "hide": "Itago ang bar ng mga kulay ng tajwid",
+      "show": "Ipakita ang bar ng mga kulay ng tajwid",
+      "labels": {
+        "silent": "Di binibigkas",
+        "naturalMadd": "Likas na madd",
+        "stopMadd": "Madd sa paghinto",
+        "hamzahMadd": "Madd ng hamza",
+        "necessaryMadd": "Madd na lazim",
+        "ghunnahIkhfa": "Ghunnah at ikhfa",
+        "qalqalah": "Qalqalah",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "tr": {
+    "tajweed": "Tecvitli Mushaf",
+    "colors": {
+      "title": "Tecvit renk şeridi",
+      "openLessons": "Tecvit dersleri",
+      "hide": "Tecvit renk şeridini gizle",
+      "show": "Tecvit renk şeridini göster",
+      "labels": {
+        "silent": "Okunmaz",
+        "naturalMadd": "Tabii med",
+        "stopMadd": "Vakıf meddi",
+        "hamzahMadd": "Hemze meddi",
+        "necessaryMadd": "Medd-i lâzım",
+        "ghunnahIkhfa": "Gunne ve ihfâ",
+        "qalqalah": "Kalkale",
+        "tafkhim": "Kalın okuma"
+      }
+    }
+  },
+  "ur": {
+    "tajweed": "تجوید مصحف",
+    "colors": {
+      "title": "تجوید کے رنگوں کی پٹی",
+      "openLessons": "تجوید کے اسباق",
+      "hide": "تجوید کے رنگوں کی پٹی چھپائیں",
+      "show": "تجوید کے رنگوں کی پٹی دکھائیں",
+      "labels": {
+        "silent": "نہیں پڑھا جاتا",
+        "naturalMadd": "مدِّ طبعی",
+        "stopMadd": "وقف کی مد",
+        "hamzahMadd": "ہمزہ کی مد",
+        "necessaryMadd": "مدِّ لازم",
+        "ghunnahIkhfa": "غنہ اور اخفا",
+        "qalqalah": "قلقلہ",
+        "tafkhim": "تفخیم"
+      }
+    }
+  },
+  "uz": {
+    "tajweed": "Tajvidli mushaf",
+    "colors": {
+      "title": "Tajvid ranglari paneli",
+      "openLessons": "Tajvid darslari",
+      "hide": "Tajvid ranglari panelini yashirish",
+      "show": "Tajvid ranglari panelini ko‘rsatish",
+      "labels": {
+        "silent": "O‘qilmaydi",
+        "naturalMadd": "Tabiiy madd",
+        "stopMadd": "Vaqf maddi",
+        "hamzahMadd": "Hamza maddi",
+        "necessaryMadd": "Lozim madd",
+        "ghunnahIkhfa": "G‘unna va ixfo",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafxim"
+      }
+    }
+  },
+  "vi": {
+    "tajweed": "Mushaf Tajweed",
+    "colors": {
+      "title": "Thanh màu Tajwid",
+      "openLessons": "Bài học Tajwid",
+      "hide": "Ẩn thanh màu Tajwid",
+      "show": "Hiện thanh màu Tajwid",
+      "labels": {
+        "silent": "Không đọc",
+        "naturalMadd": "Kéo dài tự nhiên",
+        "stopMadd": "Kéo dài khi dừng",
+        "hamzahMadd": "Kéo dài do hamza",
+        "necessaryMadd": "Kéo dài bắt buộc",
+        "ghunnahIkhfa": "Ghunnah và ikhfa",
+        "qalqalah": "Qalqalah",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "yo": {
+    "tajweed": "Mushaf Tajweed",
+    "colors": {
+      "title": "Pẹpẹ àwọ̀ Tajwid",
+      "openLessons": "Ẹ̀kọ́ Tajwid",
+      "hide": "Fi pẹpẹ àwọ̀ Tajwid pamọ́",
+      "show": "Fi pẹpẹ àwọ̀ Tajwid hàn",
+      "labels": {
+        "silent": "A kì í pè é",
+        "naturalMadd": "Madd àdánidá",
+        "stopMadd": "Madd ní dídúró",
+        "hamzahMadd": "Madd ti hamza",
+        "necessaryMadd": "Madd dandan",
+        "ghunnahIkhfa": "Ghunna àti ikhfa",
+        "qalqalah": "Qalqala",
+        "tafkhim": "Tafkhim"
+      }
+    }
+  },
+  "zh": {
+    "tajweed": "泰吉威德古兰经",
+    "colors": {
+      "title": "诵读规则颜色栏",
+      "openLessons": "诵读规则课程",
+      "hide": "隐藏诵读规则颜色栏",
+      "show": "显示诵读规则颜色栏",
+      "labels": {
+        "silent": "不发音",
+        "naturalMadd": "自然延长",
+        "stopMadd": "停顿延长",
+        "hamzahMadd": "哈姆宰延长",
+        "necessaryMadd": "必需延长",
+        "ghunnahIkhfa": "鼻音与隐读",
+        "qalqalah": "弹音",
+        "tafkhim": "重读"
+      }
+    }
+  }
+}

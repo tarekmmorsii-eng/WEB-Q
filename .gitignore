@@ -83,3 +83,9 @@ artifacts/tajweed-native-assets/
 /artifacts/
 /audio-investigation/
 /test-results/
+
+# Optional packs prepared from the local Android release.
+/public/fonts/tajweed-juz1-font-trial/
+/public/data/guide-tafsir/v2/*.json
+!/public/data/guide-tafsir/v2/ar.json
+!/public/data/guide-tafsir/v2/en.json

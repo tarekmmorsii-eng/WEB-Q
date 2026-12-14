@@ -1,0 +1,222 @@
+[
+  {
+    "language": "ar",
+    "direction": "rtl",
+    "title": "المختصر في تفسير القرآن الكريم",
+    "publisher": "© مركز تفسير للدراسات القرآنية",
+    "edition": "dbbfa77 · أُعيدت فهرسته بحسب الآية مع حفظ النص",
+    "sourceUrl": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/tree/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e",
+    "licenseLabel": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "ac7120b5a91302f1d0197fd6b07b45854fcdc8e5d7f4b345346d0f9cdc509419"
+  },
+  {
+    "language": "en",
+    "direction": "ltr",
+    "title": "Al-Mukhtasar in Interpreting the Noble Quran",
+    "publisher": "© Tafsir Center for Quranic Studies",
+    "edition": "dbbfa77 · Repackaged for verse lookup, commentary text unchanged",
+    "sourceUrl": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/tree/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e",
+    "licenseLabel": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "f5190e1cb96098e54ebb7e5382292323861ef24aeb4557bffa34ff9bb53fed14"
+  },
+  {
+    "language": "id",
+    "direction": "ltr",
+    "title": "Al-Mukhtaṣar fī Tafsīr Al-Qur’an Al-Karīm",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2017-01-23)",
+    "sourceUrl": "https://quranenc.com/en/browse/indonesian_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "7c3a6a19207b7feb17beadf772f9f5a728150e1432b453c7a32affa9c1f40593"
+  },
+  {
+    "language": "ur",
+    "direction": "rtl",
+    "title": "تفسیر السعدی",
+    "publisher": "ʿAbd al-Raḥmān ibn Nāṣir al-Saʿdī · QuranEnc.com",
+    "edition": "V1.0.0 (2026-07-27)",
+    "sourceUrl": "https://quranenc.com/en/browse/urdu_saadi",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "b95a8a63999e3a63ad07e5e9675db9ff4febbc2c0cce5dc61b869950da484321"
+  },
+  {
+    "language": "bn",
+    "direction": "ltr",
+    "title": "আল-মুখতাসার ফি তাফসীরিল কুরআনিল কারীম",
+    "publisher": "© Tafsir Center for Quranic Studies",
+    "edition": "dbbfa77 · Repackaged for verse lookup, commentary text unchanged",
+    "sourceUrl": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/tree/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e",
+    "licenseLabel": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "2769654db3fb488e88d5051cd82e452fd053debd570204efdc35d35e80e66ce1"
+  },
+  {
+    "language": "tr",
+    "direction": "ltr",
+    "title": "Kur’ân-ı Kerîm Tefsirinde el-Muhtasar",
+    "publisher": "Tefsir Araştırmaları Merkezi · QuranEnc.com",
+    "edition": "V1.1.0 (2021-08-22)",
+    "sourceUrl": "https://quranenc.com/tr/browse/turkish_mokhtasar",
+    "licenseLabel": "Kullanım koşulları",
+    "licenseUrl": "https://quranenc.com/tr/home/about",
+    "sha256": "e028cdb05f1cb5b62b52199a99a46fa49a9c919ebcaaa3ea84134996c294bc10"
+  },
+  {
+    "language": "fa",
+    "direction": "rtl",
+    "title": "المختصر در تفسیر قرآن کریم",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2017-01-23)",
+    "sourceUrl": "https://quranenc.com/en/browse/persian_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "4a4725d6708c132be54c829fb984eca90ad1c4632bda9d37ae9a1d4aecd385b9"
+  },
+  {
+    "language": "fr",
+    "direction": "ltr",
+    "title": "Résumé de l’exégèse du Noble Coran",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2019-10-03)",
+    "sourceUrl": "https://quranenc.com/en/browse/french_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "405ad5e4cbd8f23a5902fc2ae1b056bf890cd6055bb3ccd52949bf2215b45dc9"
+  },
+  {
+    "language": "es",
+    "direction": "ltr",
+    "title": "Al-Mukhtasar en la exégesis del Noble Corán",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2020-12-31)",
+    "sourceUrl": "https://quranenc.com/en/browse/spanish_mokhtasar",
+    "licenseLabel": "Condiciones de uso",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "f24d4498b4147c0306c52d3f1f3b9ffa3a3b88088748f1805ce1b5a092377821"
+  },
+  {
+    "language": "ru",
+    "direction": "ltr",
+    "title": "Тафсир ас-Саади",
+    "publisher": "ʿAbd al-Raḥmān ibn Nāṣir al-Saʿdī · QuranEnc.com",
+    "edition": "V1.0.0 (2026-07-27)",
+    "sourceUrl": "https://quranenc.com/en/browse/russian_saadi",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "b62df3051ff5c072a7532d478392e7e5cccfca8094925100c676a3cd827a98f8"
+  },
+  {
+    "language": "sw",
+    "direction": "ltr",
+    "title": "Tafsiri ya As-Saadi",
+    "publisher": "ʿAbd al-Raḥmān ibn Nāṣir al-Saʿdī · QuranEnc.com",
+    "edition": "V1.0.0 (2026-07-27)",
+    "sourceUrl": "https://quranenc.com/en/browse/swahili_saadi",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "348e26a1e5b3dc84aa5bbc3e7d972027067407b473cff2843b97579646daa188"
+  },
+  {
+    "language": "zh",
+    "direction": "ltr",
+    "title": "《古兰经简明注释》",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2020-09-29)",
+    "sourceUrl": "https://quranenc.com/en/browse/chinese_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "7c2fc1b03f3fa09ddd909a469daaac441bcc191739682862f9182e660efd0896"
+  },
+  {
+    "language": "ja",
+    "direction": "ltr",
+    "title": "クルアーン簡潔注釈",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2020-10-01)",
+    "sourceUrl": "https://quranenc.com/en/browse/japanese_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "71805a48c6148324c1885a32e5954f1897f4011de5fd954d67b55579f0c2aca3"
+  },
+  {
+    "language": "bs",
+    "direction": "ltr",
+    "title": "Sažeti tefsir plemenitog Kur’ana",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2019-04-15)",
+    "sourceUrl": "https://quranenc.com/en/browse/bosnian_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "d568420ee8da14824f816079c31fd4c29fd7e59442f78088fc4bda60ad3068b5"
+  },
+  {
+    "language": "uz",
+    "direction": "ltr",
+    "title": "Қуръони Каримнинг қисқача тафсири",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2024-02-20)",
+    "sourceUrl": "https://quranenc.com/en/browse/uzbek_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "266ed48c5c36bb9faf37b670b66a8a6ac9821ee58ab64b04e34f64cb4aea8cd8"
+  },
+  {
+    "language": "vi",
+    "direction": "ltr",
+    "title": "Chú giải tóm lược Kinh Qur’an cao quý",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2019-02-10)",
+    "sourceUrl": "https://quranenc.com/en/browse/vietnamese_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "0036a5550ff629c9db4334668ce209ccbd67f73478370cb1b963539228def94f"
+  },
+  {
+    "language": "tl",
+    "direction": "ltr",
+    "title": "Al-Mukhtasar sa Pagpapaliwanag ng Marangal na Qur’an",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2017-01-23)",
+    "sourceUrl": "https://quranenc.com/en/browse/tagalog_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "c5a53196df871ee7a7e15049ad24a9f7fe3923d43a41f3449073884bc5787f19"
+  },
+  {
+    "language": "hi",
+    "direction": "ltr",
+    "title": "पवित्र क़ुरआन की संक्षिप्त तफ़सीर",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2024-02-20)",
+    "sourceUrl": "https://quranenc.com/en/browse/hindi_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "dae08a168f1688addb2839ef36adfca64bfeb521f89080beac7eb3b5b43d5f86"
+  },
+  {
+    "language": "ta",
+    "direction": "ltr",
+    "title": "திருக்குர்ஆனின் சுருக்கமான விளக்கவுரை",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2024-02-20)",
+    "sourceUrl": "https://quranenc.com/en/browse/tamil_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "ea2edccfc6441690295eb78f053a082d8de78fd8663ec836a3598728e0412a00"
+  },
+  {
+    "language": "si",
+    "direction": "ltr",
+    "title": "අල් කුර්ආනයේ සංක්ෂිප්ත විවරණය",
+    "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+    "edition": "V1.0.0 (2024-02-20)",
+    "sourceUrl": "https://quranenc.com/en/browse/sinhalese_mokhtasar",
+    "licenseLabel": "QuranEnc Terms and Policies",
+    "licenseUrl": "https://quranenc.com/en/home/about",
+    "sha256": "4a6e4120c8879bb86df836feb6128a9ed2b5f404936212d741e5b3a3806b8214"
+  }
+]

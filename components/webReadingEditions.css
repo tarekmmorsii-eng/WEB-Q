@@ -1,0 +1,98 @@
+.web-edition-action {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-primary);
+    border-radius: 12px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    text-align: start;
+    font-weight: 700;
+}
+
+.web-edition-action svg { color: var(--accent-color); }
+.web-edition-action:focus-visible,
+.web-edition-action[aria-pressed="true"] {
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 11%, var(--bg-card));
+}
+
+.web-tafsir-controls,
+.web-reading-status,
+.web-tajweed-colors {
+    max-width: 50rem;
+    margin: 12px auto;
+    padding: 8px 12px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.web-tafsir-controls label,
+.web-tajweed-colors summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.web-tafsir-controls select {
+    min-height: 44px;
+    max-width: 60%;
+    border: 1px solid var(--border-primary);
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding-inline: 8px;
+}
+
+.web-tafsir-controls p { overflow-wrap: anywhere; }
+.web-tafsir-controls a { text-decoration: underline; }
+.web-tajweed-colors summary { list-style: none; cursor: pointer; min-height: 36px; }
+.web-tajweed-colors ul { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; }
+.web-tajweed-colors li { display: inline-flex; gap: 6px; align-items: center; }
+.web-tajweed-colors li span { width: 13px; height: 13px; border-radius: 50%; }
+
+.web-tajweed-overlay {
+    position: fixed;
+    inset-inline: 16px;
+    inset-block-end: calc(68px + env(safe-area-inset-bottom, 0px));
+    z-index: 55;
+    pointer-events: none;
+}
+.web-tajweed-overlay > * { pointer-events: auto; box-shadow: 0 4px 16px rgb(0 0 0 / .12); }
+.web-tajweed-overlay :is(.web-tajweed-colors, .web-reading-status) { margin-block: 0; }
+
+.reading-page-qpc .web-tafsir-card {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin-block-end: 6px;
+    padding: 12px 14px;
+    font-family: 'Almarai', system-ui, sans-serif;
+    font-size: clamp(14px, calc(var(--reading-font-size) * .48), 24px);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: start;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+}
+.web-tafsir-card h3 { font-weight: 700; margin-block-end: 4px; }
+.web-tafsir-footnotes {
+    border-block-start: 1px solid var(--border-primary);
+    margin-block-start: 8px;
+    padding-block-start: 8px;
+    font-size: .85em;
+}
+
+@media (min-width: 1024px) {
+    .web-tajweed-overlay { inset-block-end: 20px; inset-inline: 100px; }
+}
