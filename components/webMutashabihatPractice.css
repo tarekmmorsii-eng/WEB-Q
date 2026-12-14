@@ -1,0 +1,41 @@
+[data-mutashabihat-quiz] .dialog-muted {
+    color: var(--text-secondary);
+}
+
+[data-mutashabihat-quiz] .dialog-surface-subtle {
+    background: var(--bg-secondary);
+}
+
+[data-mutashabihat-quiz] .dialog-selection,
+[data-mutashabihat-quiz] .dialog-action {
+    border: 1px solid var(--border-primary);
+    border-radius: 0.75rem;
+    background: var(--bg-card);
+}
+
+[data-mutashabihat-quiz] .dialog-action {
+    padding-inline: 0.75rem;
+    font-weight: 700;
+}
+
+[data-mutashabihat-quiz] .dialog-action--primary {
+    background: #064e3b;
+    color: white;
+}
+
+[data-mutashabihat-quiz] :is(.dialog-selection, .dialog-action):focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+[data-mutashabihat-quiz] [data-quiz-answer-state="right"] {
+    border-color: #059669;
+}
+
+[data-mutashabihat-quiz] [data-quiz-answer-state="missed"] {
+    border-color: var(--accent-color);
+}
+
+[data-mutashabihat-quiz] [data-quiz-answer-state="extra"] {
+    border-color: #dc2626;
+}

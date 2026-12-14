@@ -1,0 +1,168 @@
+{
+  "pairs": [
+  { "first": "2:12", "second": "2:13", "phrases": ["يشعرون", "يعلمون"] },
+  { "first": "2:14", "second": "2:76", "phrases": ["خلوا إلى شياطينهم", "خلا بعضهم إلى بعض"] },
+  { "first": "2:38", "second": "2:62", "phrases": ["فمن تبع هداي", "من آمن بالله واليوم الآخر"] },
+  { "first": "2:43", "second": "2:110", "phrases": ["واركعوا مع الراكعين", "وما تقدموا لأنفسكم من خير"] },
+  { "first": "2:40", "second": "2:47", "phrases": ["وأوفوا بعهدي", "وأني فضلتكم على العالمين"] },
+  { "first": "2:47", "second": "2:122" },
+  { "first": "20:10", "second": "27:7", "phrases": ["أو أجد على النار هدى", "بشهاب قبس"] },
+  { "first": "28:29", "second": "27:7", "phrases": ["جذوة من النار", "بشهاب قبس"] },
+  { "first": "20:11", "second": "27:8", "phrases": ["فلما أتاها", "فلما جاءها"] },
+  { "first": "28:31", "second": "27:10", "phrases": ["وأن ألق عصاك", "وألق عصاك"] },
+  { "first": "20:22", "second": "28:32", "phrases": ["واضمم يدك إلى جناحك", "اسلك يدك في جيبك"] }
+  ],
+  "matches": [
+    {
+      "anchor": "إِنِّي آنَسْتُ نَارًا",
+      "options": [
+        { "ref": "20:10", "phrase": "بقبس" },
+        { "ref": "27:7", "phrase": "بشهاب قبس" },
+        { "ref": "28:29", "phrase": "جذوة من النار" }
+      ]
+    }
+  ],
+  "surahPrompts": [
+    { "ref": "2:255", "phrase": "الله لا إله إلا هو الحي القيوم", "distractors": [20, 40] },
+    { "ref": "56:74", "phrase": "فسبح باسم ربك العظيم", "distractors": [110, 15] },
+    { "ref": "59:1", "phrase": "سبح لله ما في السماوات وما في الأرض", "distractors": [57, 62] },
+    { "ref": "62:1", "phrase": "يسبح لله ما في السماوات وما في الأرض", "distractors": [59, 57] }
+  ],
+  "locateComplete": [
+    {
+      "ref": "27:8",
+      "prompt": "فلما جاءها نودي",
+      "alternatives": [
+        { "ref": "20:11", "phrase": "يا موسى" },
+        { "ref": "28:30", "phrase": "من شاطئ الواد الأيمن في البقعة المباركة من الشجرة" }
+      ]
+    },
+    {
+      "ref": "28:29",
+      "prompt": "إني آنست نارا لعلي آتيكم منها بخبر أو",
+      "alternatives": [
+        { "ref": "27:7", "phrase": "آتيكم بشهاب قبس لعلكم تصطلون" },
+        { "ref": "20:10", "phrase": "أجد على النار هدى" }
+      ]
+    },
+    {
+      "ref": "27:10",
+      "prompt": "وألق عصاك فلما رآها تهتز كأنها جان ولى مدبرا ولم يعقب يا موسى",
+      "alternatives": [
+        { "ref": "20:21", "phrase": "خذها ولا تخف سنعيدها سيرتها الأولى" },
+        { "ref": "28:31", "phrase": "أقبل ولا تخف إنك من الآمنين" }
+      ]
+    },
+    {
+      "ref": "20:22",
+      "prompt": "واضمم يدك إلى جناحك تخرج بيضاء من غير سوء",
+      "alternatives": [
+        { "ref": "27:12", "phrase": "في تسع آيات إلى فرعون وقومه" },
+        { "ref": "28:32", "phrase": "واضمم إليك جناحك من الرهب" }
+      ]
+    },
+    {
+      "ref": "20:14",
+      "prompt": "إنني أنا الله لا إله إلا أنا",
+      "alternatives": [
+        { "ref": "27:9", "phrase": "العزيز الحكيم" },
+        { "ref": "28:30", "phrase": "رب العالمين" }
+      ]
+    },
+    {
+      "ref": "94:4",
+      "prompt": "ورفعنا لك",
+      "alternatives": [
+        { "ref": "19:57", "phrase": "مكانا عليا" },
+        { "ref": "43:32", "phrase": "فوق بعض درجات" }
+      ]
+    },
+    {
+      "ref": "102:5",
+      "prompt": "كلا لو تعلمون",
+      "alternatives": [
+        { "ref": "56:95", "phrase": "حق اليقين" },
+        { "ref": "7:188", "phrase": "الغيب لاستكثرت من الخير" }
+      ]
+    },
+    {
+      "ref": "106:3",
+      "prompt": "فليعبدوا رب",
+      "alternatives": [
+        { "ref": "27:91", "phrase": "هذه البلدة الذي حرمها" },
+        { "ref": "37:5", "phrase": "السماوات والأرض وما بينهما" }
+      ]
+    },
+    {
+      "ref": "108:2",
+      "prompt": "فصل لربك",
+      "alternatives": [
+        { "ref": "110:3", "phrase": "واستغفره" },
+        { "ref": "96:19", "phrase": "واسجد واقترب" }
+      ]
+    },
+    {
+      "ref": "113:3",
+      "prompt": "ومن شر غاسق",
+      "alternatives": [
+        { "ref": "93:2", "phrase": "إذا سجى" },
+        { "ref": "92:1", "phrase": "إذا يغشى" }
+      ]
+    },
+    {
+      "ref": "114:5",
+      "prompt": "الذي يوسوس",
+      "alternatives": [
+        { "ref": "50:16", "phrase": "به نفسه" },
+        { "ref": "7:20", "phrase": "لهما الشيطان" }
+      ]
+    }
+  ],
+  "memoryAids": [
+    {
+      "refs": ["2:12", "2:13"],
+      "ar": "اربط «يَشْعُرُونَ» بذكر الإفساد، و«يَعْلَمُونَ» بوصفهم بالسفه.",
+      "en": "Link “perceive” to the mention of corruption and “know” to the description of folly."
+    },
+    {
+      "refs": ["2:14", "2:76"],
+      "ar": "إذا جاءت «إِنَّا مَعَكُمْ»، فتذكّر الخلوة إلى الشياطين. وإذا جاءت «أَتُحَدِّثُونَهُمْ»، فتذكّر خلوة بعضهم إلى بعض.",
+      "en": "Link “we are with you” to withdrawing to their devils, and “do you tell them?” to meeting one another in private."
+    },
+    {
+      "refs": ["2:38", "2:62"],
+      "ar": "في خطاب الهبوط يُذكَر الهدى واتباعه، وفي ذكر المؤمنين واليهود والنصارى والصابئين يُذكَر الإيمان بالله واليوم الآخر.",
+      "en": "The descent passage speaks of guidance and following it. The passage listing the communities speaks of belief in God and the Last Day."
+    },
+    {
+      "refs": ["2:43", "2:110"],
+      "ar": "بعد الصلاة والزكاة تأتي في الموضع الأول دعوةٌ للركوع مع الراكعين، وفي الآخر تذكيرٌ بما تقدّمه النفس من خير.",
+      "en": "After prayer and almsgiving, the first passage calls for bowing with those who bow. The other mentions the good a person sends ahead."
+    },
+    {
+      "refs": ["2:40", "2:47"],
+      "ar": "بعد النداء لبني إسرائيل يأتي الوفاء بالعهد في الموضع الأول، والتذكير بالتفضيل في الموضع الآخر.",
+      "en": "The first address to the Children of Israel calls for keeping the covenant. The other recalls the favor bestowed on them."
+    },
+    {
+      "refs": ["2:47", "2:122"],
+      "ar": "الآيتان متطابقتان. اربط الموضع الأول بما قبله عن لقاء الرب، والآخر بما قبله عن تلاوة الكتاب حق تلاوته.",
+      "en": "The two verses are identical. Link the first to the preceding mention of meeting the Lord, and the other to the preceding mention of reciting the Book as it should be recited."
+    },
+    {
+      "refs": ["20:11", "27:8"],
+      "ar": "في طه اربط «أَتَاهَا» بالنداء «يَا مُوسَىٰ»، وفي النمل اربط «جَاءَهَا» بقوله «أَنْ بُورِكَ».",
+      "en": "In Taha, link the first wording to the call “O Moses.” In An-Naml, link the other wording to the blessing that follows."
+    },
+    {
+      "refs": ["20:10", "27:7", "28:29"],
+      "ar": "في طه يأتي ذكر الهدى بعد القبس. النمل فيها الشهاب، والقصص فيها الجذوة. و«امْكُثُوا» في طه والقصص.",
+      "en": "In Taha, guidance is mentioned after the firebrand. An-Naml uses “shihab” and Al-Qasas uses “jadhwah.” The instruction to stay appears in Taha and Al-Qasas."
+    },
+    {
+      "refs": ["2:255", "3:2"],
+      "ar": "اربط الموضع في البقرة بما يليه في آية الكرسي من نفي السِّنَة والنوم، وموضع آل عمران بما يليه من ذكر تنزيل الكتاب.",
+      "en": "In Al-Baqarah, link the phrase to the denial of drowsiness and sleep that follows. In Ali 'Imran, link it to the revelation of the Book in the next verse."
+    }
+  ]
+}

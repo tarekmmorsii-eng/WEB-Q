@@ -1,3 +1,4 @@
+import { PERSONAL_BACKUP_RESTORED, readLocalBookmarksAndRatings } from './services/personalBackup';
 import { resizeMushafPager } from './utils/resizeMushafPager';
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, startTransition, lazy, Suspense } from 'react';
 import { flushSync } from 'react-dom';
@@ -1495,7 +1496,7 @@ export default function App() {
     // 2. Interaction Trap (Works for strict browsers requiring user gesture)
     const initTrap = () => {
       // If we haven't already trapped (check state or just push again safely)
-      window.history.pushState({ indexOpen: false }, "");
+      if (!window.history.state?.webMutashabihatQuiz) window.history.pushState({ indexOpen: false }, "");
       // Remove listeners once trapped
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
@@ -1778,7 +1779,10 @@ export default function App() {
 
   const closeWebMutashabihatQuiz = () => {
     if (window.history.state?.webMutashabihatQuiz) window.history.back();
-    else setIsWebMutashabihatQuizOpen(false);
+    else {
+      setIsWebMutashabihatQuizOpen(false);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]')?.focus());
+    }
     handleUiInteraction();
   };
 
@@ -2235,6 +2239,18 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const refreshPersonalData = () => {
+      const restored = readLocalBookmarksAndRatings();
+      setPageBookmarks(restored.pageBookmarks);
+      setVerseBookmarks(restored.verseBookmarks);
+      setMemorizationRatings(restored.ayahRatings);
+      setSurahRatings(restored.surahRatings);
+    };
+    window.addEventListener(PERSONAL_BACKUP_RESTORED, refreshPersonalData);
+    return () => window.removeEventListener(PERSONAL_BACKUP_RESTORED, refreshPersonalData);
   }, []);
 
   useEffect(() => {

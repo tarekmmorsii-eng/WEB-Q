@@ -18,6 +18,7 @@ import VisitorCounter from './VisitorCounter';
 import { useOfflineManager } from '../hooks/useOfflineManager';
 import AudioDownloadModal from './AudioDownloadModal';
 import DownloadProgressBar from './DownloadProgressBar';
+import PersonalBackupSettings from './PersonalBackupSettings';
 
 const WordsLibrary=lazy(()=>import('./WordsLibrary'));
 const NotesLibrary=lazy(()=>import('./NotesLibrary'));
@@ -609,6 +610,8 @@ export default function Settings({
                                     </div>
                                 )}
                             </section>
+
+                            {!isNative && <PersonalBackupSettings language={currentLanguage} />}
 
                             {/* Touch Gestures - Accordion */}
                             <section className="border border-[var(--border-primary)] rounded-xl overflow-hidden">
