@@ -34,7 +34,47 @@ const labels: Record<Language, readonly [reading: string, review: string, audio:
     zh: ['阅读', '复习', '音频', '资料库', '正在阅读', '快捷方式'],
 };
 
+const navigationLabels: Record<Language, readonly [siteTools: string, bookmarks: string]> = {
+    ar: ['أدوات الموقع', 'المرجعيات والسجل'],
+    en: ['Site tools', 'Bookmarks & history'],
+    am: ['የጣቢያ መሣሪያዎች', 'ዕልባቶች እና ታሪክ'],
+    bn: ['সাইটের সরঞ্জাম', 'বুকমার্ক ও ইতিহাস'],
+    bs: ['Alati stranice', 'Oznake i historija'],
+    de: ['Website-Tools', 'Lesezeichen und Verlauf'],
+    es: ['Herramientas del sitio', 'Marcadores e historial'],
+    fa: ['ابزارهای سایت', 'نشانک‌ها و تاریخچه'],
+    fr: ['Outils du site', 'Signets et historique'],
+    ha: ['Kayan aikin shafi', 'Alamomi da tarihin karatu'],
+    hi: ['साइट के उपकरण', 'बुकमार्क और इतिहास'],
+    id: ['Alat situs', 'Penanda dan riwayat'],
+    ja: ['サイトの機能', 'しおりと履歴'],
+    kk: ['Сайт құралдары', 'Бетбелгілер мен тарих'],
+    ko: ['사이트 도구', '책갈피 및 기록'],
+    ku: ['Amûrên malperê', 'Nîşan û dîroka xwendinê'],
+    ms: ['Alat laman', 'Penanda buku dan sejarah'],
+    om: ['Meeshaalee marsariitii', 'Mallattoolee fi seenaa dubbisaa'],
+    ru: ['Инструменты сайта', 'Закладки и история'],
+    rw: ['Ibikoresho by’urubuga', 'Ibirango n’amateka yo gusoma'],
+    si: ['අඩවි මෙවලම්', 'පිටු සලකුණු සහ ඉතිහාසය'],
+    sq: ['Mjetet e faqes', 'Faqeshënuesit dhe historiku'],
+    sw: ['Zana za tovuti', 'Alamisho na historia'],
+    ta: ['தளக் கருவிகள்', 'புத்தகக்குறிகளும் வரலாறும்'],
+    tl: ['Mga tool ng site', 'Mga bookmark at kasaysayan'],
+    tr: ['Site araçları', 'Yer imleri ve geçmiş'],
+    ur: ['ویب سائٹ کے اوزار', 'نشانیاں اور سابقہ مطالعہ'],
+    uz: ['Sayt vositalari', 'Xatcho‘plar va tarix'],
+    vi: ['Công cụ trang web', 'Dấu trang và lịch sử'],
+    yo: ['Àwọn irinṣẹ ojú-òpó', 'Àmì ìwé àti ìtàn kíkà'],
+    zh: ['网站工具', '书签与阅读历史'],
+};
+
+const readingActionLabels: Partial<Record<Language, { pageBookmark: string; recitationPlayer: string }>> = {
+    ar: { pageBookmark: 'مرجعية الصفحة', recitationPlayer: 'مشغّل التلاوة' },
+    en: { pageBookmark: 'Bookmark this page', recitationPlayer: 'Recitation player' },
+};
+
 export function webMushafShelfText(language: Language) {
     const [reading, review, audio, library, nowReading, shortcuts] = labels[language] ?? labels.en;
-    return { reading, review, audio, library, nowReading, shortcuts };
+    const [siteTools, bookmarks] = navigationLabels[language] ?? navigationLabels.en;
+    return { reading, review, audio, library, nowReading, shortcuts, siteTools, bookmarks, ...readingActionLabels[language] };
 }

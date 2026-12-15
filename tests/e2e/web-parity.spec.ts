@@ -129,9 +129,8 @@ test('restores app JSON and legacy notes without replacing local data and downlo
     await page.evaluate(bookmark => localStorage.setItem('quran_page_bookmarks', JSON.stringify([bookmark])), localBookmark);
     await page.reload();
     await clickReaderControl(page.locator('#tour-settings-btn'), page.locator('[data-settings-dialog]'));
-    await page.locator('[data-settings-section-button="audio"]').click();
+    await page.locator('[data-settings-section-button="backup"]').click();
     const panel = page.locator('[data-personal-backup]');
-    await panel.locator('summary').click();
     const input = panel.locator('input[type="file"]');
     const payload = (value: unknown) => ({
         name: 'mushaf-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)),
@@ -179,9 +178,9 @@ test('organizes settings like the app and keeps drafts until save', async ({ pag
     const settings = page.locator('[data-settings-dialog]');
     await clickReaderControl(opener, settings);
     const sections = settings.locator('[data-settings-section-button]');
-    await expect(sections).toHaveCount(7);
+    await expect(sections).toHaveCount(9);
     expect(await sections.evaluateAll(rows => rows.map(row => row.getAttribute('data-settings-section-button'))))
-        .toEqual(['tools', 'appearance', 'notifications', 'audio', 'reading', 'help', 'about']);
+        .toEqual(['tools', 'appearance', 'notifications', 'audio', 'downloads', 'backup', 'reading', 'help', 'about']);
     await expect(settings.locator('.settings-tile')).toHaveCount(0);
     await settings.locator('[data-settings-section-button="about"]').click();
     await settings.locator('[data-mushaf-sources] summary').click();
@@ -315,9 +314,8 @@ test('backs up recorded and imported audio independently and restores it without
         }, { samples, imported });
         const settings = target.locator('[data-settings-dialog]');
         await clickReaderControl(target.locator('#tour-settings-btn'), settings);
-        await settings.locator('[data-settings-section-button="audio"]').click();
+        await settings.locator('[data-settings-section-button="backup"]').click();
         const panel = settings.locator('[data-personal-backup]');
-        await panel.locator('summary').click();
         return panel;
     }
 

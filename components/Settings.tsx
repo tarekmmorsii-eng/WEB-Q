@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-    AlarmClock, BarChart3, Bell, BookOpen, BookOpenText, Bookmark, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
-    CircleDot, Download, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
+    AlarmClock, Archive, BarChart3, Bell, BookOpen, BookOpenText, Bookmark, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
+    CircleDot, Download, Eye, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
     LockKeyhole, MessageSquare, Mic, Moon, ScrollText, Share2, ZoomIn, PlayCircle, Save, Search, Settings as SettingsIcon, Shield, StickyNote, Volume2, X, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -20,6 +20,7 @@ import { personalRecitationText } from '../i18n/personalRecitationText';
 import { mushafTafsirControls } from '../i18n/guideTafsirText';
 import editionLabels from '../i18n/webReadingEditionText.json';
 import { readingViewText } from '../i18n/readingViewText';
+import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import type { AppSettings, BottomBarSettings, MoreShortcut } from '../types';
 import VerseCalculatorModal from './VerseCalculatorModal';
 import DownloadProgressBar from './DownloadProgressBar';
@@ -32,8 +33,8 @@ const isNative = Capacitor.isNativePlatform();
 const WordsLibrary = lazy(() => import('./WordsLibrary'));
 const NotesLibrary = lazy(() => import('./NotesLibrary'));
 
-type Section = 'appearance' | 'reading' | 'audio' | 'notifications' | 'tools' | 'help' | 'about';
-export type SettingsDestination = 'appearance' | 'backup' | 'words' | 'notes' | 'calculator';
+type Section = 'appearance' | 'reading' | 'audio' | 'downloads' | 'backup' | 'notifications' | 'tools' | 'help' | 'about';
+export type SettingsDestination = 'appearance' | 'downloads' | 'backup' | 'help' | 'words' | 'notes' | 'calculator';
 
 interface SettingsProps {
     isOpen: boolean;
@@ -57,9 +58,9 @@ interface SettingsProps {
     onTogglePageBookmark?: () => void;
     isPageBookmarked?: boolean;
     onOpenReciterSelection?: () => void;
-    onToggleFullscreen?: () => void;
     onOpenQuiz?: () => void;
     onOpenPersonalRecitations?: () => void;
+    showLegacyBottomBarOptions?: boolean;
     openMoreShortcuts?: boolean;
     initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
@@ -129,8 +130,8 @@ export default function Settings({
     isOpen, covered = false, switchGuard, onClose, settings, onSave, currentLanguage, tafsirPreferences,
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
-    onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onToggleFullscreen, onOpenQuiz,
-    onOpenPersonalRecitations, openMoreShortcuts = false, initialDestination,
+    onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onOpenQuiz,
+    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, openMoreShortcuts = false, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -183,9 +184,10 @@ export default function Settings({
 
     React.useLayoutEffect(() => {
         if (!isOpen) return;
-        const destinationSection = initialDestination === 'appearance' ? 'appearance'
-            : initialDestination === 'backup' ? 'audio' : initialDestination ? 'tools' : null;
-        const target = openMoreShortcuts ? 'reading' : highlightHelp ? 'help' : highlightOffline ? 'audio' : destinationSection;
+        const destinationSection = initialDestination === 'words' || initialDestination === 'notes' || initialDestination === 'calculator'
+            ? 'tools' : initialDestination;
+        const target = openMoreShortcuts ? 'reading'
+            : destinationSection ?? (highlightHelp ? 'help' : highlightOffline ? (isNative ? 'audio' : 'downloads') : undefined);
         if (!target) return;
         sectionToScroll.current = target;
         setSection(target);
@@ -208,14 +210,9 @@ export default function Settings({
             sectionToScroll.current = null;
             return;
         }
-        const backup = initialDestination === 'backup' && section === 'audio'
-            ? scroller.querySelector<HTMLDetailsElement>('[data-personal-backup]') : null;
-        if (backup) {
-            backup.open = true;
-            backup.querySelector('summary')?.focus({ preventScroll: true });
-        }
-        const button = backup ?? scroller.querySelector('[data-settings-section-button="' + section + '"]');
+        const button = scroller.querySelector<HTMLElement>('[data-settings-section-button="' + section + '"]');
         if (button) scroller.scrollTop += button.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+        if (initialDestination === 'backup' && section === 'backup') button?.focus({ preventScroll: true });
         sectionToScroll.current = null;
     }, [isOpen, covered, feedbackOpen, section, openMoreShortcuts, initialDestination]);
 
@@ -288,6 +285,8 @@ export default function Settings({
         ...(canUseFullscreen ? [{ key: 'showFullscreen' as const, label: t.fullscreen }] : []),
         { key: 'showPageNavigation', label: t.pageNavigation },
     ];
+    const shelfLabels = webMushafShelfText(currentLanguage);
+    const bookmarkLabel = isNative ? t.bookmark : shelfLabels.pageBookmark ?? t.bookmark;
     const pinnedShortcuts = [
         { label: editionLabels[currentLanguage].tajweed, icon: BookOpen },
         { label: mushafTafsirControls[currentLanguage][0], icon: ScrollText },
@@ -295,9 +294,9 @@ export default function Settings({
         { label: t.search, icon: Search },
         { label: editionLabels[currentLanguage].colors.openLessons, icon: BookOpenText },
         { label: t.prayerMode, icon: CircleDot },
-        { label: t.bookmark, icon: Bookmark },
+        { label: bookmarkLabel, icon: Bookmark },
+        { label: t.showAll, icon: Eye },
         { label: t.feedback, icon: MessageSquare },
-        { label: t.settings, icon: SettingsIcon },
     ];
     const moreShortcutOptions: { id: MoreShortcut; label: string; icon: LucideIcon }[] = [
         { id: 'recordings-library', label: personalRecitationText(currentLanguage).recordingsLibrary, icon: Mic },
@@ -307,7 +306,7 @@ export default function Settings({
         { id: 'download', label: t.installAndDownload, icon: Download },
         { id: 'notifications', label: t.notifications, icon: Inbox },
         { id: 'stats', label: t.memorizationStats, icon: BarChart3 },
-        { id: 'share', label: t.shareApp, icon: Share2 },
+        { id: 'share', label: t.shareWebsite, icon: Share2 },
         ...(canUseFullscreen ? [{ id: 'fullscreen' as const, label: t.fullscreen, icon: Maximize }] : []),
         { id: 'page-navigation', label: t.pageNavigation, icon: ChevronRight },
     ];
@@ -321,9 +320,57 @@ export default function Settings({
         { icon: BookOpen, label: t.webMutashabihatQuiz.entry, onClick: onOpenQuiz },
         { icon: ListOrdered, label: t.index, onClick: onOpenIndex },
         { icon: Search, label: t.search, onClick: onOpenSearch },
-        { icon: Bookmark, label: t.bookmark, onClick: onTogglePageBookmark },
-        ...(canUseFullscreen ? [{ icon: Maximize, label: t.fullscreen, onClick: onToggleFullscreen }] : []),
+        { icon: Bookmark, label: bookmarkLabel, onClick: onTogglePageBookmark },
     ];
+
+    const downloadActions = (
+        <div className="settings-action-list">
+            {!isNative && (
+                <>
+                    {hasUpdate && !isStandalone && (
+                        <button type="button" className="settings-action-row" onClick={onUpdateApp}>
+                            <Download className="settings-action-icon" aria-hidden="true" />
+                            <span className="settings-action-label">{t.updateNow}<small>{t.updateDescription}</small></span>
+                        </button>
+                    )}
+                    <button type="button" className="settings-action-row"
+                        onClick={isStandalone ? onUpdateApp : handleInstallApp}
+                        disabled={isInstalling || (isStandalone && !hasUpdate)}>
+                        {isInstalling ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
+                            : isStandalone && !hasUpdate ? <Check className="settings-action-icon" aria-hidden="true" />
+                            : <Download className="settings-action-icon" aria-hidden="true" />}
+                        <span className="settings-action-label">
+                            {hasUpdate ? t.appUpdateAvailableAlt : isStandalone ? t.appInstalledAlt : isInstalling ? t.startingInstallAlt : t.installApp}
+                            <small>{hasUpdate ? t.clickToInstallLatestAlt : isStandalone ? t.weWillUpdateCodeAlt : t.installFrameAlt}</small>
+                        </span>
+                    </button>
+                    <button type="button" id="tour-download-btn" className="settings-action-row"
+                        onClick={handleDownloadAllData} disabled={isDownloading || hasOfflineData}>
+                        {isDownloading ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
+                            : hasOfflineData ? <Check className="settings-action-icon" aria-hidden="true" />
+                            : <Download className="settings-action-icon" aria-hidden="true" />}
+                        <span className="settings-action-label">
+                            {isDownloading ? t.updatingMushaf : hasOfflineData ? t.mushafUpdatedSaved : t.downloadMushaf}
+                            <small>{isDownloading ? t.waitUpdating.replace('{percent}', String(downloadProgress ?? 0))
+                                : hasOfflineData ? t.browseOfflineNowAlt : t.downloadMushafDescription}</small>
+                        </span>
+                    </button>
+                    {downloadProgress !== null && <DownloadProgressBar progress={downloadProgress}
+                        message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="dialog" />}
+                </>
+            )}
+            {onOpenAudioDownload && <button type="button" className="settings-action-row" onClick={onOpenAudioDownload}>
+                <Volume2 className="settings-action-icon" aria-hidden="true" />
+                <span className="settings-action-label">{isNative ? t.downloadAudioOptional : t.tourDownloadRecitationsTitle}</span>
+                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+            </button>}
+            {onOpenTranslationManager && <button type="button" className="settings-action-row" onClick={onOpenTranslationManager}>
+                <Globe className="settings-action-icon" aria-hidden="true" />
+                <span className="settings-action-label">{t.manageTranslations}</span>
+                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+            </button>}
+        </div>
+    );
 
     return (
         <div data-settings-dialog dir={t.dir} role="dialog" aria-modal={!docked} aria-labelledby="settings-title"
@@ -425,73 +472,42 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="audio" title={labels.audioDownloads} summary={`${personalBackupText[currentLanguage].title} · ${labels.audioSummary}`}
-                        icon={Headphones} active={section} onSelect={toggleSection}>
-                        {!isNative && <PersonalBackupSettings language={currentLanguage} />}
+                    <SettingsSection id="audio" title={isNative ? labels.audioDownloads : shelfLabels.audio}
+                        summary={isNative ? labels.audioSummary : t.soundSettings} icon={Headphones} active={section} onSelect={toggleSection}>
                         <div className="settings-options-group">
-                            <h4 className="settings-options-title">{t.soundSettings}</h4>
+                            {isNative && <h4 className="settings-options-title">{t.soundSettings}</h4>}
                             {onOpenReciterSelection && <button type="button" className="settings-action-row" onClick={onOpenReciterSelection}>
                                 <PlayCircle className="settings-action-icon" aria-hidden="true" />
-                                <span className="settings-action-label">{t.ayahRecitation}</span>
+                                <span className="settings-action-label">{isNative ? t.ayahRecitation : shelfLabels.recitationPlayer ?? t.ayahRecitation}</span>
                                 <Disclosure className="settings-action-disclosure" aria-hidden="true" />
                             </button>}
                             <SettingsToggle label={t.pageFlipSound} checked={localSettings.soundEnabled}
                                 onChange={checked => setDraft('soundEnabled', checked)} />
                             <SettingsToggle label={t.wordAudioLongPress}
-                                detail={isNative ? labels.offlineWordAudio : t.internetRequired}
+                                detail={labels.offlineWordAudio}
                                 checked={localSettings.enableWordLongPressAudio !== false}
                                 onChange={checked => setDraft('enableWordLongPressAudio', checked)} />
                         </div>
-                        <div className="settings-options-group">
-                            <h4 className="settings-options-title">{t.offlineMode}</h4>
-                            <div className="settings-action-list">
-                                {!isNative && (
-                                    <>
-                                        {hasUpdate && !isStandalone && (
-                                            <button type="button" className="settings-action-row" onClick={onUpdateApp}>
-                                                <Download className="settings-action-icon" aria-hidden="true" />
-                                                <span className="settings-action-label">{t.updateNow}<small>{t.updateDescription}</small></span>
-                                            </button>
-                                        )}
-                                        <button type="button" className="settings-action-row"
-                                            onClick={isStandalone ? onUpdateApp : handleInstallApp}
-                                            disabled={isInstalling || (isStandalone && !hasUpdate)}>
-                                            {isInstalling ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
-                                                : isStandalone && !hasUpdate ? <Check className="settings-action-icon" aria-hidden="true" />
-                                                : <Download className="settings-action-icon" aria-hidden="true" />}
-                                            <span className="settings-action-label">
-                                                {hasUpdate ? t.appUpdateAvailableAlt : isStandalone ? t.appInstalledAlt : isInstalling ? t.startingInstallAlt : t.installApp}
-                                                <small>{hasUpdate ? t.clickToInstallLatestAlt : isStandalone ? t.weWillUpdateCodeAlt : t.installFrameAlt}</small>
-                                            </span>
-                                        </button>
-                                        <button type="button" id="tour-download-btn" className="settings-action-row"
-                                            onClick={handleDownloadAllData} disabled={isDownloading || hasOfflineData}>
-                                            {isDownloading ? <Loader2 className="settings-action-icon animate-spin" aria-hidden="true" />
-                                                : hasOfflineData ? <Check className="settings-action-icon" aria-hidden="true" />
-                                                : <Download className="settings-action-icon" aria-hidden="true" />}
-                                            <span className="settings-action-label">
-                                                {isDownloading ? t.updatingMushaf : hasOfflineData ? t.mushafUpdatedSaved : t.downloadMushaf}
-                                                <small>{isDownloading ? t.waitUpdating.replace('{percent}', String(downloadProgress ?? 0))
-                                                    : hasOfflineData ? t.browseOfflineNowAlt : t.downloadMushafDescription}</small>
-                                            </span>
-                                        </button>
-                                        {downloadProgress !== null && <DownloadProgressBar progress={downloadProgress}
-                                            message={downloadProgress === 100 ? t.downloadSuccess : undefined} color="dialog" />}
-                                    </>
-                                )}
-                                <button type="button" className="settings-action-row" onClick={onOpenAudioDownload}>
-                                    <Volume2 className="settings-action-icon" aria-hidden="true" />
-                                    <span className="settings-action-label">{t.downloadAudioOptional}</span>
-                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                                </button>
-                                <button type="button" className="settings-action-row" onClick={onOpenTranslationManager}>
-                                    <Globe className="settings-action-icon" aria-hidden="true" />
-                                    <span className="settings-action-label">{t.manageTranslations}</span>
-                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                                </button>
+                        {isNative && (
+                            <div className="settings-options-group">
+                                <h4 className="settings-options-title">{t.offlineMode}</h4>
+                                {downloadActions}
                             </div>
-                        </div>
+                        )}
                     </SettingsSection>
+
+                    {!isNative && (
+                        <>
+                            <SettingsSection id="downloads" title={t.installAndDownload} summary={t.saveOfflineDesc}
+                                icon={Download} active={section} onSelect={toggleSection}>
+                                {downloadActions}
+                            </SettingsSection>
+                            <SettingsSection id="backup" title={personalBackupText[currentLanguage].title} summary={personalBackupText[currentLanguage].device}
+                                icon={Archive} active={section} onSelect={toggleSection}>
+                                <PersonalBackupSettings language={currentLanguage} />
+                            </SettingsSection>
+                        </>
+                    )}
 
                     <SettingsSection id="reading" title={labels.reading} summary={labels.readingSummary}
                         icon={BookOpenText} active={section} onSelect={toggleSection}>
@@ -540,16 +556,16 @@ export default function Settings({
                             ))}
                         </details>}
 
-                        <details className="settings-options-group">
+                        {showLegacyBottomBarOptions && <details className="settings-options-group">
                             <summary className="settings-options-title">{t.bottomBarCustomization}</summary>
                             {shortcutOptions.map(({ key, label }) => (
                                 <SettingsToggle key={key} label={label} checked={localSettings.bottomBar[key] === true}
                                     onChange={checked => toggleBottomBarItem(key, checked)} />
                             ))}
-                        </details>
+                        </details>}
                     </SettingsSection>
 
-                    <SettingsSection id="help" title={labels.help} summary={labels.helpSummary}
+                    <SettingsSection id="help" title={isNative ? labels.help : t.help} summary={labels.helpSummary}
                         icon={HelpCircle} active={section} onSelect={toggleSection}>
                         <WebSettingsHelp t={t} language={currentLanguage} onStartInteractiveTour={onStartInteractiveTour}
                             onOpenFeedback={() => openFeedback('settings_notes')} onOpenGuide={() => setShowHelpModal(true)} />

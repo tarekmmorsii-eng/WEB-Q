@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Archive, ChevronDown, HardDrive } from 'lucide-react';
+import { HardDrive } from 'lucide-react';
 import { translations, type Language } from '../i18n/translations';
 import backupText from '../i18n/personalBackupText.json';
 import { formatRecitationMessage } from '../i18n/personalRecitationText';
@@ -54,16 +54,8 @@ export default function PersonalBackupSettings({ language }: { language: Languag
     };
 
     return (
-        <details data-personal-backup className="rounded-xl border border-[var(--border-primary)] text-[var(--text-primary)]">
-            <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-semibold">
-                <Archive size={20} aria-hidden="true" />
-                <span className="min-w-0 grow">
-                    <span className="block">{t.title}</span>
-                    <span className="block text-xs font-normal opacity-70">{t.device}</span>
-                </span>
-                <ChevronDown size={18} aria-hidden="true" />
-            </summary>
-            <div className="space-y-3 border-t border-[var(--border-primary)] p-4 text-sm">
+        <div data-personal-backup className="rounded-xl border border-[var(--border-primary)] p-4 text-[var(--text-primary)]">
+            <div className="space-y-3 text-sm">
                 <p>{t.description}</p>
                 <div className="space-y-2">
                     <h3 className="flex items-center gap-2 font-bold"><HardDrive size={16} aria-hidden="true" />{t.device}</h3>
@@ -109,6 +101,6 @@ export default function PersonalBackupSettings({ language }: { language: Languag
                 )}
                 <p role="status" className="empty:hidden">{busy ? t.working : message}</p>
             </div>
-        </details>
+        </div>
     );
 }

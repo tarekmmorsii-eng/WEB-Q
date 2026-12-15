@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Settings2, X } from 'lucide-react';
+import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Wrench, X } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
@@ -13,7 +13,7 @@ const categories = [
     { id: 'review', icon: Layers3 },
     { id: 'audio', icon: Headphones },
     { id: 'library', icon: Archive },
-    { id: 'settings', icon: Settings2 },
+    { id: 'settings', icon: Wrench },
 ] as const;
 
 type ShelfCategory = typeof categories[number]['id'];
@@ -88,7 +88,8 @@ export function WebShelfNavigation({ language, t, groups }: {
         window.matchMedia('(min-width: 801px)').matches ? 'reading' : null);
     const containerRef = useRef<HTMLDivElement>(null);
     const navRef = useRef<HTMLElement>(null);
-    const labels = { ...webMushafShelfText(language), settings: t.settings };
+    const text = webMushafShelfText(language);
+    const labels = { ...text, settings: text.siteTools };
     const toolLabel = readingControlsText(language).tools;
     const close = () => {
         if (!selected) return;

@@ -10,6 +10,7 @@ import { WebShelfDialogs, WebShelfDialogPolicy, WebShelfDialogTarget, useWideWeb
 import type { ReadingPracticeTab } from './components/WebReadingPracticePanel';
 import type { SettingsDestination } from './components/Settings';
 import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
+import { webMushafShelfText } from './i18n/webMushafShelfText';
 import { readingViewText } from './i18n/readingViewText';
 import { readingControlsText } from './i18n/readingControlsText';
 import { ayahToolsText } from './i18n/ayahToolsText';
@@ -583,38 +584,30 @@ export default function App() {
   // ⭐ دمج العدادات: totalUnread = الإشعارات الداخلية + الإشعارات الخارجية
   const totalUnread = unreadCount + pushUnreadCount;
 
-  // ⭐ فتح سجل الإشعارات المستلمة (النافذة البيضاء) مع تصفير كل العدادات
-  // 🔔 يُستخدم من: زر الجرس في FloatingSideMenu
   const handleOpenNotifications = useCallback(async () => {
-    // ✅ استخدام openModal() التي تصفّر العداد تلقائياً (markAllAsRead مدمج بداخلها)
     openInAppNotificationsModal();
-    // تصفير الإشعارات الداخلية والخارجية بشكل صريح لتوحيد الحالة
+    if (!isNative) return;
+
     markAllAsRead();
     markAllPushAsRead();
     clearAllPush();
-    // تصفير الشارة الخارجية (Badge) فوراً
-    if (isNative) {
-      try {
-        const { isSupported } = await Badge.isSupported();
-        if (isSupported) await Badge.set({ count: 0 });
-      } catch (e) { }
-    }
+    try {
+      const { isSupported } = await Badge.isSupported();
+      if (isSupported) await Badge.set({ count: 0 });
+    } catch (e) { }
   }, [openInAppNotificationsModal, markAllAsRead, markAllPushAsRead, clearAllPush]);
 
-  // ⭐ فتح نافذة إدارة وإضافة المنبهات (NotificationManager)
-  // 🔔 يُستخدم من: زر الجرس في Settings
   const handleOpenAlarmManager = useCallback(async () => {
     setIsNotificationOpen(true);
-    // ✅ تصفير العدادات أيضاً عند فتح نافذة الإعدادات لكي لا يظل الرقم معلقاً (Global Sync)
+    if (!isNative) return;
+
     markAllAsRead();
     markAllPushAsRead();
     clearAllPush();
-    if (isNative) {
-      try {
-        const { isSupported } = await Badge.isSupported();
-        if (isSupported) await Badge.set({ count: 0 });
-      } catch (e) { }
-    }
+    try {
+      const { isSupported } = await Badge.isSupported();
+      if (isSupported) await Badge.set({ count: 0 });
+    } catch (e) { }
   }, [markAllAsRead, markAllPushAsRead, clearAllPush]);
 
   // ⭐ الإظهار التلقائي للإشعارات - تم نقله بعد تعريف حالات الجولة والترحيب
@@ -1015,7 +1008,7 @@ export default function App() {
   // Mutashabihat States
   const [isMutashabihatIndexOpen, setIsMutashabihatIndexOpen] = useState(false);
   const [isWebMutashabihatQuizOpen, setIsWebMutashabihatQuizOpen] = useState(false);
-  const [webPracticeTab, setWebPracticeTab] = useState<ReadingPracticeTab>('similarities');
+  const [webPractice, setWebPractice] = useState<{ tab: ReadingPracticeTab; session: number }>({ tab: 'similarities', session: 0 });
   const practiceTrigger = useRef<HTMLElement | null>(null);
   const lessonsTrigger = useRef<HTMLElement | null>(null);
   const [mutashabihatIndexSurah, setMutashabihatIndexSurah] = useState<number>(1);
@@ -1929,7 +1922,7 @@ export default function App() {
 
   const openWebMutashabihatQuiz = (tab: ReadingPracticeTab = 'similarities', trigger?: HTMLButtonElement) => {
     practiceTrigger.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    setWebPracticeTab(tab);
+    setWebPractice(previous => ({ tab, session: previous.session + 1 }));
     window.history.pushState({ indexOpen: false, webMutashabihatQuiz: true }, "");
     setIsWebMutashabihatQuizOpen(true);
   };
@@ -3150,31 +3143,35 @@ export default function App() {
   );
 
   const language = Object.hasOwn(translations, settings.language) ? settings.language as Language : 'ar';
+  const shelfLabels = webMushafShelfText(language);
   const readingLabels = readingViewText(language);
   const supportsFullscreen = !(/iPad|iPhone|iPod/.test(navigator.userAgent));
   const readingActions = {
     showAll: { id: 'show-all', label: t.showAll, icon: Eye, onClick: () => handleSetMode(ViewMode.SHOW_ALL, 0) },
-    zoom: { id: 'zoom', label: readingLabels.open, icon: ZoomIn,
-      active: hasReadingZoom, onClick: () => setIsEnlargedReading(!hasReadingZoom) },
+    zoom: { id: 'zoom', label: isEnlargedReading ? readingLabels.original : readingLabels.open, icon: ZoomIn,
+      active: isEnlargedReading, onClick: () => {
+        if (isEnlargedReading) exitWebReadingView();
+        else { setIsEnlargedReading(true); handleUiInteraction(); }
+      } },
     search: { id: 'search', label: t.search, icon: Search, dialog: true, onClick: () => setIsSearchOpen(true) },
     prayer: { id: 'prayer', label: t.prayerMode, icon: CircleDot, active: settings.prayerMode,
       onClick: () => setSettings(previous => ({ ...previous, prayerMode: !previous.prayerMode })) },
-    bookmark: { id: 'bookmark', label: t.bookmark, icon: Bookmark, active: isPageBookmarked, onClick: togglePageBookmark },
+    bookmark: { id: 'bookmark', label: shelfLabels.pageBookmark ?? t.bookmark, icon: Bookmark, active: isPageBookmarked, onClick: togglePageBookmark },
   } satisfies Record<string, ShelfAction>;
   const readerShortcuts = {
     recordings: { id: 'recordings-library', shortcut: 'recordings-library', label: personalRecitationText(language).recordingsLibrary, icon: Mic,
       dialog: true, onClick: () => setRecordings({}) },
     theme: { id: 'theme', shortcut: 'theme', label: currentTheme.isDark ? t.lightMode : t.darkMode,
       icon: currentTheme.isDark ? Sun : Moon, onClick: toggleDarkMode },
-    help: { id: 'help', shortcut: 'help', label: t.help, icon: HelpCircle, dialog: true, onClick: handleOpenHelpFromSideMenu },
+    help: { id: 'help', shortcut: 'help', label: t.help, icon: HelpCircle, dialog: true, onClick: () => openShelfSettings('help') },
     reminders: { id: 'reminders', shortcut: 'reminders', label: t.reminders, icon: AlarmClock, dialog: true, onClick: handleOpenAlarmManager },
-    offline: { id: 'download', shortcut: 'download', label: t.installAndDownload, icon: Download, dialog: true, onClick: handleOpenOfflineSettings },
+    offline: { id: 'download', shortcut: 'download', label: t.installAndDownload, icon: Download, dialog: true, onClick: () => openShelfSettings('downloads') },
     notifications: { id: 'notifications', shortcut: 'notifications', label: t.notifications, icon: Inbox, dialog: true,
       badge: totalUnread, onClick: handleOpenNotifications },
     stats: { id: 'stats', shortcut: 'stats', label: t.memorizationStats, icon: BarChart3, dialog: true,
       onClick: () => setIsMemorizationStatsOpen(true) },
     share: { id: 'share', shortcut: 'share', label: t.shareWebsite, icon: Share2, dialog: true, onClick: handleOpenShare },
-    fullscreen: { id: 'fullscreen', shortcut: 'fullscreen', label: isFullscreen ? t.minimize : t.fullscreen,
+    fullscreen: { id: 'fullscreen', shortcut: 'fullscreen', label: isFullscreen ? t.exitFullscreen : t.fullscreen,
       icon: isFullscreen ? Minimize : Maximize, onClick: toggleFullscreen },
     previous: { id: 'previous-page', shortcut: 'page-navigation', label: readingLabels.previous,
       icon: ChevronRight, disabled: currentPage <= 1, onClick: handlePrevPage },
@@ -3211,23 +3208,18 @@ export default function App() {
     icon: SettingsIcon, dialog: true, badge: hasAppUpdate ? 1 : undefined, onClick: () => openShelfSettings() };
   const shelfAppearance: ShelfAction = { id: 'appearance', label: webSettingsLabels[language].appearance,
     icon: Palette, dialog: true, onClick: () => openShelfSettings('appearance') };
-  const shelfZoom: ShelfAction = { ...readingActions.zoom, label: isEnlargedReading ? readingLabels.original : readingLabels.open,
-    active: isEnlargedReading, onClick: () => {
-      if (isEnlargedReading) exitWebReadingView();
-      else { setIsEnlargedReading(true); handleUiInteraction(); }
-    } };
-  const shelfBookmarks: ShelfAction = { id: 'bookmarks', label: t.verseBookmarks, icon: Bookmark, dialog: true,
+  const shelfBookmarks: ShelfAction = { id: 'bookmarks', label: shelfLabels.bookmarks, icon: Bookmark, dialog: true,
     onClick: () => { setIndexAtBookmarks(true); setIsIndexOpen(true); } };
   const shelfQuiz: ShelfAction = { id: 'quiz', label: language === 'ar' ? 'اختبار المتشابهات' : t.webMutashabihatQuiz.entry, icon: ListChecks, dialog: true,
     onClick: trigger => openWebMutashabihatQuiz('similarities', trigger) };
-  const shelfPlay: ShelfAction = { id: 'audio-player', label: t.ayahRecitation, icon: PlayCircle,
+  const shelfPlay: ShelfAction = { id: 'audio-player', label: shelfLabels.recitationPlayer ?? t.ayahRecitation, icon: PlayCircle,
     active: audioModeActive, onClick: () => audioModeActive ? closeAudioPlayer() : openAudioPlayer() };
   const shelfGroups: ShelfGroups = {
     reading: [
       shelfIndex, readingActions.search,
       { id: 'tajweed', label: webEditionLabels[language].tajweed, icon: BookOpen, active: readingEditions.tajweed, onClick: readingEditions.toggleTajweed },
       { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: readingEditions.tafsir, onClick: readingEditions.toggleTafsir },
-      shelfZoom, readingActions.bookmark, readingActions.prayer,
+      readingActions.zoom, readingActions.bookmark, readingActions.prayer,
     ],
     review: [
       shelfQuiz,
@@ -3250,7 +3242,7 @@ export default function App() {
       { id: 'record-ayah', label: ayahVoiceRecorderText(language).title, icon: Mic, dialog: true, disabled: !shelfVerse,
         onClick: () => { if (shelfVerse) openRecording(shelfVerse); } },
       readerShortcuts.recordings,
-      { id: 'audio-download', label: t.downloadManager, icon: Download, dialog: true, onClick: () => setIsAudioDownloadOpen(true) },
+      { id: 'audio-download', label: t.tourDownloadRecitationsTitle, icon: Download, dialog: true, onClick: () => setIsAudioDownloadOpen(true) },
     ],
     library: [
       shelfBookmarks,
@@ -3258,11 +3250,10 @@ export default function App() {
       { id: 'words', label: t.wordReview.wordsTitle, icon: BookOpenText, dialog: true, onClick: () => openShelfSettings('words') },
       readerShortcuts.recordings,
       { id: 'backup', label: backupText[language].title, icon: Archive, dialog: true, onClick: () => openShelfSettings('backup') },
-      readerShortcuts.offline,
     ],
     settings: [
-      { ...shelfSettings, elementId: undefined }, shelfAppearance, readerShortcuts.theme,
-      readerShortcuts.reminders, readerShortcuts.notifications, readerShortcuts.share, readerShortcuts.help,
+      readerShortcuts.theme, readerShortcuts.reminders, readerShortcuts.notifications,
+      readerShortcuts.offline, readerShortcuts.share, readerShortcuts.help,
       ...(supportsFullscreen ? [readerShortcuts.fullscreen] : []),
     ],
   };
@@ -3538,9 +3529,9 @@ export default function App() {
         {showWebShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
           title={shelfSurahTitle(firstAyahOnPage?.surah?.number)} juz={firstAyahOnPage?.juz}
           actions={[
-            ...(settings.bottomBar.showIndex ? [shelfIndex] : []),
+            shelfIndex,
             readingActions.search,
-            { ...shelfZoom, elementId: 'enlarged-reading-toggle' },
+            { ...readingActions.zoom, elementId: 'enlarged-reading-toggle' },
           ]} />}
         {readingEditions.tafsir && !readingEditions.edition && (
           <div role="status" data-web-tafsir-status className="px-2 text-xs text-[var(--text-secondary)]">
@@ -3874,6 +3865,7 @@ export default function App() {
         <SurahIndex
           isOpen={isIndexOpen}
           initialTab={showWebShelf ? (indexAtBookmarks ? 'bookmarks' : 'surah') : undefined}
+          bookmarksLabel={showWebShelf ? shelfLabels.bookmarks : undefined}
           onClose={() => setIsIndexOpen(false)}
           onSelectPage={(p) => { if (!keepNavigationOpen) setIsSettingsOpen(false); setCurrentPage(p); }}
           onSelectAyah={navigateToReaderAyah}
@@ -3944,6 +3936,7 @@ export default function App() {
             <Settings
               isOpen
               key={settingsWindowKey}
+              showLegacyBottomBarOptions={!showWebShelf}
               switchGuard={dockWebTools ? settingsSwitchGuard : undefined}
               covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive}
               onClose={() => setIsSettingsOpen(false)}
@@ -3994,7 +3987,6 @@ export default function App() {
                 togglePageBookmark();
                 setIsSettingsOpen(false);
               }}
-              onToggleFullscreen={toggleFullscreen}
               isPageBookmarked={isPageBookmarked}
               hasUpdate={hasAppUpdate}
               onUpdateApp={handleUpdateApp}
@@ -4200,7 +4192,7 @@ export default function App() {
               onTajweed={() => { readingEditions.toggleTajweed(); closeReadingMore(); }}
               onTafsir={() => { readingEditions.toggleTafsir(); closeReadingMore(); }}
               onLessons={openTajweedLessons}
-              onSettings={() => openFromReadingMore(() => openShelfSettings())}
+              onSettings={showWebShelf ? undefined : () => openFromReadingMore(() => openShelfSettings())}
               onCustomize={() => openFromReadingMore(() => {
                 setSettingsDestination(undefined);
                 setOpenMoreShortcutsInSettings(true);
@@ -4267,8 +4259,8 @@ export default function App() {
         {isWebMutashabihatQuizOpen && (
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen>
-              <WebMutashabihatQuiz page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
-                initialTab={webPracticeTab}
+              <WebMutashabihatQuiz key={webPractice.session} page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
+                initialTab={webPractice.tab}
                 currentMode={viewMode} toggleState={toggleState} onSelectMode={handleSetMode}
                 onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
                   navigateToReaderAyah(page, surah, ayah);

@@ -33,6 +33,70 @@ async function expectInLeftDock(page: Page, surface: Locator) {
     }).toBe(true);
 }
 
+test('keeps one general settings entry and opens each website shortcut to its named section', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 696 });
+    await page.addInitScript(() => {
+        localStorage.setItem('quran_in_app_notifications', JSON.stringify([{
+            id: 'shelf-inbox-test', title: 'إشعار للتجربة', message: 'محتوى الإشعار',
+            isRead: false, createdAt: Date.now(), type: 'info',
+        }]));
+    });
+    await openMushaf(page);
+    const preferences = page.locator('[data-settings-dialog]');
+    const generalSettings = page.getByRole('button', { name: 'الإعدادات', exact: true });
+    const section = (id: string) => preferences.locator(`[data-settings-section-button="${id}"]`);
+
+    await expect(category(page, 'settings')).toHaveText('أدوات الموقع');
+    await category(page, 'settings').click();
+    await expect(panel(page).getByRole('heading')).toHaveText('أدوات الموقع');
+    await expect(generalSettings).toHaveCount(1);
+    await expect(action(page, 'settings')).toHaveCount(0);
+    await expect(action(page, 'appearance')).toHaveCount(0);
+
+    await action(page, 'reminders').click();
+    await expect(action(page, 'notifications')).toContainText('1');
+    await action(page, 'notifications').click();
+    await expect(page.locator('[data-notification-inbox]').getByText('إشعار للتجربة')).toBeVisible();
+    await expect(action(page, 'notifications')).not.toContainText('1');
+
+    await action(page, 'help').click();
+    await expect(section('help')).toHaveAttribute('aria-expanded', 'true');
+    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'false');
+
+    await action(page, 'download').click();
+    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'true');
+    await expect(preferences.locator('[data-settings-section="downloads"] #tour-download-btn')).toBeVisible();
+    await expect(section('backup')).toHaveAttribute('aria-expanded', 'false');
+
+    await generalSettings.click();
+    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'false');
+    await section('audio').click();
+    await expect(preferences.locator('[data-settings-section="audio"] #tour-download-btn')).toHaveCount(0);
+    await expect(preferences.locator('[data-personal-backup]')).toHaveCount(0);
+
+    await page.locator('.shelf-header [data-shelf-action="appearance"]').click();
+    await expect(section('appearance')).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('[data-open-web-reading-more]').click();
+    const more = page.locator('[data-web-reading-more]');
+    await expect(more).toBeVisible();
+    await expect(more.getByRole('button', { name: 'الإعدادات', exact: true })).toHaveCount(0);
+    await more.locator('[data-reading-action="more-shortcuts"]').click();
+    await expect(section('reading')).toHaveAttribute('aria-expanded', 'true');
+    await expect(preferences.locator('[data-settings-more-shortcuts]')).toHaveAttribute('open', '');
+    await expect(preferences.locator('input[aria-label="الفهرس"]')).toHaveCount(0);
+    await expect(page.locator('.shelf-reading-actions [data-shelf-action="index"]')).toBeVisible();
+    await preferences.locator('.settings-close').click();
+
+    await category(page, 'library').click();
+    await expect(action(page, 'download')).toHaveCount(0);
+    await expect(action(page, 'bookmarks')).toHaveText('المرجعيات والسجل');
+    await action(page, 'bookmarks').click();
+    const index = page.locator('[aria-labelledby="surah-index-title"]');
+    await expect(index.getByRole('button', { name: 'المرجعيات والسجل', exact: true })).toBeVisible();
+    await expect(index.getByText('مرجعيات الصفحات', { exact: true })).toBeVisible();
+    await expect(index.getByText('مرجعيات الآيات', { exact: true })).toBeVisible();
+});
+
 test('keeps the color legend and recitation at bottom right while windows use the left dock', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 696 });
     await openMushaf(page);
@@ -269,6 +333,10 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     const practice = page.locator('[data-web-mutashabihat-quiz]');
     await expectInLeftDock(page, practice);
     await expect(practice.locator('[data-practice-tab="similarities"]')).toHaveAttribute('aria-selected', 'true');
+    await action(page, 'hide-practice').click();
+    await expect(practice.locator('[data-practice-tab="hide"]')).toHaveAttribute('aria-selected', 'true');
+    await quiz.click();
+    await expect(practice.locator('[data-practice-tab="similarities"]')).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Escape');
     await expect(quiz).toBeFocused();
     await action(page, 'hide-practice').click();
@@ -284,7 +352,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     const settings = page.locator('[data-settings-dialog]');
     await expectInLeftDock(page, settings.locator('.settings-window'));
     const backup = settings.locator('[data-personal-backup]');
-    await expect(backup).toHaveAttribute('open', '');
+    await expect(settings.locator('[data-settings-section-button="backup"]')).toHaveAttribute('aria-expanded', 'true');
     await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
     await settings.locator('.settings-close').click();
 

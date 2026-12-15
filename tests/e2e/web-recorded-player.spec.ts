@@ -125,9 +125,8 @@ async function playback(page: Page) {
 async function openBackupSettings(page: Page) {
     const settings = page.locator('[data-settings-dialog]');
     await openControl(page, page.locator('#tour-settings-btn'), settings);
-    await settings.locator('[data-settings-section-button="audio"]').click();
+    await settings.locator('[data-settings-section-button="backup"]').click();
     const backup = settings.locator('[data-personal-backup]');
-    await backup.locator('summary').click();
     return { settings, backup };
 }
 
@@ -233,7 +232,8 @@ test('plays restored library and personal recordings as selectable sources', asy
     await expect(backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
 
     const player = page.locator('#tour-audio-player');
-    await settings.getByRole('button', { name: 'تلاوة الآيات', exact: true }).click();
+    await settings.locator('[data-settings-section-button="audio"]').click();
+    await settings.getByRole('button', { name: 'مشغّل التلاوة', exact: true }).click();
     await expect(player).toBeVisible();
     const reader = player.locator('select');
     await reader.selectOption({ label: 'قارئ مستعاد' });
@@ -445,7 +445,8 @@ test('records consecutive verses, exports their audio, and plays it after restor
             await expect(destination.backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
 
             const player = restored.locator('#tour-audio-player');
-            await destination.settings.getByRole('button', { name: 'تلاوة الآيات', exact: true }).click();
+            await destination.settings.locator('[data-settings-section-button="audio"]').click();
+            await destination.settings.getByRole('button', { name: 'مشغّل التلاوة', exact: true }).click();
             await player.locator('select').selectOption('local:own');
             await player.locator('[data-reader-surahs-shortcut]').click();
             const surahs = restored.locator('[data-reciter-surahs="own"]');

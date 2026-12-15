@@ -39,7 +39,7 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
     onTajweed: () => void;
     onTafsir: () => void;
     onLessons: () => void;
-    onSettings: () => void;
+    onSettings?: () => void;
     onCustomize: () => void;
     pinned: ReadingMoreAction[];
     shortcuts: ReadingMoreAction[];
@@ -57,8 +57,8 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
                 data-web-reading-more role="dialog" aria-modal={!docked} onKeyDown={event => handleWebQuizKeys(event, onClose)}>
                 <header className="web-more-header">
                     <button type="button" className="modal-standard-close" onClick={onClose} aria-label={t.close}><X size={20} aria-hidden="true" /></button>
-                    <h2 ref={heading} tabIndex={-1} id="web-reading-more-title" className="min-w-0 flex-1 text-center font-bold">{title}</h2>
-                    <button type="button" className="modal-standard-close" onClick={onSettings} aria-label={t.settings}><Settings size={20} aria-hidden="true" /></button>
+                    <h2 ref={heading} tabIndex={-1} id="web-reading-more-title" className="min-w-0 flex-1 font-bold">{title}</h2>
+                    {onSettings && <button type="button" className="modal-standard-close" onClick={onSettings} aria-label={t.settings}><Settings size={20} aria-hidden="true" /></button>}
                 </header>
                 <div className="web-more-actions" data-more-pinned>
                     <button type="button" className="web-edition-action" data-web-reading-edition="tajweed"

@@ -25,6 +25,7 @@ interface SurahIndexProps {
   language: string;
   currentPage: number;
   initialTab?: Tab;
+  bookmarksLabel?: string;
 }
 
 type Tab = 'surah' | 'juz' | 'bookmarks';
@@ -33,7 +34,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
   isOpen, onClose, onSelectPage, onSelectAyah,
   pageBookmarks, verseBookmarks, history,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
-  currentPage, initialTab
+  currentPage, initialTab, bookmarksLabel = t.verseBookmarks
 }) => {
   const isRTL = t.dir === 'rtl';
   const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
@@ -466,7 +467,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                 : "text-slate-500 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
             )}
           >
-            {t.verseBookmarks}
+            {bookmarksLabel}
             {activeTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 dark:bg-teal-400" />}
           </button>
         </div>
