@@ -6,6 +6,7 @@ import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecita
 import { dismissDialogStep } from './hooks/useDialogBack';
 import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors, type ReadingMoreAction } from './components/WebReadingEditions';
 import { WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
+import { WebShelfDialogs, WebShelfDialogTarget, useWideWebShelf } from './components/WebShelfDialogs';
 import type { ReadingPracticeTab } from './components/WebReadingPracticePanel';
 import type { SettingsDestination } from './components/Settings';
 import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
@@ -3099,6 +3100,9 @@ export default function App() {
   );
 
   const showWebShelf = !isNative && !isTourActive && !preparingSettingsTour;
+  const wideWebShelf = useWideWebShelf();
+  const dockWebTools = showWebShelf && wideWebShelf;
+  const [shelfDialogHost, setShelfDialogHost] = useState<HTMLDivElement | null>(null);
   const language = Object.hasOwn(translations, settings.language) ? settings.language as Language : 'ar';
   const readingLabels = readingViewText(language);
   const supportsFullscreen = !(/iPad|iPhone|iPod/.test(navigator.userAgent));
@@ -3219,6 +3223,19 @@ export default function App() {
         </div>
       )
     );
+
+  const tafsirControls = isEnlargedReading && readingEditions.tafsir && (
+    <>
+      <WebTafsirEditionControls t={t} language={language} selected={readingEditions.tafsirLanguage}
+        available={readingEditions.languages} onSelect={readingEditions.setTafsirLanguage} />
+      {!readingEditions.edition && (
+        <div role="status" data-web-tafsir-status className="web-reading-status">
+          {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
+          {readingEditions.tafsirError && <button type="button" className="ms-2" onClick={readingEditions.retryTafsir}>{t.retry}</button>}
+        </div>
+      )}
+    </>
+  );
 
   const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>) => (
     <QPCV2PageRenderer
@@ -3363,6 +3380,7 @@ export default function App() {
 
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
+    <WebShelfDialogTarget.Provider value={showWebShelf ? shelfDialogHost : null}>
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
@@ -3390,6 +3408,7 @@ export default function App() {
           paddingBottom: 'env(safe-area-inset-bottom)'
         }}
       >
+        <WebShelfDialogs>
         <FeedbackModal />
         <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
@@ -3398,6 +3417,7 @@ export default function App() {
           onDownloadStart={() => { if (initialDownloadLanguage) localStorage.setItem('quran_initial_download_language', initialDownloadLanguage); }}
           ready={!showSplash && !showLanguageSelection && !measurementVisible && !!localStorage.getItem('hasSeenTour') && !showTourWelcome && !showTourClickOverlay && !isTourActive}
           onDismiss={() => { localStorage.removeItem('quran_initial_download_language'); setInitialDownloadLanguage(null); }} />
+        </WebShelfDialogs>
 
         {showSplash && (
           <SplashScreen
@@ -3416,6 +3436,7 @@ export default function App() {
           />
         )}
 
+        <WebShelfDialogs>
         {showLanguageSelection && (
           <LanguageSelection
             onSelect={(lang) => {
@@ -3436,6 +3457,7 @@ export default function App() {
             }}
           />
         )}
+        </WebShelfDialogs>
 
         {/* Main Content hidden while splash is showing to prevent flash? Optional. 
           For now we overlay it. */}
@@ -3458,7 +3480,7 @@ export default function App() {
 
         <div className={showWebShelf ? "shelf-workspace" : "contents"} dir={showWebShelf ? t.dir : undefined}>
         {showWebShelf && <WebShelfNavigation language={language} t={t} groups={shelfGroups} />}
-        <div className={showWebShelf ? "shelf-reader" : "contents"}>
+        <div className={showWebShelf ? "shelf-reader" : "contents"} dir={showWebShelf ? t.dir : undefined}>
         {showWebShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
           title={shelfSurahTitle(firstAyahOnPage?.surah?.number)} juz={firstAyahOnPage?.juz}
           actions={[
@@ -3466,7 +3488,7 @@ export default function App() {
             readingActions.search,
             { ...shelfZoom, elementId: 'enlarged-reading-toggle' },
           ]} />}
-        {showWebShelf && tajweedControls && <div className="shelf-edition-controls" data-shelf-controls>{tajweedControls}</div>}
+        {showWebShelf && !dockWebTools && tajweedControls && <div className="shelf-edition-controls" data-shelf-controls>{tajweedControls}</div>}
         <main
           ref={mainRef}
           className={clsx(
@@ -3507,17 +3529,7 @@ export default function App() {
                     language={settings.language} onNavigate={navigateReadingPage}
                     onExit={exitWebReadingView}>
                     {gestureRef => <>
-                      {readingEditions.tafsir && (
-                        <WebTafsirEditionControls t={t} language={settings.language as Language}
-                          selected={readingEditions.tafsirLanguage} available={readingEditions.languages}
-                          onSelect={readingEditions.setTafsirLanguage} />
-                      )}
-                      {readingEditions.tafsir && !readingEditions.edition && (
-                        <div role="status" data-web-tafsir-status className="web-reading-status">
-                          {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
-                          {readingEditions.tafsirError && <button type="button" className="ms-2" onClick={readingEditions.retryTafsir}>{t.retry}</button>}
-                        </div>
-                      )}
+                      {!dockWebTools && tafsirControls}
                       {renderPageSlide(currentPage, readingFontSize, gestureRef)}
                     </>}
                   </EnlargedReadingView>
@@ -3563,13 +3575,19 @@ export default function App() {
             </div>
           </div>
         </main>
-        {readerAudioPlayer}
+        {!dockWebTools && readerAudioPlayer}
         {showWebShelf && <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
           previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn', icon: isRTL ? ChevronRight : ChevronLeft }}
           next={{ ...readerShortcuts.next, elementId: 'next-page-btn', icon: isRTL ? ChevronLeft : ChevronRight }}
           index={shelfIndex} />}
         </div>
-        {showWebShelf && <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
+        {showWebShelf && <div className="shelf-dock" dir={t.dir}>
+          {dockWebTools && <div className="shelf-dock-tools" data-shelf-controls>
+            {audioModeActive && readerAudioPlayer}
+            {tajweedControls}
+            {tafsirControls}
+          </div>}
+          <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
           surahName={shelfSurahTitle(shelfVerse?.surah)}
           text={viewMode === ViewMode.SHOW_ALL ? contextAyah?.text.trim() : undefined}
           options={{ id: 'ayah-options', label: t.ayahOptions.replace('{ayah}', formatNumber(shelfVerse?.ayah ?? 1, language)),
@@ -3579,7 +3597,9 @@ export default function App() {
             ...(settings.bottomBar.showDarkMode ? [readerShortcuts.theme] : []),
             ...(settings.bottomBar.showNotifications ? [readerShortcuts.notifications] : []),
             ...(settings.bottomBar.showMemorization ? [readerShortcuts.stats] : []),
-          ]} />}
+          ]} />
+          <div ref={setShelfDialogHost} className="shelf-dock-dialogs" data-shelf-dialogs />
+        </div>}
         </div>
 
 
@@ -3793,6 +3813,7 @@ export default function App() {
           )
         }
 
+        <WebShelfDialogs>
         <SurahIndex
           isOpen={isIndexOpen}
           initialTab={showWebShelf ? (indexAtBookmarks ? 'bookmarks' : 'surah') : undefined}
@@ -4247,19 +4268,6 @@ export default function App() {
           </Suspense>
         )}
 
-        {
-          toastMessage && (
-            <Toast
-              message={toastMessage}
-              onClose={() => {
-                setToastMessage(null);
-                setToastActions(undefined);
-              }}
-              actions={toastActions}
-            />
-          )
-        }
-
         <ReadingDialogScale><AudioSettingsModal
             isOpen={isAudioSettingsOpen}
             onClose={() => setIsAudioSettingsOpen(false)}
@@ -4279,6 +4287,7 @@ export default function App() {
         {
           activeAlarm && (
             <div
+              data-shelf-alarm
               style={{
                 position: 'fixed',
                 top: 0,
@@ -4490,6 +4499,14 @@ export default function App() {
             </div>
           )
         }
+        </WebShelfDialogs>
+
+        {toastMessage && (
+          <Toast message={toastMessage} actions={toastActions} onClose={() => {
+            setToastMessage(null);
+            setToastActions(undefined);
+          }} />
+        )}
 
         {/* Prayer Mode Overlay Button (only when enabled and fullscreen is not blocking logic, though it can overlay fullscreen) */}
         {/* Prayer Mode Overlay Button - Hide when overlays are open */}
@@ -4515,12 +4532,14 @@ export default function App() {
             />
           )
         }
+        <WebShelfDialogs>
         <TourWelcomeModal
           isOpen={showTourWelcome}
           onStart={handleStartTour}
           onClose={handleCloseTourWelcome}
           t={t}
         />
+        </WebShelfDialogs>
 
         <TourClickOverlay
           isOpen={showTourClickOverlay}
@@ -4528,6 +4547,7 @@ export default function App() {
           t={t}
         />
 
+        <WebShelfDialogs>
         {isHowToUseOpen && (
           <Suspense fallback={null}>
             <HowToUseGuide
@@ -4537,8 +4557,10 @@ export default function App() {
             />
           </Suspense>
         )}
+        </WebShelfDialogs>
       </div >
     </FeedbackProvider >
+    </WebShelfDialogTarget.Provider>
     </ReadingUiScaleProvider>
   );
 }

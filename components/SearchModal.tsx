@@ -330,10 +330,11 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
             className="search-dialog app-modal dialog-harmonized fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center p-4"
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div data-search-panel className="modal-size-large modal-fit-content bg-[var(--bg-card)] rounded-xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
+            <div data-search-panel role="dialog" aria-modal="true" aria-labelledby="search-title"
+                className="modal-size-large modal-fit-content bg-[var(--bg-card)] rounded-xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between p-4 border-b border-[var(--border-primary)] shrink-0">
-                    <h2 className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+                    <h2 id="search-title" className="modal-branded-title text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
                         <ModalTitleIcon icon={SearchIcon} />
                         {t.search}
                     </h2>
@@ -389,7 +390,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
 
                     <details className="group border-t border-[var(--border-primary)] pt-4">
                         <summary className="search-details-toggle dialog-action flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-base font-bold">
-                            {t.detailedSearch}
+                            {t.detailedSearch || t.searchByWord}
                             <ChevronDown size={20} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
                         </summary>
                         <div className="mt-5 space-y-6">

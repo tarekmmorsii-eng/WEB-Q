@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf', initialPage = 4) {
     await page.addInitScript(({ options, initialPage }) => {
@@ -19,6 +19,56 @@ async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf',
 const category = (page: Page, id: string) => page.locator(`[data-shelf-category="${id}"]`);
 const panel = (page: Page) => page.locator('[data-shelf-panel]');
 const action = (page: Page, id: string) => panel(page).locator(`[data-shelf-action="${id}"]`);
+
+async function expectInLeftDock(page: Page, surface: Locator) {
+    const reader = page.locator('main.shelf-reading-main');
+    const dock = page.locator('.shelf-dock');
+    await expect(surface).toBeVisible();
+    await expect.poll(async () => {
+        const [box, dockBox, readerBox] = await Promise.all([surface.boundingBox(), dock.boundingBox(), reader.boundingBox()]);
+        return Boolean(box && dockBox && readerBox &&
+            box.x >= dockBox.x - 1 && box.x + box.width <= dockBox.x + dockBox.width + 1 &&
+            box.y >= dockBox.y - 1 && box.y + box.height <= dockBox.y + dockBox.height + 1 &&
+            box.x + box.width < readerBox.x);
+    }).toBe(true);
+}
+
+test('wide windows, the color legend and the audio player share the left dock without reducing the page height', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 760 });
+    await openMushaf(page);
+    const main = page.locator('main.shelf-reading-main');
+    const original = (await main.boundingBox())!;
+    const slide = main.locator('.swiper-slide-active');
+    expect(await slide.evaluate(element => getComputedStyle(element, '::-webkit-scrollbar').width)).toBe('18px');
+
+    await action(page, 'tajweed').click();
+    const legend = page.locator('[data-web-tajweed-colors]');
+    await expectInLeftDock(page, legend);
+    await legend.locator('summary').click();
+    await expect(legend.locator('li')).toHaveCount(8);
+
+    await category(page, 'audio').click();
+    await action(page, 'audio-player').click();
+    const player = page.locator('[data-shelf-embedded-player]');
+    await expectInLeftDock(page, player);
+    await expect(player.locator('select')).toBeVisible();
+    await expect(legend.getByRole('button', { name: 'شرح التجويد' })).toBeVisible();
+    expect((await main.boundingBox())!.height).toBeCloseTo(original.height, 0);
+    expect(await player.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+
+    await player.getByRole('button', { name: 'إعدادات التلاوة' }).click();
+    const audioSettings = page.locator('[data-shelf-dialogs] [data-audio-settings-dialog] > [role="dialog"]');
+    await expectInLeftDock(page, audioSettings);
+    await audioSettings.getByRole('button', { name: 'إغلاق', exact: true }).click();
+
+    await page.locator('.shelf-reading-actions [data-shelf-action="search"]').click();
+    const search = page.locator('[data-shelf-dialogs] [data-search-panel]');
+    await expectInLeftDock(page, search);
+    await expect(search.locator('summary')).toContainText('البحث في القرآن');
+    await search.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    await expect(search).toHaveCount(0);
+    await expect(page.locator('.shelf-context')).toBeVisible();
+});
 
 test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse numbers and scrolls to the last verse', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 696 });
@@ -107,6 +157,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     const quiz = action(page, 'quiz');
     await quiz.click();
     const practice = page.locator('[data-web-mutashabihat-quiz]');
+    await expectInLeftDock(page, practice);
     await expect(practice.locator('[data-practice-tab="similarities"]')).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Escape');
     await expect(quiz).toBeFocused();
@@ -121,6 +172,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await category(page, 'library').click();
     await action(page, 'backup').click();
     const settings = page.locator('[data-settings-dialog]');
+    await expectInLeftDock(page, settings.locator('.settings-window'));
     const backup = settings.locator('[data-personal-backup]');
     await expect(backup).toHaveAttribute('open', '');
     await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
@@ -166,7 +218,12 @@ test('on a narrow screen all five sections stay readable and the real audio play
         await expect(audio).toHaveAttribute('aria-expanded', 'false');
         await audio.tap();
         await action(page, 'recordings-library').tap();
-        await expect(page.locator('[data-personal-recitations]')).toBeVisible();
+        const library = page.locator('[data-shelf-dialogs] [data-personal-recitations]');
+        await expect(library).toBeVisible();
+        await expect.poll(async () => {
+            const box = await library.boundingBox();
+            return Boolean(box && box.width <= 360 && box.y + box.height >= 750);
+        }).toBe(true);
     } finally {
         await context.close();
     }
@@ -182,12 +239,12 @@ test('the left-to-right shelf follows the current verse and uses the existing da
     const shelfBox = (await panel(page).boundingBox())!;
     const main = page.locator('main.shelf-reading-main');
     const mainBox = (await main.boundingBox())!;
-    expect(shelfBox.x + shelfBox.width).toBeLessThanOrEqual(mainBox.x + 1);
+    expect(shelfBox.x).toBeGreaterThanOrEqual(mainBox.x + mainBox.width - 1);
 
     const verse = main.locator('.swiper-slide-active [data-open-ayah-options="2:18"]');
     await verse.click();
     const options = page.locator('[data-ayah-options]');
-    await expect(options).toBeVisible();
+    await expectInLeftDock(page, options);
     await options.locator('[data-ayah-dialog-button="close"]').click();
     await expect(page.locator('.shelf-context [data-shelf-context-ayah]')).toHaveAttribute('data-shelf-context-ayah', '18');
     await page.locator('#next-page-btn').click();

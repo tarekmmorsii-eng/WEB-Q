@@ -51,7 +51,8 @@ export default function LanguageSelection({ onSelect }: LanguageSelectionProps) 
     };
 
     return (
-        <div className="fixed inset-0 z-[110000] bg-[var(--bg-primary)] flex flex-col items-center justify-center p-4 animate-in fade-in duration-700">
+        <div data-shelf-language-selection role="dialog" aria-modal="true" aria-labelledby="language-selection-title"
+            className="fixed inset-0 z-[110000] bg-[var(--bg-primary)] flex flex-col items-center justify-center p-4 animate-in fade-in duration-700">
             {/* Background Decorative Elements */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
                 <div className="absolute -top-24 -left-24 w-64 h-64 bg-amber-600 rounded-full blur-[120px]" />
@@ -63,7 +64,7 @@ export default function LanguageSelection({ onSelect }: LanguageSelectionProps) 
                     <div className="inline-flex items-center justify-center w-12 h-12 mb-3">
                         <ModalTitleIcon icon={Globe} />
                     </div>
-                    <h1 className="text-2xl font-black text-[var(--text-primary)] mb-1 tracking-tight">
+                    <h1 id="language-selection-title" className="text-2xl font-black text-[var(--text-primary)] mb-1 tracking-tight">
                         Choose Your Language
                     </h1>
                     <div className="inline-block bg-black/60 rounded-full px-3 py-1 mt-1">

@@ -164,7 +164,7 @@ export default function FloatingAudioPlayer({
                                 {recordedSurahs}
                             </div>
                         )}
-                    <div className={clsx("flex items-center gap-1.5 md:gap-4 w-full justify-center py-0.5 md:py-1", isRTL ? "flex-row-reverse" : "flex-row")}>
+                    <div className={clsx("shelf-playback-controls flex items-center gap-1.5 md:gap-4 w-full justify-center py-0.5 md:py-1", isRTL ? "flex-row-reverse" : "flex-row")}>
 
                         {/* Stop Button */}
                         <button onClick={onStop} className="p-1.5 md:p-2 text-[var(--text-primary)] opacity-60 hover:opacity-100 transition-colors" title={t.stop}>
@@ -233,7 +233,7 @@ export default function FloatingAudioPlayer({
                             <Play fill="currentColor" size={18} className={isRTL ? "mr-0.5" : "ml-0.5 md:ml-1"} />
                         </button>
 
-                        <div dir={recordedSurahs ? t.dir : undefined} className={clsx('flex flex-1 items-center gap-1 px-1',
+                        <div dir={recordedSurahs ? t.dir : undefined} className={clsx('shelf-reciter-select flex flex-1 items-center gap-1 px-1',
                             recordedSurahs ? 'min-w-0' : 'min-w-[140px] md:min-w-[180px]')}>
                             {loading ? (
                                 <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500">
@@ -256,8 +256,8 @@ export default function FloatingAudioPlayer({
                                         backgroundPosition: isRTL ? 'left 0.5rem center' : 'right 0.5rem center',
                                         backgroundRepeat: 'no-repeat',
                                         backgroundSize: '1.2em 1.2em',
-                                        paddingRight: !isRTL ? '1.5rem md:2rem' : '0.5rem',
-                                        paddingLeft: isRTL ? '1.5rem md:2rem' : '0.5rem'
+                                        paddingRight: !isRTL ? '1.9rem' : '0.5rem',
+                                        paddingLeft: isRTL ? '1.9rem' : '0.5rem'
                                     }}
                                 >
                                     {allReaders.map(r => (

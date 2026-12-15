@@ -100,7 +100,7 @@ export function WebShelfNavigation({ language, t, groups }: {
         return () => document.removeEventListener('pointerdown', dismissMobilePanel);
     }, [selected]);
     return (
-        <div ref={containerRef} className="shelf-tools" data-shelf-controls data-shelf-open={Boolean(selected) || undefined} onKeyDown={event => {
+        <div ref={containerRef} className="shelf-tools" dir={t.dir} data-shelf-controls data-shelf-open={Boolean(selected) || undefined} onKeyDown={event => {
             if (event.key !== 'Escape' || !selected) return;
             event.stopPropagation();
             close();
