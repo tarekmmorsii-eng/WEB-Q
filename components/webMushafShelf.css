@@ -12,6 +12,7 @@
     --shelf-shadow: 0 13px 32px #27181016;
     --shelf-rail-width: 70px;
     --shelf-panel-width: clamp(170px, 15vw, 224px);
+    --shelf-tools-width: calc(var(--shelf-rail-width) + var(--shelf-panel-width) + 8px);
     --shelf-context-width: minmax(163px, 221px);
     --shelf-gap: clamp(14px, 2vw, 30px);
     height: 100dvh;
@@ -128,6 +129,18 @@
 
 .shelf-tools:not([data-shelf-open]) { grid-template-columns: var(--shelf-rail-width); }
 .shelf-panel[hidden] { display: none; }
+
+@media (min-width: 801px) {
+    .shelf-sidebar > .shelf-tools {
+        flex: 1 1 0;
+        container: shelf-navigation / size;
+        inline-size: var(--shelf-tools-width);
+    }
+
+    .shelf-sidebar > .shelf-tools:not([data-shelf-open]) {
+        inline-size: var(--shelf-rail-width);
+    }
+}
 
 .shelf-categories,
 .shelf-panel {
@@ -258,6 +271,15 @@
     border-radius: 8px;
     background: var(--shelf-tint);
     color: var(--shelf-accent);
+}
+
+/* Let the menu react to the height left above the legend and audio player. */
+@container shelf-navigation (max-height: 30rem) {
+    .shelf-panel { padding: 6px; }
+    .shelf-panel-header .shelf-dismiss { block-size: 34px; }
+    .shelf-panel-tools { gap: 4px; }
+    .shelf-panel .shelf-action--card { min-block-size: 34px; padding-block: 3px; }
+    .shelf-panel .shelf-action-icon { inline-size: 26px; block-size: 26px; }
 }
 
 .shelf-action:not(:disabled):hover,
@@ -542,7 +564,7 @@
     flex-direction: column;
     gap: 7px;
     min-inline-size: 0;
-    inline-size: max(240px, calc(var(--shelf-rail-width) + var(--shelf-panel-width) + 8px));
+    inline-size: max(240px, var(--shelf-tools-width));
     margin-block-start: auto;
     max-block-size: min(52dvh, 17rem);
     overflow: auto;
@@ -570,7 +592,40 @@
 .shelf-reader-tools .shelf-audio-player > div { gap: 4px; }
 .shelf-reader-tools .shelf-reciter-select { min-inline-size: 0; padding-inline: 0; }
 .shelf-reader-tools .shelf-reciter-select select { min-inline-size: 0; font-size: .8125rem; text-overflow: ellipsis; }
-.shelf-reader-tools .shelf-playback-controls { flex-wrap: wrap; gap: 3px; }
+.shelf-reader-tools .shelf-playback-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 36px minmax(0, 1fr)
+        repeat(2, max-content) repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding-block: 0;
+    direction: ltr;
+}
+
+.shelf-reader-tools .shelf-playback-controls > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    min-block-size: 34px;
+    padding: 0;
+}
+
+.shelf-reader-tools .shelf-playback-controls .shelf-playback-toggle {
+    inline-size: 36px;
+    block-size: 36px;
+}
+
+.shelf-reader-tools .shelf-playback-controls .shelf-playback-value {
+    min-block-size: 28px;
+    padding-inline: 3px;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.shelf-reader-tools .shelf-playback-controls .shelf-playback-close {
+    margin-inline-start: 0;
+    border-inline-start: 0;
+}
 
 /* The same dialog surfaces stay mounted when the layout changes. */
 .shelf-dock {

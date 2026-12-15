@@ -138,17 +138,22 @@ async function openRecordingsLibrary(page: Page) {
     return page.locator('[data-personal-recitations]');
 }
 
-test('plays an imported recitation inside the Mushaf from its first saved verse', async ({ page }) => {
-    await openReader(page);
+async function importRecitationFromLibrary(page: Page, clips: Clip[]) {
     const library = await openRecordingsLibrary(page);
     await library.locator('#recitation-tab-imported').click();
     await library.getByRole('button', { name: 'استيراد ملف', exact: true }).click();
-    await library.getByTestId('recitation-import-file').setInputFiles(makeRecitationImport([
-        { surah: 1, ayah: 3, duration: .42 }, { surah: 1, ayah: 4, duration: .62 },
-    ]));
+    await library.getByTestId('recitation-import-file').setInputFiles(makeRecitationImport(clips));
     await library.getByRole('button', { name: 'إضافة التسجيلات', exact: true }).click();
     await expect(library.getByText('أُضيفت التسجيلات إلى قائمة القرّاء.')).toBeVisible();
     await library.getByRole('button', { name: 'رجوع إلى المكتبة', exact: true }).click();
+    return library;
+}
+
+test('plays an imported recitation inside the Mushaf from its first saved verse', async ({ page }) => {
+    await openReader(page);
+    const library = await importRecitationFromLibrary(page, [
+        { surah: 1, ayah: 3, duration: .42 }, { surah: 1, ayah: 4, duration: .62 },
+    ]);
     await library.getByRole('button', { name: 'الفاتحة', exact: true }).click();
 
     const player = page.locator('#tour-audio-player');
@@ -164,6 +169,55 @@ test('plays an imported recitation inside the Mushaf from its first saved verse'
     expect(clips[1].duration).toBeCloseTo(.62, 2);
     expect(clips.every(clip => clip.currentTime > 0)).toBe(true);
     await expect(page.getByText(/غير مسجّلة لهذا القارئ/)).toContainText(/[٥5]/);
+});
+
+test('keeps all right-hand menus fully visible during recitation with the Tajweed legend open', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 650 });
+    await openReader(page, 1);
+    const panel = page.locator('[data-shelf-panel]');
+    await panel.locator('[data-shelf-action="tajweed"]').click();
+    const legend = page.locator('[data-web-tajweed-colors]');
+    await expect(legend).toHaveAttribute('open', '');
+    await expect(page.locator('.swiper-slide-active [data-web-tajweed-page="1"]')).toBeVisible();
+
+    const library = await importRecitationFromLibrary(page, [{ surah: 1, ayah: 1, duration: 75 }]);
+    await library.getByRole('button', { name: 'الفاتحة', exact: true }).click();
+    const player = page.locator('[data-shelf-embedded-player]');
+    await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
+    const row = player.locator('.shelf-playback-controls');
+    await expect(row.getByRole('button', { name: 'تلاوة الآية', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    for (const speed of ['1x', '1.25x', '1.5x']) await row.getByText(speed, { exact: true }).click();
+    await expect(row.getByText('1.75x', { exact: true })).toBeVisible();
+
+    for (const viewport of [{ width: 1536, height: 650 }, { width: 1024, height: 700 }]) {
+        await page.setViewportSize(viewport);
+        await expect.poll(() => row.evaluate(controls => {
+            const bounds = controls.getBoundingClientRect();
+            const buttons = Array.from(controls.querySelectorAll('button'), button => button.getBoundingClientRect());
+            const centers = buttons.map(box => box.y + box.height / 2);
+            return {
+                count: buttons.length,
+                singleRow: Math.max(...centers) - Math.min(...centers) <= 1,
+                fits: buttons.every(box => box.x >= bounds.x && box.right <= bounds.right + 1),
+            };
+        })).toEqual({ count: 8, singleRow: true, fits: true });
+
+        for (const section of ['review', 'audio', 'library', 'settings', 'reading']) {
+            const entry = page.locator(`[data-shelf-category="${section}"]`);
+            if (await entry.getAttribute('aria-expanded') !== 'true') await entry.click();
+            await expect(panel).toHaveAttribute('data-shelf-panel', section);
+            await expect.poll(() => panel.evaluate(menu => menu.scrollHeight - menu.clientHeight), {
+                message: `${section} fits at ${viewport.width}×${viewport.height}`,
+            }).toBeLessThanOrEqual(1);
+            await expect(panel.locator('[data-shelf-action]').last()).toBeInViewport();
+            await expect(row.getByRole('button', { name: 'إغلاق', exact: true })).toBeInViewport();
+            await expect(legend).toHaveAttribute('open', '');
+        }
+    }
+
+    await row.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    await expect(player).toHaveCount(0);
+    await expect(legend).toBeVisible();
 });
 
 test('plays restored library and personal recordings as selectable sources', async ({ page }) => {

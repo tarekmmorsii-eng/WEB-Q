@@ -181,7 +181,7 @@ export default function FloatingAudioPlayer({
                             onClick={onTogglePlay}
                             aria-label={t.playAyah}
                             aria-pressed={!isPaused}
-                            className="w-8 h-8 md:w-10 md:h-10 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-lg"
+                            className="shelf-playback-toggle w-8 h-8 md:w-10 md:h-10 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-lg"
                         >
                             {isPlaying && !isPaused ? <Pause fill="currentColor" size={16} /> : <Play fill="currentColor" size={16} className="ml-0.5 md:ml-1" />}
                         </button>
@@ -194,7 +194,8 @@ export default function FloatingAudioPlayer({
                         {/* Repeat Status Button */}
                         <button 
                             onClick={onToggleRepeat}
-                            className="flex items-center gap-0.5 md:gap-1 px-1.5 py-0.5 md:px-2 md:py-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[9px] md:text-[10px] font-bold text-[var(--text-primary)] opacity-40 hover:bg-[var(--bg-primary)] hover:opacity-100 transition-all active:scale-95"
+                            dir={t.dir}
+                            className="shelf-playback-value flex items-center gap-0.5 md:gap-1 px-1.5 py-0.5 md:px-2 md:py-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[9px] md:text-[10px] font-bold text-[var(--text-primary)] opacity-40 hover:bg-[var(--bg-primary)] hover:opacity-100 transition-all active:scale-95"
                             title={t.repeatMode}
                         >
                             <Repeat size={10} />
@@ -204,7 +205,8 @@ export default function FloatingAudioPlayer({
                         {/* Speed Status Button */}
                         <button 
                             onClick={onToggleSpeed}
-                            className="flex items-center gap-0.5 md:gap-1 px-1.5 py-0.5 md:px-2 md:py-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[9px] md:text-[10px] font-bold text-cyan-400 hover:bg-cyan-400/10 transition-all active:scale-95"
+                            dir={t.dir}
+                            className="shelf-playback-value flex items-center gap-0.5 md:gap-1 px-1.5 py-0.5 md:px-2 md:py-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[9px] md:text-[10px] font-bold text-cyan-400 hover:bg-cyan-400/10 transition-all active:scale-95"
                             title={t.playbackSpeed}
                         >
                             <Gauge size={10} />
@@ -217,7 +219,7 @@ export default function FloatingAudioPlayer({
                         </button>
 
                         {/* Close Button */}
-                        <button onClick={onClose} aria-label={t.close} title={t.close} className="p-1.5 md:p-2 min-w-9 min-h-9 text-red-600 hover:text-red-700 transition-colors border-l border-[var(--border-primary)] ml-1 md:ml-2">
+                        <button onClick={onClose} aria-label={t.close} title={t.close} className="shelf-playback-close p-1.5 md:p-2 min-w-9 min-h-9 text-red-600 hover:text-red-700 transition-colors border-l border-[var(--border-primary)] ml-1 md:ml-2">
                             <X size={20} strokeWidth={2.5} />
                         </button>
                     </div>
