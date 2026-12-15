@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Download, LoaderCircle, Mic, Share2, Upload } from 'lucide-react';
 import { SURAHS } from '../constants/surahData';
 import { notesDirection } from '../i18n/ayahToolsText';
@@ -10,6 +11,7 @@ import {
     inspectRecitationPackageTarget,
     readRecitationPackage,
     RECITATION_PACKAGE_EXTENSION,
+    RECITATION_PACKAGE_MIME,
     RECITATION_READER_NAME_MAX_LENGTH,
     saveRecitationPackage,
     validReaderName,
@@ -35,6 +37,7 @@ import OwnRecitationLibrary, { type OwnRecitationDeleteTarget } from './OwnRecit
 
 const LEGACY_NAME_KEY = 'mushaf-recitation-export-name';
 const PREFERRED_NAME_KEY = 'mushaf-recitation-preferred-export-name';
+const isWeb = !Capacitor.isNativePlatform();
 const fieldStyle = 'dialog-field min-h-11 w-full rounded-lg border px-3 py-2';
 const buttonStyle = 'dialog-action inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const primaryStyle = `${buttonStyle} dialog-action--primary`;
@@ -257,6 +260,18 @@ export default function PersonalRecitationsModal({
         setStatus('');
     };
 
+    const exportRecording = ({ surah, ayah }: RecitationVerse) => {
+        changeExport();
+        setSurah(surah);
+        setFormat('mushaf');
+        setScope('range');
+        setStart(String(ayah));
+        setEnd(String(ayah));
+        setLibraryTab('send');
+        scrollBody.current?.scrollTo({ top: 0 });
+        scrollBody.current?.querySelector<HTMLButtonElement>('#recitation-tab-send')?.focus();
+    };
+
     const removeOwnRecording = async (target: OwnRecitationDeleteTarget) => {
         setBusy(true);
         try {
@@ -344,6 +359,7 @@ export default function PersonalRecitationsModal({
             setBusy(false);
         }
     };
+    const shareAvailable = prepared !== null && canShareRecitation(prepared);
 
     const openImport = async (file: File | undefined) => {
         if (!file || busy || importInFlight.current || externalLoading || externalImport?.preview || externalImported) return;
@@ -565,7 +581,8 @@ export default function PersonalRecitationsModal({
                 </header>
                 <div ref={scrollBody} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
                     {(externalId || manualImport) && (
-                        <input ref={input} type="file" hidden data-testid="recitation-import-file" onChange={event => {
+                        <input ref={input} type="file" hidden data-testid="recitation-import-file"
+                            accept={isWeb ? `${RECITATION_PACKAGE_EXTENSION},${RECITATION_PACKAGE_MIME}` : undefined} onChange={event => {
                             const file = event.currentTarget.files?.[0];
                             event.currentTarget.value = '';
                             void openImport(file);
@@ -574,8 +591,10 @@ export default function PersonalRecitationsModal({
                     {externalId ? importPanel : manualImport ? <>
                         <button type="button" className={buttonStyle} disabled={busy} onClick={closeManualImport}>{t.backToRecordingsLibrary}</button>
                         {!importPreview && <div id="recitation-import-help" className="dialog-muted space-y-2 text-sm leading-relaxed">
-                            <p>{t.importFileHelp}</p>
-                            <p>{t.importWhatsAppHelp}</p>
+                            {isWeb ? <p>{t.packageHelp}</p> : <>
+                                <p>{t.importFileHelp}</p>
+                                <p>{t.importWhatsAppHelp}</p>
+                            </>}
                             <p>{t.importFileExtension} <bdi dir="ltr" className="font-medium">{RECITATION_PACKAGE_EXTENSION}</bdi></p>
                         </div>}
                         {importPanel}
@@ -609,7 +628,8 @@ export default function PersonalRecitationsModal({
                         {libraryTab === 'own' && (
                             <OwnRecitationLibrary language={language} storage={ownStorage} loadError={ownLoadError} busy={busy}
                                 reviewSurah={reviewSurah} onSelectSurah={setReviewSurah}
-                                onOpenRecording={onOpenRecording} onDelete={removeOwnRecording} />
+                                onOpenRecording={onOpenRecording} onShareRecording={isWeb ? exportRecording : undefined}
+                                onDelete={removeOwnRecording} />
                         )}
                     </section>
                     <section id="recitation-panel-imported" role="tabpanel" aria-labelledby="recitation-tab-imported" aria-describedby="recitation-imported-help"
@@ -727,8 +747,15 @@ export default function PersonalRecitationsModal({
                                 <div className="space-y-2" role="group" aria-label={t.ready}>
                                     <p dir="auto" className="break-words text-sm" data-testid="recitation-prepared-name">{prepared.name}</p>
                                     <div className="flex flex-wrap gap-2">
-                                    {canShareRecitation(prepared) && <button type="button" className={primaryStyle} disabled={busy} onClick={() => send(shareRecitationFile)}><Share2 size={17} />{t.share}</button>}
-                                        <button type="button" className={buttonStyle} disabled={busy} onClick={() => send(saveRecitationFile)}><Download size={17} />{t.download}</button>
+                                        {shareAvailable && (
+                                            <button type="button" className={primaryStyle} disabled={busy} onClick={() => void send(shareRecitationFile)}>
+                                                <Share2 size={17} aria-hidden="true" />{t.share}
+                                            </button>
+                                        )}
+                                        <button type="button" className={isWeb && !shareAvailable ? primaryStyle : buttonStyle}
+                                            disabled={busy} onClick={() => void send(saveRecitationFile)}>
+                                            <Download size={17} aria-hidden="true" />{t.download}
+                                        </button>
                                     </div>
                                 </div>
                             ) : (

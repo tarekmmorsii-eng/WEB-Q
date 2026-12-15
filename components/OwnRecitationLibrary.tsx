@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Headphones, X } from 'lucide-react';
+import { Headphones, Share2, X } from 'lucide-react';
 import { SURAHS } from '../constants/surahData';
 import { ayahVoiceRecorderText } from '../i18n/ayahVoiceRecorderText';
 import { formatRecitationMessage, personalRecitationText } from '../i18n/personalRecitationText';
@@ -19,6 +19,7 @@ interface OwnRecitationLibraryProps {
     reviewSurah?: number;
     onSelectSurah: (surah: number) => void;
     onOpenRecording?: (verse: RecitationVerse) => void;
+    onShareRecording?: (verse: RecitationVerse) => void;
     onDelete: (target: OwnRecitationDeleteTarget) => Promise<void>;
 }
 
@@ -33,7 +34,7 @@ const dangerStyle = `${buttonStyle} dialog-action--danger`;
 const recordingStyle = 'min-h-11 min-w-0 flex-1 rounded-s-lg px-3 py-2 text-start text-sm font-semibold';
 
 export default function OwnRecitationLibrary({
-    language, storage, loadError, busy, reviewSurah, onSelectSurah, onOpenRecording, onDelete,
+    language, storage, loadError, busy, reviewSurah, onSelectSurah, onOpenRecording, onShareRecording, onDelete,
 }: OwnRecitationLibraryProps) {
     const t = personalRecitationText(language);
     const recorder = ayahVoiceRecorderText(language);
@@ -176,6 +177,7 @@ export default function OwnRecitationLibrary({
                                 const ayah = countText(verse.ayah);
                                 const verseKey = `${verse.surah}:${verse.ayah}`;
                                 const deleteLabel = formatRecitationMessage(t.deleteOwnAyahRecording, { ayah });
+                                const verseLabel = formatRecitationMessage(t.fileNames.ayah, { ayah });
                                 return (
                                     <li key={verseKey} className="dialog-surface-subtle flex items-stretch rounded-lg border border-[var(--dialog-line)]">
                                         {onOpenRecording ? (
@@ -187,8 +189,16 @@ export default function OwnRecitationLibrary({
                                             </button>
                                         ) : (
                                             <span data-recitation-verse={verseKey} className={`flex items-center ${recordingStyle}`}>
-                                                {formatRecitationMessage(t.fileNames.ayah, { ayah })}
+                                                {verseLabel}
                                             </span>
+                                        )}
+                                        {onShareRecording && (
+                                            <button type="button" aria-label={`${recorder.share} · ${verseLabel}`} title={recorder.share}
+                                                disabled={managementDisabled}
+                                                className="dialog-action flex min-h-11 min-w-11 shrink-0 items-center justify-center border-s border-[var(--dialog-line)] disabled:opacity-50"
+                                                onClick={() => onShareRecording(verse)}>
+                                                <Share2 size={17} aria-hidden="true" />
+                                            </button>
                                         )}
                                         <button id={`${confirmId}-delete-${verseKey}`} type="button" aria-label={deleteLabel} title={deleteLabel}
                                             disabled={managementDisabled}

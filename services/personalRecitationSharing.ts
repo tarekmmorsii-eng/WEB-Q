@@ -68,7 +68,12 @@ export async function discardRecitationShareFile(file?: RecitationShareFile | nu
 
 export function canShareRecitation(file: RecitationShareFile): boolean {
     if (Capacitor.getPlatform() === 'android') return true;
-    return !isNativeRecitationFile(file) && typeof navigator.share === 'function' && Boolean(navigator.canShare?.({ files: [file] }));
+    if (isNativeRecitationFile(file) || typeof navigator.share !== 'function') return false;
+    try {
+        return Boolean(navigator.canShare?.({ files: [file] }));
+    } catch {
+        return false;
+    }
 }
 
 export async function shareRecitationFile(file: RecitationShareFile): Promise<void> {

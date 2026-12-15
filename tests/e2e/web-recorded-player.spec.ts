@@ -6,6 +6,12 @@ type Clip = { surah: number; ayah: number; duration: number };
 type Reader = { id: string; name: string; authorId?: string; clips: Clip[] };
 type Playback = { duration: number; currentTime: number };
 
+declare global {
+    interface Window {
+        recitationShareHost?: { available: boolean; files: File[] };
+    }
+}
+
 const authorId = '5e64ae10-6d5b-4b7a-8f2e-a87c12d0fb3c';
 
 function wave(seconds: number, amplitude = 1000, rate = 8000) {
@@ -125,12 +131,16 @@ async function openBackupSettings(page: Page) {
     return { settings, backup };
 }
 
-test('plays an imported recitation inside the Mushaf from its first saved verse', async ({ page }) => {
-    await openReader(page);
+async function openRecordingsLibrary(page: Page) {
     const more = page.locator('[data-web-reading-more]');
     await openControl(page, page.locator('[data-open-web-reading-more]'), more);
     await more.locator('[data-reading-action="recordings-library"]').click();
-    const library = page.locator('[data-personal-recitations]');
+    return page.locator('[data-personal-recitations]');
+}
+
+test('plays an imported recitation inside the Mushaf from its first saved verse', async ({ page }) => {
+    await openReader(page);
+    const library = await openRecordingsLibrary(page);
     await library.locator('#recitation-tab-imported').click();
     await library.getByRole('button', { name: 'استيراد ملف', exact: true }).click();
     await library.getByTestId('recitation-import-file').setInputFiles(makeRecitationImport([
@@ -188,6 +198,99 @@ test('plays restored library and personal recordings as selectable sources', asy
     await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
     await expect.poll(async () => (await playback(page)).length).toBe(2);
     expect((await playback(page))[1].duration).toBeCloseTo(.58, 2);
+});
+
+test('exports one recording from the library and plays the imported file in another browser', async ({ page, baseURL }, testInfo) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+        const shareHost = { available: false, files: [] as File[] };
+        window.recitationShareHost = shareHost;
+        Object.defineProperties(navigator, {
+            canShare: { value: ({ files }: ShareData) => shareHost.available && Boolean(files?.length) },
+            share: { value: async ({ files }: ShareData) => { shareHost.files = files ?? []; } },
+        });
+    });
+    await openReader(page);
+    const { settings, backup } = await openBackupSettings(page);
+    // Start with two saved recordings and choose only one from the library.
+    await backup.locator('input[type="file"]').setInputFiles(makeBackup([
+        { id: 'local:own', name: '', clips: [{ surah: 1, ayah: 2, duration: .45 }, { surah: 1, ayah: 4, duration: .63 }] },
+    ]));
+    await backup.getByRole('button', { name: 'استعادة', exact: true }).click();
+    await expect(backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
+    await settings.locator('.settings-close').click();
+
+    const library = await openRecordingsLibrary(page);
+    await library.getByRole('button', { name: /مشاركة التسجيل.*[٤4]/ }).click();
+    const send = library.getByRole('tabpanel', { name: 'إرسال تسجيلاتي' });
+    await expect(send.getByRole('radio', { name: 'ملف للاستيراد في المصحف' })).toBeChecked();
+    await expect(send.getByRole('spinbutton', { name: 'من الآية' })).toHaveValue('4');
+    await expect(send.getByRole('spinbutton', { name: 'إلى الآية' })).toHaveValue('4');
+    const authorName = 'قارئ من المكتبة';
+    await send.getByRole('textbox', { name: 'اسم صاحب التسجيل' }).fill(authorName);
+    await send.getByRole('button', { name: 'تجهيز الملف' }).click();
+    const share = send.getByRole('button', { name: 'مشاركة الملف', exact: true });
+    const save = send.getByRole('button', { name: 'حفظ نسخة على الجهاز', exact: true });
+    await expect(save).toHaveClass(/dialog-action--primary/);
+    await expect(share).toHaveCount(0);
+    const downloadEvent = page.waitForEvent('download');
+    await save.click();
+    const download = await downloadEvent;
+    const filename = download.suggestedFilename();
+    expect(filename).toMatch(/\.mushaf-recitation$/);
+    const downloadPath = testInfo.outputPath(filename);
+    await download.saveAs(downloadPath);
+    const bytes = await readFile(downloadPath);
+    expect(bytes.subarray(0, 8).toString()).toBe('MSHFREC1');
+    const audioOffset = 12 + bytes.readUInt32BE(8);
+    const manifest = JSON.parse(bytes.subarray(12, audioOffset).toString());
+    expect(manifest.authorName).toBe(authorName);
+    expect(manifest.recordings).toEqual([expect.objectContaining({ surah: 1, ayah: 4, type: 'audio/wav' })]);
+    expect(bytes.subarray(audioOffset)).toEqual(wave(.63));
+
+    // A browser with a share sheet must receive exactly the file offered for local saving.
+    await page.evaluate(() => {
+        if (!window.recitationShareHost) throw new Error('The test share host was not initialized');
+        window.recitationShareHost.available = true;
+    });
+    await library.locator('#recitation-tab-own').click();
+    await library.locator('#recitation-tab-send').click();
+    await share.click();
+    const shared = await page.evaluate(async () => {
+        const files = window.recitationShareHost?.files ?? [];
+        return Promise.all(files.map(async file => ({
+            name: file.name, type: file.type, bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
+        })));
+    });
+    expect(shared).toHaveLength(1);
+    expect(shared[0]).toMatchObject({ name: filename, type: 'application/octet-stream' });
+    expect(Buffer.from(shared[0].bytes)).toEqual(bytes);
+
+    const receiver = await chromium.launch({ channel: process.env.RECITATION_DESTINATION_CHANNEL || undefined });
+    try {
+        const context = await receiver.newContext({ baseURL, serviceWorkers: 'block' });
+        const recipient = await context.newPage();
+        await openReader(recipient);
+        const imported = await openRecordingsLibrary(recipient);
+        await imported.locator('#recitation-tab-imported').click();
+        await expect(imported.getByText('لم تُضف تلاوات لأي قارئ بعد.')).toBeVisible();
+        await imported.getByRole('button', { name: 'استيراد ملف', exact: true }).click();
+        await imported.getByTestId('recitation-import-file').setInputFiles(downloadPath);
+        await imported.getByRole('button', { name: 'إضافة التسجيلات', exact: true }).click();
+        await expect(imported.getByText('أُضيفت التسجيلات إلى قائمة القرّاء.')).toBeVisible();
+        await imported.getByRole('button', { name: 'رجوع إلى المكتبة', exact: true }).click();
+        await imported.getByRole('button', { name: 'الفاتحة', exact: true }).click();
+        const player = recipient.locator('#tour-audio-player');
+        await expect(player.locator('select option:checked')).toHaveText(authorName);
+        await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
+        await expect.poll(async () => (await playback(recipient)).length).toBe(1);
+        const [clip] = await playback(recipient);
+        expect(clip.duration).toBeCloseTo(.63, 2);
+        expect(clip.currentTime).toBeGreaterThan(0);
+        await expect(recipient.getByText(/غير مسجّلة لهذا القارئ/)).toContainText(/[٥5]/);
+    } finally {
+        await receiver.close();
+    }
 });
 
 test('records consecutive verses, exports their audio, and plays it after restoring into a clean browser context', async ({ baseURL }, testInfo) => {
