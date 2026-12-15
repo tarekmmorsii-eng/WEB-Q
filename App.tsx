@@ -3279,19 +3279,6 @@ export default function App() {
     </>
   );
 
-  const tafsirControls = readingEditions.tafsir && (
-    <>
-      <WebTafsirEditionControls t={t} language={language} selected={readingEditions.tafsirLanguage}
-        available={readingEditions.languages} onSelect={readingEditions.setTafsirLanguage} />
-      {!readingEditions.edition && (
-        <div role="status" data-web-tafsir-status className="web-reading-status">
-          {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
-          {readingEditions.tafsirError && <button type="button" className="ms-2" onClick={readingEditions.retryTafsir}>{t.retry}</button>}
-        </div>
-      )}
-    </>
-  );
-
   const renderPageSlide = (p: number, enlargedFontSize?: number, readingGestureRef?: React.MutableRefObject<boolean>) => (
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
@@ -3537,7 +3524,17 @@ export default function App() {
         />}
 
         <div className={showWebShelf ? "shelf-workspace" : "contents"} dir={showWebShelf ? t.dir : undefined}>
-        {showWebShelf && <WebShelfNavigation language={language} t={t} groups={shelfGroups} />}
+        {showWebShelf && (
+          <div className="shelf-sidebar" dir={t.dir}>
+            <WebShelfNavigation language={language} t={t} groups={shelfGroups} />
+            {(tajweedControls || audioModeActive) && (
+              <div className="shelf-reader-tools" data-shelf-reader-tools data-shelf-controls>
+                {tajweedControls}
+                {audioModeActive && readerAudioPlayer}
+              </div>
+            )}
+          </div>
+        )}
         <div className={showWebShelf ? "shelf-reader" : "contents"} dir={showWebShelf ? t.dir : undefined}>
         {showWebShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
           title={shelfSurahTitle(firstAyahOnPage?.surah?.number)} juz={firstAyahOnPage?.juz}
@@ -3546,8 +3543,13 @@ export default function App() {
             readingActions.search,
             { ...shelfZoom, elementId: 'enlarged-reading-toggle' },
           ]} />}
-        {showWebShelf && !dockWebTools && (tajweedControls || tafsirControls) && (
-          <div className="shelf-edition-controls" data-shelf-controls>{tajweedControls}{tafsirControls}</div>
+        {readingEditions.tafsir && !readingEditions.edition && (
+          <div role="status" data-web-tafsir-status className="px-2 text-xs text-[var(--text-secondary)]">
+            {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
+            {readingEditions.tafsirError && (
+              <button type="button" className="ms-2 underline" onClick={readingEditions.retryTafsir}>{t.retry}</button>
+            )}
+          </div>
         )}
         <main
           ref={mainRef}
@@ -3588,10 +3590,7 @@ export default function App() {
                     fontSize={readingFontSize} onFontSizeChange={setReadingFontSize}
                     language={settings.language} onNavigate={navigateReadingPage}
                     onExit={exitWebReadingView}>
-                    {gestureRef => <>
-                       {!showWebShelf && tafsirControls}
-                      {renderPageSlide(currentPage, readingFontSize, gestureRef)}
-                    </>}
+                     {gestureRef => renderPageSlide(currentPage, readingFontSize, gestureRef)}
                   </EnlargedReadingView>
                 </div>
               ) : (
@@ -3635,18 +3634,17 @@ export default function App() {
             </div>
           </div>
         </main>
-        {!dockWebTools && readerAudioPlayer}
-        {showWebShelf && <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
-          previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn', icon: isRTL ? ChevronRight : ChevronLeft }}
-          next={{ ...readerShortcuts.next, elementId: 'next-page-btn', icon: isRTL ? ChevronLeft : ChevronRight }}
-          index={shelfIndex} />}
+        {!showWebShelf && readerAudioPlayer}
         </div>
+        {showWebShelf && (
+          <div className="shelf-reader-pages" dir={t.dir}>
+            <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
+              previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn', icon: isRTL ? ChevronRight : ChevronLeft }}
+              next={{ ...readerShortcuts.next, elementId: 'next-page-btn', icon: isRTL ? ChevronLeft : ChevronRight }}
+              index={shelfIndex} />
+          </div>
+        )}
         {showWebShelf && <div className="shelf-dock" dir={t.dir}>
-          {dockWebTools && <div className="shelf-dock-tools" data-shelf-controls>
-            {tajweedControls}
-            {audioModeActive && readerAudioPlayer}
-            {tafsirControls}
-          </div>}
           <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
           surahName={shelfSurahTitle(shelfVerse?.surah)}
           text={viewMode === ViewMode.SHOW_ALL ? contextAyah?.text.trim() : undefined}
@@ -3962,6 +3960,10 @@ export default function App() {
               currentLanguage={settings.language as Language}
               openMoreShortcuts={openMoreShortcutsInSettings}
               initialDestination={settingsDestination}
+              tafsirPreferences={readingEditions.tafsir && (
+                <WebTafsirEditionControls t={t} language={language} selected={readingEditions.tafsirLanguage}
+                  available={readingEditions.languages} onSelect={readingEditions.setTafsirLanguage} />
+              )}
               onOpenPersonalRecitations={() => setRecordings({})}
               onBeforeWordAudio={closeAudioPlayer}
               onNavigateToNote={async (surah, ayah) => {

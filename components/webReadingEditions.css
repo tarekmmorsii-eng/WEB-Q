@@ -21,7 +21,6 @@
     background: color-mix(in srgb, var(--accent-color) 11%, var(--bg-card));
 }
 
-.web-tafsir-controls,
 .web-reading-status,
 .web-tajweed-colors {
     max-width: 50rem;
@@ -35,7 +34,6 @@
     line-height: 1.55;
 }
 
-.web-tafsir-controls label,
 .web-tajweed-colors summary {
     display: flex;
     align-items: center;
@@ -43,17 +41,6 @@
     gap: 8px;
 }
 
-.web-tafsir-controls select {
-    min-height: 44px;
-    max-width: 60%;
-    border: 1px solid var(--border-primary);
-    background: var(--bg-card);
-    border-radius: 8px;
-    padding-inline: 8px;
-}
-
-.web-tafsir-controls p { overflow-wrap: anywhere; }
-.web-tafsir-controls a { text-decoration: underline; }
 .web-tajweed-colors summary { list-style: none; cursor: pointer; min-height: 36px; }
 .web-tajweed-colors summary > svg { flex: none; }
 .web-tajweed-colors[open] summary > svg { transform: rotate(180deg); }

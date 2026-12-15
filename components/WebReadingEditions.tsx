@@ -125,17 +125,18 @@ export function WebTafsirEditionControls({ language, selected, available, t, onS
 }) {
     const source = getWebTafsirSource(selected);
     return (
-        <div data-web-tafsir-controls className="web-tafsir-controls" dir={t.dir}>
-            <label>
-                <span>{t.languages}</span>
-                <select value={selected} onChange={event => onSelect(event.target.value as Language)}>
+        <div data-web-tafsir-controls className="settings-options-group" dir={t.dir}>
+            <label className="settings-option">
+                <ScrollText className="settings-action-icon" aria-hidden="true" />
+                <span className="settings-option-copy">{mushafTafsirControls[language][0]}</span>
+                <select className="settings-language-select" value={selected} onChange={event => onSelect(event.target.value as Language)}>
                     {available.map(code => <option key={code} value={code}>{LANGUAGE_NAMES[code]}</option>)}
                 </select>
             </label>
-            {source && <p data-web-tafsir-source>
-                {tafsirSourceLabel[language]} · <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer"><bdi>{source.title}</bdi></a>
+            {source && <p data-web-tafsir-source className="px-2 pb-2 text-xs leading-relaxed break-words text-[var(--text-secondary)]">
+                {tafsirSourceLabel[language]} · <a className="underline" href={source.sourceUrl} target="_blank" rel="noopener noreferrer"><bdi>{source.title}</bdi></a>
                 {' · '}<bdi>{source.publisher}</bdi>{' · '}
-                <a href={source.licenseUrl} target="_blank" rel="noopener noreferrer"><bdi>{source.licenseLabel}</bdi></a>
+                <a className="underline" href={source.licenseUrl} target="_blank" rel="noopener noreferrer"><bdi>{source.licenseLabel}</bdi></a>
             </p>}
         </div>
     );

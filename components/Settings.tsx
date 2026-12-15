@@ -43,6 +43,7 @@ interface SettingsProps {
     settings: AppSettings;
     onSave: (settings: AppSettings) => void;
     currentLanguage: Language;
+    tafsirPreferences?: ReactNode;
     onBeforeWordAudio?: () => void;
     onNavigateToNote?: (surah: number, ayah: number) => Promise<void>;
     onOpenIndex?: () => void;
@@ -125,7 +126,7 @@ function SettingsToggle({ label, detail, checked, icon: Icon, shortcut, onChange
 }
 
 export default function Settings({
-    isOpen, covered = false, switchGuard, onClose, settings, onSave, currentLanguage,
+    isOpen, covered = false, switchGuard, onClose, settings, onSave, currentLanguage, tafsirPreferences,
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onToggleFullscreen, onOpenQuiz,
@@ -370,6 +371,7 @@ export default function Settings({
                                 {Object.entries(LANGUAGE_NAMES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                             </select>
                         </label>
+                        {tafsirPreferences}
                         <div className="settings-options-group">
                             <h4 className="settings-options-title">{t.colorThemes}</h4>
                             <div className="settings-theme-choices">

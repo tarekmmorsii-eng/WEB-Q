@@ -50,20 +50,28 @@ test('loads local Tajweed with the reviewed correction on page 60 and keeps it w
     await expect(page.locator('.swiper-slide-active [data-web-tajweed-page]')).toHaveCount(0);
 });
 
-test('renders the last page of the colored Mushaf and permits switching to tafsir on that page', async ({ page }) => {
+test('opens Tafsir directly and offers its language and credits in Appearance settings', async ({ page }) => {
     await openReader(page, 604);
     await chooseEdition(page, 'tajweed');
     await expect(page.locator('.swiper-slide-active [data-web-tajweed-page="604"] [data-line-type="ayah"]').first())
         .toHaveCSS('font-family', /p604-tajweed-v4/);
-    await chooseEdition(page, 'tafsir');
+    await page.locator('[data-shelf-panel] [data-shelf-action="tafsir"]').click();
     const tafsir = page.locator('.swiper-slide-active [data-web-tafsir-verse="114:6"]');
     await expect(tafsir).toBeVisible();
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
-    await expect(page.locator('[data-web-tafsir-source]')).toContainText('المختصر في تفسير القرآن الكريم');
-    await page.locator('[data-web-tafsir-controls] select').selectOption('en');
+    await expect(page.locator('[data-web-tafsir-controls]')).toHaveCount(0);
+    await page.locator('.shelf-header [data-shelf-action="appearance"]').click();
+    const settings = page.locator('[data-settings-dialog]');
+    const options = settings.locator('[data-settings-section="appearance"] [data-web-tafsir-controls]');
+    await expect(options).toBeVisible();
+    await expect(options.locator('[data-web-tafsir-source]')).toContainText('المختصر في تفسير القرآن الكريم');
+    await expect(options.locator('[data-web-tafsir-source]')).toContainText('CC BY 4.0');
+    await expect(options.locator('option')).toHaveCount(20);
+    await options.locator('select').selectOption('en');
+    await settings.locator('.settings-close').click();
     await expect(tafsir).toHaveAttribute('lang', 'en');
     await expect(tafsir).toHaveAttribute('dir', 'ltr');
-    await expect(page.locator('[data-web-tafsir-controls] option')).toHaveCount(20);
+    await expect(page.locator('[data-web-tafsir-controls]')).toHaveCount(0);
 });
 
 test('keeps Tafsir and reading magnification independent', async ({ page }) => {
@@ -73,10 +81,11 @@ test('keeps Tafsir and reading magnification independent', async ({ page }) => {
     await expect(tafsir.locator('p').first()).not.toBeEmpty();
     await expect(tafsir).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
-    await expect(page.locator('[data-web-tafsir-source]')).toContainText('CC BY 4.0');
+    await expect(page.locator('[data-web-tafsir-controls]')).toHaveCount(0);
     await page.locator('#enlarged-reading-toggle').click();
     const magnified = page.locator('[data-enlarged-reading]');
     await expect(magnified.locator('[data-web-tafsir-verse="1:1"]')).toBeVisible();
+    await expect(page.locator('[data-web-tafsir-controls]')).toHaveCount(0);
     await page.locator('#enlarged-reading-toggle').click();
     await expect(tafsir).toBeVisible();
     await chooseEdition(page, 'tafsir');

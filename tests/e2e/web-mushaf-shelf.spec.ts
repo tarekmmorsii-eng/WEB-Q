@@ -33,7 +33,7 @@ async function expectInLeftDock(page: Page, surface: Locator) {
     }).toBe(true);
 }
 
-test('wide windows, the color legend and the audio player share the left dock without reducing the page height', async ({ page }) => {
+test('keeps the color legend and recitation at bottom right while windows use the left dock', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 760 });
     await openMushaf(page);
     const main = page.locator('main.shelf-reading-main');
@@ -42,19 +42,33 @@ test('wide windows, the color legend and the audio player share the left dock wi
     expect(await slide.evaluate(element => getComputedStyle(element, '::-webkit-scrollbar').width)).toBe('18px');
 
     await action(page, 'tajweed').click();
-    const legend = page.locator('[data-web-tajweed-colors]');
-    await expectInLeftDock(page, legend);
+    const tools = page.locator('[data-shelf-reader-tools]');
+    const legend = tools.locator('[data-web-tajweed-colors]');
     await expect(legend).toHaveAttribute('open', '');
     await expect(legend.locator('li').first()).toBeVisible();
 
     await category(page, 'audio').click();
     await action(page, 'audio-player').click();
-    const player = page.locator('[data-shelf-embedded-player]');
-    await expectInLeftDock(page, player);
+    const player = tools.locator('[data-shelf-embedded-player]');
+    await expect(player).toBeInViewport();
     await expect(player.locator('select')).toBeVisible();
     await expect(legend.getByRole('button', { name: 'شرح التجويد' })).toBeVisible();
     expect((await main.boundingBox())!.height).toBeCloseTo(original.height, 0);
     expect(await player.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    const expectAtBottomRight = async () => {
+        await expect.poll(async () => {
+            const [readerBox, sidebarBox, toolsBox, legendBox, playerBox] = await Promise.all([
+                main.boundingBox(), page.locator('.shelf-sidebar').boundingBox(),
+                tools.boundingBox(), legend.boundingBox(), player.boundingBox(),
+            ]);
+            return Boolean(readerBox && sidebarBox && toolsBox && legendBox && playerBox
+                && toolsBox.x >= readerBox.x + readerBox.width
+                && Math.abs(playerBox.y + playerBox.height - (sidebarBox.y + sidebarBox.height)) <= 1
+                && legendBox.y + legendBox.height <= playerBox.y
+                && toolsBox.width <= 306);
+        }).toBe(true);
+    };
+    await expectAtBottomRight();
 
     await player.getByRole('button', { name: 'إعدادات التلاوة' }).click();
     const audioSettings = page.locator('[data-shelf-dialogs] [data-audio-settings-dialog] > [role="dialog"]');
@@ -81,6 +95,7 @@ test('wide windows, the color legend and the audio player share the left dock wi
     await expect(search).toHaveCount(0);
     const guide = page.locator('[data-mutashabihat-guide]');
     await expectInLeftDock(page, guide);
+    expect((await guide.boundingBox())!.y).toBeCloseTo((await page.locator('.shelf-dock').boundingBox())!.y, 0);
     await expect(legend.locator('li').first()).toBeInViewport();
     await expect(player.locator('select')).toBeInViewport();
     await guide.locator('.mutashabihat-guide-surah select').selectOption('13');
@@ -101,6 +116,8 @@ test('wide windows, the color legend and the audio player share the left dock wi
     await expect(index).toBeVisible();
     await index.getByRole('button', { name: 'إغلاق', exact: true }).click();
     await expect(page.locator('.shelf-context')).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await expectAtBottomRight();
 });
 
 test('page bookmark draws a red ribbon on its own page and persists after reload', async ({ page }) => {
@@ -265,7 +282,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(firstWord).toHaveAttribute('data-word-ayah', startAyah!);
 });
 
-test('on a narrow screen all five sections stay readable and the real audio player fits below the page', async ({ browser, baseURL }) => {
+test('on a narrow screen all five sections stay readable and the reading tools fit below the page', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     try {
         const page = await context.newPage();
@@ -285,11 +302,18 @@ test('on a narrow screen all five sections stay readable and the real audio play
         const player = page.locator('[data-shelf-embedded-player]');
         await expect(player).toBeVisible();
         await expect(player.locator('select')).toBeVisible();
+        await category(page, 'reading').tap();
+        await action(page, 'tajweed').tap();
+        const legend = page.locator('[data-shelf-reader-tools] [data-web-tajweed-colors]');
+        await expect(legend).toHaveAttribute('open', '');
+        await expect(legend.locator('li').last()).toBeInViewport();
         const main = (await page.locator('main.shelf-reading-main').boundingBox())!;
+        const legendBox = (await legend.boundingBox())!;
         const playerBox = (await player.boundingBox())!;
         const footerBox = (await page.locator('[data-shelf-page-navigation]').boundingBox())!;
         expect(main.height).toBeGreaterThan(180);
-        expect(playerBox.y).toBeGreaterThan(main.y + main.height - 1);
+        expect(legendBox.y).toBeGreaterThan(main.y + main.height - 1);
+        expect(playerBox.y).toBeGreaterThan(legendBox.y + legendBox.height - 1);
         expect(playerBox.y + playerBox.height).toBeLessThanOrEqual(footerBox.y + 1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await player.getByRole('button', { name: 'إغلاق', exact: true }).tap();
