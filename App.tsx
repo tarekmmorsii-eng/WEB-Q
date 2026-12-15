@@ -86,7 +86,7 @@ import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
 import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings, type MoreShortcut } from './types';
-import { fetchPage, getAyahPage, getAyahPageSync } from './services/quranService';
+import { fetchPage, getAyahPage, getAyahPageSync, getCachedPageFirstAyah, getJuzForPage } from './services/quranService';
 import { getAyahText } from './utils/ayahTextHelper';
 import { calculateMutashabihatSimilarity } from './utils/similarityCalculator';
 import { TOTAL_PAGES } from './constants';
@@ -2755,19 +2755,18 @@ export default function App() {
 
   const togglePageBookmark = () => {
     handleUiInteraction();
-    if (!pageData) return;
     const isBookmarked = pageBookmarks.some(b => b.page === currentPage);
 
     if (isBookmarked) {
       savePageBookmarks(pageBookmarks.filter(b => b.page !== currentPage));
     } else {
-      const firstAyah = pageData.ayahs[0];
-      // @ts-ignore
-      const surahInfo = pageData.surahs[firstAyah.surah.number];
+      const firstAyah = (pageData?.number === currentPage ? pageData.ayahs[0] : undefined)
+        ?? getCachedPageFirstAyah(currentPage);
+      const surahNumber = firstAyah?.surah?.number;
       const newBookmark: LocationData = {
         page: currentPage,
-        surahName: surahInfo ? t.surahNames[(firstAyah as any).surah.number - 1] : `${t.page} ${currentPage}`,
-        juz: firstAyah.juz,
+        surahName: (surahNumber && t.surahNames[surahNumber - 1]) || `${t.page} ${currentPage}`,
+        juz: firstAyah?.juz ?? getJuzForPage(currentPage),
         timestamp: Date.now()
       };
       savePageBookmarks([newBookmark, ...pageBookmarks]);
@@ -3961,10 +3960,10 @@ export default function App() {
               initialDestination={settingsDestination}
               onOpenPersonalRecitations={() => setRecordings({})}
               onBeforeWordAudio={closeAudioPlayer}
-               onNavigateToNote={async (surah, ayah) => {
-                 navigateToReaderAyah(await getAyahPage(surah, ayah), surah, ayah);
-                 if (!keepNavigationOpen) setIsSettingsOpen(false);
-               }}
+              onNavigateToNote={async (surah, ayah) => {
+                navigateToReaderAyah(await getAyahPage(surah, ayah), surah, ayah);
+                if (!keepNavigationOpen) setIsSettingsOpen(false);
+              }}
               onOpenIndex={() => setIsIndexOpen(true)}
               onOpenSearch={() => setIsSearchOpen(true)}
               onOpenMemorization={() => setIsMemorizationStatsOpen(true)}
@@ -3982,8 +3981,8 @@ export default function App() {
                 setIsColorPickerOpen(true);
               }}
               onOpenQuiz={isNative ? undefined : () => {
-                 if (dockWebTools) openShelfWindow(() => openWebMutashabihatQuiz());
-                 else { setIsSettingsOpen(false); openWebMutashabihatQuiz(); }
+                if (dockWebTools) openShelfWindow(() => openWebMutashabihatQuiz());
+                else { setIsSettingsOpen(false); openWebMutashabihatQuiz(); }
               }}
               onOpenReciterSelection={() => { setSettingsAudioActive(true); openAudioPlayer(); }}
               onTogglePageBookmark={() => {
@@ -4196,12 +4195,12 @@ export default function App() {
               onTajweed={() => { readingEditions.toggleTajweed(); closeReadingMore(); }}
               onTafsir={() => { readingEditions.toggleTafsir(); closeReadingMore(); }}
               onLessons={openTajweedLessons}
-               onSettings={() => openFromReadingMore(() => openShelfSettings())}
-               onCustomize={() => openFromReadingMore(() => {
-                 setSettingsDestination(undefined);
-                 setOpenMoreShortcutsInSettings(true);
-                 setIsSettingsOpen(true);
-               })}
+              onSettings={() => openFromReadingMore(() => openShelfSettings())}
+              onCustomize={() => openFromReadingMore(() => {
+                setSettingsDestination(undefined);
+                setOpenMoreShortcutsInSettings(true);
+                setIsSettingsOpen(true);
+              })}
               pinned={pinnedReadingMore}
               shortcuts={readingMoreShortcuts}
               />
@@ -4267,8 +4266,8 @@ export default function App() {
                 initialTab={webPracticeTab}
                 currentMode={viewMode} toggleState={toggleState} onSelectMode={handleSetMode}
                 onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
-                   navigateToReaderAyah(page, surah, ayah);
-                   if (!keepNavigationOpen) closeWebMutashabihatQuiz();
+                  navigateToReaderAyah(page, surah, ayah);
+                  if (!keepNavigationOpen) closeWebMutashabihatQuiz();
                 }} />
             </ReadingDialogScale>
           </Suspense>
@@ -4285,8 +4284,8 @@ export default function App() {
               initialAyahId={mutashabihatIndexAyah}
               onNavigateToAyah={async (surah, ayah) => {
                 const page = await getAyahPage(surah, ayah);
-                 navigateToReaderAyah(page, surah, ayah);
-                 if (!keepNavigationOpen) setIsMutashabihatIndexOpen(false);
+                navigateToReaderAyah(page, surah, ayah);
+                if (!keepNavigationOpen) setIsMutashabihatIndexOpen(false);
               }}
               t={t}
               language={settings.language as Language}
@@ -4305,8 +4304,8 @@ export default function App() {
               language={settings.language as Language}
               onNavigateToAyah={async (surah, ayah) => {
                 const page = await getAyahPage(surah, ayah);
-                 navigateToReaderAyah(page, surah, ayah);
-                 if (!keepNavigationOpen) setIsMutashabihatModalOpen(false);
+                navigateToReaderAyah(page, surah, ayah);
+                if (!keepNavigationOpen) setIsMutashabihatModalOpen(false);
               }}
               onOpenInIndex={(surah, ayah) => {
                 setMutashabihatIndexSurah(surah);

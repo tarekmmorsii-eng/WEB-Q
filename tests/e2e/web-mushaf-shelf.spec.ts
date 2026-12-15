@@ -113,9 +113,13 @@ test('page bookmark draws a red ribbon on its own page and persists after reload
     await expect(ribbon).toBeInViewport();
     await expect(ribbon).toHaveCSS('color', 'rgb(185, 28, 28)');
     await page.locator('#next-page-btn').click();
+    await expect(slide).toHaveAttribute('data-swiper-slide-index', '3');
     await expect(slide.locator('[data-page-bookmark]')).toHaveCount(0);
     await bookmark.click();
     await expect(slide.locator('[data-page-bookmark="4"]')).toBeInViewport();
+    await expect.poll(() => page.evaluate(() =>
+        JSON.parse(localStorage.getItem('quran_page_bookmarks') || '[]')
+            .find(bookmark => bookmark.page === 4)?.surahName)).toBe('البقرة');
     await page.reload();
     await expect(slide.locator('[data-page-bookmark="4"]')).toBeInViewport();
     await bookmark.click();
