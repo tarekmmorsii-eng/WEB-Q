@@ -3224,6 +3224,7 @@ export default function App() {
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
+      webShelfPage={showWebShelf && enlargedFontSize === undefined}
       tajweedWitness={tajweedWitness?.page === p ? tajweedWitness : undefined}
       showWebTajweed={readingEditions.tajweed && readingEditions.readyFontPages.has(p)}
       webReadingTafsir={enlargedFontSize ? readingEditions.edition : undefined}
@@ -3548,7 +3549,7 @@ export default function App() {
                       touchAngle={35}
                       touchMoveStopPropagation={false}
                       simulateTouch={true}
-                      style={{ touchAction: isLandscapeMode ? 'pan-y' : 'pan-x' }}
+                      style={{ touchAction: showWebShelf || isLandscapeMode ? 'pan-y' : 'pan-x' }}
                     >
                       {ALL_PAGES.map((p) => (
                         <SwiperSlide key={p} virtualIndex={p - 1} className="w-full h-full flex items-start justify-center">

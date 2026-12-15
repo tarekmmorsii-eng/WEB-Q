@@ -318,6 +318,7 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
 
 interface QPCV2PageRendererProps {
     showWebTajweed?: boolean;
+    webShelfPage?: boolean;
     tajweedWitness?: import('../i18n/tajweedLessonTypes').LessonPassage;
     webReadingTafsir?: WebTafsirEdition;
     pageNumber: number;
@@ -355,6 +356,7 @@ interface QPCV2PageRendererProps {
 
 const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     showWebTajweed = false,
+    webShelfPage = false,
     tajweedWitness,
     webReadingTafsir,
     pageNumber,
@@ -1737,8 +1739,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // (origin = right in RTL) just enough to bring it back inside the box.
     //
     // - transform is immune to the `!important` font-size rules in index.css.
-    // - Lines that have a manual LINE_STYLE_OVERRIDES entry are left untouched
-    //   so hand-tuned fixes keep priority.
+    // - Hand-tuned overrides still apply to the legacy page layout. The shelf
+    //   measures every line because it uses a different measure and word gap.
     // - Must re-measure AFTER the page font loads (font is injected dynamically),
     //   otherwise widths are measured against a fallback font.
     // =============================================================
@@ -1751,7 +1753,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         let fitScheduled = false;    // guard: at most one rAF fit per frame
         let needsRefit = false;      // a trigger fired mid-flight → one more pass
 
-        const settingsKey = `${deviceType}|${orientation}|${fontSizeClass}`;
+        const settingsKey = `${deviceType}|${orientation}|${fontSizeClass}|${webShelfPage}`;
         if (fitCacheGen !== settingsKey) {
             fitCacheGen = settingsKey;
             clearFitCache();
@@ -1782,7 +1784,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                     // احترم الإصلاح اليدوي: لا نلمس هذه الأسطر، نترك React inline
                     // (scaleX من LINE_STYLE_OVERRIDES) ساريًا. مسح الـ transform هنا
                     // كان يُعطّل الإصلاح اليدوي فيعود اقتطاع نهاية السطر.
-                    if (LINE_STYLE_OVERRIDES[pageNumber]?.[lineIdx]) return;
+                    if (!webShelfPage && LINE_STYLE_OVERRIDES[pageNumber]?.[lineIdx]) return;
                     const entry = cached.byLineIdx[lineIdx];
                     if (entry) {
                         line.style.transformOrigin = entry.origin;
@@ -1837,7 +1839,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 // احترم الإصلاح اليدوي: لا نضيفه لقائمة التعديل ولا نلمس transform.
                 // (سابقًا كنا ندفع scale:null ثم نمسح transform في المرحلة الثانية،
                 //  فكنا نُلغي scaleX الذي ضبطه LINE_STYLE_OVERRIDES.)
-                if (LINE_STYLE_OVERRIDES[pageNumber]?.[lineIdx]) {
+                if (!webShelfPage && LINE_STYLE_OVERRIDES[pageNumber]?.[lineIdx]) {
                     return;
                 }
                 const avail = line.clientWidth; // READ
@@ -1849,17 +1851,25 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 // Natural content width = sum of direct children's layout widths.
                 // Skip absolutely-positioned overlays (shadow/highlight) that are
                 // appended as direct children in hiding/search/audio modes.
+                const isCentered = line.dataset.isCentered === 'true';
                 let natural = 0;
+                let itemCount = 0;
                 line.querySelectorAll<HTMLElement>(':scope > *').forEach((ch) => {
                     if (ch.classList.contains('ayah-shadow-overlay') || ch.classList.contains('hl-ayah-overlay')) return;
-                    natural += ch.offsetWidth; // READ
+                    // Keep fractional glyph advances when summing shelf lines.
+                    const width = webShelfPage ? parseFloat(getComputedStyle(ch).width) : ch.offsetWidth;
+                    natural += Number.isFinite(width) ? width : ch.offsetWidth;
+                    itemCount++;
                 });
+                if (webShelfPage && isCentered && itemCount > 1) {
+                    natural += (parseFloat(getComputedStyle(line).columnGap) || 0) * (itemCount - 1);
+                }
 
                 // +1px tolerance to ignore sub-pixel rounding.
                 if (natural > avail + 1) {
-                    // Clamp so dense lines never get unreadably thin.
-                    const scale = Math.max(0.78, avail / natural);
-                    const origin = line.getAttribute('data-is-centered') === 'true' ? 'center' : 'right center';
+                    const ratio = avail / natural;
+                    const scale = webShelfPage ? ratio : Math.max(0.78, ratio);
+                    const origin = isCentered ? 'center' : 'right center';
                     pending.push({ el: line, scale, origin });
                 } else {
                     pending.push({ el: line, scale: null, origin: '' });
@@ -1961,11 +1971,12 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         // Observe the actual line area, including Swiper's new slide width.
         // ResizeObserver runs before paint, so no frame uses the previous
         // orientation's fit or waits for a delayed corrective pass.
-        let measuredWidth = container.clientWidth;
+        const getFitSize = () => webShelfPage ? `${container.clientWidth}x${container.clientHeight}` : container.clientWidth;
+        let measuredSize = getFitSize();
         const widthObserver = new ResizeObserver(() => {
-            const width = container.clientWidth;
-            if (width === measuredWidth) return;
-            measuredWidth = width;
+            const size = getFitSize();
+            if (size === measuredSize) return;
+            measuredSize = size;
             fitCache.delete(cacheKey);
             const slide = container.closest('.swiper-slide');
             if (slide && !slide.classList.contains('swiper-slide-active')) return;
@@ -1981,7 +1992,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             window.removeEventListener('resize', onResize);
             scheduleFitRef.current = null; // effect torn down — drop the stale nudge handle
         };
-    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName]);
+    }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName, webShelfPage]);
 
     // Clear meaning on page change
     useEffect(() => {
@@ -2064,6 +2075,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             translate="no"
             className={clsx(
                 isReadingView ? "reading-page-qpc relative notranslate" : "mushaf-page-qpc w-full mx-auto flex flex-col justify-between px-2 pb-2 pt-0 shadow-lg mt-0 mb-0 rounded-sm relative notranslate",
+                webShelfPage && "shelf-mushaf-page",
                 !isReadingView && isSpecialPage && "special-page-frame",
                 className
             )}
@@ -2192,7 +2204,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             marginBottom: deviceType === 'desktop' ? '1.5vh' : undefined,
                             // Manual clipping fixes apply in both orientations: the
                             // same overflowing lines get cut in landscape too.
-                            ...(LINE_STYLE_OVERRIDES[pageNumber]?.[idx] || {}),
+                            ...(!webShelfPage ? LINE_STYLE_OVERRIDES[pageNumber]?.[idx] : {}),
                             ...(isReadingView ? { display: line.lineType === 'ayah' ? 'contents' : 'flex', flex: '0 0 100%', minHeight: 'auto', margin: 0, transform: 'none' } : {}),
                         }}
                     >

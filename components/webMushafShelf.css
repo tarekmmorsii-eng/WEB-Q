@@ -99,7 +99,7 @@
     flex: 1;
     align-items: start;
     margin-inline: auto;
-    padding: 20px clamp(14px, 2.2vw, 36px) 11px;
+    padding: 18px clamp(14px, 2.2vw, 36px) 9px;
 }
 
 .shelf-tools {
@@ -270,11 +270,11 @@
     display: flex;
     flex-direction: column;
     align-self: stretch;
-    gap: 10px;
+    gap: 8px;
     min-inline-size: 0;
     min-block-size: 0;
     inline-size: 100%;
-    max-inline-size: 865px;
+    max-inline-size: 728px;
     margin-inline: auto;
 }
 
@@ -284,13 +284,13 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: 9px;
-    min-block-size: 67px;
+    min-block-size: 59px;
 }
 
 .shelf-reading-title { min-inline-size: 0; }
 
 .shelf-reading-title h1 {
-    font: 700 clamp(1.35rem, 2.35vw, 2.1rem)/1.34 Almarai, system-ui, sans-serif;
+    font: 700 clamp(1.35rem, 2.35vw, 2rem)/1.23 Almarai, system-ui, sans-serif;
     overflow-wrap: anywhere;
 }
 
@@ -307,6 +307,7 @@
 .shelf-location-dot { inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--shelf-accent); }
 
 .shelf-reading-main {
+    container-type: size;
     min-block-size: 0;
     border: 1px solid var(--shelf-line);
     border-radius: 14px;
@@ -317,38 +318,99 @@
 .shelf-reading-main > div,
 .shelf-reading-main > div > div { min-block-size: 0; }
 
-.shelf-reading-main .mushaf-page-qpc {
+.shelf-reading-main .swiper-slide {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--shelf-muted) 52%, var(--shelf-line)) transparent;
+}
+
+.shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page {
+    --shelf-glyph-size: min(5.28cqw, clamp(22px, 4.23cqh, 37px));
+    --shelf-line-pitch: calc(1.52 * var(--shelf-glyph-size));
+    --shelf-script-measure: calc(18.35 * var(--shelf-glyph-size));
+    --shelf-page-margin: clamp(6px, 1.45cqw, 16px);
+
+    display: flex !important;
+    justify-content: flex-start !important;
+    height: auto !important;
     min-height: 100% !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    padding: 6px var(--shelf-page-margin) 8px !important;
+    gap: 0 !important;
+    overflow: hidden !important;
     box-shadow: none;
 }
 
-.shelf-reading-main .mushaf-page-qpc[data-device-type="desktop"]:not(.special-page-frame) {
-    height: 100%;
-    max-height: 100% !important;
-    aspect-ratio: auto !important;
-    padding: 12px clamp(14px, 2.25vw, 34px) !important;
-    gap: 0;
+@media (min-width: 801px) {
+    .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page {
+        --shelf-glyph-size: min(5.16cqw, clamp(28px, calc((100cqh - 40px) / 22.8), 38px));
+        --shelf-page-margin: clamp(14px, 2.6cqw, 26px);
+    }
+
+    .shelf-reading-main .shelf-mushaf-page.special-page-frame {
+        --shelf-glyph-size: min(5.6cqw, clamp(30px, 5.15cqh, 38px));
+    }
+
+    .shelf-reading-main .swiper-slide { scrollbar-gutter: stable both-edges; }
 }
 
-.shelf-reading-main .mushaf-page-qpc[data-device-type="desktop"]:not(.special-page-frame) .qpc-v2-line {
-    flex: 1 0 0 !important;
+/* The script and header share the same measure. The slide handles vertical scrolling. */
+.shelf-mushaf-page > :is(.page-header, .quran-lines-container) {
+    max-inline-size: var(--shelf-script-measure);
+    margin-inline: auto;
+}
+
+.shelf-mushaf-page > .page-header {
+    line-height: 1.35;
+    margin-block-end: 5px;
+}
+
+.shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page .qpc-v2-line {
+    flex: 1 0 var(--shelf-line-pitch) !important;
     height: auto !important;
-    min-height: clamp(30px, 4.1dvh, 38px) !important;
+    min-height: var(--shelf-line-pitch) !important;
     margin-block: 0 !important;
 }
 
-.shelf-reading-main .mushaf-page-qpc[data-device-type="desktop"]:not(.special-page-frame) .qpc-v2-text[data-word-ayah]:not([data-open-ayah-options]) span {
-    font-size: clamp(17px, min(2.2vw, 2.9dvh), 28px) !important;
-    height: 100% !important;
+.shelf-mushaf-page .qpc-v2-line[data-line-type="ayah"]:not(.force-center) {
+    justify-content: flex-start !important;
+}
+
+.shelf-mushaf-page .qpc-v2-line[data-line-type="ayah"].force-center {
+    gap: calc(.2 * var(--shelf-glyph-size)) !important;
+}
+
+.shelf-mushaf-page .qpc-v2-line > .flex-grow {
+    flex: 1 0 auto;
+    min-width: calc(.11 * var(--shelf-glyph-size)) !important;
+    max-width: calc(.55 * var(--shelf-glyph-size));
+}
+
+.shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page .qpc-v2-text {
+    font-size: var(--shelf-glyph-size) !important;
+    height: auto !important;
     line-height: normal !important;
 }
 
-.shelf-reading-main .mushaf-page-qpc[data-device-type="desktop"]:not(.special-page-frame) .ayah-separator-container {
-    width: clamp(22px, 3.7dvh, 34px) !important;
-    height: clamp(22px, 3.7dvh, 34px) !important;
+.shelf-mushaf-page .qpc-v2-text span:not(.ayah-separator-container) {
+    font-size: inherit !important;
+    height: auto !important;
+    line-height: normal !important;
 }
 
-.shelf-reading-main .special-page-frame {
+.shelf-mushaf-page .qpc-v2-text .ayah-separator-container {
+    width: max(18px, calc(1.03 * var(--shelf-glyph-size))) !important;
+    height: max(18px, calc(1.03 * var(--shelf-glyph-size))) !important;
+    margin-inline: 1px !important;
+}
+
+.shelf-mushaf-page .qpc-v2-line[data-line-type="surah_name"] span {
+    font-size: calc(.95 * var(--shelf-glyph-size)) !important;
+    height: auto !important;
+    line-height: 1.1 !important;
+}
+
+.shelf-reading-main .shelf-mushaf-page.special-page-frame {
     outline: 1px solid color-mix(in srgb, var(--shelf-accent) 30%, var(--shelf-line));
     outline-offset: -9px;
     border-radius: 11px;
@@ -361,9 +423,8 @@
     gap: clamp(3px, .7dvh, 8px) !important;
 }
 
-.shelf-reading-main .special-page-frame .qpc-v2-line {
-    margin-block: 0 !important;
-    min-height: clamp(25px, 4.4dvh, 40px) !important;
+.shelf-reading-main .shelf-mushaf-page.special-page-frame .qpc-v2-line {
+    flex-grow: 0 !important;
 }
 
 .shelf-reading-main .enlarged-reading-toolbar {
@@ -488,6 +549,7 @@
 }
 
 @media (max-width: 360px) {
+    .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page { --shelf-line-pitch: calc(1.64 * var(--shelf-glyph-size)); }
     .shelf-reading-actions .shelf-action-label { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
     .shelf-reading-actions .shelf-action { min-inline-size: 36px; }
 }

@@ -1,15 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf') {
-    await page.addInitScript(options => {
+async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf', initialPage = 4) {
+    await page.addInitScript(({ options, initialPage }) => {
         if (sessionStorage.getItem('shelf-seeded')) return;
         sessionStorage.setItem('shelf-seeded', 'true');
         localStorage.setItem('hasSeenTour', 'true');
         localStorage.setItem('quran_language_selected', 'true');
-        localStorage.setItem('quran_last_page', '4');
+        localStorage.setItem('quran_last_page', String(initialPage));
         localStorage.setItem('quran_app_settings', JSON.stringify(options));
         localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
-    }, { language, theme, bottomBar: { showSearch: false, showMemorization: false, showNotifications: false } });
+    }, { initialPage, options: { language, theme, bottomBar: { showSearch: false, showMemorization: false, showNotifications: false } } });
     await page.route(/^https?:\/\//, route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
         ? route.continue() : route.abort());
     await page.goto('/');
@@ -19,6 +19,34 @@ async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf')
 const category = (page: Page, id: string) => page.locator(`[data-shelf-category="${id}"]`);
 const panel = (page: Page) => page.locator('[data-shelf-panel]');
 const action = (page: Page, id: string) => panel(page).locator(`[data-shelf-action="${id}"]`);
+
+test('the original Mushaf on a short desktop keeps readable, closely spaced lines and scrolls to the last verse', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 696 });
+    await openMushaf(page, 'ar', 'classic-mushaf', 3);
+    const slide = page.locator('main .swiper-slide-active');
+    const ayahLines = slide.locator('.qpc-v2-line[data-line-type="ayah"]');
+    await expect(ayahLines).toHaveCount(15);
+
+    const type = await ayahLines.evaluateAll(lines => {
+        const firstGlyph = lines[0].querySelector('[data-word-ayah] > span')!;
+        const gaps = lines.flatMap(line => {
+            const words = Array.from(line.querySelectorAll(':scope > [data-word-ayah]'), word => word.getBoundingClientRect());
+            return words.slice(1).map((word, index) => words[index].left - word.right);
+        });
+        return { fontSize: parseFloat(getComputedStyle(firstGlyph).fontSize), largestGap: Math.max(...gaps) };
+    });
+    expect(type.fontSize).toBeGreaterThanOrEqual(27);
+    expect(type.largestGap).toBeLessThanOrEqual(16);
+
+    const lastLine = ayahLines.last();
+    await expect(lastLine).not.toBeInViewport();
+    const frame = (await slide.boundingBox())!;
+    await page.locator('img[src^="/logo_splash"]').waitFor({ state: 'detached' });
+    await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2);
+    await page.mouse.wheel(0, 1000);
+    await expect(lastLine).toBeInViewport({ ratio: .98 });
+    await expect(page.locator('#next-page-btn')).toBeInViewport();
+});
 
 test('the desktop shelf keeps reading tools alongside the same page and opens real review and backup tools', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
