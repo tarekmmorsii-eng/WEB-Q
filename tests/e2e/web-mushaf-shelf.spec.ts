@@ -60,6 +60,13 @@ test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse n
     expect(ribbon.y + ribbon.height).toBeGreaterThan(border.y);
     expect(ribbon.y + ribbon.height).toBeLessThan(border.y + border.height * .35);
 
+    const horizontalScroll = await slide.evaluate(element => {
+        const carousel = element.closest<HTMLElement>('.swiper')!;
+        carousel.scrollLeft -= carousel.clientWidth / 3;
+        return carousel.scrollLeft;
+    });
+    expect(horizontalScroll).toBe(0);
+
     const lastLine = ayahLines.last();
     await expect(lastLine).not.toBeInViewport();
     const frame = (await slide.boundingBox())!;

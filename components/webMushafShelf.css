@@ -318,6 +318,9 @@
 .shelf-reading-main > div,
 .shelf-reading-main > div > div { min-block-size: 0; }
 
+/* Swiper moves horizontally by transform. Keep focus scrolling from shifting the carousel. */
+.shelf-reading-main .quran-swiper-container .swiper { overflow: clip; }
+
 .shelf-reading-main .swiper-slide {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--shelf-muted) 52%, var(--shelf-line)) transparent;
