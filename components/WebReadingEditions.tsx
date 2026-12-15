@@ -99,7 +99,7 @@ const swatches = [
     ['qalqalah', '#2fadff', '#00deff'], ['tafkhim', '#3f48e6', '#3c84d5'],
 ] as const;
 
-export function WebTajweedColors({ language, dark, onLessons }: { language: Language; dark: boolean; onLessons: () => void }) {
+export function WebTajweedColors({ language, dark }: { language: Language; dark: boolean }) {
     const legend = labels[language].colors;
     const [open, setOpen] = useState(true);
     return (
@@ -109,9 +109,6 @@ export function WebTajweedColors({ language, dark, onLessons }: { language: Lang
             <ul>{swatches.map(([key, day, night]) => (
                 <li key={key}><span aria-hidden="true" style={{ backgroundColor: dark ? night : day }} />{legend.labels[key]}</li>
             ))}</ul>
-            <button type="button" className="web-edition-action" data-tajweed-dock-lessons onClick={onLessons}>
-                <BookOpenText size={20} aria-hidden="true" /><span>{legend.openLessons}</span>
-            </button>
         </details>
     );
 }

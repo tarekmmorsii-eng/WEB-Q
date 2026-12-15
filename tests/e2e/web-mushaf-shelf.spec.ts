@@ -34,7 +34,7 @@ async function expectInLeftDock(page: Page, surface: Locator) {
 }
 
 test('keeps the color legend and recitation at bottom right while windows use the left dock', async ({ page }) => {
-    await page.setViewportSize({ width: 1536, height: 760 });
+    await page.setViewportSize({ width: 1536, height: 696 });
     await openMushaf(page);
     const main = page.locator('main.shelf-reading-main');
     const original = (await main.boundingBox())!;
@@ -45,14 +45,28 @@ test('keeps the color legend and recitation at bottom right while windows use th
     const tools = page.locator('[data-shelf-reader-tools]');
     const legend = tools.locator('[data-web-tajweed-colors]');
     await expect(legend).toHaveAttribute('open', '');
-    await expect(legend.locator('li').first()).toBeVisible();
+    const rules = legend.locator('li');
+    await expect(rules).toHaveCount(8);
+    await expect(rules.first()).toBeVisible();
+    expect(await rules.evaluateAll(items => {
+        const rows = new Map<number, number>();
+        for (const item of items) {
+            const top = item.getBoundingClientRect().top;
+            rows.set(top, (rows.get(top) ?? 0) + 1);
+        }
+        return [...rows.values()];
+    })).toEqual([4, 4]);
 
     await category(page, 'audio').click();
     await action(page, 'audio-player').click();
     const player = tools.locator('[data-shelf-embedded-player]');
     await expect(player).toBeInViewport();
     await expect(player.locator('select')).toBeVisible();
-    await expect(legend.getByRole('button', { name: 'شرح التجويد' })).toBeVisible();
+    await expect(legend.getByRole('button', { name: 'شرح التجويد' })).toHaveCount(0);
+    await category(page, 'reading').click();
+    await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
+    await expect(action(page, 'index')).toBeInViewport();
+    await expect(action(page, 'prayer')).toBeInViewport();
     expect((await main.boundingBox())!.height).toBeCloseTo(original.height, 0);
     expect(await player.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     const expectAtBottomRight = async () => {
@@ -91,6 +105,7 @@ test('keeps the color legend and recitation at bottom right while windows use th
     await expect(search).toBeVisible();
 
     await category(page, 'review').click();
+    await expect(action(page, 'tajweed-lessons')).toBeVisible();
     await action(page, 'similar-verses').click();
     await expect(search).toHaveCount(0);
     const guide = page.locator('[data-mutashabihat-guide]');

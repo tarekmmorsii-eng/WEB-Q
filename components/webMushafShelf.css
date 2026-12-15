@@ -556,36 +556,14 @@
 }
 
 .shelf-reader-tools .web-tajweed-colors {
-    min-block-size: 39px;
-    padding: 5px 9px 8px;
-    overflow: auto;
-    scrollbar-width: thin;
-    font-size: .84rem;
+    padding: 4px 8px 6px;
+    font-size: .75rem;
 }
 
 .shelf-reader-tools .web-tajweed-colors summary {
-    min-block-size: 30px;
+    min-block-size: 28px;
+    font-size: .82rem;
     font-weight: 700;
-}
-
-.shelf-reader-tools .web-tajweed-colors ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 8px;
-    padding-block: 4px 7px;
-}
-
-.shelf-reader-tools .web-tajweed-colors li span {
-    flex: none;
-    inline-size: 10px;
-    block-size: 10px;
-}
-
-.shelf-reader-tools .web-edition-action {
-    grid-template-columns: 20px minmax(0, 1fr);
-    gap: 7px;
-    min-block-size: 36px;
-    padding: 5px 8px;
 }
 
 .shelf-reader-tools .shelf-audio-player { padding: 5px 7px; }

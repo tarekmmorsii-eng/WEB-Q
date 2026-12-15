@@ -3268,8 +3268,7 @@ export default function App() {
   };
   const tajweedControls = readingEditions.tajweed && (showWebShelf || showUi || readingEditions.tajweedError) && (
     <>
-      <WebTajweedColors language={language} dark={currentTheme.isDark}
-        onLessons={() => openShelfWindow(openTajweedLessons)} />
+      <WebTajweedColors language={language} dark={currentTheme.isDark} />
       {!readingEditions.readyFontPages.has(currentPage) && (
         <div data-web-tajweed-status role="status" className="web-reading-status">
           {readingEditions.tajweedError ? t.dataError : t.loadingTexts}

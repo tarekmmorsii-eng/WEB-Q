@@ -44,9 +44,28 @@
 .web-tajweed-colors summary { list-style: none; cursor: pointer; min-height: 36px; }
 .web-tajweed-colors summary > svg { flex: none; }
 .web-tajweed-colors[open] summary > svg { transform: rotate(180deg); }
-.web-tajweed-colors ul { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; }
-.web-tajweed-colors li { display: inline-flex; gap: 6px; align-items: center; }
-.web-tajweed-colors li span { width: 13px; height: 13px; border-radius: 50%; }
+.web-tajweed-colors ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 5px;
+    padding-block: 2px;
+}
+
+.web-tajweed-colors li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.web-tajweed-colors li span {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+}
 
 .web-tajweed-overlay {
     position: fixed;
