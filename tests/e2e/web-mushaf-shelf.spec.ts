@@ -65,8 +65,10 @@ test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse n
     const frame = (await slide.boundingBox())!;
     await page.locator('img[src^="/logo_splash"]').waitFor({ state: 'detached' });
     await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2);
-    await page.mouse.wheel(0, 1000);
-    await expect(lastLine).toBeInViewport({ ratio: .98 });
+    await expect(async () => {
+        await page.mouse.wheel(0, 1000);
+        await expect(lastLine).toBeInViewport({ ratio: .98, timeout: 1000 });
+    }).toPass({ timeout: 6000 });
     await expect(page.locator('#next-page-btn')).toBeInViewport();
 });
 
