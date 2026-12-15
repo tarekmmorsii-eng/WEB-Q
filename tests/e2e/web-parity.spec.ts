@@ -16,16 +16,9 @@ async function openReader(page: Page) {
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
 
-async function clickReaderControl(page: Page, control: Locator, opened?: Locator) {
-    const navigation = page.locator('#navigation-bar');
-    await expect(navigation).toBeAttached();
-    await expect(async () => {
-        if (opened && await opened.isVisible()) return;
-        if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
-            await page.locator('main').dispatchEvent('click');
-        }
-        await control.click({ timeout: 1500 });
-    }).toPass({ timeout: 12_000 });
+async function clickReaderControl(control: Locator, opened: Locator) {
+    await control.click({ timeout: 15_000 });
+    await expect(opened).toBeVisible({ timeout: 15_000 });
 }
 
 test('shows numbered rounds with detailed correction and reviews a persisted mistake', async ({ page }) => {
@@ -33,7 +26,7 @@ test('shows numbered rounds with detailed correction and reviews a persisted mis
     const opener = page.locator('[data-open-web-mutashabihat-quiz]');
     const menu = page.locator('[data-web-mutashabihat-quiz]');
     const quiz = page.locator('[data-locate-complete-quiz]');
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, menu);
     await menu.locator('[data-web-practice-scope="locate"]').click();
     await quiz.locator('[data-locate-mode="completion"]').click();
     await quiz.locator('[data-locate-scope="surah"]').click();
@@ -45,7 +38,7 @@ test('shows numbered rounds with detailed correction and reviews a persisted mis
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
 
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, menu);
     await menu.locator('[data-web-practice-scope="locate"]').click();
     await quiz.locator('[data-locate-start]').click();
     await quiz.locator('[data-locate-surah]').first().click();
@@ -70,7 +63,7 @@ test('shows numbered rounds with detailed correction and reviews a persisted mis
         };
     }));
     await page.reload();
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, menu);
     await menu.locator('[data-web-practice-scope="review"]').click();
     await quiz.locator('[data-locate-surah="' + surah + '"]').click();
     await quiz.locator('[data-locate-continue]').click();
@@ -81,14 +74,16 @@ test('shows numbered rounds with detailed correction and reviews a persisted mis
     await expect(quiz.locator('[data-locate-score]')).toHaveCount(3);
     await expect(quiz.locator('[data-locate-reviewed-count]')).toHaveText('١');
     await page.reload();
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, menu);
     await menu.locator('[data-web-practice-scope="review"]').click();
     await expect(quiz.locator('[data-locate-review-empty]')).toBeVisible();
 });
 
 test('opens the extra quiz scopes under the existing website button', async ({ page }) => {
     await openReader(page);
-    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
+    const opener = page.locator('[data-open-web-mutashabihat-quiz]');
+    const menu = page.locator('[data-web-mutashabihat-quiz]');
+    await clickReaderControl(opener, menu);
     await expect(page.locator('[data-web-practice-scope]')).toHaveCount(7);
     await page.locator('[data-web-practice-scope="juz"]').click();
     const practice = page.locator('[data-mutashabihat-quiz]');
@@ -118,7 +113,7 @@ test('opens the extra quiz scopes under the existing website button', async ({ p
     await page.keyboard.press('Escape');
     await expect(practice).toHaveCount(0);
     await expect(page.locator('[data-open-web-mutashabihat-quiz]')).toBeFocused();
-    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'));
+    await clickReaderControl(opener, menu);
     await page.locator('[data-web-practice-scope="juz"]').click();
     await practice.locator('[data-quiz-round]').selectOption(round);
     await expect(practice.locator('[data-quiz-round-detail] bdi')).toHaveText(/\//);
@@ -129,7 +124,7 @@ test('restores app JSON and legacy notes without replacing local data and downlo
     const localBookmark = { page: 4, surahName: 'البقرة', juz: 1, timestamp: 1000 };
     await page.evaluate(bookmark => localStorage.setItem('quran_page_bookmarks', JSON.stringify([bookmark])), localBookmark);
     await page.reload();
-    await clickReaderControl(page, page.locator('#tour-settings-btn'));
+    await clickReaderControl(page.locator('#tour-settings-btn'), page.locator('[data-settings-dialog]'));
     await page.locator('[data-settings-section-button="audio"]').click();
     const panel = page.locator('[data-personal-backup]');
     await panel.locator('summary').click();
@@ -177,8 +172,8 @@ test('restores app JSON and legacy notes without replacing local data and downlo
 test('organizes settings like the app and keeps drafts until save', async ({ page }) => {
     await openReader(page);
     const opener = page.locator('#tour-settings-btn');
-    await clickReaderControl(page, opener);
     const settings = page.locator('[data-settings-dialog]');
+    await clickReaderControl(opener, settings);
     const sections = settings.locator('[data-settings-section-button]');
     await expect(sections).toHaveCount(7);
     expect(await sections.evaluateAll(rows => rows.map(row => row.getAttribute('data-settings-section-button'))))
@@ -206,7 +201,7 @@ test('organizes settings like the app and keeps drafts until save', async ({ pag
 test('keeps Turkish download text inside the reference dialog on desktop and narrow screens', async ({ page }) => {
     await openReader(page);
     const settings = page.locator('[data-settings-dialog]');
-    await clickReaderControl(page, page.locator('#tour-settings-btn'), settings);
+    await clickReaderControl(page.locator('#tour-settings-btn'), settings);
     await settings.locator('[data-settings-section-button="appearance"]').click();
     await settings.getByRole('combobox').first().selectOption('tr');
     await settings.locator('[data-settings-actions] .settings-save').click();
@@ -232,7 +227,7 @@ test('shows More shortcuts in Settings and applies them only on save', async ({ 
     const more = page.locator('[data-web-reading-more]');
     const settings = page.locator('[data-settings-dialog]');
     const opener = page.locator('[data-open-web-reading-more]');
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, more);
     await expect(more.locator('[data-reading-action="theme"]')).toHaveCount(0);
     await more.locator('[data-reading-action="more-shortcuts"]').click();
 
@@ -245,14 +240,14 @@ test('shows More shortcuts in Settings and applies them only on save', async ({ 
     await settings.locator('[data-settings-actions] .settings-save').click();
 
     await expect(settings).toHaveCount(0);
-    await clickReaderControl(page, opener);
+    await clickReaderControl(opener, more);
     await expect(more.locator('[data-reading-action="theme"]')).toBeVisible();
 });
 
 test('uses the app practice tabs and returns to the selected quiz scope', async ({ page }) => {
     await openReader(page);
     const practice = page.locator('[data-web-mutashabihat-quiz]');
-    await clickReaderControl(page, page.locator('[data-open-web-mutashabihat-quiz]'), practice);
+    await clickReaderControl(page.locator('[data-open-web-mutashabihat-quiz]'), practice);
     const hide = practice.locator('[data-practice-tab="hide"]');
     const similarities = practice.locator('[data-practice-tab="similarities"]');
     await expect(similarities).toHaveAttribute('aria-selected', 'true');
@@ -315,7 +310,7 @@ test('backs up recorded and imported audio independently and restores it without
                 imported.map(([ayah, marker]) => ({ surah: 1, ayah, audio: wave(marker), updatedAt: 100 })));
         }, { samples, imported });
         const settings = target.locator('[data-settings-dialog]');
-        await clickReaderControl(target, target.locator('#tour-settings-btn'), settings);
+        await clickReaderControl(target.locator('#tour-settings-btn'), settings);
         await settings.locator('[data-settings-section-button="audio"]').click();
         const panel = settings.locator('[data-personal-backup]');
         await panel.locator('summary').click();

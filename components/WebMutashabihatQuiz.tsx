@@ -22,6 +22,7 @@ interface Props {
     toggleState: number;
     onSelectMode: (mode: ViewMode, state?: number) => void;
     onNavigate: (page: number, surah: number, ayah: number) => void;
+    initialTab?: ReadingPracticeTab;
 }
 
 export default function WebMutashabihatQuiz(props: Props) {
@@ -29,7 +30,7 @@ export default function WebMutashabihatQuiz(props: Props) {
     const labels = quizText[language as Language] ?? quizText.en;
     const [choice, setChoice] = useState<QuizChoice>();
     const lastChoice = useRef<QuizChoice | undefined>(undefined);
-    const [tab, setTab] = useState<ReadingPracticeTab>('similarities');
+    const [tab, setTab] = useState<ReadingPracticeTab>(props.initialTab ?? 'similarities');
     const menu = useRef<HTMLElement>(null);
 
     useEffect(() => {

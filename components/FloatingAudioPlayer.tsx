@@ -32,6 +32,7 @@ interface FloatingAudioPlayerProps {
     onToggleSpeed: () => void;
     currentContext?: string; // e.g. "سورة البقرة - آية 1"
     isUiVisible: boolean;
+    embedded?: boolean;
 }
 
 export default function FloatingAudioPlayer({
@@ -53,7 +54,8 @@ export default function FloatingAudioPlayer({
     onToggleRepeat,
     onToggleSpeed,
     currentContext,
-    isUiVisible
+    isUiVisible,
+    embedded = false,
 }: FloatingAudioPlayerProps) {
     const { reciters, loading } = useReciters();
     const [savedReaders, setSavedReaders] = useState<LocalReciter[]>([]);
@@ -84,7 +86,7 @@ export default function FloatingAudioPlayer({
     const [isSticky, setIsSticky] = useState(false);
     const [bottomClearance, setBottomClearance] = useState(110);
     useEffect(() => {
-        if(!isOpen)return;
+        if(!isOpen || embedded)return;
         const navigation=document.getElementById('navigation-bar');
         const measure=()=>setBottomClearance(window.innerWidth>=1024 ? 56 : (navigation?.offsetHeight || 74)+20);
         measure();
@@ -92,9 +94,10 @@ export default function FloatingAudioPlayer({
         if(navigation)observer.observe(navigation);
         window.addEventListener('resize',measure);
         return()=>{observer.disconnect();window.removeEventListener('resize',measure)};
-    },[isOpen]);
+    },[isOpen, embedded]);
 
     useEffect(() => {
+        if (embedded) return;
         const handleScroll = () => {
             if (window.scrollY > 150) {
                 setIsSticky(true);
@@ -105,7 +108,7 @@ export default function FloatingAudioPlayer({
 
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+    }, [embedded]);
 
     if (!isOpen) return null;
 
@@ -128,17 +131,22 @@ export default function FloatingAudioPlayer({
         <div 
             id="tour-audio-player"
             data-selected-reciter={selectedReciterId}
-            style={!isSticky ? {bottom:`calc(${bottomClearance}px + var(--android-navigation-bar-height, 0px))`} : undefined}
+            data-shelf-embedded-player={embedded || undefined}
+            style={!embedded && !isSticky ? {bottom:`calc(${bottomClearance}px + var(--android-navigation-bar-height, 0px))`} : undefined}
             className={clsx(
-                "fixed z-[1000] transition-all duration-700 ease-in-out flex items-center pointer-events-auto shadow-2xl overflow-hidden",
-                isSticky 
-                    ? "top-0 left-0 right-0 w-full rounded-none px-4 py-3 bg-[var(--bg-card)]/95 backdrop-blur-md border-b border-[var(--border-primary)]" 
-                    : "bottom-[85px] md:bottom-10 left-1/2 -translate-x-1/2 w-auto max-w-[calc(100vw-24px)] md:max-w-[95vw] rounded-2xl px-2 py-1.5 md:px-3 md:py-2 bg-[var(--bg-card)] border border-[var(--border-primary)]",
-                (!isUiVisible && isPlaying && !isPaused) 
-                    ? (isSticky ? "-translate-y-full opacity-0" : "translate-y-[200%] opacity-0")
-                    : "translate-y-0 opacity-100",
+                "flex items-center pointer-events-auto overflow-hidden",
+                embedded ? "shelf-audio-player min-w-0 w-full shrink-0 rounded-xl px-2 py-1.5 md:px-3 md:py-2 bg-[var(--bg-card)] border border-[var(--border-primary)]"
+                    : [
+                        "fixed z-[1000] transition-all duration-700 ease-in-out shadow-2xl",
+                        isSticky
+                            ? "top-0 left-0 right-0 w-full rounded-none px-4 py-3 bg-[var(--bg-card)]/95 backdrop-blur-md border-b border-[var(--border-primary)]"
+                            : "bottom-[85px] md:bottom-10 left-1/2 -translate-x-1/2 w-auto max-w-[calc(100vw-24px)] md:max-w-[95vw] rounded-2xl px-2 py-1.5 md:px-3 md:py-2 bg-[var(--bg-card)] border border-[var(--border-primary)]",
+                        (!isUiVisible && isPlaying && !isPaused)
+                            ? (isSticky ? "-translate-y-full opacity-0" : "translate-y-[200%] opacity-0")
+                            : "translate-y-0 opacity-100",
+                        showControls ? "min-w-[320px]" : "min-w-[280px]",
+                    ],
                 isRTL ? "flex-row-reverse" : "flex-row",
-                showControls ? "min-w-[320px]" : "min-w-[280px]"
             )}
         >
             <div className={clsx("flex items-center gap-3 w-full justify-between", isRTL ? "flex-row-reverse" : "flex-row")}>

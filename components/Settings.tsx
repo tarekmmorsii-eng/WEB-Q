@@ -32,6 +32,7 @@ const WordsLibrary = lazy(() => import('./WordsLibrary'));
 const NotesLibrary = lazy(() => import('./NotesLibrary'));
 
 type Section = 'appearance' | 'reading' | 'audio' | 'notifications' | 'tools' | 'help' | 'about';
+export type SettingsDestination = 'appearance' | 'backup' | 'words' | 'notes' | 'calculator';
 
 interface SettingsProps {
     isOpen: boolean;
@@ -57,6 +58,7 @@ interface SettingsProps {
     onOpenQuiz?: () => void;
     onOpenPersonalRecitations?: () => void;
     openMoreShortcuts?: boolean;
+    initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
     memorizationRatings?: React.ComponentProps<typeof VerseCalculatorModal>['memorizationRatings'];
@@ -125,7 +127,7 @@ export default function Settings({
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onToggleFullscreen, onOpenQuiz,
-    onOpenPersonalRecitations, openMoreShortcuts = false,
+    onOpenPersonalRecitations, openMoreShortcuts = false, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -164,11 +166,16 @@ export default function Settings({
 
     React.useLayoutEffect(() => {
         if (!isOpen) return;
-        const target = openMoreShortcuts ? 'reading' : highlightHelp ? 'help' : highlightOffline ? 'audio' : null;
+        const destinationSection = initialDestination === 'appearance' ? 'appearance'
+            : initialDestination === 'backup' ? 'audio' : initialDestination ? 'tools' : null;
+        const target = openMoreShortcuts ? 'reading' : highlightHelp ? 'help' : highlightOffline ? 'audio' : destinationSection;
         if (!target) return;
         sectionToScroll.current = target;
         setSection(target);
-    }, [isOpen, highlightHelp, highlightOffline, openMoreShortcuts]);
+        if (initialDestination === 'words') setShowWords(true);
+        if (initialDestination === 'notes') setShowNotes(true);
+        if (initialDestination === 'calculator') setShowVerseCalculator(true);
+    }, [isOpen, highlightHelp, highlightOffline, openMoreShortcuts, initialDestination]);
 
     React.useLayoutEffect(() => {
         const scroller = scrollRef.current;
@@ -184,14 +191,21 @@ export default function Settings({
             sectionToScroll.current = null;
             return;
         }
-        const button = scroller.querySelector('[data-settings-section-button="' + section + '"]');
+        const backup = initialDestination === 'backup' && section === 'audio'
+            ? scroller.querySelector<HTMLDetailsElement>('[data-personal-backup]') : null;
+        if (backup) {
+            backup.open = true;
+            backup.querySelector('summary')?.focus({ preventScroll: true });
+        }
+        const button = backup ?? scroller.querySelector('[data-settings-section-button="' + section + '"]');
         if (button) scroller.scrollTop += button.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
         sectionToScroll.current = null;
-    }, [isOpen, covered, feedbackOpen, section, openMoreShortcuts]);
+    }, [isOpen, covered, feedbackOpen, section, openMoreShortcuts, initialDestination]);
 
     React.useEffect(() => {
-        if (isOpen && !covered && !feedbackOpen && !openMoreShortcuts) closeButton.current?.focus({ preventScroll: true });
-    }, [isOpen, covered, feedbackOpen, openMoreShortcuts]);
+        if (isOpen && !covered && !feedbackOpen && !openMoreShortcuts && initialDestination !== 'backup'
+            && !showWords && !showNotes && !showVerseCalculator) closeButton.current?.focus({ preventScroll: true });
+    }, [isOpen, covered, feedbackOpen, openMoreShortcuts, initialDestination, showWords, showNotes, showVerseCalculator]);
 
     React.useEffect(() => { setLocalSettings(settings); }, [settings]);
 

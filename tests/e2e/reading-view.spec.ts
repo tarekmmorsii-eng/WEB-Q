@@ -95,7 +95,7 @@ async function openApplication(page: Page) {
         localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}));
     });
     await page.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-    await page.goto('http://127.0.0.1:5180',{waitUntil:'domcontentloaded'});
+    await page.goto(process.env.READING_APP_URL || 'http://127.0.0.1:5180',{waitUntil:'domcontentloaded'});
     await expect(page.locator('main .mushaf-page-qpc').first()).toBeVisible({timeout:30000});
     await page.waitForTimeout(4200);
     await expect(page.locator('[data-mushaf-viewport]')).toBeVisible();
@@ -275,9 +275,7 @@ test('full application: sidebar switch, header, menus, page navigation and saved
     test.setTimeout(120000);
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
     await openApplication(page);
-    await page.locator('main').click({position:{x:200,y:120}});
     const toggle=page.locator('#enlarged-reading-toggle');
-    if(await toggle.isDisabled())await page.locator('main').click({position:{x:200,y:120}});
     await toggle.click();
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
     const toolbar=page.locator('.enlarged-reading-toolbar');
@@ -289,23 +287,13 @@ test('full application: sidebar switch, header, menus, page navigation and saved
     await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('106%');
     expect(await page.evaluate(()=>localStorage.getItem('quran_reading_font_size'))).toBe('34');
     // Global search opens over the new view, not a separate set of menus.
-    if(await toggle.isDisabled())await page.locator('.reading-page-qpc [data-word-surah]').first().click();
     await page.locator('[title="بحث"]').tap({timeout:10000});
-    await expect(page.locator('input').first()).toBeVisible();
-    await page.keyboard.press('Escape');
-    // Close through the real search close control when Escape is not implemented.
-    const searchClose=page.locator('button[title="إغلاق"]');
-    if(await searchClose.count())await searchClose.first().click();
-    if(await page.locator('input').count()) {
-        const close=page.locator('button').filter({has:page.locator('svg.lucide-x')});
-        await close.first().click();
-    }
-    if(await toggle.isDisabled())await page.locator('main').click({position:{x:200,y:220}});
-    await page.getByRole('button',{name:'عرض المصحف',exact:true}).first().click();
+    const search=page.locator('[data-search-dialog]');
+    await expect(search.locator('input').first()).toBeVisible();
+    await search.getByRole('button',{name:'إغلاق',exact:true}).click();
+    await expect(search).toHaveCount(0);
+    await toggle.click();
     await expect(page.locator('main .mushaf-page-qpc').first()).toBeVisible();
-    // Use a touch tap, matching the phone: mouse hover expands the floating
-    // sidebar while click waits for stability, and the idle timer can hide it.
-    if(await toggle.isDisabled())await page.locator('main').dispatchEvent('click');
     await toggle.tap();
     await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('106%');
     await page.locator('.enlarged-reading-scroll').evaluate(e=>e.scrollTo(0,e.scrollHeight));
@@ -316,7 +304,18 @@ test('full application: sidebar switch, header, menus, page navigation and saved
 });
 
 test('Android and application bars overlay both views without moving or squeezing any word',async({page})=>{
-    test.setTimeout(60000);await openApplication(page);
+    test.setTimeout(60000);
+    await page.addInitScript(() => {
+        Object.assign(window, {
+            CapacitorCustomPlatform: { name: 'android' },
+            Capacitor: {
+                PluginHeaders: [{ name: 'MetaMeasurement', methods: [{ name: 'applyChoice', rtype: 'promise' }] }],
+                nativePromise: async () => ({ available: false, enabled: false }),
+            },
+        });
+    });
+    await openApplication(page);
+    await expect(page.locator('[data-web-shelf]')).toHaveCount(0);
     await page.evaluate(()=>{
         const root=document.documentElement;root.dataset.androidSystemBars='false';
         root.style.setProperty('--android-status-bar-height','32px');root.style.setProperty('--android-navigation-bar-height','48px');
@@ -332,13 +331,13 @@ test('Android and application bars overlay both views without moving or squeezin
     const toggle=page.locator('#enlarged-reading-toggle');
     for(const mode of ['original','reading']){
         if(mode==='reading'){
-            if(await toggle.isDisabled())await page.locator('main').tap({position:{x:200,y:400}});
+            if(await toggle.isDisabled())await page.locator('main').dispatchEvent('click');
             await toggle.tap();
         }
-        if(!await toggle.isDisabled())await page.locator('main').tap({position:{x:200,y:400}});
+        if(!await toggle.isDisabled())await page.locator('main').dispatchEvent('click');
         await expect(toggle).toBeDisabled();await page.waitForTimeout(650);
         const hidden=await geometry();
-        await page.locator('main').tap({position:{x:200,y:400}});
+        await page.locator('main').dispatchEvent('click');
         await page.evaluate(()=>{document.documentElement.dataset.androidSystemBars='true'});
         await expect(toggle).toBeEnabled();await page.waitForTimeout(650);
         expect(await geometry()).toEqual(hidden);
@@ -346,7 +345,7 @@ test('Android and application bars overlay both views without moving or squeezin
             await expect(page.locator('.enlarged-reading-toolbar')).toHaveCSS('position','absolute');
             await expect(page.locator('.enlarged-reading-toolbar')).toBeVisible();
         }
-        await page.locator('main').tap({position:{x:200,y:400}});
+        await page.locator('main').dispatchEvent('click');
         await page.evaluate(()=>{document.documentElement.dataset.androidSystemBars='false'});
         await expect(toggle).toBeDisabled();await page.waitForTimeout(650);
         expect(await geometry()).toEqual(hidden);

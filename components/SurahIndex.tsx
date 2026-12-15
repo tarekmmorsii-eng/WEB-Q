@@ -22,6 +22,7 @@ interface SurahIndexProps {
   t: Translations;
   language: string;
   currentPage: number;
+  initialTab?: Tab;
 }
 
 type Tab = 'surah' | 'juz' | 'bookmarks';
@@ -30,7 +31,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
   isOpen, onClose, onSelectPage,
   pageBookmarks, verseBookmarks, history,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
-  currentPage
+  currentPage, initialTab
 }) => {
   const isRTL = t.dir === 'rtl';
 
@@ -47,6 +48,10 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
   };
   const [activeTab, setActiveTab] = useState<Tab>('surah');
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useLayoutEffect(() => {
+    if (isOpen && initialTab) setActiveTab(initialTab);
+  }, [isOpen, initialTab]);
 
   React.useEffect(() => {
     if (isOpen && (activeTab === 'surah' || activeTab === 'juz') && scrollContainerRef.current) {

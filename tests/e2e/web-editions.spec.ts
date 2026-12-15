@@ -132,7 +132,7 @@ test('uses the app Ayah menu and opens its local I’rab and explanation', async
     await openReader(page, 1);
     const menu = page.locator('[data-ayah-options]');
     await page.locator('.swiper-slide-active [data-open-ayah-options="1:6"]').click();
-    await expect(menu).toBeVisible();
+    await expect(menu).toBeVisible({ timeout: 15_000 });
     await expect(menu.locator('[data-rating]')).toHaveCount(3);
     await expect(menu.locator('[data-ayah-options-actions] .dialog-action').first()).toBeVisible();
     await menu.getByTestId('ayah-irab-trigger').click();

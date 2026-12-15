@@ -1647,15 +1647,9 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // Handle Space Key for Sequential Reveal (Always Active)
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.code === 'Space') {
-                // Prevent interception if an input field is focused
-                const activeElement = document.activeElement;
-                const isInput = activeElement?.tagName === 'INPUT' ||
-                    activeElement?.tagName === 'TEXTAREA' ||
-                    (activeElement as HTMLElement)?.isContentEditable;
-
-                if (isInput) return;
-
+            if (e.code === 'Space' && !e.defaultPrevented) {
+                // Let focused controls handle their own keyboard activation.
+                if (document.activeElement?.closest('button, a[href], input, textarea, select, summary, [role="button"], [contenteditable="true"]')) return;
                 e.preventDefault(); // Prevent scrolling
                 revealNextHidden();
             }

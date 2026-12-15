@@ -27,7 +27,7 @@ test.beforeAll(async () => {
         const script=output.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
         if (old) baseline=script; else current=script;
     }
-    const dir='artifacts/performance-dist';
+    const dir=process.env.INTERACTION_CSS_DIST || 'artifacts/performance-dist';
     const href=readFileSync(path.join(dir,'index.html'),'utf8').match(/href="([^"]+\.css)"/)![1];
     css=readFileSync(path.join(dir,href),'utf8');
 });
@@ -157,8 +157,16 @@ test('production pager keeps page identity and hiding across forward/back naviga
     await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     await page.goto(url);await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(6000);
     for(const mode of ['HIDE_ALL_AYAHS','HIDE_RANDOM_AYAHS','HIDE_RANDOM_WORDS','TOGGLE_FIRST_WORD','TOGGLE_LAST_WORD','SHOW_ALL']){
-        await page.locator('#tour-btn-'+mode).evaluate((el:HTMLElement)=>el.click());
-        if(mode!=='SHOW_ALL')await page.locator('#tour-dropdown-'+mode+' button').first().evaluate((el:HTMLElement)=>el.click());
+        const review = page.locator('[data-shelf-category="review"]');
+        if (await review.getAttribute('aria-expanded') !== 'true') await review.click();
+        if (mode === 'SHOW_ALL') await page.locator('[data-shelf-panel] [data-shelf-action="show-all"]').click();
+        else {
+            await page.locator('[data-shelf-panel] [data-shelf-action="hide-practice"]').click();
+            const practice = page.locator('[data-web-mutashabihat-quiz]');
+            await practice.locator('#tour-btn-'+mode).click();
+            await practice.locator('[data-practice-option="0"]').click();
+            await expect(practice).toHaveCount(0);
+        }
         await page.waitForTimeout(400);
         const before=await page.locator('.swiper-slide-active [data-word-surah]').evaluateAll(es=>es.map(e=>({text:e.textContent,hidden:e.getAttribute('data-reveal-key')})));
         for(const expected of [101,102,101,100]){
@@ -173,6 +181,8 @@ test('production pager keeps page identity and hiding across forward/back naviga
         expect(await page.locator('.swiper-slide-active [data-word-surah]').evaluateAll(es=>es.map(e=>({text:e.textContent,hidden:e.getAttribute('data-reveal-key')})))).toEqual(before);
     }
     // Exercise the actual touch path as well as slideTo (including a cancelled drag).
+    const review = page.locator('[data-shelf-category="review"]');
+    if (await review.getAttribute('aria-expanded') === 'true') await review.click();
     const session=await page.context().newCDPSession(page);
     // Start inside the page: x=60 can hit the visible floating sidebar.
     for(const [to,expected,cancel]of [[350,101,false],[160,101,true],[350,102,false]] as const){
