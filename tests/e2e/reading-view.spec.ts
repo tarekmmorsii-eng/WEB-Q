@@ -230,14 +230,16 @@ for(const number of [1,4,604]) test(`page ${number}: original layout matches pre
 test('outward pinch in original view opens enlarged reading and suppresses word presses',async({page})=>{
     test.setTimeout(90000);await openApplication(page);
     const s=await page.context().newCDPSession(page);
-    const points=(a:number,b:number)=>[{x:a,y:400,id:1},{x:b,y:400,id:2}];
-    await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(130,230)});
-    await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(132,228)});
+    const reader = (await page.locator('main .swiper').boundingBox())!;
+    const center = { x: Math.round(reader.x + reader.width / 2), y: Math.round(reader.y + reader.height / 2) };
+    const points=(a:number,b:number)=>[{x:center.x + a,y:center.y,id:1},{x:center.x + b,y:center.y,id:2}];
+    await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(-50,50)});
+    await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(-48,48)});
     await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await page.waitForTimeout(800);
-    await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(130,230)});
-    await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(95,265)});
+    await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(-50,50)});
+    await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(-85,85)});
     await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await expect(page.locator('[data-enlarged-reading]')).toBeVisible();
     await expect(page.locator('output[aria-label="حجم الخط"]')).toHaveText('163%');
@@ -251,21 +253,23 @@ test('outward pinch in original view opens enlarged reading and suppresses word 
 test('original pager advances by touch and remains usable after a cancelled drag', async ({page})=>{
     test.setTimeout(90000); await openApplication(page);
     const session=await page.context().newCDPSession(page);
-    async function drag(to: number, cancel = false) {
-        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:60,y:400,id:1}]});
-        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(60+to)/2,y:400,id:1}]});
-        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:to,y:400,id:1}]});
+    const reader = (await page.locator('main .swiper').boundingBox())!;
+    const start = { x: Math.round(reader.x + reader.width * .2), y: Math.round(reader.y + reader.height * .5), id: 1 };
+    async function drag(distance: number, cancel = false) {
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{ ...start, x: start.x + distance / 2 }]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{ ...start, x: start.x + distance }]});
         // A short, slow drag released below the page-change threshold rebounds.
         // A rapid reversal is a valid swipe in the opposite direction in Swiper.
         if(cancel)await page.waitForTimeout(400);
         await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await page.waitForTimeout(600);
     }
-    await drag(340);
+    await drag(280);
     await expect.poll(()=>page.evaluate(()=>localStorage.getItem('quran_last_page'))).toBe('5');
-    await drag(180,true);
+    await drag(120,true);
     await expect.poll(()=>page.evaluate(()=>localStorage.getItem('quran_last_page'))).toBe('5');
-    await drag(340);
+    await drag(280);
     await expect.poll(()=>page.evaluate(()=>localStorage.getItem('quran_last_page'))).toBe('6');
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
     await session.detach();

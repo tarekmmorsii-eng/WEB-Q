@@ -184,12 +184,13 @@ test('production pager keeps page identity and hiding across forward/back naviga
     const review = page.locator('[data-shelf-category="review"]');
     if (await review.getAttribute('aria-expanded') === 'true') await review.click();
     const session=await page.context().newCDPSession(page);
-    // Start inside the page: x=60 can hit the visible floating sidebar.
-    for(const [to,expected,cancel]of [[350,101,false],[160,101,true],[350,102,false]] as const){
-        expect(await page.evaluate(()=>!!document.elementFromPoint(100,400)?.closest('.swiper'))).toBe(true);
-        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:400,id:1}]});
-        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(100+to)/2,y:400,id:1}]});
-        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:to,y:400,id:1}]});
+    const reader = (await page.locator('main .swiper').boundingBox())!;
+    const start = { x: Math.round(reader.x + reader.width * .2), y: Math.round(reader.y + reader.height * .5), id: 1 };
+    for(const [distance,expected,cancel]of [[250,101,false],[60,101,true],[250,102,false]] as const){
+        expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.swiper'), start)).toBe(true);
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{ ...start, x: start.x + distance / 2 }]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{ ...start, x: start.x + distance }]});
         if(cancel)await page.waitForTimeout(400);
         await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await page.waitForTimeout(650);

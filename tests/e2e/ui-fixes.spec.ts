@@ -29,14 +29,30 @@ async function application(page:Page){
  await page.addInitScript(()=>{if(sessionStorage.getItem('ui-fixes-seeded'))return;sessionStorage.setItem('ui-fixes-seeded','1');localStorage.setItem('hasSeenTour','true');localStorage.setItem('quran_language_selected','true');localStorage.setItem('quran_last_page','4');localStorage.setItem('quran_app_settings',JSON.stringify({language:'ar',prayerMode:false,theme:'classic-mushaf'}));localStorage.setItem('mushaf_measurement_choice_v1',JSON.stringify({version:1,age:'unknown',allowed:false}))});
  await page.route(/^https?:\/\//,r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());await page.goto(process.env.UI_FIXES_APP_URL || 'http://127.0.0.1:5190');await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(3500);
 }
-async function pinch(page:Page){const s=await page.context().newCDPSession(page);for(const [type,points]of [['touchStart',[{x:130,y:400,id:1},{x:230,y:400,id:2}]],['touchMove',[{x:100,y:400,id:1},{x:260,y:400,id:2}]],['touchEnd',[]]] as const)await s.send('Input.dispatchTouchEvent',{type,touchPoints:points});await s.detach();await page.waitForTimeout(850)}
+async function pinch(page: Page) {
+ const reader = (await page.locator('main').boundingBox())!;
+ const x = Math.round(reader.x + reader.width / 2);
+ const y = Math.round(reader.y + reader.height / 2);
+ const points = (radius: number) => [{ x: x - radius, y, id: 1 }, { x: x + radius, y, id: 2 }];
+ const session = await page.context().newCDPSession(page);
+ await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(50) });
+ await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(80) });
+ await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+ await session.detach();
+ await page.waitForTimeout(850);
+}
 test('gesture checkbox saves, disables original/enlarged pinch, keeps manual sizing and re-enables live',async({page})=>{
  const unintendedAudio:string[]=[];page.on('request',r=>{if(/\.mp3(?:\?|$)/.test(r.url()))unintendedAudio.push(r.url())});
  await application(page);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();await page.locator('.enlarged-reading-exit').click();
  expect(unintendedAudio).toEqual([]);
  const setGesture=async(enabled:boolean)=>{
-  await page.locator('#tour-settings-btn').evaluate((e:HTMLElement)=>e.click());const settings=page.locator('[data-settings-dialog]');await settings.locator('[data-settings-section-button="reading"]').click();await settings.getByText('إيماءات اللمس',{exact:true}).click();
-  const box=settings.getByRole('checkbox',{name:'سحب بإصبعين لتكبير الخط',exact:true});await expect(box).toBeVisible();await box.setChecked(enabled);await settings.getByRole('button',{name:'حفظ',exact:true}).click();await expect(settings).toHaveCount(0);
+  await page.locator('#tour-settings-btn').click();
+  const settings=page.locator('[data-settings-dialog]');
+  await settings.locator('[data-settings-section-button="reading"]').click();
+  const label = 'سحب بإصبعين لتكبير الخط';
+  const group = settings.locator('details').filter({ has: page.getByText(label, { exact: true }) });
+  await group.locator(':scope > summary').click();
+  const box=settings.getByRole('checkbox',{name:label,exact:true});await expect(box).toBeVisible();await box.setChecked(enabled);await settings.getByRole('button',{name:'حفظ',exact:true}).click();await expect(settings).toHaveCount(0);
  };
  await setGesture(false);await page.reload();await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();await page.waitForTimeout(900);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('quran_app_settings')!).gesturePinchZoom)).toBe(false);
  await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
