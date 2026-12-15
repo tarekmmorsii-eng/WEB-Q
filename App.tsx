@@ -2755,18 +2755,22 @@ export default function App() {
 
   const togglePageBookmark = () => {
     handleUiInteraction();
-    const isBookmarked = pageBookmarks.some(b => b.page === currentPage);
+    const swiper = swiperRef.current;
+    // The visible slide can change before the reader state commits at the end of a flip.
+    const page = showWebShelf && !isEnlargedReading && swiper && !swiper.destroyed
+      ? swiper.activeIndex + 1 : currentPage;
+    const isBookmarked = pageBookmarks.some(bookmark => bookmark.page === page);
 
     if (isBookmarked) {
-      savePageBookmarks(pageBookmarks.filter(b => b.page !== currentPage));
+      savePageBookmarks(pageBookmarks.filter(bookmark => bookmark.page !== page));
     } else {
-      const firstAyah = (pageData?.number === currentPage ? pageData.ayahs[0] : undefined)
-        ?? getCachedPageFirstAyah(currentPage);
+      const firstAyah = (pageData?.number === page ? pageData.ayahs[0] : undefined)
+        ?? getCachedPageFirstAyah(page);
       const surahNumber = firstAyah?.surah?.number;
       const newBookmark: LocationData = {
-        page: currentPage,
-        surahName: (surahNumber && t.surahNames[surahNumber - 1]) || `${t.page} ${currentPage}`,
-        juz: firstAyah?.juz ?? getJuzForPage(currentPage),
+        page,
+        surahName: (surahNumber && t.surahNames[surahNumber - 1]) || `${t.page} ${page}`,
+        juz: firstAyah?.juz ?? getJuzForPage(page),
         timestamp: Date.now()
       };
       savePageBookmarks([newBookmark, ...pageBookmarks]);
