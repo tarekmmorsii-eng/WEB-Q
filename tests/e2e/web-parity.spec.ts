@@ -47,6 +47,10 @@ test('shows numbered rounds with detailed correction and reviews a persisted mis
     await quiz.locator('[data-locate-submit]').click();
     await expect(quiz.locator('[data-locate-result="completion"]')).toHaveAttribute('data-correct', 'false');
     await expect(quiz.locator('[data-locate-correct-verse] mark')).not.toBeEmpty();
+    const correctVerse = await quiz.locator('[data-locate-correct-verse]').textContent();
+    await quiz.locator('[data-locate-navigate]').click();
+    await expect(quiz).toBeVisible();
+    await expect(quiz.locator('[data-locate-correct-verse]')).toHaveText(correctVerse!);
 
     const surah = await page.evaluate(() => new Promise<string>((resolve, reject) => {
         const database = indexedDB.open('MushafLocateReview', 1);

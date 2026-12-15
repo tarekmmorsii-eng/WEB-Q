@@ -5,6 +5,7 @@ import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import { formatNumber } from '../utils/quranUtils';
 import type { ReadingMoreAction } from './WebReadingEditions';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webMushafShelf.css';
 
 const categories = [
@@ -34,6 +35,7 @@ function ShelfButton({ action, dir, variant, buttonRef }: {
 }) {
     const Icon = action.icon;
     const Disclosure = dir === 'rtl' ? ChevronLeft : ChevronRight;
+    const { openWindow } = useWebShelfDialogPolicy();
     return (
         <button ref={buttonRef} type="button" id={action.elementId}
             className={`shelf-action shelf-action--${variant}`} data-shelf-action={action.id}
@@ -42,7 +44,10 @@ function ShelfButton({ action, dir, variant, buttonRef }: {
             aria-haspopup={action.dialog ? 'dialog' : undefined} aria-expanded={action.expanded}
             aria-pressed={action.active} disabled={action.disabled}
             title={variant === 'quiet' ? action.label : undefined}
-            onClick={event => action.onClick(event.currentTarget)}>
+            onClick={({ currentTarget }) => {
+                if (action.dialog) openWindow(() => action.onClick(currentTarget));
+                else action.onClick(currentTarget);
+            }}>
             <span className="shelf-action-icon"><Icon size={18} aria-hidden="true" /></span>
             <span className="shelf-action-label">{action.label}</span>
             {action.badge ? <bdi className="shelf-notification-count" aria-hidden="true">{action.badge > 99 ? '99+' : action.badge}</bdi>
@@ -166,11 +171,13 @@ export function WebShelfPages({ t, language, page, total, previous, next, index 
     next: ShelfAction;
     index: ShelfAction;
 }) {
+    const { openWindow } = useWebShelfDialogPolicy();
     return (
         <nav aria-label={t.pageNavigation} className="shelf-pages" data-shelf-page-navigation data-shelf-controls>
             <ShelfButton action={previous} dir={t.dir} variant="quiet" />
             <button type="button" className="shelf-page-number" aria-haspopup="dialog"
-                aria-label={`${t.index} · ${t.page} ${formatNumber(page, language)}`} onClick={event => index.onClick(event.currentTarget)}>
+                aria-label={`${t.index} · ${t.page} ${formatNumber(page, language)}`}
+                onClick={({ currentTarget }) => openWindow(() => index.onClick(currentTarget))}>
                 <bdi>{formatNumber(page, language)}<span aria-hidden="true"> / </span>{formatNumber(total, language)}</bdi>
             </button>
             <ShelfButton action={next} dir={t.dir} variant="quiet" />

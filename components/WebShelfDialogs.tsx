@@ -2,8 +2,14 @@ import { createContext, useContext, useSyncExternalStore, type ReactNode } from 
 import { createPortal } from 'react-dom';
 
 export const WebShelfDialogTarget = createContext<HTMLDivElement | null>(null);
+export const WebShelfDialogPolicy = createContext({
+    docked: false,
+    keepNavigationOpen: false,
+    openWindow: (open: () => void) => open(),
+});
 
 export const useWebShelfDialogTarget = () => useContext(WebShelfDialogTarget);
+export const useWebShelfDialogPolicy = () => useContext(WebShelfDialogPolicy);
 
 export function WebShelfDialogs({ children }: { children: ReactNode }) {
     const target = useWebShelfDialogTarget();

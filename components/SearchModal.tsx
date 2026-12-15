@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ChevronDown, X, Search as SearchIcon, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './searchModal.css';
 
 const searchKeyboard = registerPlugin<{ hideKeyboard(): Promise<void> }>('MushafSystemBars');
@@ -107,6 +108,7 @@ const HighlightText = ({ text, highlight }: { text: string; highlight: string })
 };
 
 const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage, onSelectResult, totalPages, language, t }) => {
+    const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
     const isArabic = language === 'ar';
     const formatNum = (n: number | string) => {
         if (!isArabic) return n.toString();
@@ -182,7 +184,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
     const handlePageSearch = () => {
         const pageNum = parseInt(pageInput, 10);
         if (pageNum >= 1 && pageNum <= totalPages) {
-            void finishSearch(() => { onSelectPage(pageNum); onClose(); });
+            void finishSearch(() => { onSelectPage(pageNum); if (!keepNavigationOpen) onClose(); });
         }
     };
 
@@ -298,12 +300,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
                 const ayah = surah.ayahs.find((a: any) => a.numberInSurah === ayahNum);
                 if (ayah) {
                     void finishSearch(() => {
-                    if (onSelectResult) {
-                        onSelectResult(ayah.page, selectedSurah, ayahNum);
-                    } else {
-                        onSelectPage(ayah.page);
-                    }
-                    onClose();
+                        if (onSelectResult) onSelectResult(ayah.page, selectedSurah, ayahNum);
+                        else onSelectPage(ayah.page);
+                        if (!keepNavigationOpen) onClose();
                     });
                 }
             }
@@ -312,13 +311,10 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
 
     const handleResultClick = (result: SearchResult) => {
         void finishSearch(() => {
-        const surahNum = result.surahNumber;
-        if (onSelectResult && surahNum) {
-            onSelectResult(result.page, surahNum, result.ayahNumber);
-        } else {
-            onSelectPage(result.page);
-        }
-        onClose();
+            const surahNum = result.surahNumber;
+            if (onSelectResult && surahNum) onSelectResult(result.page, surahNum, result.ayahNumber);
+            else onSelectPage(result.page);
+            if (!keepNavigationOpen) onClose();
         });
     };
 
@@ -330,7 +326,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectPage
             className="search-dialog app-modal dialog-harmonized fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center p-4"
             style={{ fontFamily: "'Almarai', sans-serif" }}
         >
-            <div data-search-panel role="dialog" aria-modal="true" aria-labelledby="search-title"
+            <div data-search-panel role="dialog" aria-modal={!docked} aria-labelledby="search-title"
                 className="modal-size-large modal-fit-content bg-[var(--bg-card)] rounded-xl shadow-2xl w-full flex flex-col overflow-hidden border border-[var(--border-primary)]">
                 {/* Header */}
                 <div className="dialog-surface-subtle flex items-center justify-between p-4 border-b border-[var(--border-primary)] shrink-0">

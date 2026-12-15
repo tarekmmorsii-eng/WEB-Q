@@ -1,6 +1,7 @@
 import { AlarmClock } from 'lucide-react';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import React, { useState, useRef } from 'react';
 import { X, Plus, Bell, BellOff, Clock, Music, Play, Pause, Upload, Calendar } from 'lucide-react';
 import clsx from 'clsx';
@@ -45,6 +46,7 @@ function SurahListSummary({ startPage, endPage, language }: { startPage: number,
 }
 
 export default function NotificationManager({ isOpen, onClose, notifications, onSave, onNavigate, t, language }: NotificationManagerProps) {
+    const { keepNavigationOpen } = useWebShelfDialogPolicy();
     const isArabic = language === 'ar';
 
     // ⭐ هوك الإشعارات الخارجية (Firebase Push) - لربطه بالإشعارات الداخلية
@@ -683,7 +685,7 @@ export default function NotificationManager({ isOpen, onClose, notifications, on
                                                                 const ayah = notification.metadata.startAyah;
                                                                 const surah = notification.metadata.surahNumber;
                                                                 onNavigate(page, ayah, surah);
-                                                                onClose();
+                                                                if (!keepNavigationOpen) onClose();
                                                             }
                                                         }}
                                                         className={clsx(

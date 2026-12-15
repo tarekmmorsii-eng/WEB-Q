@@ -1,5 +1,5 @@
 import { useFeedback } from '../contexts/FeedbackContext';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, BookOpenText, Check, ChevronDown, ScrollText, Settings, Plus, MessageSquare, X } from 'lucide-react';
 import { LANGUAGE_NAMES, type Language, type Translations } from '../i18n/translations';
@@ -8,13 +8,14 @@ import labels from '../i18n/webReadingEditionText.json';
 import settingsLabels from '../i18n/webSettingsText.json';
 import { getWebTafsirSource } from '../services/webMushafTafsir';
 import { handleWebQuizKeys } from './webQuizKeyboard';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webReadingEditions.css';
 
 export interface ReadingMoreAction {
     id: string;
     label: string;
     icon: LucideIcon;
-    onClick: () => void;
+    onClick: (trigger: HTMLButtonElement) => void;
     active?: boolean;
     disabled?: boolean;
 }
@@ -22,7 +23,7 @@ export interface ReadingMoreAction {
 function ReadingMoreButton({ action }: { action: ReadingMoreAction }) {
     const Icon = action.icon;
     return <button type="button" className="web-edition-action" data-reading-action={action.id}
-        aria-pressed={action.active} disabled={action.disabled} onClick={action.onClick}>
+        aria-pressed={action.active} disabled={action.disabled} onClick={event => action.onClick(event.currentTarget)}>
         <Icon size={20} aria-hidden="true" />
         <span>{action.label}</span>
         {action.active && <Check size={16} aria-hidden="true" />}
@@ -46,13 +47,14 @@ export function WebReadingMore({ language, t, title, tajweed, tafsir, onTajweed,
 }) {
     const heading = useRef<HTMLHeadingElement>(null);
     const { openFeedback } = useFeedback();
+    const { docked } = useWebShelfDialogPolicy();
     useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
 
     return (
         <div className="app-modal dialog-harmonized web-more-backdrop fixed inset-0 z-[1200] flex"
             onClick={event => { if (event.target === event.currentTarget) onClose(); }} dir={t.dir} lang={language}>
             <section className="web-editions-menu w-full max-w-md" aria-labelledby="web-reading-more-title"
-                data-web-reading-more role="dialog" aria-modal="true" onKeyDown={event => handleWebQuizKeys(event, onClose)}>
+                data-web-reading-more role="dialog" aria-modal={!docked} onKeyDown={event => handleWebQuizKeys(event, onClose)}>
                 <header className="web-more-header">
                     <button type="button" className="modal-standard-close" onClick={onClose} aria-label={t.close}><X size={20} aria-hidden="true" /></button>
                     <h2 ref={heading} tabIndex={-1} id="web-reading-more-title" className="min-w-0 flex-1 text-center font-bold">{title}</h2>
@@ -99,8 +101,10 @@ const swatches = [
 
 export function WebTajweedColors({ language, dark, onLessons }: { language: Language; dark: boolean; onLessons: () => void }) {
     const legend = labels[language].colors;
+    const [open, setOpen] = useState(true);
     return (
-        <details data-web-tajweed-colors className="web-tajweed-colors">
+        <details data-web-tajweed-colors className="web-tajweed-colors" open={open}
+            onToggle={event => setOpen(event.currentTarget.open)}>
             <summary><span>{legend.title}</span><ChevronDown size={17} aria-hidden="true" /></summary>
             <ul>{swatches.map(([key, day, night]) => (
                 <li key={key}><span aria-hidden="true" style={{ backgroundColor: dark ? night : day }} />{legend.labels[key]}</li>

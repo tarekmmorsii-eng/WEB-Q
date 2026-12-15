@@ -44,8 +44,8 @@ test('wide windows, the color legend and the audio player share the left dock wi
     await action(page, 'tajweed').click();
     const legend = page.locator('[data-web-tajweed-colors]');
     await expectInLeftDock(page, legend);
-    await legend.locator('summary').click();
-    await expect(legend.locator('li')).toHaveCount(8);
+    await expect(legend).toHaveAttribute('open', '');
+    await expect(legend.locator('li').first()).toBeVisible();
 
     await category(page, 'audio').click();
     await action(page, 'audio-player').click();
@@ -65,9 +65,83 @@ test('wide windows, the color legend and the audio player share the left dock wi
     const search = page.locator('[data-shelf-dialogs] [data-search-panel]');
     await expectInLeftDock(page, search);
     await expect(search.locator('summary')).toContainText('البحث في القرآن');
-    await search.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    await expect(legend).toHaveAttribute('open', '');
+    await expect(player.locator('select')).toBeInViewport();
+    await search.locator('summary').click();
+    await search.locator('details select').selectOption('2');
+    const ayahInput = search.locator('details input[type="number"]');
+    await expect(ayahInput).toHaveAttribute('max', '286');
+    await ayahInput.fill('24');
+    await ayahInput.press('Enter');
+    await expect(page.locator('.swiper-slide-active [data-word-surah="2"][data-word-ayah="24"]').first()).toBeInViewport();
+    await expect(search).toBeVisible();
+
+    await category(page, 'review').click();
+    await action(page, 'similar-verses').click();
     await expect(search).toHaveCount(0);
+    const guide = page.locator('[data-mutashabihat-guide]');
+    await expectInLeftDock(page, guide);
+    await expect(legend.locator('li').first()).toBeInViewport();
+    await expect(player.locator('select')).toBeInViewport();
+    await guide.locator('.mutashabihat-guide-surah select').selectOption('13');
+    await guide.locator('.mutashabihat-guide-tabs button').nth(1).click();
+    const go = guide.locator('[id="mut-ayah-12-1"] .mutashabihat-guide-go').first();
+    await expect(go).toBeVisible();
+    await expect(go).toHaveCSS('white-space', 'nowrap');
+    expect(await go.evaluate(button => button.scrollWidth <= button.clientWidth + 1)).toBe(true);
+    expect(await guide.evaluate(pane => pane.scrollWidth <= pane.clientWidth + 1)).toBe(true);
+    await go.click();
+    await expect(page.locator('.swiper-slide-active [data-word-surah="12"][data-word-ayah="1"]').first()).toBeInViewport();
+    await expect(guide).toBeVisible();
+    await expect(guide.locator('.mutashabihat-guide-surah select')).toHaveValue('13');
+
+    await page.locator('.shelf-page-number').click();
+    await expect(guide).toHaveCount(0);
+    const index = page.locator('[aria-labelledby="surah-index-title"]');
+    await expect(index).toBeVisible();
+    await index.getByRole('button', { name: 'إغلاق', exact: true }).click();
     await expect(page.locator('.shelf-context')).toBeVisible();
+});
+
+test('page bookmark draws a red ribbon on its own page and persists after reload', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openMushaf(page, 'ar', 'classic-mushaf', 3);
+    const slide = page.locator('.swiper-slide-active');
+    const bookmark = action(page, 'bookmark');
+    await bookmark.click();
+    const ribbon = slide.locator('.page-header [data-page-bookmark="3"]');
+    await expect(ribbon).toBeInViewport();
+    await expect(ribbon).toHaveCSS('color', 'rgb(185, 28, 28)');
+    await page.locator('#next-page-btn').click();
+    await expect(slide.locator('[data-page-bookmark]')).toHaveCount(0);
+    await bookmark.click();
+    await expect(slide.locator('[data-page-bookmark="4"]')).toBeInViewport();
+    await page.reload();
+    await expect(slide.locator('[data-page-bookmark="4"]')).toBeInViewport();
+    await bookmark.click();
+    await expect(slide.locator('[data-page-bookmark]')).toHaveCount(0);
+    await page.locator('#prev-page-btn').click();
+    await expect(ribbon).toBeInViewport();
+});
+
+test('switching a desktop pane prompts before discarding a settings draft', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openMushaf(page);
+    await page.locator('.shelf-header [data-shelf-action="settings"]').click();
+    const settings = page.locator('[data-settings-dialog]');
+    await settings.locator('[data-settings-section-button="appearance"]').click();
+    const language = settings.locator('[data-settings-section="appearance"] select').first();
+    await language.selectOption('en');
+    await expect(settings.locator('[data-settings-actions]')).toBeVisible();
+    await page.locator('.shelf-reading-actions [data-shelf-action="search"]').click();
+    const confirm = page.locator('[data-settings-confirm]');
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'متابعة التعديل' }).click();
+    await expect(language).toHaveValue('en');
+    await page.locator('.shelf-reading-actions [data-shelf-action="search"]').click();
+    await confirm.getByRole('button', { name: 'تجاهل' }).click();
+    await expect(settings).toHaveCount(0);
+    await expect(page.locator('[data-search-panel]')).toBeVisible();
 });
 
 test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse numbers and scrolls to the last verse', async ({ page }) => {
@@ -224,6 +298,14 @@ test('on a narrow screen all five sections stay readable and the real audio play
             const box = await library.boundingBox();
             return Boolean(box && box.width <= 360 && box.y + box.height >= 750);
         }).toBe(true);
+        await library.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+        await page.locator('.shelf-reading-actions [data-shelf-action="search"]').tap();
+        const search = page.locator('[data-search-panel]');
+        const pageInput = search.locator('input[type="number"]').first();
+        await pageInput.fill('3');
+        await pageInput.press('Enter');
+        await expect(search).toHaveCount(0);
+        await expect(page.locator('.swiper-slide-active [data-word-surah="2"][data-word-ayah="6"]').first()).toBeInViewport();
     } finally {
         await context.close();
     }

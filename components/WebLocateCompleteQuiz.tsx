@@ -12,6 +12,7 @@ import { getLocateReviewRound, recordLocateAnswer, type LocateReviewStatus, type
 import { useQuizRounds } from '../services/mutashabihatQuizRounds';
 import { formatNumber } from '../utils/quranUtils';
 import { handleWebQuizKeys } from './webQuizKeyboard';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import QuizRoundPicker from './QuizRoundPicker';
 
 interface Props {
@@ -30,6 +31,7 @@ type Step = 'locate' | 'complete' | 'feedback';
 type Outcome = { surah: boolean; completion: boolean; reviewStatus: LocateReviewStatus };
 
 export default function WebLocateCompleteQuiz({ page, data, labels, initialReview, t, language, onBack, onClose, onNavigate }: Props) {
+    const { docked } = useWebShelfDialogPolicy();
     const { menu, shared, locate, round, practice } = labels;
     const text = { ...shared, ...locate };
     const [reviewMode, setReviewMode] = useState(initialReview);
@@ -160,7 +162,7 @@ export default function WebLocateCompleteQuiz({ page, data, labels, initialRevie
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir}>
-            <section role="dialog" aria-modal="true" aria-labelledby="locate-complete-title" lang={language} data-locate-complete-quiz
+            <section role="dialog" aria-modal={!docked} aria-labelledby="locate-complete-title" lang={language} data-locate-complete-quiz
                 onKeyDown={event => handleWebQuizKeys(event, onClose)} className="app-modal-panel modal-size-large modal-fit-content flex flex-col overflow-hidden">
                 <header className="modal-standard-header">
                     <button type="button" className="modal-standard-close" onClick={onBack} aria-label={t.webMutashabihatQuiz.entry}>

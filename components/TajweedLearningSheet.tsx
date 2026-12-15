@@ -1,6 +1,7 @@
 import dialogLabels from '../i18n/webDialogLabels.json';
 import { ArrowLeft, ArrowRight, BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Square, Volume2, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import { SURAHS } from '../constants/surahData';
 import { useTajweedLessonAudio } from '../hooks/useTajweedLessonAudio';
 import { tajweedAridLesson } from '../i18n/tajweedAridLesson';
@@ -467,6 +468,7 @@ export default function TajweedLearningSheet({
     const sources = tajweedLessonSources[locale];
     const readingSurah = currentSurah ?? SURAHS.filter(surah => surah.startPage <= currentPage).at(-1)?.number ?? 1;
     const [selectedSurah, setSelectedSurah] = useState(readingSurah);
+    const { docked } = useWebShelfDialogPolicy();
     const ar = locale === 'ar';
     const BackIcon = ar ? ArrowRight : ArrowLeft;
     const ForwardIcon = ar ? ChevronLeft : ChevronRight;
@@ -579,7 +581,7 @@ export default function TajweedLearningSheet({
             else onNavigate(previous);
             return;
         }
-        if (event.key !== 'Tab') return;
+        if (event.key !== 'Tab' || docked) return;
         const controls = Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), summary') ?? []);
         const focused = document.activeElement;
         const first = controls[0], last = controls[controls.length - 1];
@@ -596,7 +598,7 @@ export default function TajweedLearningSheet({
         data-catalog-open={catalog || undefined} data-quiz-open={quiz || undefined} onClick={event => {
         if (event.target === event.currentTarget) onNavigate(null);
     }}>
-        <section className="tajweed-learning-sheet" ref={dialog} role="dialog" aria-modal="true"
+        <section className="tajweed-learning-sheet" ref={dialog} role="dialog" aria-modal={!docked}
             aria-labelledby="tajweed-learning-heading" lang={locale} dir={ar ? 'rtl' : 'ltr'}
             data-catalog-open={catalog || undefined} data-quiz-open={quiz || undefined} onKeyDown={handleKey}>
             <header className="tajweed-learning-header">

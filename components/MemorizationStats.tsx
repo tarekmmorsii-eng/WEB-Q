@@ -1,6 +1,7 @@
 import { useDialogBack } from '../hooks/useDialogBack';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import React, { useMemo, useState, useRef, useLayoutEffect } from 'react';
 import { X, AlertTriangle, BarChart3 } from 'lucide-react';
 import clsx from 'clsx';
@@ -44,6 +45,7 @@ function SingleLineSurahName({ name }: { name: string }) {
 }
 
 export default function MemorizationStats({ isOpen, onClose, ratings, onNavigateToSurah, onRateSurah, onClearAll, t }: MemorizationStatsProps) {
+    const { keepNavigationOpen } = useWebShelfDialogPolicy();
     const [showConfirm, setShowConfirm] = useState(false);
 
     // Calculate statistics for each Surah
@@ -132,7 +134,7 @@ export default function MemorizationStats({ isOpen, onClose, ratings, onNavigate
                                     <button data-stats-navigate={surah.number}
                                         onClick={() => {
                                             onNavigateToSurah(surah.number);
-                                            onClose();
+                                            if (!keepNavigationOpen) onClose();
                                         }}
                                         className={clsx("font-bold text-lg dialog-heading hover:underline transition-colors", isArabic ? "text-right" : "min-w-0 flex-1 text-start")}
                                     >

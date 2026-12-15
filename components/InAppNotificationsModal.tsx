@@ -1,5 +1,6 @@
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import React from 'react';
 import { X, Bell, BellOff, Inbox, CheckCheck, Info, Lightbulb, Sparkles, Gift, Megaphone, Settings } from 'lucide-react';
 import clsx from 'clsx';
@@ -52,6 +53,7 @@ export default function InAppNotificationsModal({
     onNavigateToPage,
     t,
 }: InAppNotificationsModalProps) {
+    const { keepNavigationOpen } = useWebShelfDialogPolicy();
     if (!isOpen) return null;
 
     const isRTL = language === 'ar' || language === 'fa' || language === 'ur';
@@ -85,7 +87,7 @@ export default function InAppNotificationsModal({
             if (page || surah) {
                 onNavigateToPage(page || undefined, ayah, surah);
                 onDeleteNotification(notification.id);
-                onClose();
+                if (!keepNavigationOpen) onClose();
                 return;
             }
         }

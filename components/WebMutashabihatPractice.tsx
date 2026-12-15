@@ -11,6 +11,7 @@ import {
 } from '../services/mutashabihatPractice';
 import { getQuizVerses, shuffleQuiz, type QuizVerse } from '../services/locateCompleteQuiz';
 import { handleWebQuizKeys } from './webQuizKeyboard';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import { isInQuizBoundary, quizBoundaries, useQuizRounds } from '../services/mutashabihatQuizRounds';
 import { formatNumber } from '../utils/quranUtils';
 import './webMutashabihatPractice.css';
@@ -36,6 +37,7 @@ function highlightDifference(verse: QuizVerse, excerpt: string, start: number) {
 }
 
 export default function WebMutashabihatPractice({ page, preset, title, data, config, t, labels, language, onBack, onClose, onNavigate }: Props) {
+    const { docked } = useWebShelfDialogPolicy();
     const { shared, practice, round, memoryAids } = labels;
     const text = { ...shared, ...practice };
     const number = (value: number) => formatNumber(value, language);
@@ -157,7 +159,7 @@ export default function WebMutashabihatPractice({ page, preset, title, data, con
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex" dir={t.dir}>
-            <section role="dialog" aria-modal="true" aria-labelledby="mutashabihat-quiz-title" lang={language}
+            <section role="dialog" aria-modal={!docked} aria-labelledby="mutashabihat-quiz-title" lang={language}
                 data-mutashabihat-quiz onKeyDown={event => handleWebQuizKeys(event, onClose)} className="app-modal-panel modal-size-large modal-fit-content flex flex-col overflow-hidden">
                 <header className="modal-standard-header">
                     <button type="button" className="modal-standard-close" onClick={onBack} aria-label={t.webMutashabihatQuiz.entry}>

@@ -12,6 +12,7 @@ import { useWordByWordAudio } from '../hooks/useWordByWordAudio';
 import LibraryDeleteAllDialog from './LibraryDeleteAllDialog';
 import WordReviewEditor from './WordReviewEditor';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './wordsLibrary.css';
 import './libraryDesign.css';
 
@@ -37,6 +38,7 @@ function ReviewWord({ record, fallbackLabel }: { record: WordReview; fallbackLab
 export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onBeforeWordAudio }: {
     language?: string; onClose: () => void; onNavigate?: (surah: number, ayah: number) => Promise<void>; onBeforeWordAudio?: () => void;
 }) {
+    const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
     const locale = translations[language as Language] || translations.en;
     const text = locale.wordReview;
     const bulk = locale.libraryActions;
@@ -118,7 +120,7 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
         else if (editing) void run(async () => { await dismissKeyboard(); setEditing(null); });
         else close();
     });
-    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal="true" aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel modal-size-large modal-fit-content words-library library-design">
+    return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[100000]"><div data-words-library role="dialog" aria-modal={!docked} aria-label={text.wordsTitle} dir={locale.dir} className="app-modal-panel modal-size-large modal-fit-content words-library library-design">
         <header className="words-library-header library-header">
             <ModalTitleIcon icon={BookOpenText} /><h2>{text.wordsTitle}</h2>
             <div className="library-header-actions">
@@ -159,7 +161,12 @@ export default function WordsLibrary({ language = 'ar', onClose, onNavigate, onB
                     {record.note && editing !== record.key && <p data-review-note dir="auto" className="words-library-note">{record.note}</p>}
                     {editing === record.key && <div className="words-library-editor"><WordReviewEditor record={record} language={language} /><button disabled={busy} onClick={() => void run(async () => { await dismissKeyboard(); setEditing(null); })}>{text.done}</button></div>}
                     <div className="words-library-actions">
-                        {onNavigate && <button disabled={busy} onClick={() => void run(async () => { stopWordAudio(); await dismissKeyboard(); await onNavigate(record.surah, record.ayah); onClose(); })}><MapPin size={16} />{text.goToOccurrence}</button>}
+                        {onNavigate && <button disabled={busy} onClick={() => void run(async () => {
+                            stopWordAudio();
+                            await dismissKeyboard();
+                            await onNavigate(record.surah, record.ayah);
+                            if (!keepNavigationOpen) onClose();
+                        })}><MapPin size={16} />{text.goToOccurrence}</button>}
                         <button aria-expanded={editing === record.key} onClick={() => setEditing(value => value === record.key ? null : record.key)}><Pencil size={16} />{text.edit}</button>
                         {editing !== record.key && (record.forgotten || record.pronunciation) && <button disabled={busy} onClick={() => void run(() => saveWordReview({ ...record, forgotten: false, pronunciation: false }))}>{text.clearMarks}</button>}
                         <button className="library-danger" disabled={busy} onClick={() => setDeleting(record.key)}><DeleteIcon size={16} />{text.delete}</button>

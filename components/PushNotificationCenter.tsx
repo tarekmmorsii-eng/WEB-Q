@@ -1,5 +1,6 @@
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 /**
  * مركز الإشعارات الخارجية (Push Notification Center)
  * يعرض سجل الإشعارات المحفوظة مع إمكانية الحذف والتحديد كمقروء
@@ -23,6 +24,7 @@ export default function PushNotificationCenter({
   currentLanguage,
   onNavigateToPage,
 }: PushNotificationCenterProps) {
+  const { keepNavigationOpen } = useWebShelfDialogPolicy();
   const t = translations[currentLanguage];
   const isRTL = t.dir === 'rtl';
   const {
@@ -49,7 +51,7 @@ export default function PushNotificationCenter({
       // إذا كان لدينا رقم صفحة أو سورة، ننتقل إليها
       if (page || surah) {
         onNavigateToPage(page || undefined, ayah, surah);
-        onClose();
+        if (!keepNavigationOpen) onClose();
       }
     }
   };

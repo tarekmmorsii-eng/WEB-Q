@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     AlarmClock, BarChart3, Bell, BookOpen, BookOpenText, Bookmark, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
     CircleDot, Download, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
@@ -14,6 +14,7 @@ import webSettingsText from '../i18n/webSettingsText.json';
 import personalBackupText from '../i18n/personalBackupText.json';
 import { ayahToolsText } from '../i18n/ayahToolsText';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import { isMoreShortcutEnabled } from '../utils/readingMoreShortcuts';
 import { personalRecitationText } from '../i18n/personalRecitationText';
 import { mushafTafsirControls } from '../i18n/guideTafsirText';
@@ -37,6 +38,7 @@ export type SettingsDestination = 'appearance' | 'backup' | 'words' | 'notes' | 
 interface SettingsProps {
     isOpen: boolean;
     covered?: boolean;
+    switchGuard?: React.MutableRefObject<((open: () => void) => void) | null>;
     onClose: () => void;
     settings: AppSettings;
     onSave: (settings: AppSettings) => void;
@@ -123,7 +125,7 @@ function SettingsToggle({ label, detail, checked, icon: Icon, shortcut, onChange
 }
 
 export default function Settings({
-    isOpen, covered = false, onClose, settings, onSave, currentLanguage,
+    isOpen, covered = false, switchGuard, onClose, settings, onSave, currentLanguage,
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onToggleFullscreen, onOpenQuiz,
@@ -139,10 +141,23 @@ export default function Settings({
     const [showVerseCalculator, setShowVerseCalculator] = useState(false);
     const [showPushConsentModal, setShowPushConsentModal] = useState(false);
     const [confirmClose, setConfirmClose] = useState(false);
+    const afterClose = useRef<(() => void) | null>(null);
+    const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
     const t = translations[currentLanguage];
     const labels = webSettingsText[currentLanguage];
     const Disclosure = t.dir === 'rtl' ? ChevronLeft : ChevronRight;
     const hasChanges = JSON.stringify(localSettings) !== JSON.stringify(settings);
+    useEffect(() => {
+        if (!switchGuard || !isOpen || !hasChanges) return;
+        switchGuard.current = open => {
+            afterClose.current = open;
+            setConfirmClose(true);
+        };
+        return () => { switchGuard.current = null; };
+    }, [switchGuard, isOpen, hasChanges]);
+    useEffect(() => {
+        if (!confirmClose) afterClose.current = null;
+    }, [confirmClose]);
     const currentTheme = getThemeById(localSettings.theme);
     const themeKey = ('themeName_' + currentTheme.id.replace(/-/g, '_')) as keyof Translations;
     const themeLabel = t[themeKey];
@@ -150,6 +165,7 @@ export default function Settings({
         : typeof themeLabel === 'string' ? themeLabel : currentLanguage === 'ar' ? currentTheme.nameAr : currentTheme.name;
 
     const { openFeedback, closeFeedback, isOpen: feedbackOpen } = useFeedback();
+    const hiddenByDialog = (covered || feedbackOpen) && !confirmClose;
     const {
         permissionStatus: pushPermission, isLoading: isPushLoading,
         requestPermission: requestPushPermission, refreshPermissionStatus, isPushSupported,
@@ -242,9 +258,15 @@ export default function Settings({
         if (hasChanges) setConfirmClose(true);
         else onClose();
     };
+    const finishClose = () => {
+        const open = afterClose.current;
+        afterClose.current = null;
+        onClose();
+        open?.();
+    };
     const handleSave = () => {
         onSave(localSettings);
-        onClose();
+        finishClose();
     };
     const toggleSection = (id: Section) => setSection(current => current === id ? null : id);
     const setDraft = <Key extends keyof AppSettings,>(key: Key, value: AppSettings[Key]) =>
@@ -303,12 +325,12 @@ export default function Settings({
     ];
 
     return (
-        <div data-settings-dialog dir={t.dir} role="dialog" aria-modal="true" aria-labelledby="settings-title"
-            style={covered || feedbackOpen ? { display: 'none' } : undefined}
-            data-covered={covered || feedbackOpen ? 'true' : undefined}
+        <div data-settings-dialog dir={t.dir} role="dialog" aria-modal={!docked} aria-labelledby="settings-title"
+            style={hiddenByDialog ? { display: 'none' } : confirmClose && covered ? { zIndex: 200001 } : undefined}
+            data-covered={hiddenByDialog ? 'true' : undefined}
             className="settings-dialog app-modal dialog-harmonized fixed inset-0 z-[100] flex items-center justify-center bg-black/60"
             onKeyDown={event => {
-                if (event.key !== 'Escape' || covered) return;
+                if (event.key !== 'Escape' || hiddenByDialog) return;
                 event.stopPropagation();
                 if (!closeChild()) onClose();
             }}>
@@ -558,7 +580,7 @@ export default function Settings({
                         </header>
                         <div className="settings-actions">
                             <button type="button" className="settings-cancel" autoFocus onClick={() => setConfirmClose(false)}>{labels.keepEditing}</button>
-                            <button type="button" className="settings-cancel dialog-action--danger" onClick={onClose}>{labels.discard}</button>
+                            <button type="button" className="settings-cancel dialog-action--danger" onClick={finishClose}>{labels.discard}</button>
                             <button type="button" className="settings-save" onClick={handleSave}>{labels.saveAndClose}</button>
                         </div>
                     </section>
@@ -596,7 +618,7 @@ export default function Settings({
                 onClose={() => setShowNotes(false)} onNavigate={async (surah, ayah) => {
                     if (onNavigateToNote) {
                         await onNavigateToNote(surah, ayah);
-                        setShowNotes(false);
+                         if (!keepNavigationOpen) setShowNotes(false);
                     }
                 }} /></Suspense>}
             <HowToUseGuide isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />

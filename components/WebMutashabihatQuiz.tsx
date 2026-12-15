@@ -10,6 +10,7 @@ import type { ViewMode } from '../types';
 import WebReadingPracticePanel, { type QuizChoice, type ReadingPracticeTab } from './WebReadingPracticePanel';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { handleWebQuizKeys } from './webQuizKeyboard';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webMutashabihatPractice.css';
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function WebMutashabihatQuiz(props: Props) {
+    const { docked } = useWebShelfDialogPolicy();
     const { t, language, onClose } = props;
     const labels = quizText[language as Language] ?? quizText.en;
     const [choice, setChoice] = useState<QuizChoice>();
@@ -50,7 +52,7 @@ export default function WebMutashabihatQuiz(props: Props) {
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex"
             onClick={event => { if (event.target === event.currentTarget) onClose(); }} dir={t.dir} lang={language}>
-            <section ref={menu} data-web-mutashabihat-quiz role="dialog" aria-modal="true" aria-labelledby="reading-practice-title"
+            <section ref={menu} data-web-mutashabihat-quiz role="dialog" aria-modal={!docked} aria-labelledby="reading-practice-title"
                 className="web-quiz-menu-scroll modal-size-large modal-fit-content"
                 onKeyDown={event => handleWebQuizKeys(event, onClose)}>
                 <WebReadingPracticePanel currentMode={props.currentMode} toggleState={props.toggleState}

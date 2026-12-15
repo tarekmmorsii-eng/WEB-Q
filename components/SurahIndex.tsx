@@ -9,11 +9,13 @@ import { LocationData, VerseBookmark } from '../types';
 import { Translations } from '../i18n/translations';
 import { X, Clock } from 'lucide-react';
 import clsx from 'clsx';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 
 interface SurahIndexProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectPage: (page: number) => void;
+  onSelectAyah?: (page: number, surah: number, ayah: number) => void;
   pageBookmarks: LocationData[];
   verseBookmarks: VerseBookmark[];
   history: LocationData[];
@@ -28,12 +30,23 @@ interface SurahIndexProps {
 type Tab = 'surah' | 'juz' | 'bookmarks';
 
 const SurahIndex: React.FC<SurahIndexProps> = ({
-  isOpen, onClose, onSelectPage,
+  isOpen, onClose, onSelectPage, onSelectAyah,
   pageBookmarks, verseBookmarks, history,
   onRemovePageBookmark, onRemoveVerseBookmark, t, language,
   currentPage, initialTab
 }) => {
   const isRTL = t.dir === 'rtl';
+  const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
+  const selectPage = (page: number) => {
+    onSelectPage(page);
+    if (!keepNavigationOpen) onClose();
+  };
+  const selectBookmark = (bookmark: VerseBookmark) => {
+    const [page, surah, ayah] = bookmark.id.split('-').map(Number);
+    if (keepNavigationOpen && onSelectAyah && bookmark.page === page && surah > 0 && ayah > 0) {
+      onSelectAyah(page, surah, ayah);
+    } else selectPage(bookmark.page);
+  };
 
   // Helper to convert to Arabic numerals using toLocaleString
   const toArabic = (n: number | string) => {
@@ -164,10 +177,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                 return (
                   <button
                     key={`juz-${item.juz}`}
-                    onClick={() => {
-                      onSelectPage(item.page!);
-                      onClose();
-                    }}
+                     onClick={() => selectPage(item.page!)}
                     className={clsx(
                       "w-full flex items-center justify-between px-4 py-3 sticky top-0 z-10 hover:bg-[var(--bg-primary)] hover:bg-opacity-10 transition-colors",
                       isActive ? "bg-amber-600/10 active-index-item" : "bg-[var(--bg-secondary)]"
@@ -185,10 +195,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
               return (
                 <button
                   key={surah.number}
-                  onClick={() => {
-                    onSelectPage(surah.startPage);
-                    onClose();
-                  }}
+                   onClick={() => selectPage(surah.startPage)}
                   className={clsx(
                     "w-full flex items-center justify-between px-4 py-3 border-b border-[var(--border-primary)] transition-colors group",
                     isActive ? "bg-amber-600/5 active-index-item" : "hover:bg-amber-600/5 dark:hover:bg-[var(--bg-secondary)]"
@@ -251,8 +258,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                   )}
                   <button
                     onClick={() => {
-                      onSelectPage(section.page);
-                      onClose();
+                      selectPage(section.page);
                     }}
                      className={clsx(
                       "w-full flex items-center p-4 border-b border-[var(--border-primary)] transition-colors group",
@@ -309,7 +315,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     <button className="p-2 text-slate-400 dark:text-slate-500">
                       <Clock size={18} />
                     </button>
-                    <div className={clsx("flex-1 mr-4 cursor-pointer", isRTL ? "text-right" : "text-left")} onClick={() => { onSelectPage(item.page); onClose(); }}>
+                    <div className={clsx("flex-1 mr-4 cursor-pointer", isRTL ? "text-right" : "text-left")} onClick={() => selectPage(item.page)}>
                       <div className="text-[var(--text-primary)] font-amiri text-xl mb-1">{item.surahName}</div>
                       <div className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
                         {t.page} {toArabic(item.page)}، {t.juz} {toArabic(item.juz)}
@@ -342,7 +348,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     </button>
                     <div
                       className={clsx("flex-1 mr-4 cursor-pointer", isRTL ? "text-right" : "text-left")}
-                      onClick={() => { onSelectPage(item.page); onClose(); }}
+                      onClick={() => selectPage(item.page)}
                     >
                       <div className="text-[var(--text-primary)] font-amiri text-xl mb-1">{item.surahName}</div>
                       <div className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: "'Almarai', sans-serif" }}>
@@ -379,7 +385,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
                     {/* 2. Content (Middle) */}
                     <div
                       className="text-right flex-1 mr-4 cursor-pointer overflow-hidden"
-                      onClick={() => { onSelectPage(item.page); onClose(); }}
+                       onClick={() => selectBookmark(item)}
                     >
                       <div className={clsx("text-[var(--text-primary)] font-amiri text-xl mb-1 truncate leading-relaxed", isRTL ? "text-right" : "text-left")} dir="rtl">
                         {item.textPreview}
@@ -408,7 +414,7 @@ const SurahIndex: React.FC<SurahIndexProps> = ({
       <div
         className={clsx("w-full sm:w-96 bg-[var(--bg-card)] h-full shadow-2xl flex flex-col transition-colors duration-300", isRTL ? "animate-slide-in" : "animate-slide-in-left")}
         onClick={(e) => e.stopPropagation()}
-        role="dialog" aria-modal="true" aria-labelledby="surah-index-title"
+        role="dialog" aria-modal={!docked} aria-labelledby="surah-index-title"
         dir={t.dir}
       >
 

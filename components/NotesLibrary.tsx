@@ -12,6 +12,7 @@ import LibraryDeleteAllDialog from './LibraryDeleteAllDialog';
 import {formatNotesText,saveNotesText,shareNotesText,isExportCancelled} from '../services/notesTextExport';
 import AyahToolsModal from'./AyahToolsModal';
 import ModalTitleIcon from './ModalTitleIcon';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './libraryDesign.css';
 import{ayahToolsText,notesDirection,notesLocale}from'../i18n/ayahToolsText';
 const keyboard=registerPlugin<{hideKeyboard():Promise<void>}>('MushafSystemBars');
@@ -19,6 +20,7 @@ const groups:never[]=[];
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLowerCase();
 interface Props{language:string;onClose:()=>void;onNavigate:(surah:number,ayah:number)=>Promise<void>}
 export default function NotesLibrary({language,onClose,onNavigate}:Props){
+ const { docked } = useWebShelfDialogPolicy();
  const tools=ayahToolsText(language),dictionary=translations[notesLocale(language)],t={...tools,question:tools.deleteQuestion,loading:tools.busy};
  const bulk=dictionary.libraryActions;
  const[deleteAll,setDeleteAll]=useState(false),[exportOpen,setExportOpen]=useState(false),[exportStatus,setExportStatus]=useState('');
@@ -50,7 +52,7 @@ export default function NotesLibrary({language,onClose,onNavigate}:Props){
   else close();
  });
  if(editing)return <AyahToolsModal mode="notes" backScope="settings" surah={editing.surah} ayah={editing.ayah} language={language} reciter="husary" groups={groups} translation={null} onBack={()=>{setEditing(null);void run(load)}} onClose={()=>{setEditing(null);void run(load)}}/>;
- return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[1100]"><div data-notes-library role="dialog" aria-modal="true" aria-label={tools.notes} className="app-modal-panel modal-size-large modal-fit-content library-design notes-library flex flex-col" dir={notesDirection(language)}>
+ return <div className="app-modal dialog-harmonized library-backdrop fixed inset-0 z-[1100]"><div data-notes-library role="dialog" aria-modal={!docked} aria-label={tools.notes} className="app-modal-panel modal-size-large modal-fit-content library-design notes-library flex flex-col" dir={notesDirection(language)}>
  <header className="library-header"><ModalTitleIcon icon={StickyNote}/><h2>{tools.notes}<small>{notes.length} {t.count}</small></h2><div className="library-header-actions" ref={exportRef} onKeyDown={e=>{if(e.key==='Escape'&&exportOpen){e.stopPropagation();setExportOpen(false)}}}>
  <button type="button" className="library-danger library-header-delete" title={bulk.deleteAllNotes} aria-label={bulk.deleteAllNotes} disabled={busy||!notes.length||!loaded} onClick={()=>void run(async()=>{setExportOpen(false);await dismissKeyboard();setDeleteAll(true)})}><DeleteIcon size={20}/></button>
  <button type="button" title={bulk.exportNotes} aria-label={bulk.exportNotes} aria-expanded={exportOpen} disabled={busy||!notes.length} onClick={()=>setExportOpen(v=>!v)}><FileDown size={20}/></button>

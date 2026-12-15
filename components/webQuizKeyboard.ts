@@ -5,7 +5,7 @@ export function handleWebQuizKeys(event: KeyboardEvent<HTMLElement>, onClose: ()
         event.stopPropagation();
         onClose();
     }
-    if (event.key !== 'Tab') return;
+    if (event.key !== 'Tab' || event.currentTarget.getAttribute('aria-modal') === 'false') return;
 
     const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
         'button:not([disabled]), select:not([disabled]), input:not([disabled]), summary',

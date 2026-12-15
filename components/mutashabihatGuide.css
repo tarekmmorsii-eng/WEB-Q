@@ -1,0 +1,68 @@
+.mutashabihat-guide {
+    container: mutashabihat-guide / inline-size;
+}
+
+.mutashabihat-guide-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px clamp(10px, 3cqi, 20px);
+}
+
+.mutashabihat-guide-surah {
+    flex: 1 1 12rem;
+}
+
+.mutashabihat-guide-filter {
+    display: grid;
+    flex: 2 1 18rem;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.mutashabihat-guide-filter .dialog-muted span {
+    overflow-wrap: normal;
+}
+
+.mutashabihat-guide-tabs {
+    display: flex;
+}
+
+.mutashabihat-guide-scroll {
+    padding: clamp(10px, 3cqi, 24px);
+    overscroll-behavior: contain;
+}
+
+.mutashabihat-guide-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.mutashabihat-guide-results [data-active="false"] {
+    display: none;
+}
+
+.mutashabihat-guide .mutashabihat-guide-go {
+    flex: none;
+    min-inline-size: 3rem;
+    min-block-size: 34px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font: 700 .8rem/1.3 Almarai, system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+@container mutashabihat-guide (max-width: 290px) {
+    .mutashabihat-guide-filter { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container mutashabihat-guide (min-width: 690px) {
+    .mutashabihat-guide-tabs { display: none; }
+    .mutashabihat-guide-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mutashabihat-guide-results [data-active="false"] { display: block; }
+}

@@ -516,8 +516,16 @@
 
 .shelf-context-ayah .shelf-action { inline-size: 100%; }
 .shelf-context-shortcuts h3 { font-family: Almarai, system-ui, sans-serif; margin-block-end: 2px; }
-.shelf-edition-controls { flex: none; min-inline-size: 0; align-self: start; }
-.shelf-edition-controls .web-tajweed-colors { max-inline-size: min(100%, 420px); }
+.shelf-edition-controls {
+    flex: none;
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    max-block-size: 32dvh;
+    overflow: auto;
+    align-self: stretch;
+}
+.shelf-edition-controls > * { inline-size: min(100%, 420px); margin-block: 0; }
 
 /* The same dialog surfaces stay mounted when the layout changes. */
 .shelf-dock {
@@ -583,20 +591,30 @@
         --shelf-context-width: clamp(330px, 28vw, 448px);
     }
 
-    .shelf-dock:has(.shelf-dock-dialogs :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) > :is(.shelf-context, .shelf-dock-tools) {
-        visibility: hidden;
-    }
-
     .shelf-dock-dialogs {
-        position: absolute;
-        inset: 0;
+        display: none;
+        position: relative;
+        flex: 1 1 0;
+        min-block-size: 0;
         z-index: 100;
         isolation: isolate;
         pointer-events: none;
     }
 
-    /* Keep the usual modal click boundary while the Mushaf stays visible. */
-    .shelf-dock-dialogs:has(.app-modal.fixed:not([data-covered="true"]), [data-shelf-alarm], [data-shelf-language-selection])::before {
+    .shelf-dock-dialogs:has(:is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) {
+        display: block;
+    }
+
+    .shelf-dock:has(> .shelf-dock-dialogs :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) > .shelf-context {
+        display: none;
+    }
+
+    .shelf-dock:has(> .shelf-dock-dialogs :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) > .shelf-dock-tools {
+        max-block-size: min(48%, 18rem);
+    }
+
+    .shelf-dock-dialogs:has(:is([role="alertdialog"], .ayah-recording-modal, [data-shelf-alarm],
+        [data-shelf-language-selection], [data-language-download], [aria-labelledby="measurement-title"]))::before {
         content: "";
         position: fixed;
         inset: 0;
@@ -646,6 +664,9 @@
     }
 
     .shelf-dock-dialogs .app-modal.fixed.inset-0[data-covered="true"] { pointer-events: none; }
+    .shelf-dock-dialogs .settings-dialog:has(> .app-modal.fixed .app-modal-panel) > .settings-window {
+        visibility: hidden;
+    }
     .shelf-dock-dialogs .modal-branded-title :is(h1, h2, h3),
     .shelf-dock-dialogs :is(h1, h2, h3).modal-branded-title { overflow-wrap: anywhere; }
     .shelf-dock-dialogs .modal-title-icon { flex-shrink: 0; }

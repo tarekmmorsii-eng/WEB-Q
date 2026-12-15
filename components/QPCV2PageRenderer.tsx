@@ -344,6 +344,7 @@ interface QPCV2PageRendererProps {
     memorizationRatings?: MemorizationRating[];
     surahRatings?: { surahNumber: number; rating: 'weak' | 'medium' | 'good'; isUnified?: boolean }[];
     verseBookmarks?: VerseBookmark[];
+    isPageBookmarked?: boolean;
     onRateAyah?: (surahNumber: number, ayahNumber: number, rating: 'weak' | 'medium' | 'good' | null) => void;
     onRateSurah?: (surahNumber: number) => void;
     colorStopSigns?: boolean;
@@ -382,6 +383,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     memorizationRatings = [],
     surahRatings = [],
     verseBookmarks = [],
+    isPageBookmarked = false,
     onRateAyah,
     onRateSurah,
     colorStopSigns = true,
@@ -721,20 +723,23 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     }, [highlightedAyah, playingAyahId, pageData, pageNumber, isDarkMode, toggleState, deviceType, orientation, isReadingView]);
 
     useEffect(() => {
-        if (!isReadingView) return;
-        const target = highlightedAyah || (playingAyahId ? {
+        if (!isActive || pageData?.pageNumber !== pageNumber || (!isReadingView && !webShelfPage)) return;
+        const target = highlightedAyah || (isReadingView && playingAyahId ? {
             surah: Number(playingAyahId.split('-')[0]), ayah: Number(playingAyahId.split('-')[1]),
         } : null);
         if (!target) return;
         const frame = requestAnimationFrame(() => {
             const word = linesContainerRef.current?.querySelector<HTMLElement>(`[data-word-surah="${target.surah}"][data-word-ayah="${target.ayah}"]`);
-            const scroll = word?.closest('.enlarged-reading-scroll');
+            const scroll = word?.closest<HTMLElement>(isReadingView ? '.enlarged-reading-scroll' : '.swiper-slide');
             if (!word || !scroll) return;
             const bounds = scroll.getBoundingClientRect(), rect = word.getBoundingClientRect();
-            if (rect.top < bounds.top || rect.bottom > bounds.bottom) word.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
+                scroll.scrollTo({ top: scroll.scrollTop + rect.top - bounds.top - (scroll.clientHeight - rect.height) / 2,
+                    behavior: 'smooth' });
+            }
         });
         return () => cancelAnimationFrame(frame);
-    }, [isReadingView, highlightedAyah, playingAyahId, pageData]);
+    }, [isActive, isReadingView, webShelfPage, highlightedAyah, playingAyahId, pageData, pageNumber]);
 
     // --- Device Detection & Resize Handler ---
     useEffect(() => {
@@ -1537,7 +1542,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     }, [pageNumber]);
 
     const webCommentary = useMemo(() => {
-        if (!isReadingView || !webReadingTafsir || !pageData) return;
+        if (!webReadingTafsir || !pageData) return;
         const ends: { key: string; surah: number; ayah: number }[] = [];
         const hiddenVerses = new Set<string>();
         pageData.lines.forEach((line, lineIndex) => {
@@ -1564,7 +1569,25 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             previous = verse;
         }
         return blocks;
-    }, [isReadingView, webReadingTafsir, pageData, mode, isHidden]);
+    }, [webReadingTafsir, pageData, mode, isHidden]);
+
+    const renderWebTafsir = (word: AdaptedWord) => {
+        if (!word.isEnd || !webReadingTafsir) return null;
+        const verseKey = word.surah + ':' + word.ayah;
+        const block = webCommentary?.get(verseKey);
+        if (!block || block.hidden) return null;
+        const passage = block.passage === undefined ? undefined : webReadingTafsir.passages[block.passage];
+        const label = block.first === word.ayah ? formatNumber(word.ayah, language)
+            : `${formatNumber(block.first, language)}–${formatNumber(word.ayah, language)}`;
+        return (
+            <article key={verseKey} data-web-tafsir-verse={verseKey} className="web-tafsir-card"
+                lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
+                <h3>{t.tafsirAyah} · {label}</h3>
+                <p>{passage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
+                {passage?.footnotes && <p className="web-tafsir-footnotes">{passage.footnotes}</p>}
+            </article>
+        );
+    };
 
     // --- Styling Helpers ---
     const containerStyles = useMemo<React.CSSProperties>(() => {
@@ -2094,6 +2117,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 className
             )}
             data-web-tajweed-page={showWebTajweed ? pageNumber : undefined}
+            data-web-tafsir-page={webReadingTafsir ? pageNumber : undefined}
             style={{
                 ...(isReadingView ? { fontFamily: fontName } : containerStyles),
                 backgroundColor: 'var(--bg-primary)',
@@ -2147,12 +2171,24 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                     const sIndex = currentSurahNum - 1;
                     const surahName = t.surahNames[sIndex] || '...';
                     const surahDisplay = language === 'ar' ? `${t.surahPrefix} ${surahName}` : `${surahName} ${t.surah}`;
-                    const pageNumDisplay = formatNumber(pageNumber, language);
+                    const pageNumberOnRight = pageNumber % 2 !== 0;
+                    const pageNumDisplay = (
+                        <span className="relative">
+                            {formatNumber(pageNumber, language)}
+                            {isPageBookmarked && (
+                                <Bookmark width={13} height={22} preserveAspectRatio="none" fill="currentColor"
+                                    className="pointer-events-none absolute text-red-700 dark:text-red-400"
+                                    style={{ top: 'calc(50% - 4px)',
+                                        [pageNumberOnRight ? 'insetInlineStart' : 'insetInlineEnd']: 'calc(100% + 7px)' }}
+                                    data-page-bookmark={pageNumber} role="img" aria-label={t.bookmark} />
+                            )}
+                        </span>
+                    );
 
                     return (
                         <>
-                            <span className="text-right whitespace-nowrap overflow-hidden text-ellipsis">
-                                {pageNumber % 2 !== 0 ? pageNumDisplay : surahDisplay}
+                            <span className={clsx("text-right whitespace-nowrap min-w-0", !pageNumberOnRight && "truncate")}>
+                                {pageNumberOnRight ? pageNumDisplay : surahDisplay}
                             </span>
 
                             <div className="flex flex-col items-center justify-center gap-0 px-2 opacity-90">
@@ -2176,8 +2212,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                 })()}
                             </div>
 
-                            <span className="text-left whitespace-nowrap overflow-hidden text-ellipsis">
-                                {pageNumber % 2 === 0 ? pageNumDisplay : surahDisplay}
+                            <span className={clsx("text-left whitespace-nowrap min-w-0", pageNumberOnRight && "truncate")}>
+                                {pageNumberOnRight ? surahDisplay : pageNumDisplay}
                             </span>
                         </>
                     );
@@ -2190,7 +2226,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 width: !isReadingView && isNativeApp && (deviceType === 'mobile' || deviceType === 'tablet') ? '96%' : '100%'
             }}>
                 {pageData.lines.map((line, idx) => (
-                    <div key={`line-${idx}`}
+                    <React.Fragment key={`line-${idx}`}>
+                    <div
                         data-line-type={line.lineType}
                         data-is-centered={line.isCentered}
                         data-line-index={idx}
@@ -2233,8 +2270,6 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const verseKey = word.surah + ':' + word.ayah;
                                         const decoration = word.isEnd ? verseDecorations.get(`${word.surah}-${word.ayah}`) : undefined;
                                         const isWitnessWord = !word.isEnd && tajweedWitness?.verse === verseKey && tajweedWitness.focus.includes(word.word);
-                                        const tafsirBlock = word.isEnd ? webCommentary?.get(verseKey) : undefined;
-                                        const tafsirPassage = tafsirBlock?.passage === undefined ? undefined : webReadingTafsir?.passages[tafsirBlock.passage];
                                         const tajweedWordFont = showWebTajweed && !word.isEnd
                                             ? getWebTajweedWordFont(pageNumber, verseKey + ':' + word.word, shouldHide, isDarkMode) : undefined;
                                         const review = !word.isEnd ? wordReviews[wordReviewKey(word.surah, word.ayah, word.word)] : undefined;
@@ -2486,15 +2521,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                         }} />
                                                     )}
                                                 </span>
-                                                {webReadingTafsir && tafsirBlock && !tafsirBlock.hidden && (
-                                                    <div data-web-tafsir-verse={verseKey} className="web-tafsir-card"
-                                                        lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
-                                                        <h3>{t.tafsirAyah}{tafsirBlock.first !== word.ayah &&
-                                                            ` · ${formatNumber(tafsirBlock.first, language)}–${formatNumber(word.ayah, language)}`}</h3>
-                                                        <p>{tafsirPassage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
-                                                        {tafsirPassage?.footnotes && <p className="web-tafsir-footnotes">{tafsirPassage.footnotes}</p>}
-                                                    </div>
-                                                )}
+                                                {isReadingView && webCommentary && renderWebTafsir(word)}
                                                 {!isReadingView && !isSpecialPage && !line.isCentered && wIdx < line.words.length - 1 && (() => {
                                                     // In unified shadow modes: skip spacer between hidden words of same ayah
                                                     if (mode === ViewMode.HIDE_ALL_AYAHS || mode === ViewMode.HIDE_RANDOM_AYAHS || (mode === ViewMode.TOGGLE_FIRST_WORD && toggleState === 1) || (mode === ViewMode.TOGGLE_LAST_WORD && toggleState === 1)) {
@@ -2514,6 +2541,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                             );
                         })()}
                     </div>
+                    {!isReadingView && webCommentary && line.words.map(renderWebTafsir)}
+                    </React.Fragment>
                 ))}
 
                 {selectedWordMeaning && (

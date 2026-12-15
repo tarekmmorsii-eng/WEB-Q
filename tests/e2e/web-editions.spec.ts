@@ -56,21 +56,29 @@ test('renders the last page of the colored Mushaf and permits switching to tafsi
     await expect(page.locator('.swiper-slide-active [data-web-tajweed-page="604"] [data-line-type="ayah"]').first())
         .toHaveCSS('font-family', /p604-tajweed-v4/);
     await chooseEdition(page, 'tafsir');
-    await expect(page.locator('[data-web-tafsir-verse="114:6"]')).toBeVisible();
+    const tafsir = page.locator('.swiper-slide-active [data-web-tafsir-verse="114:6"]');
+    await expect(tafsir).toBeVisible();
+    await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('[data-web-tafsir-source]')).toContainText('المختصر في تفسير القرآن الكريم');
     await page.locator('[data-web-tafsir-controls] select').selectOption('en');
-    await expect(page.locator('[data-web-tafsir-verse="114:6"]')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('[data-web-tafsir-verse="114:6"]')).toHaveAttribute('dir', 'ltr');
+    await expect(tafsir).toHaveAttribute('lang', 'en');
+    await expect(tafsir).toHaveAttribute('dir', 'ltr');
     await expect(page.locator('[data-web-tafsir-controls] option')).toHaveCount(20);
 });
 
-test('reads Tafsir from the beginning and returns to the original reading layout', async ({ page }) => {
+test('keeps Tafsir and reading magnification independent', async ({ page }) => {
     await openReader(page, 1);
     await chooseEdition(page, 'tafsir');
-    const tafsir = page.locator('[data-web-tafsir-verse="1:1"]');
+    const tafsir = page.locator('.swiper-slide-active [data-web-tafsir-verse="1:1"]');
     await expect(tafsir.locator('p').first()).not.toBeEmpty();
     await expect(tafsir).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('[data-web-tafsir-source]')).toContainText('CC BY 4.0');
+    await page.locator('#enlarged-reading-toggle').click();
+    const magnified = page.locator('[data-enlarged-reading]');
+    await expect(magnified.locator('[data-web-tafsir-verse="1:1"]')).toBeVisible();
+    await page.locator('#enlarged-reading-toggle').click();
+    await expect(tafsir).toBeVisible();
     await chooseEdition(page, 'tafsir');
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-word-surah="1"]').first()).toBeVisible();
@@ -121,7 +129,7 @@ test('runs a current-page quiz and opens a real witness in the Mushaf', async ({
     const [surah, ayah] = (await witness.getAttribute('data-open-witness-verse'))!.split(':');
     const focusedWords = (await witness.getAttribute('data-open-witness-words'))!.split(',');
     await witness.click();
-    await expect(lesson).toHaveCount(0);
+    await expect(lesson.locator('[data-witnesses-page="2"]')).toBeVisible();
     for (const position of focusedWords) {
         await expect(page.locator('.swiper-slide-active ' +
             '[data-word-surah="' + surah + '"][data-word-ayah="' + ayah + '"][data-tajweed-witness-word="' + position + '"]')).toBeVisible();
