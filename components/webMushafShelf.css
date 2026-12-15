@@ -325,7 +325,7 @@
 
 .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page {
     --shelf-glyph-size: min(5.28cqw, clamp(22px, 4.23cqh, 37px));
-    --shelf-line-pitch: calc(1.52 * var(--shelf-glyph-size));
+    --shelf-line-pitch: calc(2 * var(--shelf-glyph-size) + 5px);
     --shelf-script-measure: calc(18.35 * var(--shelf-glyph-size));
     --shelf-page-margin: clamp(6px, 1.45cqw, 16px);
 
@@ -549,7 +549,6 @@
 }
 
 @media (max-width: 360px) {
-    .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page { --shelf-line-pitch: calc(1.64 * var(--shelf-glyph-size)); }
     .shelf-reading-actions .shelf-action-label { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
     .shelf-reading-actions .shelf-action { min-inline-size: 36px; }
 }

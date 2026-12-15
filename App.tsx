@@ -3224,7 +3224,7 @@ export default function App() {
     <QPCV2PageRenderer
       key={`page-${settings.language}-${settings.defaultFontSize}-${settings.enableWordLongPressAudio}`}
       pageNumber={p}
-      webShelfPage={showWebShelf && enlargedFontSize === undefined}
+      webShelfPage={showWebShelf}
       tajweedWitness={tajweedWitness?.page === p ? tajweedWitness : undefined}
       showWebTajweed={readingEditions.tajweed && readingEditions.readyFontPages.has(p)}
       webReadingTafsir={enlargedFontSize ? readingEditions.edition : undefined}

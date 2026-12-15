@@ -214,6 +214,7 @@ interface AyahSeparatorProps {
     surahNumber?: number;
     ayahNumber: number;
     accentColor: string;
+    bookmarked?: boolean;
     rating?: 'weak' | 'medium' | 'good' | null;
     deviceType?: 'mobile' | 'tablet' | 'desktop';
     orientation?: 'portrait' | 'landscape';
@@ -224,7 +225,7 @@ interface AyahSeparatorProps {
 }
 
 const AyahSeparator: React.FC<AyahSeparatorProps> = ({
-    surahNumber, ayahNumber, accentColor, rating, deviceType = 'desktop', orientation = 'portrait', language = 'ar',
+    surahNumber, ayahNumber, accentColor, bookmarked, rating, deviceType = 'desktop', orientation = 'portrait', language = 'ar',
     mutashabihatType = 'none', onMutashabihatClick, id
 }) => {
     const arabicNumber = formatNumber(ayahNumber, language);
@@ -277,6 +278,19 @@ const AyahSeparator: React.FC<AyahSeparatorProps> = ({
                     <path d="M45,15 C60,13 82,25 85,50 C88,75 70,85 48,85 C26,85 15,75 14,52 C13,29 30,17 45,15" opacity="0.8" strokeWidth="2" />
                     <path d="M55,18 C70,20 80,30 82,52 C84,74 75,82 55,82 C35,82 20,74 22,50 C24,26 40,16 55,18" opacity="0.6" strokeWidth="1.5" />
                 </g>
+                {bookmarked && (
+                    <Bookmark
+                        data-ayah-bookmark-marker
+                        x={28}
+                        y={-6}
+                        size={44}
+                        className="pointer-events-none text-amber-600 dark:text-amber-400"
+                        fill="currentColor"
+                        stroke="var(--bg-primary)"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                    />
+                )}
                 <text
                     className="ayah-text"
                     x="50"
@@ -2075,7 +2089,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             translate="no"
             className={clsx(
                 isReadingView ? "reading-page-qpc relative notranslate" : "mushaf-page-qpc w-full mx-auto flex flex-col justify-between px-2 pb-2 pt-0 shadow-lg mt-0 mb-0 rounded-sm relative notranslate",
-                webShelfPage && "shelf-mushaf-page",
+                webShelfPage && !isReadingView && "shelf-mushaf-page",
                 !isReadingView && isSpecialPage && "special-page-frame",
                 className
             )}
@@ -2217,6 +2231,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const shouldHide = isHidden(idx, wIdx) && !word.isEnd;
                                         const wordId = getId(idx, wIdx);
                                         const verseKey = word.surah + ':' + word.ayah;
+                                        const decoration = word.isEnd ? verseDecorations.get(`${word.surah}-${word.ayah}`) : undefined;
                                         const isWitnessWord = !word.isEnd && tajweedWitness?.verse === verseKey && tajweedWitness.focus.includes(word.word);
                                         const tafsirBlock = word.isEnd ? webCommentary?.get(verseKey) : undefined;
                                         const tafsirPassage = tafsirBlock?.passage === undefined ? undefined : webReadingTafsir?.passages[tafsirBlock.passage];
@@ -2426,7 +2441,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                         // كلمة طبيعية (خارجة عن النظام): لا شيء → النقرة تمر لإظهار/إخفاء القوائم.
                                                     }}
                                                 >
-                                                    {word.isEnd && verseDecorations.get(`${word.surah}-${word.ayah}`)?.bookmarked && (
+                                                    {!webShelfPage && decoration?.bookmarked && (
                                                         <div className="absolute left-1/2 -translate-x-1/2 text-amber-500 animate-in zoom-in duration-200 z-10 drop-shadow-sm select-none pointer-events-none" style={{ bottom: '100%', marginBottom: deviceType === 'desktop' ? '-6px' : '-5px' }}>
                                                             <Bookmark size={14} fill="currentColor" />
                                                         </div>
@@ -2434,22 +2449,18 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
                                                     {word.isEnd ? (
                                                         <span className="ayah-number-wrapper" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                                                            {(() => {
-                                                                const decoration = verseDecorations.get(`${word.surah}-${word.ayah}`);
-                                                                return (
-                                                                    <AyahSeparator
-                                                                        id={isActive && word.surah === 1 && word.ayah === 1 ? 'tour-ayah-number' : undefined}
-                                                                        surahNumber={word.surah}
-                                                                        ayahNumber={word.ayah}
-                                                                        accentColor={accentColor}
-                                                                        deviceType={deviceType}
-                                                                        orientation={orientation}
-                                                                        rating={decoration?.rating ?? null}
-                                                                        language={language}
-                                                                        mutashabihatType={decoration?.mutashabihatType ?? 'none'}
-                                                                    />
-                                                                );
-                                                            })()}
+                                                            <AyahSeparator
+                                                                id={isActive && word.surah === 1 && word.ayah === 1 ? 'tour-ayah-number' : undefined}
+                                                                surahNumber={word.surah}
+                                                                ayahNumber={word.ayah}
+                                                                accentColor={accentColor}
+                                                                deviceType={deviceType}
+                                                                orientation={orientation}
+                                                                bookmarked={webShelfPage && decoration?.bookmarked}
+                                                                rating={decoration?.rating ?? null}
+                                                                language={language}
+                                                                mutashabihatType={decoration?.mutashabihatType ?? 'none'}
+                                                            />
                                                         </span>
                                                     ) : (
                                                         <span style={showWebTajweed && shouldHide ? { visibility: 'hidden' } : undefined} dangerouslySetInnerHTML={{

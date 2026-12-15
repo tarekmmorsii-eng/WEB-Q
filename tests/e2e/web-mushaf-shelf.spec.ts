@@ -20,7 +20,7 @@ const category = (page: Page, id: string) => page.locator(`[data-shelf-category=
 const panel = (page: Page) => page.locator('[data-shelf-panel]');
 const action = (page: Page, id: string) => panel(page).locator(`[data-shelf-action="${id}"]`);
 
-test('the original Mushaf on a short desktop keeps readable, closely spaced lines and scrolls to the last verse', async ({ page }) => {
+test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse numbers and scrolls to the last verse', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 696 });
     await openMushaf(page, 'ar', 'classic-mushaf', 3);
     const slide = page.locator('main .swiper-slide-active');
@@ -29,14 +29,36 @@ test('the original Mushaf on a short desktop keeps readable, closely spaced line
 
     const type = await ayahLines.evaluateAll(lines => {
         const firstGlyph = lines[0].querySelector('[data-word-ayah] > span')!;
-        const gaps = lines.flatMap(line => {
+        const wordGaps = lines.flatMap(line => {
             const words = Array.from(line.querySelectorAll(':scope > [data-word-ayah]'), word => word.getBoundingClientRect());
             return words.slice(1).map((word, index) => words[index].left - word.right);
         });
-        return { fontSize: parseFloat(getComputedStyle(firstGlyph).fontSize), largestGap: Math.max(...gaps) };
+        const lineTops = lines.map(line => line.getBoundingClientRect().top);
+        const linePitches = lineTops.slice(1).map((top, index) => top - lineTops[index]);
+        return {
+            fontSize: parseFloat(getComputedStyle(firstGlyph).fontSize),
+            largestWordGap: Math.max(...wordGaps),
+            smallestPitch: Math.min(...linePitches),
+            largestPitch: Math.max(...linePitches)
+        };
     });
     expect(type.fontSize).toBeGreaterThanOrEqual(27);
-    expect(type.largestGap).toBeLessThanOrEqual(16);
+    expect(type.largestWordGap).toBeLessThanOrEqual(16);
+    expect(type.smallestPitch).toBeGreaterThanOrEqual(type.fontSize * 2 + 4);
+    expect(type.largestPitch - type.smallestPitch).toBeLessThan(1);
+
+    const verse = slide.locator('[data-open-ayah-options="2:9"]');
+    await verse.click();
+    const options = page.locator('[data-ayah-options]');
+    await options.locator('[data-ayah-bookmark]').click();
+    await expect(options).toHaveCount(0);
+    const marker = verse.locator('.ayah-separator-container [data-ayah-bookmark-marker] path');
+    await expect(marker).toBeVisible();
+    const ribbon = (await marker.boundingBox())!;
+    const border = (await verse.locator('.ayah-border-group').boundingBox())!;
+    expect(Math.abs(ribbon.x + ribbon.width / 2 - (border.x + border.width / 2))).toBeLessThan(2);
+    expect(ribbon.y + ribbon.height).toBeGreaterThan(border.y);
+    expect(ribbon.y + ribbon.height).toBeLessThan(border.y + border.height * .35);
 
     const lastLine = ayahLines.last();
     await expect(lastLine).not.toBeInViewport();
@@ -57,12 +79,10 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(category(page, 'reading')).toHaveAttribute('aria-expanded', 'true');
     await expect(action(page, 'tajweed')).toBeVisible();
     await expect(action(page, 'tafsir')).toBeVisible();
-    await expect.poll(() => main.evaluate(frame => {
-        const active = frame.querySelector('.swiper-slide-active');
-        const lines = active?.querySelectorAll('.qpc-v2-line');
-        const lastLine = lines?.[lines.length - 1];
-        return Boolean(lastLine && lastLine.getBoundingClientRect().bottom <= frame.getBoundingClientRect().bottom + 1);
-    })).toBe(true);
+    const activePage = main.locator('.swiper-slide-active');
+    await activePage.evaluate(slide => { slide.scrollTop = slide.scrollHeight; });
+    await expect(activePage.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .98 });
+    await activePage.evaluate(slide => { slide.scrollTop = 0; });
 
     // Browser keyboard activation must still work while the Mushaf listens for Space to reveal words.
     const review = category(page, 'review');
