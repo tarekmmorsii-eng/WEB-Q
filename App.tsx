@@ -5,7 +5,7 @@ import { personalRecitationText } from './i18n/personalRecitationText';
 import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter, type RecitationVerse } from './services/personalRecitations';
 import { dismissDialogStep } from './hooks/useDialogBack';
 import { WebTafsirEditionControls, WebTajweedColors } from './components/WebReadingEditions';
-import { WebMobileShelf, WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
+import { WebMobileRecitationPlayer, WebMobileShelf, WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type MobileRecitationPlayerHandle, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
 import { WebShelfDialogs, WebShelfDialogPolicy, WebShelfDialogTarget, useDesktopWebShelf, useWideWebShelf } from './components/WebShelfDialogs';
 import { webShelfTourSteps } from './utils/webShelfTourSteps';
 import type { ReadingPracticeTab } from './components/WebReadingPracticePanel';
@@ -667,6 +667,7 @@ export default function App() {
     return stored;
   });
   const [audioModeActive, setAudioModeActive] = useState(false);
+  const mobileRecitationPlayer = useRef<MobileRecitationPlayerHandle>(null);
   const [reciterSurahs, setReciterSurahs] = useState<LocalReciter | null>(null);
   const [recordedStartPage, setRecordedStartPage] = useState<number | null>(null);
   const hasRecordedStart = recordedStartPage === currentPage;
@@ -836,6 +837,7 @@ export default function App() {
   const openAudioPlayer = useCallback(() => {
     revealMushafText();
     setAudioModeActive(true);
+    mobileRecitationPlayer.current?.show();
   }, [revealMushafText]);
 
   const handleAyahClickForAudio = async (surah: number, ayah: number) => {
@@ -2055,7 +2057,15 @@ export default function App() {
     }
   }, [isIndexOpen, isSettingsOpen, isTourActive, tajweedLearningScreen, handleUiInteraction]);
 
-  const handleContentTap = () => {
+  const keepMobileRecitationPlayerVisible = () => mobileRecitationPlayer.current?.keepVisible();
+
+  const handleContentTap = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target;
+    if (mobileRecitationPlayer.current && !event.defaultPrevented && event.detail > 0
+        && target instanceof Element && event.currentTarget.contains(target)
+        && !target.closest('[data-word-surah], [data-line-type="surah_name"], .word-meaning-tooltip, [role="button"], [role="dialog"], button, a, input, select, textarea, label, summary')) {
+      mobileRecitationPlayer.current.show();
+    }
     if (showUi) {
       setShowUi(false);
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -3258,7 +3268,7 @@ export default function App() {
   const shelfQuiz: ShelfAction = { id: 'quiz', label: language === 'ar' ? 'اختبار المتشابهات' : t.webMutashabihatQuiz.entry, icon: ListChecks, dialog: true,
     onClick: trigger => openWebMutashabihatQuiz('similarities', trigger) };
   const shelfPlay: ShelfAction = { id: 'audio-player', label: shelfLabels.recitationPlayer ?? t.ayahRecitation, icon: PlayCircle,
-    active: audioModeActive, onClick: () => audioModeActive ? closeAudioPlayer() : openAudioPlayer() };
+    active: audioModeActive, onClick: () => audioModeActive && !mobileShelf ? closeAudioPlayer() : openAudioPlayer() };
   const shelfGroups: ShelfGroups = {
     reading: [
       shelfIndex, readingActions.search,
@@ -3486,6 +3496,9 @@ export default function App() {
         data-mobile-shelf={mobileShelf || undefined}
         data-web-shelf-theme={showWebShelf ? currentTheme.id : undefined}
         data-dialog-high-contrast={currentTheme.id === HIGH_CONTRAST_THEME_ID || undefined}
+        onPointerDownCapture={mobileShelf ? keepMobileRecitationPlayerVisible : undefined}
+        onPointerUpCapture={mobileShelf ? keepMobileRecitationPlayerVisible : undefined}
+        onPointerCancelCapture={mobileShelf ? keepMobileRecitationPlayerVisible : undefined}
         className={clsx(
           "w-full flex flex-col relative transition-colors duration-300",
           showWebShelf || isTouchDevice ? "h-[100dvh] overflow-hidden" : "min-h-[100vh] overflow-visible"
@@ -3555,7 +3568,7 @@ export default function App() {
           <WebMobileShelf t={t} language={language} title={shelfSurahTitle(firstAyahOnPage?.surah?.number)}
             juz={firstAyahOnPage?.juz} groups={shelfGroups} drawerRef={mobileShelfDrawer}
             tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
-            audio={audioModeActive ? readerAudioPlayer : null} tajweed={tajweedControls} />
+            tajweed={tajweedControls} />
         ) : showWebShelf ? (
           <WebShelfHeader t={t} />
         ) : <Header
@@ -3685,6 +3698,11 @@ export default function App() {
         </main>
         {!showWebShelf && readerAudioPlayer}
         </div>
+        {mobileShelf && audioModeActive && (
+          <WebMobileRecitationPlayer controlsRef={mobileRecitationPlayer} dir={t.dir} label={shelfPlay.label}>
+            {readerAudioPlayer}
+          </WebMobileRecitationPlayer>
+        )}
         {showWebShelf && (
           <div className="shelf-reader-pages" dir={t.dir}>
             <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
@@ -3992,6 +4010,7 @@ export default function App() {
               showLegacyBottomBarOptions={!showWebShelf}
               showMeasurementChoice={!mobileWeb}
               showSwipeUpGesture={!mobileWeb}
+              showReaderShortcuts={desktopShelfLayout}
               switchGuard={dockWebTools ? settingsSwitchGuard : undefined}
               covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || shelfTourOpen}
               onClose={() => setIsSettingsOpen(false)}

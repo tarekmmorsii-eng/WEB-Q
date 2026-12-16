@@ -62,6 +62,7 @@ interface SettingsProps {
     showLegacyBottomBarOptions?: boolean;
     showMeasurementChoice?: boolean;
     showSwipeUpGesture?: boolean;
+    showReaderShortcuts?: boolean;
     initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -140,7 +141,7 @@ export default function Settings({
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onOpenQuiz,
     onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, showMeasurementChoice = true,
-    showSwipeUpGesture = true, initialDestination,
+    showSwipeUpGesture = true, showReaderShortcuts = !isNative, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -551,7 +552,7 @@ export default function Settings({
                                 onChange={checked => setDraft('gestureSwipeUp', checked)} />}
                         </details>
 
-                        {!isNative && <details data-settings-reader-shortcuts className="settings-options-group">
+                        {showReaderShortcuts && <details data-settings-reader-shortcuts className="settings-options-group">
                             <summary className="settings-options-title">{shelfLabels.shortcuts}</summary>
                             {moreShortcutOptions.map(({ id, label, icon }) => (
                                 <SettingsToggle key={id} shortcut={id} label={label} icon={icon}

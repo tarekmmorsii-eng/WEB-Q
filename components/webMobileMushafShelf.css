@@ -144,9 +144,9 @@
 .mobile-shelf-drawer .mobile-shelf-accessory[hidden] { display: none; }
 
 [data-mobile-shelf] .shelf-workspace {
-    grid-template-areas: "reader" "pages";
+    grid-template-areas: "reader" "recitation" "pages";
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     inline-size: min(100%, var(--mobile-shelf-width));
     gap: 0;
     padding: 0;
@@ -154,6 +154,19 @@
 [data-mobile-shelf] :is(.shelf-dock, .shelf-dock-dialogs) { display: contents; }
 [data-mobile-shelf] :is(.shelf-reader, .shelf-reader-pages) { gap: 0; max-inline-size: none; }
 [data-mobile-shelf] .shelf-reading-main { border: 0; border-radius: 0; box-shadow: none; }
+.mobile-shelf-player {
+    grid-area: recitation;
+    inline-size: min(calc(100% - 16px), 28rem);
+    max-block-size: none;
+    margin: 6px auto 8px;
+    overflow: visible;
+}
+.mobile-shelf-player[hidden] { display: none; }
+.mobile-shelf-player .shelf-audio-player {
+    border-color: var(--shelf-line);
+    background: var(--shelf-card);
+    box-shadow: 0 4px 14px #241a141a;
+}
 [data-mobile-shelf] .shelf-pages {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

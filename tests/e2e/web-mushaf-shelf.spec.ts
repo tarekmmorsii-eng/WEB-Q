@@ -622,23 +622,31 @@ test('mobile keeps the five shelf sections in a drawer with working reader tools
         await expect(panel(page)).toHaveAttribute('data-shelf-panel', 'audio');
         expect((await readingFrame.boundingBox())!.height).toBe(closedHeight);
         await action(page, 'audio-player').tap();
-        const player = drawer.locator('[data-shelf-embedded-player]');
+        await expect(drawer).toBeHidden();
+        await expect(drawer.locator('[data-shelf-embedded-player]')).toHaveCount(0);
+        const player = page.locator('[data-mobile-recitation-player]');
         await expect(player).toBeVisible();
         await expect(player.locator('select')).toBeVisible();
+        const [frame, playerBox, pages] = await Promise.all([
+            readingFrame.boundingBox(), player.boundingBox(), page.locator('[data-shelf-page-navigation]').boundingBox(),
+        ]);
+        expect(playerBox!.y).toBeGreaterThan(frame!.y + frame!.height);
+        expect(pages!.y).toBeGreaterThan(playerBox!.y + playerBox!.height);
+        await expect(readingFrame.locator('.swiper-slide-active [data-word-surah]').last()).toBeInViewport({ ratio: 1 });
+        await player.getByRole('button', { name: 'إغلاق', exact: true }).tap();
+        await expect(player).toHaveCount(0);
+        await menu.tap();
         await category(page, 'reading').tap();
         await action(page, 'tajweed').tap();
         const legend = page.locator('[data-shelf-reader-tools] [data-web-tajweed-colors]');
         await expect(legend).toHaveAttribute('open', '');
         await expect(legend.locator('li').last()).toBeInViewport();
-        await expect(player).toBeHidden();
         expect((await readingFrame.boundingBox())!.height).toBe(closedHeight);
         await closeDrawer.tap();
         await expect(drawer).toBeHidden();
         await expect(menu).toBeFocused();
         await menu.tap();
         await category(page, 'audio').tap();
-        await player.getByRole('button', { name: 'إغلاق', exact: true }).tap();
-        await expect(player).toHaveCount(0);
         await action(page, 'recordings-library').tap();
         const library = page.locator('[data-shelf-dialogs] [data-personal-recitations]');
         await expect(library).toBeVisible();
@@ -701,6 +709,7 @@ test('mobile swipe up keeps reading tools in the shelf', async ({ browser, baseU
         await action(page, 'reading-settings').tap();
         const readingSettings = settings.locator('[data-settings-section="reading"]');
         await expect(readingSettings).toBeVisible();
+        await expect(readingSettings.locator('[data-settings-reader-shortcuts]')).toHaveCount(0);
         await readingSettings.getByText('إيماءات اللمس (للموبايل والتابلت)', { exact: true }).tap();
         await expect(readingSettings.getByRole('checkbox', { name: 'سحب للأعلى (الإعدادات)' })).toHaveCount(0);
     } finally {

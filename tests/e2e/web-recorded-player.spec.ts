@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Locator, type Page } from '@playwright/test';
+import { chromium, devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
@@ -169,6 +169,34 @@ test('plays an imported recitation inside the Mushaf from its first saved verse'
     expect(clips[1].duration).toBeCloseTo(.62, 2);
     expect(clips.every(clip => clip.currentTime > 0)).toBe(true);
     await expect(page.getByText(/غير مسجّلة لهذا القارئ/)).toContainText(/[٥5]/);
+});
+
+test('mobile recitation controls hide while playing and return on a tap outside the words', async ({ browser, baseURL }) => {
+    test.setTimeout(55_000);
+    const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    try {
+        const page = await context.newPage();
+        await openReader(page);
+        const library = await importRecitationFromLibrary(page, [{ surah: 2, ayah: 17, duration: 16 }]);
+        await library.getByRole('button', { name: 'البقرة', exact: true }).tap();
+        const player = page.locator('[data-mobile-recitation-player]');
+        await expect(player.locator('#tour-audio-player')).toHaveAttribute('data-selected-reciter', 'local:' + authorId);
+        await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).tap();
+        const playPause = player.locator('.shelf-playback-controls').getByRole('button', { name: 'تلاوة الآية', exact: true });
+        await expect(playPause).toHaveAttribute('aria-pressed', 'true');
+        await expect(player).toBeHidden({ timeout: 8000 });
+
+        const active = page.locator('main .swiper-slide-active');
+        await active.locator('[data-word-surah]:not([data-open-ayah-options])').first().tap();
+        await expect(player).toBeHidden();
+        await active.locator('.page-header').tap();
+        await expect(player).toBeVisible();
+        await expect(playPause).toHaveAttribute('aria-pressed', 'true');
+        await expect.poll(async () => (await playback(page)).length, { timeout: 19000 }).toBe(1);
+        expect((await playback(page))[0].currentTime).toBeCloseTo(16, 1);
+    } finally {
+        await context.close();
+    }
 });
 
 test('keeps all right-hand menus fully visible during recitation with the Tajweed legend open', async ({ page }) => {

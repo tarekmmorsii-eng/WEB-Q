@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Menu, Wrench, X, type LucideIcon } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
@@ -87,14 +87,13 @@ export function WebShelfHeader({ t }: { t: Translations }) {
     );
 }
 
-export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, audio, tajweed, tourCategory }: {
+export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, tajweed, tourCategory }: {
     t: Translations;
     language: Language;
     title?: string;
     juz?: number;
     groups: ShelfGroups;
     drawerRef: RefObject<HTMLDialogElement | null>;
-    audio?: ReactNode;
     tajweed?: ReactNode;
     tourCategory?: ShelfCategory;
 }) {
@@ -145,9 +144,8 @@ export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, aud
                                 <ShelfButton key={action.id} dir={t.dir} variant="card" action={{
                                     ...action,
                                     onClick: trigger => {
-                                        // The player and legend are visible within their sections.
-                                        // Other direct actions return to the reader to show the result.
-                                        if (!action.dialog && action.id !== 'audio-player' && action.id !== 'tajweed') close();
+                                        // The legend stays in the drawer. Other direct actions return to the reader.
+                                        if (!action.dialog && action.id !== 'tajweed') close();
                                         action.onClick(trigger);
                                     },
                                 }} />
@@ -157,10 +155,51 @@ export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, aud
                 </div>
                 {tajweed && <div className="shelf-reader-tools mobile-shelf-accessory" hidden={selected !== 'reading'}
                     data-shelf-reader-tools>{tajweed}</div>}
-                {audio && <div className="shelf-reader-tools mobile-shelf-accessory" hidden={selected !== 'audio'}
-                    data-shelf-reader-tools>{audio}</div>}
             </dialog>
         </header>
+    );
+}
+
+export type MobileRecitationPlayerHandle = {
+    show: () => void;
+    keepVisible: () => void;
+};
+
+export function WebMobileRecitationPlayer({ controlsRef, dir, label, children }: {
+    controlsRef: RefObject<MobileRecitationPlayerHandle | null>;
+    dir: Translations['dir'];
+    label: string;
+    children: ReactNode;
+}) {
+    const [visible, setVisible] = useState(true);
+    const idleTimer = useRef<number | undefined>(undefined);
+    const clearIdleTimer = useCallback(() => window.clearTimeout(idleTimer.current), []);
+    const restartIdleTimer = useCallback(() => {
+        clearIdleTimer();
+        idleTimer.current = window.setTimeout(() => setVisible(false), 5_000);
+    }, [clearIdleTimer]);
+
+    useEffect(() => {
+        restartIdleTimer();
+        return clearIdleTimer;
+    }, [clearIdleTimer, restartIdleTimer]);
+
+    useImperativeHandle(controlsRef, () => ({
+        show() {
+            setVisible(true);
+            restartIdleTimer();
+        },
+        keepVisible() {
+            if (visible) restartIdleTimer();
+        },
+    }), [restartIdleTimer, visible]);
+
+    return (
+        <section className="shelf-reader-tools mobile-shelf-player" dir={dir} aria-label={label}
+            data-mobile-recitation-player data-shelf-controls hidden={!visible}
+            onKeyDownCapture={restartIdleTimer} onChangeCapture={restartIdleTimer}>
+            {children}
+        </section>
     );
 }
 
