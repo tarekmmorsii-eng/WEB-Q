@@ -7,7 +7,22 @@ import { useFeedback } from '../contexts/FeedbackContext';
 import { translations, Language } from '../i18n/translations';
 import { getFeedbackFormText } from '../i18n/feedbackFormText';
 import { FeedbackScreenshot, prepareFeedbackScreenshot, usesNativeFeedbackImages, chooseNativeFeedbackScreenshot } from '../services/feedbackScreenshot';
-const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
+
+const MOBILE_FEEDBACK_AGE_KEY = 'mushaf_mobile_web_feedback_age_v1';
+type FeedbackAge = 'under18' | 'adult';
+
+function readFeedbackAge(mobileWeb: boolean): FeedbackAge | null {
+    try {
+        if (mobileWeb) {
+            const age = localStorage.getItem(MOBILE_FEEDBACK_AGE_KEY);
+            if (age === 'adult' || age === 'under18') return age;
+        }
+        const choice = JSON.parse(localStorage.getItem('mushaf_measurement_choice_v1') || 'null');
+        return choice?.version === 1 && choice.age === 'adult' && typeof choice.allowed === 'boolean' ? 'adult' : null;
+    } catch { return null; }
+}
+
+const FeedbackModal = ({ desktopWeb = false, mobileWeb = false }: { desktopWeb?: boolean; mobileWeb?: boolean }) => {
     const { isOpen, closeFeedback, initialType, contextData, language } = useFeedback();
     const feedbackContext = desktopWeb ? null : contextData;
     const t = translations[language as Language] || translations['ar'];
@@ -15,6 +30,7 @@ const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
     const [message, setMessage] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [agePrompt, setAgePrompt] = useState<'choose' | 'under18' | 'error' | null>(null);
     const [androidVersion, setAndroidVersion] = useState('');
     const [otherAndroidVersion, setOtherAndroidVersion] = useState('');
     const [phoneBrand, setPhoneBrand] = useState('');
@@ -31,6 +47,7 @@ const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
     React.useEffect(() => {
         if (isOpen) {
             setIsSuccess(false);
+            setAgePrompt(null);
             setMessage('');
             setAndroidVersion('');
             setOtherAndroidVersion('');
@@ -85,24 +102,24 @@ const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
         }
     };
 
-    const requestAgeChoice = () => {
-        alert(copy.ageUnavailable);
-        window.dispatchEvent(new Event('open-measurement-choice'));
+    const saveMobileFeedbackAge = (age: FeedbackAge) => {
+        try {
+            localStorage.setItem(MOBILE_FEEDBACK_AGE_KEY, age);
+            setAgePrompt(age === 'adult' ? null : 'under18');
+        } catch { setAgePrompt('error'); }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (isSubmitting || isPreparingImage || !message.trim()) return;
-        // Feedback eligibility is separate from optional advertising measurement.
-        // Use the saved onboarding age; optional measurement consent is not required.
-        try {
-            const ageChoice = JSON.parse(localStorage.getItem('mushaf_measurement_choice_v1') || 'null');
-            if (ageChoice?.version !== 1 || ageChoice.age !== 'adult' || typeof ageChoice.allowed !== 'boolean') {
-                requestAgeChoice();
-                return;
+        const savedAge = readFeedbackAge(mobileWeb);
+        if (savedAge !== 'adult') {
+            if (mobileWeb) {
+                setAgePrompt(savedAge ?? 'choose');
+            } else {
+                alert(copy.ageUnavailable);
+                window.dispatchEvent(new Event('open-measurement-choice'));
             }
-        } catch {
-            requestAgeChoice();
             return;
         }
         const session = sessionRef.current;
@@ -262,6 +279,23 @@ const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
                                     <button type="button" onClick={() => { ++imageRequestRef.current; setScreenshot(null); setImageError(''); setIsPreparingImage(false); }} className="text-sm text-red-600 flex items-center gap-1 mx-auto"><DeleteIcon size={16} />{copy.remove}</button>
                                 </div>}
                             </div>
+
+                            {mobileWeb && agePrompt && (
+                                <div role="group" aria-labelledby="feedback-age-label" className="space-y-2 rounded-xl border border-[var(--border-primary)] p-3">
+                                    <p id="feedback-age-label" className="font-medium">{t.privacyContribution.age}</p>
+                                    {agePrompt !== 'choose' && <p role="alert" className="text-sm">
+                                        {agePrompt === 'under18' ? copy.adultRequired : t.privacyContribution.error}
+                                    </p>}
+                                    <div className="flex flex-wrap gap-2">
+                                        {(['under18', 'adult'] as const).map(age => (
+                                            <button key={age} type="button" onClick={() => saveMobileFeedbackAge(age)}
+                                                className="min-h-11 grow rounded-lg border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-3 text-sm font-medium">
+                                                {t.privacyContribution[age]}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Submit Button */}
                             <button

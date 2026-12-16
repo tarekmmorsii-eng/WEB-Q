@@ -101,11 +101,12 @@ export function WebSettingsHelp({ t, language, onStartInteractiveTour, onOpenFee
     );
 }
 
-export function WebSettingsAbout({ t, language, onOpenShare, native }: {
+export function WebSettingsAbout({ t, language, onOpenShare, native, showMeasurementChoice = true }: {
     t: Translations;
     language: Language;
     onOpenShare?: () => void;
     native: boolean;
+    showMeasurementChoice?: boolean;
 }) {
     const rtl = t.dir === 'rtl';
     return (
@@ -125,9 +126,9 @@ export function WebSettingsAbout({ t, language, onOpenShare, native }: {
                 <summary className="settings-options-title"><QrCode size={17} className="inline me-2" aria-hidden="true" />{t.qrCode}</summary>
                 <img src="/qr_code.jpg" alt={t.qrCode} className="mx-auto my-2 h-40 w-40 rounded bg-white object-contain" />
             </details>}
-            <ActionRow rtl={rtl} icon={Shield} onClick={() => window.dispatchEvent(new Event('open-measurement-choice'))}>
+            {showMeasurementChoice && <ActionRow rtl={rtl} icon={Shield} onClick={() => window.dispatchEvent(new Event('open-measurement-choice'))}>
                 {t.privacyContribution.title}
-            </ActionRow>
+            </ActionRow>}
             <ActionRow rtl={rtl} icon={Mail} href="mailto:Info@mushafalmurajaa.com">{t.contact}</ActionRow>
             <ActionRow rtl={rtl} icon={Youtube} href="https://youtube.com/@mushafalmurajaa?si=baoDEaZsazg0KpSQ">
                 {t.youtube}

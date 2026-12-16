@@ -503,7 +503,7 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [showLanguageSelection, setShowLanguageSelection] = useState(false);
   const [initialDownloadLanguage, setInitialDownloadLanguage] = useState<string | null>(() => localStorage.getItem('quran_initial_download_language'));
-  const [measurementVisible, setMeasurementVisible] = useState(true);
+  const [measurementDialogVisible, setMeasurementVisible] = useState(true);
   const [confirmLanguageDownload, setConfirmLanguageDownload] = useState(false);
 
   // Onboarding replay is opt-in for a specifically prepared test build.
@@ -1479,6 +1479,8 @@ export default function App() {
   const [desktopTourStep, setDesktopTourStep] = useState<number | null>(null);
   const desktopShelfViewport = useDesktopWebShelf();
   const desktopShelfLayout = !isNative && desktopShelfViewport;
+  const mobileWeb = !isNative && (!desktopShelfViewport || /Android|iPhone|iPod/i.test(navigator.userAgent));
+  const measurementVisible = !mobileWeb && measurementDialogVisible;
   const desktopTourOpen = desktopShelfLayout && desktopTourStep !== null;
   const desktopTourTrigger = useRef<HTMLElement | null>(null);
   const showWebShelf = !isNative && !isTourActive && !preparingSettingsTour;
@@ -3483,8 +3485,8 @@ export default function App() {
         }}
       >
         <WebShelfDialogs>
-        <FeedbackModal desktopWeb={desktopShelfLayout} />
-        <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
+        <FeedbackModal desktopWeb={desktopShelfLayout} mobileWeb={mobileWeb} />
+        {!mobileWeb && <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />}
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
           requireConfirmation={confirmLanguageDownload}
           forceTranslationRefresh={!!import.meta.env.VITE_TEST_LANGUAGE_ONBOARDING && !confirmLanguageDownload}
@@ -3969,6 +3971,7 @@ export default function App() {
               isOpen
               key={settingsWindowKey}
               showLegacyBottomBarOptions={!showWebShelf}
+              showMeasurementChoice={!mobileWeb}
               switchGuard={dockWebTools ? settingsSwitchGuard : undefined}
               covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || desktopTourOpen}
               onClose={() => setIsSettingsOpen(false)}

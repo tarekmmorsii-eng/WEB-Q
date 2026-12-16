@@ -60,6 +60,7 @@ interface SettingsProps {
     onOpenQuiz?: () => void;
     onOpenPersonalRecitations?: () => void;
     showLegacyBottomBarOptions?: boolean;
+    showMeasurementChoice?: boolean;
     initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -137,7 +138,7 @@ export default function Settings({
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onOpenQuiz,
-    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, initialDestination,
+    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, showMeasurementChoice = true, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -575,7 +576,8 @@ export default function Settings({
                     </SettingsSection>
 
                     <SettingsSection id="about" {...sections.about} {...sectionProps}>
-                        <WebSettingsAbout t={t} language={currentLanguage} onOpenShare={onOpenShare} native={isNative} />
+                        <WebSettingsAbout t={t} language={currentLanguage} onOpenShare={onOpenShare} native={isNative}
+                            showMeasurementChoice={showMeasurementChoice} />
                     </SettingsSection>
                 </div>
 
