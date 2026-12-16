@@ -13,30 +13,14 @@ async function openReader(page: Page, location: number) {
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
 
-async function openMore(page: Page) {
-    const navigation = page.locator('#navigation-bar');
-    const opener = page.locator('[data-open-web-reading-more]');
-    const more = page.locator('[data-web-reading-more]');
-    await expect(async () => {
-        if (await more.isVisible()) return;
-        if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
-            await page.locator('main').dispatchEvent('click');
-        }
-        await opener.click({ timeout: 2200 });
-    }).toPass({ timeout: 12_000 });
-    return more;
+async function clickShelfAction(page: Page, category: string, id: string) {
+    const tab = page.locator(`[data-shelf-category="${category}"]`);
+    if (await tab.getAttribute('aria-expanded') !== 'true') await tab.click();
+    await page.locator(`[data-shelf-panel] [data-shelf-action="${id}"]`).click();
 }
 
 async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
-    const more = await openMore(page);
-    await expect(more.locator('[data-web-reading-edition]')).toHaveCount(2);
-    const docked = await more.getAttribute('aria-modal') === 'false';
-    await more.locator('[data-web-reading-edition="' + edition + '"]').click();
-    if (docked) {
-        await expect(more).toBeVisible();
-        await more.getByRole('button', { name: 'إغلاق', exact: true }).click();
-    }
-    await expect(more).toHaveCount(0);
+    await clickShelfAction(page, 'reading', edition);
 }
 
 test('loads local Tajweed with the reviewed correction on page 60 and keeps it while turning pages', async ({ page }) => {
@@ -65,7 +49,7 @@ test('opens Tafsir directly and offers its language and credits in Appearance se
     await expect(tafsir).toBeVisible();
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('[data-web-tafsir-controls]')).toHaveCount(0);
-    await page.locator('.shelf-header [data-shelf-action="appearance"]').click();
+    await clickShelfAction(page, 'settings', 'appearance');
     const settings = page.locator('[data-settings-dialog]');
     const options = settings.locator('[data-settings-section="appearance"] [data-web-tafsir-controls]');
     await expect(options).toBeVisible();
@@ -100,8 +84,7 @@ test('keeps Tafsir and reading magnification independent', async ({ page }) => {
 
 test('opens the reference Tajweed lessons, changes language, and completes a rule quiz', async ({ page }) => {
     await openReader(page, 2);
-    await openMore(page);
-    await page.locator('[data-reading-action="tajweed-lessons"]').click();
+    await clickShelfAction(page, 'review', 'tajweed-lessons');
     const lesson = page.locator('.tajweed-learning-sheet');
     await expect(lesson).toBeVisible();
     await expect(lesson.locator('[data-lesson-rule]')).not.toHaveCount(0);
@@ -126,8 +109,7 @@ test('opens the reference Tajweed lessons, changes language, and completes a rul
 
 test('runs a current-page quiz and opens a real witness in the Mushaf', async ({ page }) => {
     await openReader(page, 2);
-    await openMore(page);
-    await page.locator('[data-reading-action="tajweed-lessons"]').click();
+    await clickShelfAction(page, 'review', 'tajweed-lessons');
     const lesson = page.locator('.tajweed-learning-sheet');
     await lesson.locator('[data-lesson-rule="ikhfa"]').click();
     await lesson.locator('[data-start-surah-witnesses]').click();

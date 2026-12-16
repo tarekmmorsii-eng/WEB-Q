@@ -4,12 +4,12 @@ import type { LessonPassage } from './i18n/tajweedLessonTypes';
 import { personalRecitationText } from './i18n/personalRecitationText';
 import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter, type RecitationVerse } from './services/personalRecitations';
 import { dismissDialogStep } from './hooks/useDialogBack';
-import { WebReadingMore, WebTafsirEditionControls, WebTajweedColors, type ReadingMoreAction } from './components/WebReadingEditions';
+import { WebTafsirEditionControls, WebTajweedColors } from './components/WebReadingEditions';
 import { WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
 import { WebShelfDialogs, WebShelfDialogPolicy, WebShelfDialogTarget, useWideWebShelf } from './components/WebShelfDialogs';
 import type { ReadingPracticeTab } from './components/WebReadingPracticePanel';
 import type { SettingsDestination } from './components/Settings';
-import { isMoreShortcutEnabled } from './utils/readingMoreShortcuts';
+import { isReaderShortcutEnabled } from './utils/readingMoreShortcuts';
 import { webMushafShelfText } from './i18n/webMushafShelfText';
 import { readingViewText } from './i18n/readingViewText';
 import { readingControlsText } from './i18n/readingControlsText';
@@ -33,7 +33,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import AlarmSound from './src/plugins/AlarmSound';
 import { Badge } from '@capawesome/capacitor-badge';
 const isNative = Capacitor.isNativePlatform();
-import { Ellipsis, Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, ZoomIn, CircleDot, Mic, HelpCircle, Inbox, AlarmClock, Download, Share2, Eye, Archive, BookOpen, BookOpenText, Calculator, Layers3, ListOrdered, Palette, PlayCircle, ScrollText, StickyNote } from 'lucide-react';
+import { Loader2, ChevronRight, Menu, Sun, Moon, Bookmark, ChevronLeft, Type, Search, Bell, BarChart3, ListChecks, Settings as SettingsIcon, MousePointer2, Maximize, Minimize, ZoomIn, CircleDot, Mic, HelpCircle, Inbox, AlarmClock, Download, Share2, Eye, Archive, BookOpen, BookOpenText, Calculator, Layers3, ListOrdered, Palette, PlayCircle, ScrollText, Shield, StickyNote, Volume2 } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Virtual } from 'swiper/modules';
 import 'swiper/css/virtual';
@@ -548,16 +548,12 @@ export default function App() {
   const [settingsThemePicker, setSettingsThemePicker] = useState<{ theme: string; apply: (theme: string) => void }>();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [settingsDestination, setSettingsDestination] = useState<SettingsDestination>();
-  const [openMoreShortcutsInSettings, setOpenMoreShortcutsInSettings] = useState(false);
   useEffect(() => {
-    if (isSettingsOpen) return;
-    setOpenMoreShortcutsInSettings(false);
-    setSettingsDestination(undefined);
+    if (!isSettingsOpen) setSettingsDestination(undefined);
   }, [isSettingsOpen]);
   useEffect(() => { if (!isIndexOpen) setIndexAtBookmarks(false); }, [isIndexOpen]);
 
-  const openShelfSettings = (destination?: SettingsDestination) => {
-    setOpenMoreShortcutsInSettings(false);
+  const openShelfSettings = (destination: SettingsDestination) => {
     setSettingsDestination(destination);
     setIsSettingsOpen(true);
   };
@@ -955,7 +951,6 @@ export default function App() {
   const [hasReadingZoom, setIsEnlargedReading] = useState(false);
   const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
   const isEnlargedReading = hasReadingZoom;
-  const [isReadingMoreOpen, setIsReadingMoreOpen] = useState(false);
   const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
   const [tajweedWitness, setTajweedWitness] = useState<LessonPassage | null>(null);
   const witnessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -977,7 +972,6 @@ export default function App() {
     setRecordingVerse(null);
   };
   useEffect(() => () => clearTimeout(witnessTimer.current), []);
-  const readingMoreButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (isNative) void nativeReadingLayout.setOriginalLayout({ enabled: !isEnlargedReading }).catch(() => {});
   }, [isEnlargedReading]);
@@ -1539,7 +1533,6 @@ export default function App() {
   // State Ref to access current state inside the event listener without dependencies
   const stateRef = useRef({
     isWebMutashabihatQuizOpen,
-    isReadingMoreOpen,
     tajweedLearningScreen,
     recordingVerse,
     isIndexOpen,
@@ -1556,7 +1549,6 @@ export default function App() {
   useEffect(() => {
     stateRef.current = {
       isWebMutashabihatQuizOpen,
-      isReadingMoreOpen,
       tajweedLearningScreen,
       recordingVerse,
       isIndexOpen,
@@ -1568,7 +1560,7 @@ export default function App() {
       ratingModalData,
       isTouchDevice
     };
-  }, [isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
+  }, [isWebMutashabihatQuizOpen, tajweedLearningScreen, recordingVerse, isIndexOpen, isSearchOpen, isSettingsOpen, isMemorizationStatsOpen, isNotificationOpen, isColorPickerOpen, ratingModalData, isTouchDevice]);
 
   // ⭐ إغلاق وضع الصلاة تلقائياً عند فتح أي نافذة أخرى بناءً على طلب المستخدم
   useEffect(() => {
@@ -1627,7 +1619,7 @@ export default function App() {
     // 2. Interaction Trap (Works for strict browsers requiring user gesture)
     const initTrap = () => {
       // If we haven't already trapped (check state or just push again safely)
-      if (!window.history.state?.webMutashabihatQuiz && !window.history.state?.webReadingMore && !window.history.state?.webTajweedLessons) window.history.pushState({ indexOpen: false }, "");
+      if (!window.history.state?.webMutashabihatQuiz && !window.history.state?.webTajweedLessons) window.history.pushState({ indexOpen: false }, "");
       // Remove listeners once trapped
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
@@ -1651,20 +1643,15 @@ export default function App() {
         setTajweedLearningScreen(lesson);
         if (!lesson) {
           setShowUi(true);
-          returnToReaderControl(lessonsTrigger.current, readingMoreButton.current);
+          returnToReaderControl(lessonsTrigger.current, document.querySelector<HTMLElement>('[data-shelf-category="review"]'));
         }
-        return;
-      }
-      if (current.isReadingMoreOpen) {
-        setIsReadingMoreOpen(false);
-        setShowUi(true);
-        requestAnimationFrame(() => readingMoreButton.current?.focus());
         return;
       }
       if (current.isWebMutashabihatQuizOpen) {
         setIsWebMutashabihatQuizOpen(false);
         setShowUi(true);
-        returnToReaderControl(practiceTrigger.current, document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]'), readingMoreButton.current);
+        returnToReaderControl(practiceTrigger.current, document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]'),
+          document.querySelector<HTMLElement>('[data-shelf-category="review"]'));
         return;
       }
       const anyModalOpen =
@@ -1916,10 +1903,10 @@ export default function App() {
   const handleUiInteraction = useCallback(() => {
     setShowUi(true);
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (!isIndexOpen && !isSettingsOpen && !isTourActive && !isReadingMoreOpen && !tajweedLearningScreen) {
+    if (!isIndexOpen && !isSettingsOpen && !isTourActive && !tajweedLearningScreen) {
       timerRef.current = setTimeout(() => setShowUi(false), 3000);
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingMoreOpen, tajweedLearningScreen]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, tajweedLearningScreen]);
 
   const handleHeaderInteraction = useCallback(() => {
     handleUiInteraction();
@@ -1941,23 +1928,17 @@ export default function App() {
     if (window.history.state?.webMutashabihatQuiz) window.history.back();
     else {
       setIsWebMutashabihatQuizOpen(false);
-      returnToReaderControl(practiceTrigger.current, document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]'), readingMoreButton.current);
+      returnToReaderControl(practiceTrigger.current, document.querySelector<HTMLElement>('[data-open-web-mutashabihat-quiz]'),
+        document.querySelector<HTMLElement>('[data-shelf-category="review"]'));
     }
     handleUiInteraction();
   };
 
-  const readingMoreLabel = readingControlsText(settings.language as Language).more;
-  const openReadingMore = () => {
-    window.history.pushState({ indexOpen: false, webReadingMore: true }, "");
-    setIsReadingMoreOpen(true);
-  };
   const openTajweedLessons = (trigger?: HTMLButtonElement) => {
     lessonsTrigger.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const mark = { indexOpen: false, webTajweedLessons: true, lessonDepth: 0,
       lesson: 'catalog', lessonSession: ++lessonHistorySession.current };
-    if (window.history.state?.webReadingMore) window.history.replaceState(mark, '');
-    else window.history.pushState(mark, '');
-    setIsReadingMoreOpen(false);
+    window.history.pushState(mark, '');
     setTajweedLearningScreen('catalog');
   };
   const navigateTajweedLessons = (screen: TajweedLearningScreen | null) => {
@@ -1988,14 +1969,6 @@ export default function App() {
     clearTimeout(witnessTimer.current);
     witnessTimer.current = setTimeout(() => setTajweedWitness(null), 6000);
   };
-  const closeReadingMore = () => {
-    if (window.history.state?.webReadingMore) window.history.back();
-    else {
-      setIsReadingMoreOpen(false);
-      requestAnimationFrame(() => readingMoreButton.current?.focus());
-    }
-    handleUiInteraction();
-  };
   const exitWebReadingView = () => {
     setIsEnlargedReading(false);
     handleUiInteraction();
@@ -2020,13 +1993,13 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (isIndexOpen || isSettingsOpen || isTourActive || isReadingMoreOpen || tajweedLearningScreen) {
+    if (isIndexOpen || isSettingsOpen || isTourActive || tajweedLearningScreen) {
       setShowUi(true);
       if (timerRef.current) clearTimeout(timerRef.current);
     } else {
       handleUiInteraction();
     }
-  }, [isIndexOpen, isSettingsOpen, isTourActive, isReadingMoreOpen, tajweedLearningScreen, handleUiInteraction]);
+  }, [isIndexOpen, isSettingsOpen, isTourActive, tajweedLearningScreen, handleUiInteraction]);
 
   const handleContentTap = () => {
     if (showUi) {
@@ -2041,6 +2014,10 @@ export default function App() {
   // --- Touch Gesture System ---
   const pinchZoomEnabledRef = useRef(settings.gesturePinchZoom !== false);
   pinchZoomEnabledRef.current = settings.gesturePinchZoom !== false;
+  const openSwipeUpPreferences = useStableCallback(() => {
+    if (showWebShelf) openShelfWindow(() => openShelfSettings('reading'));
+    else setIsSettingsOpen(true);
+  });
   const gestureRef = useRef({
     lastTapTime: 0,
     lastTapX: 0,
@@ -2128,14 +2105,14 @@ export default function App() {
       const isLandscape = window.matchMedia('(orientation: landscape)').matches;
       const isMobileOrTablet = window.innerWidth <= 1440;
 
-      if (deltaY > 100 && deltaY > deltaX * 1.5) {
+      if ((!showWebShelf || settings.gestureSwipeUp !== false) && deltaY > 100 && deltaY > deltaX * 1.5) {
         if (isLandscape && isMobileOrTablet) {
           // DO NOTHING - allow standard browser scroll
           return;
         }
 
         g.gestureHandled = true;
-        setIsSettingsOpen(true);
+        openSwipeUpPreferences();
         return;
       }
 
@@ -2176,7 +2153,7 @@ export default function App() {
       main.removeEventListener('touchend', onTouchEnd);
       main.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [handleUiInteraction]);
+  }, [handleUiInteraction, openSwipeUpPreferences, settings.gestureSwipeUp, showWebShelf]);
 
   const playPageFlipSound = () => {
     if (!settings.soundEnabled) return;
@@ -2738,7 +2715,7 @@ export default function App() {
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
-        e.defaultPrevented || isWebMutashabihatQuizOpen || isReadingMoreOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs ||
+        e.defaultPrevented || isWebMutashabihatQuizOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs ||
         isSearchOpen ||
         isIndexOpen ||
         isSettingsOpen
@@ -2755,7 +2732,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -3103,7 +3080,7 @@ export default function App() {
     if (activeAlarm || showLanguageSelection || measurementVisible) return;
     const switchWindow = () => {
       const historyState = window.history.state;
-      if (historyState?.webTajweedLessons || historyState?.webMutashabihatQuiz || historyState?.webReadingMore) {
+      if (historyState?.webTajweedLessons || historyState?.webMutashabihatQuiz) {
         // A replaced pane should not reopen when leaving the next pane.
         if (historyState.webTajweedLessons) lessonHistorySession.current++;
         window.history.replaceState({ indexOpen: false }, '');
@@ -3123,7 +3100,6 @@ export default function App() {
       setIsShareModalOpen(false);
       setIsAudioSettingsOpen(false);
       setIsHowToUseOpen(false);
-      setIsReadingMoreOpen(false);
       setTajweedLearningScreen(null);
       setIsWebMutashabihatQuizOpen(false);
       setIsMutashabihatIndexOpen(false);
@@ -3193,7 +3169,8 @@ export default function App() {
       icon: currentTheme.isDark ? Sun : Moon, onClick: toggleDarkMode },
     help: { id: 'help', shortcut: 'help', label: t.help, icon: HelpCircle, dialog: true, onClick: () => openShelfSettings('help') },
     reminders: { id: 'reminders', shortcut: 'reminders', label: t.reminders, icon: AlarmClock, dialog: true, onClick: handleOpenAlarmManager },
-    offline: { id: 'download', shortcut: 'download', label: t.installAndDownload, icon: Download, dialog: true, onClick: () => openShelfSettings('downloads') },
+    offline: { id: 'download', shortcut: 'download', label: t.installAndDownload, icon: Download, dialog: true,
+      badge: hasAppUpdate ? 1 : undefined, onClick: () => openShelfSettings('downloads') },
     notifications: { id: 'notifications', shortcut: 'notifications', label: t.notifications, icon: Inbox, dialog: true,
       badge: totalUnread, onClick: handleOpenNotifications },
     stats: { id: 'stats', shortcut: 'stats', label: t.memorizationStats, icon: BarChart3, dialog: true,
@@ -3202,28 +3179,12 @@ export default function App() {
     fullscreen: { id: 'fullscreen', shortcut: 'fullscreen', label: isFullscreen ? t.exitFullscreen : t.fullscreen,
       icon: isFullscreen ? Minimize : Maximize, onClick: toggleFullscreen },
     previous: { id: 'previous-page', shortcut: 'page-navigation', label: readingLabels.previous,
-      icon: ChevronRight, disabled: currentPage <= 1, onClick: handlePrevPage },
+      icon: isRTL ? ChevronRight : ChevronLeft, disabled: currentPage <= 1, onClick: handlePrevPage },
     next: { id: 'next-page', shortcut: 'page-navigation', label: readingLabels.next,
-      icon: ChevronLeft, disabled: currentPage >= TOTAL_PAGES, onClick: handleNextPage },
+      icon: isRTL ? ChevronLeft : ChevronRight, disabled: currentPage >= TOTAL_PAGES, onClick: handleNextPage },
   } satisfies Record<string, ShelfAction & { shortcut: MoreShortcut }>;
-  const openFromReadingMore = (open: () => void) => {
-    if (dockWebTools) openShelfWindow(open);
-    else { closeReadingMore(); open(); }
-  };
-  const inReadingMore = (action: ShelfAction): ReadingMoreAction => ({
-    ...action, onClick: trigger => {
-      const open = () => action.onClick(trigger);
-      if (action.dialog) openFromReadingMore(open);
-      else {
-        if (!dockWebTools) closeReadingMore();
-        open();
-      }
-    },
-  });
-  const pinnedReadingMore = isReadingMoreOpen ? Object.values(readingActions).map(inReadingMore) : [];
-  const readingMoreShortcuts = isReadingMoreOpen ? Object.values(readerShortcuts)
-    .filter(({ shortcut }) => (shortcut !== 'fullscreen' || supportsFullscreen) && isMoreShortcutEnabled(settings, shortcut))
-    .map(inReadingMore) : [];
+  const enabledReaderShortcuts = Object.values(readerShortcuts).filter(({ shortcut }) =>
+    (shortcut !== 'fullscreen' || supportsFullscreen) && isReaderShortcutEnabled(settings, shortcut));
 
   const ayahsOnPage = pageData?.number === currentPage ? pageData.ayahs : undefined;
   const firstAyahOnPage = ayahsOnPage?.[0];
@@ -3235,10 +3196,6 @@ export default function App() {
     ? `${t.surahPrefix} ${t.surahNames[number - 1] ?? SURAHS[number - 1].name}` : undefined;
   const shelfIndex: ShelfAction = { id: 'index', label: t.index, icon: ListOrdered, dialog: true,
     onClick: () => { setIndexAtBookmarks(false); setIsIndexOpen(true); } };
-  const shelfSettings: ShelfAction = { id: 'settings', elementId: 'tour-settings-btn', label: t.settings,
-    icon: SettingsIcon, dialog: true, badge: hasAppUpdate ? 1 : undefined, onClick: () => openShelfSettings() };
-  const shelfAppearance: ShelfAction = { id: 'appearance', label: webSettingsLabels[language].appearance,
-    icon: Palette, dialog: true, onClick: () => openShelfSettings('appearance') };
   const shelfBookmarks: ShelfAction = { id: 'bookmarks', label: shelfLabels.bookmarks, icon: Bookmark, dialog: true,
     onClick: () => { setIndexAtBookmarks(true); setIsIndexOpen(true); } };
   const shelfQuiz: ShelfAction = { id: 'quiz', label: language === 'ar' ? 'اختبار المتشابهات' : t.webMutashabihatQuiz.entry, icon: ListChecks, dialog: true,
@@ -3251,6 +3208,8 @@ export default function App() {
       { id: 'tajweed', label: webEditionLabels[language].tajweed, icon: BookOpen, active: readingEditions.tajweed, onClick: readingEditions.toggleTajweed },
       { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: readingEditions.tafsir, onClick: readingEditions.toggleTafsir },
       readingActions.zoom, readingActions.bookmark, readingActions.prayer,
+      { id: 'reading-settings', label: webSettingsLabels[language].reading, icon: BookOpenText, dialog: true,
+        onClick: () => openShelfSettings('reading') },
     ],
     review: [
       shelfQuiz,
@@ -3274,6 +3233,7 @@ export default function App() {
         onClick: () => { if (shelfVerse) openRecording(shelfVerse); } },
       readerShortcuts.recordings,
       { id: 'audio-download', label: t.tourDownloadRecitationsTitle, icon: Download, dialog: true, onClick: () => setIsAudioDownloadOpen(true) },
+      { id: 'sound-settings', label: t.soundSettings, icon: Volume2, dialog: true, onClick: () => openShelfSettings('audio') },
     ],
     library: [
       shelfBookmarks,
@@ -3283,9 +3243,12 @@ export default function App() {
       { id: 'backup', label: backupText[language].title, icon: Archive, dialog: true, onClick: () => openShelfSettings('backup') },
     ],
     settings: [
+      { id: 'appearance', label: webSettingsLabels[language].appearance, icon: Palette, dialog: true,
+        onClick: () => openShelfSettings('appearance') },
       readerShortcuts.theme, readerShortcuts.reminders, readerShortcuts.notifications,
       readerShortcuts.offline, readerShortcuts.share, readerShortcuts.help,
       ...(supportsFullscreen ? [readerShortcuts.fullscreen] : []),
+      { id: 'about', label: webSettingsLabels[language].about, icon: Shield, dialog: true, onClick: () => openShelfSettings('about') },
     ],
   };
   const tajweedControls = readingEditions.tajweed && (showWebShelf || showUi || readingEditions.tajweedError) && (
@@ -3451,7 +3414,7 @@ export default function App() {
     <FeedbackProvider language={settings.language}>
       <ModalMonitor 
         modals={[
-          isWebMutashabihatQuizOpen, isReadingMoreOpen, !!tajweedLearningScreen, !!recordingVerse, !!recordings, isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
+          isWebMutashabihatQuizOpen, !!tajweedLearningScreen, !!recordingVerse, !!recordings, isIndexOpen, isSearchOpen, isNotificationOpen, isMemorizationStatsOpen,
           isColorPickerOpen, isSettingsOpen && !settingsAudioActive, isMutashabihatIndexOpen,
           isMutashabihatModalOpen, isMutashabihatSelectionOpen, isSelectorOpen,
           isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
@@ -3531,9 +3494,7 @@ export default function App() {
           For now we overlay it. */}
 
         {showWebShelf ? (
-          <WebShelfHeader t={t} appearance={shelfAppearance} settings={shelfSettings} moreRef={readingMoreButton}
-            more={{ id: 'more', label: readingMoreLabel, icon: Ellipsis, dialog: true,
-              expanded: isReadingMoreOpen, onClick: openReadingMore }} />
+          <WebShelfHeader t={t} />
         ) : <Header
           currentMode={viewMode}
           setMode={handleSetMode}
@@ -3662,8 +3623,8 @@ export default function App() {
         {showWebShelf && (
           <div className="shelf-reader-pages" dir={t.dir}>
             <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
-              previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn', icon: isRTL ? ChevronRight : ChevronLeft }}
-              next={{ ...readerShortcuts.next, elementId: 'next-page-btn', icon: isRTL ? ChevronLeft : ChevronRight }}
+              previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn' }}
+              next={{ ...readerShortcuts.next, elementId: 'next-page-btn' }}
               index={shelfIndex} />
           </div>
         )}
@@ -3673,12 +3634,7 @@ export default function App() {
           text={viewMode === ViewMode.SHOW_ALL ? contextAyah?.text.trim() : undefined}
           options={{ id: 'ayah-options', label: t.ayahOptions.replace('{ayah}', formatNumber(shelfVerse?.ayah ?? 1, language)),
             icon: Layers3, dialog: true, onClick: () => { if (shelfVerse) handleRateAyah(shelfVerse.surah, shelfVerse.ayah, null); } }}
-          shortcuts={[
-            { ...shelfQuiz, quizEntry: true }, shelfPlay, readerShortcuts.recordings,
-            ...(settings.bottomBar.showDarkMode ? [readerShortcuts.theme] : []),
-            ...(settings.bottomBar.showNotifications ? [readerShortcuts.notifications] : []),
-            ...(settings.bottomBar.showMemorization ? [readerShortcuts.stats] : []),
-          ]} />
+          shortcuts={[{ ...shelfQuiz, quizEntry: true }, shelfPlay, ...enabledReaderShortcuts]} />
           <div className="shelf-dock-dialogs" data-shelf-dialogs>
             {dockWebTools && desktopWordMeaning && (
               <WordMeaningTooltip {...desktopWordMeaning} key={desktopWordMeaning.review.key}
@@ -3739,14 +3695,6 @@ export default function App() {
               <span className="text-[10px]">{t.settings}</span>
             </button>
 
-            {!isNative && !isTourActive && (
-              <button ref={readingMoreButton} type="button" data-open-web-reading-more
-                aria-haspopup="dialog" aria-expanded={isReadingMoreOpen} onClick={openReadingMore}
-                className="flex min-h-10 shrink-0 flex-col items-center justify-center text-amber-800 hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400">
-                <Ellipsis size={20} aria-hidden="true" />
-                <span className="text-[10px]">{readingMoreLabel}</span>
-              </button>
-            )}
             {!isNative && !isTourActive && (
               <button type="button" data-open-web-mutashabihat-quiz aria-haspopup="dialog"
                 onClick={event => openWebMutashabihatQuiz('similarities', event.currentTarget)}
@@ -3990,7 +3938,6 @@ export default function App() {
                 setSettings(next);
               }}
               currentLanguage={settings.language as Language}
-              openMoreShortcuts={openMoreShortcutsInSettings}
               initialDestination={settingsDestination}
               tafsirPreferences={readingEditions.tafsir && (
                 <WebTafsirEditionControls t={t} language={language} selected={readingEditions.tafsirLanguage}
@@ -4102,6 +4049,10 @@ export default function App() {
             setIsNotificationsModalOpen(false);
             setTimeout(() => setIsNotificationOpen(true), 150);
           }}
+          onOpenWebPushSettings={showWebShelf && 'Notification' in window ? () => openShelfWindow(() => {
+            setIsNotificationsModalOpen(false);
+            openShelfSettings('notifications');
+          }) : undefined}
           onNavigateToPage={(page, ayah, surah) => {
             let finalPage = page;
             // إذا لم يتم تمرير صفحة ولكن تم تمرير رقم السورة، نجلب صفحة بداية السورة
@@ -4225,24 +4176,6 @@ export default function App() {
           t={t}
         />
 
-        {isReadingMoreOpen && (
-          <ReadingDialogScale fullScreen>
-            <WebReadingMore language={settings.language as Language} t={t} title={readingMoreLabel}
-              tajweed={readingEditions.tajweed} tafsir={readingEditions.tafsir} onClose={closeReadingMore}
-              onTajweed={() => { readingEditions.toggleTajweed(); if (!dockWebTools) closeReadingMore(); }}
-              onTafsir={() => { readingEditions.toggleTafsir(); if (!dockWebTools) closeReadingMore(); }}
-              onLessons={openTajweedLessons}
-              onSettings={showWebShelf ? undefined : () => openFromReadingMore(() => openShelfSettings())}
-              onCustomize={() => openFromReadingMore(() => {
-                setSettingsDestination(undefined);
-                setOpenMoreShortcutsInSettings(true);
-                setIsSettingsOpen(true);
-              })}
-              pinned={pinnedReadingMore}
-              shortcuts={readingMoreShortcuts}
-              />
-          </ReadingDialogScale>
-        )}
         {tajweedLearningScreen && (
           <ReadingDialogScale fullScreen>
             <Suspense fallback={<div className="app-modal dialog-harmonized fixed inset-0 z-[1250] flex items-center justify-center" role="status">

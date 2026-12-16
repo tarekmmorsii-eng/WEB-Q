@@ -1,5 +1,13 @@
 import type { AppSettings, MoreShortcut } from '../types';
 
-export function isMoreShortcutEnabled(settings: AppSettings, shortcut: MoreShortcut): boolean {
-    return settings.moreShortcuts?.[shortcut] ?? (shortcut === 'recordings-library' || shortcut === 'notifications');
+export function isReaderShortcutEnabled(settings: AppSettings, shortcut: MoreShortcut): boolean {
+    const saved = settings.moreShortcuts?.[shortcut];
+    if (saved !== undefined) return saved;
+
+    switch (shortcut) {
+        case 'theme': return settings.bottomBar.showDarkMode === true;
+        case 'notifications': return settings.bottomBar.showNotifications === true;
+        case 'stats': return settings.bottomBar.showMemorization === true;
+        default: return shortcut === 'recordings-library';
+    }
 }

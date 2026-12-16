@@ -46,9 +46,10 @@ test('gesture checkbox saves, disables original/enlarged pinch, keeps manual siz
  await application(page);await pinch(page);await expect(page.locator('[data-enlarged-reading]')).toBeVisible();await page.locator('.enlarged-reading-exit').click();
  expect(unintendedAudio).toEqual([]);
  const setGesture=async(enabled:boolean)=>{
-  await page.locator('#tour-settings-btn').click();
+   const reading = page.locator('[data-shelf-category="reading"]');
+   if (await reading.getAttribute('aria-expanded') !== 'true') await reading.click();
+   await page.locator('[data-shelf-panel] [data-shelf-action="reading-settings"]').click();
   const settings=page.locator('[data-settings-dialog]');
-  await settings.locator('[data-settings-section-button="reading"]').click();
   const label = 'سحب بإصبعين لتكبير الخط';
   const group = settings.locator('details').filter({ has: page.getByText(label, { exact: true }) });
   await group.locator(':scope > summary').click();

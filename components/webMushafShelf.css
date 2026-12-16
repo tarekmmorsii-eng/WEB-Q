@@ -47,8 +47,6 @@
     min-block-size: 68px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
     padding: 9px clamp(13px, 3vw, 44px);
     border-block-end: 1px solid var(--shelf-line);
     background: var(--shelf-top);
@@ -79,15 +77,12 @@
 .shelf-brand-mark { background: var(--shelf-ink); color: var(--shelf-top); }
 .shelf-context-mark { background: var(--shelf-tint); color: var(--shelf-accent); }
 
-.shelf-header-actions,
 .shelf-reading-actions {
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.shelf-header-actions { flex: none; }
-.shelf-header-actions .shelf-action-label { white-space: nowrap; }
 
 .shelf-workspace {
     display: grid;
@@ -280,6 +275,12 @@
     .shelf-panel-tools { gap: 4px; }
     .shelf-panel .shelf-action--card { min-block-size: 34px; padding-block: 3px; }
     .shelf-panel .shelf-action-icon { inline-size: 26px; block-size: 26px; }
+}
+
+@container shelf-navigation (max-height: 26rem) {
+    .shelf-panel[data-shelf-panel="settings"] .shelf-panel-tools { gap: 2px; }
+    .shelf-panel[data-shelf-panel="settings"] .shelf-action--card { min-block-size: 32px; padding-block: 2px; }
+    .shelf-panel[data-shelf-panel="settings"] .shelf-dismiss { block-size: 30px; }
 }
 
 .shelf-action:not(:disabled):hover,
@@ -667,7 +668,7 @@
     --accent-primary: var(--dialog-accent);
 }
 
-.shelf-dock-dialogs .app-modal :is(.modal-standard-header, .settings-header, .web-more-header, .reading-practice-heading, .tajweed-learning-header),
+.shelf-dock-dialogs .app-modal :is(.modal-standard-header, .settings-header, .reading-practice-heading, .tajweed-learning-header),
 .shelf-dock-dialogs [data-shelf-word-header] {
     background-color: var(--dialog-subtle, var(--bg-secondary));
 }
@@ -868,9 +869,6 @@
     .shelf-brand { gap: 7px; font-size: .86rem; }
     .shelf-brand-mark { inline-size: 34px; block-size: 34px; border-radius: 9px; }
     .shelf-brand-mark svg { inline-size: 19px; block-size: 19px; }
-    .shelf-header-actions { gap: 4px; }
-    .shelf-header-actions .shelf-action { padding-inline: 7px; gap: 4px; font-size: .73rem; }
-    .shelf-header-actions .shelf-action[data-shelf-action="appearance"] { display: none; }
     .shelf-workspace {
         grid-template-areas: "tools" "reader" "pages";
         grid-template-columns: minmax(0, 1fr);
@@ -898,11 +896,12 @@
         position: absolute;
         inset-block-start: calc(100% + 4px);
         inset-inline: 0;
-        max-block-size: min(34dvh, 252px);
+        max-block-size: var(--shelf-mobile-menu-max, min(34dvh, 252px));
         padding: 4px 6px 7px;
         border-radius: 12px;
         box-shadow: var(--shelf-shadow);
     }
+    .shelf-panel[data-shelf-panel="settings"] { --shelf-mobile-menu-max: min(40dvh, 288px); }
     .shelf-panel-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
     .shelf-panel-header h2 { font-size: .9rem; }
     .shelf-dismiss { block-size: 32px; }

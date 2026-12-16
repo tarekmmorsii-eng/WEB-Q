@@ -33,7 +33,7 @@ async function expectInLeftDock(page: Page, surface: Locator) {
     }).toBe(true);
 }
 
-test('keeps one general settings entry and opens each website shortcut to its named section', async ({ page }) => {
+test('opens named tools from the shelf without a general Settings or More menu', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 696 });
     await page.addInitScript(() => {
         localStorage.setItem('quran_in_app_notifications', JSON.stringify([{
@@ -43,52 +43,73 @@ test('keeps one general settings entry and opens each website shortcut to its na
     });
     await openMushaf(page);
     const preferences = page.locator('[data-settings-dialog]');
-    const generalSettings = page.getByRole('button', { name: 'الإعدادات', exact: true });
-    const section = (id: string) => preferences.locator(`[data-settings-section-button="${id}"]`);
+    const expectTool = async (id: string, title: string) => {
+        await expect(preferences.locator('#settings-title')).toHaveText(title);
+        await expect(preferences.locator('[data-settings-section]')).toHaveCount(1);
+        await expect(preferences.locator(`[data-settings-section="${id}"]`)).toBeVisible();
+        await expect(preferences.locator('[data-settings-section-button]')).toHaveCount(0);
+    };
 
     await expect(category(page, 'settings')).toHaveText('أدوات الموقع');
+    await expect(page.locator('.shelf-header button')).toHaveCount(0);
+    await expect(page.locator('[data-open-web-reading-more]')).toHaveCount(0);
     await category(page, 'settings').click();
     await expect(panel(page).getByRole('heading')).toHaveText('أدوات الموقع');
-    await expect(generalSettings).toHaveCount(1);
     await expect(action(page, 'settings')).toHaveCount(0);
-    await expect(action(page, 'appearance')).toHaveCount(0);
 
     await action(page, 'reminders').click();
     await expect(action(page, 'notifications')).toContainText('1');
     await action(page, 'notifications').click();
-    await expect(page.locator('[data-notification-inbox]').getByText('إشعار للتجربة')).toBeVisible();
+    const inbox = page.locator('[data-notification-inbox]');
+    await expect(inbox.getByText('إشعار للتجربة')).toBeVisible();
     await expect(action(page, 'notifications')).not.toContainText('1');
+    await inbox.getByRole('button', { name: 'تفعيل الإشعارات الفورية' }).click();
+    await expect(inbox).toHaveCount(0);
+    await expectTool('notifications', 'تفعيل الإشعارات الفورية');
+    await preferences.locator('[data-push-notifications] button').click();
+    await expect(preferences.locator('#settings-push-title')).toBeVisible();
+    await preferences.locator('[aria-labelledby="settings-push-title"] button').first().click();
 
     await action(page, 'help').click();
-    await expect(section('help')).toHaveAttribute('aria-expanded', 'true');
-    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'false');
+    await expectTool('help', 'المساعدة والتعليمات');
+    await expectInLeftDock(page, preferences.locator('.settings-window'));
+    await expect(preferences.locator('#tour-tutorials-btn')).toBeVisible();
 
     await action(page, 'download').click();
-    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'true');
+    await expectTool('downloads', 'تثبيت وتحميل المصحف');
     await expect(preferences.locator('[data-settings-section="downloads"] #tour-download-btn')).toBeVisible();
-    await expect(section('backup')).toHaveAttribute('aria-expanded', 'false');
+    await expect(preferences.locator('[data-settings-actions]')).toHaveCount(0);
+    await action(page, 'about').click();
+    await expectTool('about', 'عن التطبيق');
+    await expect(preferences.locator('[data-mushaf-sources]')).toBeVisible();
+    await action(page, 'appearance').click();
+    await expectTool('appearance', 'المظهر واللغة');
+    await expect(preferences.getByRole('combobox').first()).toBeVisible();
 
-    await generalSettings.click();
-    await expect(section('downloads')).toHaveAttribute('aria-expanded', 'false');
-    await section('audio').click();
-    await expect(preferences.locator('[data-settings-section="audio"] #tour-download-btn')).toHaveCount(0);
-    await expect(preferences.locator('[data-personal-backup]')).toHaveCount(0);
+    await category(page, 'audio').click();
+    await action(page, 'sound-settings').click();
+    await expectTool('audio', 'إعدادات الصوت');
+    await expect(preferences.getByRole('checkbox')).toHaveCount(2);
 
-    await page.locator('.shelf-header [data-shelf-action="appearance"]').click();
-    await expect(section('appearance')).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('[data-open-web-reading-more]').click();
-    const more = page.locator('[data-web-reading-more]');
-    await expect(more).toBeVisible();
-    await expect(more.getByRole('button', { name: 'الإعدادات', exact: true })).toHaveCount(0);
-    await more.locator('[data-reading-action="more-shortcuts"]').click();
-    await expect(section('reading')).toHaveAttribute('aria-expanded', 'true');
-    await expect(preferences.locator('[data-settings-more-shortcuts]')).toHaveAttribute('open', '');
-    await expect(preferences.locator('input[aria-label="الفهرس"]')).toHaveCount(0);
-    await expect(page.locator('.shelf-reading-actions [data-shelf-action="index"]')).toBeVisible();
+    await category(page, 'reading').click();
+    await action(page, 'reading-settings').click();
+    await expectTool('reading', 'القراءة وأدواتها');
+    await expect(preferences.locator('[data-settings-reader-shortcuts] summary')).toHaveText('اختصارات');
     await preferences.locator('.settings-close').click();
 
     await category(page, 'library').click();
     await expect(action(page, 'download')).toHaveCount(0);
+    await action(page, 'backup').click();
+    await expectTool('backup', 'النسخ الاحتياطي والاستعادة');
+    await expect(preferences.locator('[data-personal-backup]')).toBeVisible();
+    for (const [id, selector] of [['notes', '[data-notes-library]'], ['words', '[data-words-library]']]) {
+        await action(page, id).click();
+        const collection = page.locator(selector);
+        await expectInLeftDock(page, collection);
+        await expect(preferences).toHaveCount(0);
+        await collection.locator('.library-close').click();
+        await expect(collection).toHaveCount(0);
+    }
     await expect(action(page, 'bookmarks')).toHaveText('المرجعيات والسجل');
     await action(page, 'bookmarks').click();
     const index = page.locator('[aria-labelledby="surah-index-title"]');
@@ -130,7 +151,10 @@ test('keeps the color legend and recitation at bottom right while windows use th
     await category(page, 'reading').click();
     await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
     await expect(action(page, 'index')).toBeInViewport();
-    await expect(action(page, 'prayer')).toBeInViewport();
+    await expect(action(page, 'reading-settings')).toBeInViewport();
+    await category(page, 'settings').click();
+    await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
+    await expect(action(page, 'about')).toBeInViewport();
     expect((await main.boundingBox())!.height).toBeCloseTo(original.height, 0);
     expect(await player.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     const expectAtBottomRight = async () => {
@@ -216,6 +240,7 @@ test('page bookmark draws a red ribbon on its own page and persists after reload
     await expect.poll(() => page.evaluate(() =>
         JSON.parse(localStorage.getItem('quran_page_bookmarks') || '[]')
             .find(bookmark => bookmark.page === 4)?.surahName)).toBe('البقرة');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('4');
     await page.reload();
     await expect(slide.locator('[data-page-bookmark="4"]')).toBeInViewport();
     await bookmark.click();
@@ -227,9 +252,9 @@ test('page bookmark draws a red ribbon on its own page and persists after reload
 test('switching a desktop pane prompts before discarding a settings draft', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openMushaf(page);
-    await page.locator('.shelf-header [data-shelf-action="settings"]').click();
+    await category(page, 'settings').click();
+    await action(page, 'appearance').click();
     const settings = page.locator('[data-settings-dialog]');
-    await settings.locator('[data-settings-section-button="appearance"]').click();
     const language = settings.locator('[data-settings-section="appearance"] select').first();
     await language.selectOption('en');
     await expect(settings.locator('[data-settings-actions]')).toBeVisible();
@@ -412,7 +437,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(settings.locator('.settings-header')).toHaveCSS('background-color', guideHeader);
     await expectStableReader();
     const backup = settings.locator('[data-personal-backup]');
-    await expect(settings.locator('[data-settings-section-button="backup"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(settings.locator('#settings-title')).toHaveText('النسخ الاحتياطي والاستعادة');
     await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
     await settings.locator('.settings-close').click();
     await expectStableReader();
@@ -509,6 +534,14 @@ test('on a narrow screen all five sections stay readable and the reading tools f
     try {
         const page = await context.newPage();
         await openMushaf(page);
+        await expect(page.locator('.shelf-header button')).toHaveCount(0);
+        await category(page, 'settings').tap();
+        await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
+        await action(page, 'help').tap();
+        const settings = page.locator('[data-settings-dialog]');
+        await expect(settings.locator('#settings-title')).toHaveText('المساعدة والتعليمات');
+        await expect(settings.locator('[data-settings-section]')).toHaveCount(1);
+        await settings.locator('.settings-close').tap();
         const audio = category(page, 'audio');
         await expect(audio).toHaveAttribute('aria-expanded', 'false');
         for (const id of ['reading', 'review', 'audio', 'library', 'settings']) await expect(category(page, id)).toBeInViewport();

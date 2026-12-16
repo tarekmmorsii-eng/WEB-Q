@@ -18,6 +18,7 @@ interface InAppNotificationsModalProps {
     onClearAll: () => void;
     language: string;
     onOpenAlarmSettings?: () => void;
+    onOpenWebPushSettings?: () => void;
     onNavigateToPage?: (page?: number, ayahNumber?: number, surahNumber?: number) => void;
     t: any;
 }
@@ -50,6 +51,7 @@ export default function InAppNotificationsModal({
     onClearAll,
     language,
     onOpenAlarmSettings,
+    onOpenWebPushSettings,
     onNavigateToPage,
     t,
 }: InAppNotificationsModalProps) {
@@ -143,6 +145,16 @@ export default function InAppNotificationsModal({
                         <X size={22} />
                     </button>
                 </div>
+
+                {onOpenWebPushSettings && (
+                    <div className="shrink-0 border-b border-[var(--border-primary)] px-4 py-2">
+                        <button type="button" className="dialog-action flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs"
+                            onClick={onOpenWebPushSettings}>
+                            <Bell size={16} aria-hidden="true" />
+                            {t.pushNotifTitle}
+                        </button>
+                    </div>
+                )}
 
                 {/* Actions Bar */}
                 {notifications.length > 0 && (

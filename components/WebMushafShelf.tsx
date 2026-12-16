@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
-import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Wrench, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Wrench, X, type LucideIcon } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import { formatNumber } from '../utils/quranUtils';
-import type { ReadingMoreAction } from './WebReadingEditions';
 import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webMushafShelf.css';
 
@@ -17,32 +16,34 @@ const categories = [
 ] as const;
 
 type ShelfCategory = typeof categories[number]['id'];
-export type ShelfAction = Omit<ReadingMoreAction, 'onClick'> & {
+export type ShelfAction = {
+    id: string;
+    label: string;
+    icon: LucideIcon;
     onClick: (trigger: HTMLButtonElement) => void;
+    active?: boolean;
+    disabled?: boolean;
     elementId?: string;
     dialog?: boolean;
     keepHiddenWords?: boolean;
-    expanded?: boolean;
     quizEntry?: boolean;
     badge?: number;
 };
 export type ShelfGroups = Record<ShelfCategory, ShelfAction[]>;
 
-function ShelfButton({ action, dir, variant, buttonRef }: {
+function ShelfButton({ action, dir, variant }: {
     action: ShelfAction;
     dir: string;
     variant: 'card' | 'quiet' | 'outline';
-    buttonRef?: Ref<HTMLButtonElement>;
 }) {
     const Icon = action.icon;
     const Disclosure = dir === 'rtl' ? ChevronLeft : ChevronRight;
     const { openWindow } = useWebShelfDialogPolicy();
     return (
-        <button ref={buttonRef} type="button" id={action.elementId}
+        <button type="button" id={action.elementId}
             className={`shelf-action shelf-action--${variant}`} data-shelf-action={action.id}
-            data-open-web-reading-more={action.id === 'more' || undefined}
             data-open-web-mutashabihat-quiz={action.quizEntry || undefined}
-            aria-haspopup={action.dialog ? 'dialog' : undefined} aria-expanded={action.expanded}
+            aria-haspopup={action.dialog ? 'dialog' : undefined}
             aria-pressed={action.active} disabled={action.disabled}
             title={variant === 'quiet' ? action.label : undefined}
             onClick={({ currentTarget }) => {
@@ -58,23 +59,12 @@ function ShelfButton({ action, dir, variant, buttonRef }: {
     );
 }
 
-export function WebShelfHeader({ t, appearance, settings, more, moreRef }: {
-    t: Translations;
-    appearance: ShelfAction;
-    settings: ShelfAction;
-    more: ShelfAction;
-    moreRef: Ref<HTMLButtonElement>;
-}) {
+export function WebShelfHeader({ t }: { t: Translations }) {
     return (
         <header id="mushaf-controls-header" className="shelf-header" dir={t.dir} data-shelf-controls>
             <div className="shelf-brand">
                 <span className="shelf-brand-mark"><BookOpen size={23} aria-hidden="true" /></span>
                 <strong>{t.mushafAlMurajaa}</strong>
-            </div>
-            <div className="shelf-header-actions">
-                <ShelfButton action={appearance} dir={t.dir} variant="quiet" />
-                <ShelfButton action={settings} dir={t.dir} variant="outline" />
-                <ShelfButton action={more} dir={t.dir} variant="outline" buttonRef={moreRef} />
             </div>
         </header>
     );

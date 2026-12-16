@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     AlarmClock, Archive, BarChart3, Bell, BookOpen, BookOpenText, Bookmark, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
-    CircleDot, Download, Eye, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
-    LockKeyhole, MessageSquare, Mic, Moon, ScrollText, Share2, ZoomIn, PlayCircle, Save, Search, Settings as SettingsIcon, Shield, StickyNote, Volume2, X, type LucideIcon,
+    CircleDot, Download, Globe, Headphones, HelpCircle, Inbox, ListOrdered, Loader2, Maximize, NotebookPen, Palette,
+    Mic, Moon, Share2, PlayCircle, Save, Search, Settings as SettingsIcon, Shield, StickyNote, Volume2, X, type LucideIcon,
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useFeedback } from '../contexts/FeedbackContext';
@@ -15,10 +15,8 @@ import personalBackupText from '../i18n/personalBackupText.json';
 import { ayahToolsText } from '../i18n/ayahToolsText';
 import ModalTitleIcon from './ModalTitleIcon';
 import { useWebShelfDialogPolicy } from './WebShelfDialogs';
-import { isMoreShortcutEnabled } from '../utils/readingMoreShortcuts';
+import { isReaderShortcutEnabled } from '../utils/readingMoreShortcuts';
 import { personalRecitationText } from '../i18n/personalRecitationText';
-import { mushafTafsirControls } from '../i18n/guideTafsirText';
-import editionLabels from '../i18n/webReadingEditionText.json';
 import { readingViewText } from '../i18n/readingViewText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import type { AppSettings, BottomBarSettings, MoreShortcut } from '../types';
@@ -34,7 +32,8 @@ const WordsLibrary = lazy(() => import('./WordsLibrary'));
 const NotesLibrary = lazy(() => import('./NotesLibrary'));
 
 type Section = 'appearance' | 'reading' | 'audio' | 'downloads' | 'backup' | 'notifications' | 'tools' | 'help' | 'about';
-export type SettingsDestination = 'appearance' | 'downloads' | 'backup' | 'help' | 'words' | 'notes' | 'calculator';
+type DirectSection = Exclude<Section, 'tools'>;
+export type SettingsDestination = DirectSection | 'words' | 'notes' | 'calculator';
 
 interface SettingsProps {
     isOpen: boolean;
@@ -61,7 +60,6 @@ interface SettingsProps {
     onOpenQuiz?: () => void;
     onOpenPersonalRecitations?: () => void;
     showLegacyBottomBarOptions?: boolean;
-    openMoreShortcuts?: boolean;
     initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -74,15 +72,23 @@ interface SettingsProps {
     onOpenTranslationManager?: () => void;
 }
 
-function SettingsSection({ id, title, summary, icon: Icon, active, onSelect, children }: {
+function SettingsSection({ id, title, summary, icon: Icon, active, onSelect, directSection, children }: {
     id: Section;
     title: string;
     summary: string;
     icon: LucideIcon;
     active: Section | null;
     onSelect: (id: Section) => void;
+    directSection?: DirectSection;
     children: ReactNode;
 }) {
+    if (directSection) {
+        return directSection === id ? (
+            <div data-settings-section={id}>
+                {children}
+            </div>
+        ) : null;
+    }
     const open = active === id;
     return (
         <section className="settings-section">
@@ -131,7 +137,7 @@ export default function Settings({
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onOpenQuiz,
-    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, openMoreShortcuts = false, initialDestination,
+    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -147,6 +153,8 @@ export default function Settings({
     const { docked, keepNavigationOpen } = useWebShelfDialogPolicy();
     const t = translations[currentLanguage];
     const labels = webSettingsText[currentLanguage];
+    const directSection = initialDestination !== 'words' && initialDestination !== 'notes' && initialDestination !== 'calculator'
+        ? initialDestination : undefined;
     const Disclosure = t.dir === 'rtl' ? ChevronLeft : ChevronRight;
     const hasChanges = JSON.stringify(localSettings) !== JSON.stringify(settings);
     useEffect(() => {
@@ -177,49 +185,31 @@ export default function Settings({
         handleInstallApp, handleDownloadAllData,
     } = useOfflineManager(currentLanguage);
 
-    const moreShortcutsRef = React.useRef<HTMLDetailsElement>(null);
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const closeButton = React.useRef<HTMLButtonElement>(null);
     const sectionToScroll = React.useRef<Section | null>(null);
 
     React.useLayoutEffect(() => {
-        if (!isOpen) return;
-        const destinationSection = initialDestination === 'words' || initialDestination === 'notes' || initialDestination === 'calculator'
-            ? 'tools' : initialDestination;
-        const target = openMoreShortcuts ? 'reading'
-            : destinationSection ?? (highlightHelp ? 'help' : highlightOffline ? (isNative ? 'audio' : 'downloads') : undefined);
+        if (!isOpen || initialDestination) return;
+        const target = highlightHelp ? 'help' : highlightOffline ? (isNative ? 'audio' : 'downloads') : undefined;
         if (!target) return;
         sectionToScroll.current = target;
         setSection(target);
-        if (initialDestination === 'words') setShowWords(true);
-        if (initialDestination === 'notes') setShowNotes(true);
-        if (initialDestination === 'calculator') setShowVerseCalculator(true);
-    }, [isOpen, highlightHelp, highlightOffline, openMoreShortcuts, initialDestination]);
+    }, [isOpen, highlightHelp, highlightOffline, initialDestination]);
 
     React.useLayoutEffect(() => {
         const scroller = scrollRef.current;
         if (!isOpen || covered || feedbackOpen || !scroller || section === null || sectionToScroll.current !== section) return;
-        if (openMoreShortcuts && section === 'reading' && moreShortcutsRef.current) {
-            const options = moreShortcutsRef.current;
-            options.open = true;
-            const focus = options.querySelector<HTMLElement>('input:not(:checked)') ?? options.querySelector<HTMLElement>('summary');
-            if (focus) {
-                scroller.scrollTop += options.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
-                focus.focus({ preventScroll: true });
-            }
-            sectionToScroll.current = null;
-            return;
-        }
         const button = scroller.querySelector<HTMLElement>('[data-settings-section-button="' + section + '"]');
         if (button) scroller.scrollTop += button.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
-        if (initialDestination === 'backup' && section === 'backup') button?.focus({ preventScroll: true });
         sectionToScroll.current = null;
-    }, [isOpen, covered, feedbackOpen, section, openMoreShortcuts, initialDestination]);
+    }, [isOpen, covered, feedbackOpen, section]);
 
     React.useEffect(() => {
-        if (isOpen && !covered && !feedbackOpen && !openMoreShortcuts && initialDestination !== 'backup'
-            && !showWords && !showNotes && !showVerseCalculator) closeButton.current?.focus({ preventScroll: true });
-    }, [isOpen, covered, feedbackOpen, openMoreShortcuts, initialDestination, showWords, showNotes, showVerseCalculator]);
+        if (isOpen && !covered && !feedbackOpen && !showWords && !showNotes && !showVerseCalculator) {
+            closeButton.current?.focus({ preventScroll: true });
+        }
+    }, [isOpen, covered, feedbackOpen, showWords, showNotes, showVerseCalculator]);
 
     React.useEffect(() => { setLocalSettings(settings); }, [settings]);
 
@@ -235,12 +225,12 @@ export default function Settings({
         else if (showVerseCalculator) setShowVerseCalculator(false);
         else if (showPushConsentModal) setShowPushConsentModal(false);
         else if (confirmClose) setConfirmClose(false);
-        else if (section !== null) setSection(null);
+        else if (!directSection && section !== null) setSection(null);
         else if (hasChanges) setConfirmClose(true);
         else return false;
         return true;
     }, [feedbackOpen, closeFeedback, showWords, showNotes, showHelpModal, showVerseCalculator,
-        showPushConsentModal, confirmClose, section, hasChanges]);
+        showPushConsentModal, confirmClose, directSection, section, hasChanges]);
 
     React.useEffect(() => {
         const handleBack = (event: Event) => {
@@ -251,6 +241,27 @@ export default function Settings({
     }, [closeChild]);
 
     if (!isOpen) return null;
+
+    const closeWords = initialDestination === 'words' ? onClose : () => setShowWords(false);
+    const closeNotes = initialDestination === 'notes' ? onClose : () => setShowNotes(false);
+    const closeCalculator = initialDestination === 'calculator' ? onClose : () => setShowVerseCalculator(false);
+    const words = (showWords || initialDestination === 'words') && (
+        <Suspense fallback={null}><WordsLibrary language={currentLanguage}
+            onBeforeWordAudio={onBeforeWordAudio} onClose={closeWords} onNavigate={onNavigateToNote} /></Suspense>
+    );
+    const notes = (showNotes || initialDestination === 'notes') && (
+        <Suspense fallback={null}><NotesLibrary language={currentLanguage}
+            onClose={closeNotes} onNavigate={async (surah, ayah) => {
+                if (!onNavigateToNote) return;
+                await onNavigateToNote(surah, ayah);
+                if (!keepNavigationOpen) closeNotes();
+            }} /></Suspense>
+    );
+    const calculator = (showVerseCalculator || initialDestination === 'calculator') && (
+        <VerseCalculatorModal isOpen onClose={closeCalculator}
+            currentLanguage={currentLanguage} memorizationRatings={memorizationRatings} />
+    );
+    if (initialDestination && !directSection) return <>{words}{notes}{calculator}</>;
 
     const requestClose = () => {
         if (hasChanges) setConfirmClose(true);
@@ -287,17 +298,6 @@ export default function Settings({
     ];
     const shelfLabels = webMushafShelfText(currentLanguage);
     const bookmarkLabel = isNative ? t.bookmark : shelfLabels.pageBookmark ?? t.bookmark;
-    const pinnedShortcuts = [
-        { label: editionLabels[currentLanguage].tajweed, icon: BookOpen },
-        { label: mushafTafsirControls[currentLanguage][0], icon: ScrollText },
-        { label: readingViewText(currentLanguage).open, icon: ZoomIn },
-        { label: t.search, icon: Search },
-        { label: editionLabels[currentLanguage].colors.openLessons, icon: BookOpenText },
-        { label: t.prayerMode, icon: CircleDot },
-        { label: bookmarkLabel, icon: Bookmark },
-        { label: t.showAll, icon: Eye },
-        { label: t.feedback, icon: MessageSquare },
-    ];
     const moreShortcutOptions: { id: MoreShortcut; label: string; icon: LucideIcon }[] = [
         { id: 'recordings-library', label: personalRecitationText(currentLanguage).recordingsLibrary, icon: Mic },
         { id: 'theme', label: t.darkMode + ' / ' + t.lightMode, icon: Moon },
@@ -322,6 +322,21 @@ export default function Settings({
         { icon: Search, label: t.search, onClick: onOpenSearch },
         { icon: Bookmark, label: bookmarkLabel, onClick: onTogglePageBookmark },
     ];
+    const sections = {
+        tools: { title: labels.reviewTools, summary: labels.savedReadingTools, icon: NotebookPen },
+        appearance: { title: labels.appearance, summary: labels.appearanceSummary, icon: Palette },
+        notifications: { title: directSection ? t.pushNotifTitle : labels.notifications, summary: labels.remindersSummary, icon: Bell },
+        audio: { title: directSection ? t.soundSettings : isNative ? labels.audioDownloads : shelfLabels.audio,
+            summary: isNative ? labels.audioSummary : t.soundSettings, icon: Headphones },
+        downloads: { title: t.installAndDownload, summary: t.saveOfflineDesc, icon: Download },
+        backup: { title: personalBackupText[currentLanguage].title, summary: personalBackupText[currentLanguage].device, icon: Archive },
+        reading: { title: labels.reading, summary: labels.readingSummary, icon: BookOpenText },
+        help: { title: isNative ? labels.help : t.help, summary: labels.helpSummary, icon: HelpCircle },
+        about: { title: labels.about, summary: labels.aboutSummary, icon: Shield },
+    } satisfies Record<Section, { title: string; summary: string; icon: LucideIcon }>;
+    const heading = directSection ? sections[directSection] : { title: t.settingsTitle, icon: SettingsIcon };
+    const HeadingIcon = heading.icon;
+    const sectionProps = { active: section, onSelect: toggleSection, directSection };
 
     const downloadActions = (
         <div className="settings-action-list">
@@ -384,10 +399,10 @@ export default function Settings({
             }}>
             <div className="settings-window modal-size-large modal-fit-content overflow-hidden shadow-2xl">
                 <header className="settings-header" inert={confirmClose}>
-                    <span className="settings-heading-icon"><SettingsIcon size={22} aria-hidden="true" /></span>
+                    <span className="settings-heading-icon"><HeadingIcon size={22} aria-hidden="true" /></span>
                     <div className="settings-heading-copy">
-                        <h2 id="settings-title">{t.settingsTitle}</h2>
-                        {hasUpdate && <small>{t.tinyUpdate}</small>}
+                        <h2 id="settings-title">{heading.title}</h2>
+                        {hasUpdate && (!directSection || directSection === 'downloads') && <small>{t.tinyUpdate}</small>}
                     </div>
                     <button ref={closeButton} type="button" className="settings-close modal-standard-close" aria-label={t.close} onClick={requestClose}>
                         <X size={22} aria-hidden="true" />
@@ -395,8 +410,7 @@ export default function Settings({
                 </header>
 
                 <div ref={scrollRef} data-settings-scroll className="settings-scroll" inert={confirmClose}>
-                    <SettingsSection id="tools" title={labels.reviewTools} summary={labels.savedReadingTools}
-                        icon={NotebookPen} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="tools" {...sections.tools} {...sectionProps}>
                         <div className="settings-action-list">
                             {reviewTools.map(({ icon: Icon, label, onClick }) => onClick && (
                                 <button type="button" key={label} className="settings-action-row" onClick={onClick}>
@@ -408,8 +422,7 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="appearance" title={labels.appearance} summary={labels.appearanceSummary}
-                        icon={Palette} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="appearance" {...sections.appearance} {...sectionProps}>
                         <label className="settings-option">
                             <Globe className="settings-action-icon" aria-hidden="true" />
                             <span className="settings-option-copy">{t.languages}</span>
@@ -440,22 +453,23 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="notifications" title={labels.notifications} summary={labels.remindersSummary}
-                        icon={Bell} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="notifications" {...sections.notifications} {...sectionProps}>
                         <div className="settings-action-list">
-                            <button type="button" className="settings-action-row" onClick={onOpenReminders}>
-                                <AlarmClock className="settings-action-icon" aria-hidden="true" />
-                                <span className="settings-action-label">{t.reminders}</span>
-                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                            </button>
-                            <button type="button" className="settings-action-row" onClick={onOpenNotifications}>
-                                <Inbox className="settings-action-icon" aria-hidden="true" />
-                                <span className="settings-action-label">{t.pushNotifCenterTitle}</span>
-                                {notificationUnreadCount > 0 && <span className="settings-unread-count">
-                                    {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
-                                </span>}
-                                <Disclosure className="settings-action-disclosure" aria-hidden="true" />
-                            </button>
+                            {!directSection && <>
+                                <button type="button" className="settings-action-row" onClick={onOpenReminders}>
+                                    <AlarmClock className="settings-action-icon" aria-hidden="true" />
+                                    <span className="settings-action-label">{t.reminders}</span>
+                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                                </button>
+                                <button type="button" className="settings-action-row" onClick={onOpenNotifications}>
+                                    <Inbox className="settings-action-icon" aria-hidden="true" />
+                                    <span className="settings-action-label">{t.pushNotifCenterTitle}</span>
+                                    {notificationUnreadCount > 0 && <span className="settings-unread-count">
+                                        {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
+                                    </span>}
+                                    <Disclosure className="settings-action-disclosure" aria-hidden="true" />
+                                </button>
+                            </>}
                             {isPushSupported && <div data-push-notifications>
                                 <button type="button" className="settings-action-row"
                                     disabled={isPushLoading || pushPermission === 'granted'}
@@ -472,11 +486,10 @@ export default function Settings({
                         </div>
                     </SettingsSection>
 
-                    <SettingsSection id="audio" title={isNative ? labels.audioDownloads : shelfLabels.audio}
-                        summary={isNative ? labels.audioSummary : t.soundSettings} icon={Headphones} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="audio" {...sections.audio} {...sectionProps}>
                         <div className="settings-options-group">
                             {isNative && <h4 className="settings-options-title">{t.soundSettings}</h4>}
-                            {onOpenReciterSelection && <button type="button" className="settings-action-row" onClick={onOpenReciterSelection}>
+                            {!directSection && onOpenReciterSelection && <button type="button" className="settings-action-row" onClick={onOpenReciterSelection}>
                                 <PlayCircle className="settings-action-icon" aria-hidden="true" />
                                 <span className="settings-action-label">{isNative ? t.ayahRecitation : shelfLabels.recitationPlayer ?? t.ayahRecitation}</span>
                                 <Disclosure className="settings-action-disclosure" aria-hidden="true" />
@@ -498,21 +511,18 @@ export default function Settings({
 
                     {!isNative && (
                         <>
-                            <SettingsSection id="downloads" title={t.installAndDownload} summary={t.saveOfflineDesc}
-                                icon={Download} active={section} onSelect={toggleSection}>
+                            <SettingsSection id="downloads" {...sections.downloads} {...sectionProps}>
                                 {downloadActions}
                             </SettingsSection>
-                            <SettingsSection id="backup" title={personalBackupText[currentLanguage].title} summary={personalBackupText[currentLanguage].device}
-                                icon={Archive} active={section} onSelect={toggleSection}>
+                            <SettingsSection id="backup" {...sections.backup} {...sectionProps}>
                                 <PersonalBackupSettings language={currentLanguage} />
                             </SettingsSection>
                         </>
                     )}
 
-                    <SettingsSection id="reading" title={labels.reading} summary={labels.readingSummary}
-                        icon={BookOpenText} active={section} onSelect={toggleSection}>
-                        <SettingsToggle label={t.prayerMode} icon={CircleDot} checked={localSettings.prayerMode}
-                            onChange={checked => setDraft('prayerMode', checked)} />
+                    <SettingsSection id="reading" {...sections.reading} {...sectionProps}>
+                        {!directSection && <SettingsToggle label={t.prayerMode} icon={CircleDot} checked={localSettings.prayerMode}
+                            onChange={checked => setDraft('prayerMode', checked)} />}
                         <details data-verse-display-options className="settings-options-group" open>
                             <summary className="settings-options-title">{t.verseDisplayOptions}</summary>
                             <SettingsToggle label={t.colorStopSigns} checked={localSettings.colorStopSigns === true}
@@ -538,18 +548,11 @@ export default function Settings({
                                 onChange={checked => setDraft('gestureSwipeUp', checked)} />
                         </details>
 
-                        {!isNative && <details ref={moreShortcutsRef} data-settings-more-shortcuts className="settings-options-group">
-                            <summary className="settings-options-title">{labels.moreShortcuts}</summary>
-                            {pinnedShortcuts.map(({ label, icon: Icon }) => (
-                                <div key={label} className="settings-option" data-pinned-more-shortcut>
-                                    <Icon className="settings-action-icon" aria-hidden="true" />
-                                    <span className="settings-option-copy">{label}</span>
-                                    <LockKeyhole size={16} className="settings-action-disclosure" role="img" aria-label={labels.fixedShortcut} />
-                                </div>
-                            ))}
+                        {!isNative && <details data-settings-reader-shortcuts className="settings-options-group">
+                            <summary className="settings-options-title">{shelfLabels.shortcuts}</summary>
                             {moreShortcutOptions.map(({ id, label, icon }) => (
                                 <SettingsToggle key={id} shortcut={id} label={label} icon={icon}
-                                    checked={isMoreShortcutEnabled(localSettings, id)}
+                                    checked={isReaderShortcutEnabled(localSettings, id)}
                                     onChange={checked => setLocalSettings(previous => ({
                                         ...previous, moreShortcuts: { ...previous.moreShortcuts, [id]: checked },
                                     }))} />
@@ -565,14 +568,12 @@ export default function Settings({
                         </details>}
                     </SettingsSection>
 
-                    <SettingsSection id="help" title={isNative ? labels.help : t.help} summary={labels.helpSummary}
-                        icon={HelpCircle} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="help" {...sections.help} {...sectionProps}>
                         <WebSettingsHelp t={t} language={currentLanguage} onStartInteractiveTour={onStartInteractiveTour}
                             onOpenFeedback={() => openFeedback('settings_notes')} onOpenGuide={() => setShowHelpModal(true)} />
                     </SettingsSection>
 
-                    <SettingsSection id="about" title={labels.about} summary={labels.aboutSummary}
-                        icon={Shield} active={section} onSelect={toggleSection}>
+                    <SettingsSection id="about" {...sections.about} {...sectionProps}>
                         <WebSettingsAbout t={t} language={currentLanguage} onOpenShare={onOpenShare} native={isNative} />
                     </SettingsSection>
                 </div>
@@ -630,18 +631,10 @@ export default function Settings({
                     </div>
                 </div>
             )}
-            {showWords && <Suspense fallback={null}><WordsLibrary language={currentLanguage}
-                onBeforeWordAudio={onBeforeWordAudio} onClose={() => setShowWords(false)} onNavigate={onNavigateToNote} /></Suspense>}
-            {showNotes && <Suspense fallback={null}><NotesLibrary language={currentLanguage}
-                onClose={() => setShowNotes(false)} onNavigate={async (surah, ayah) => {
-                    if (onNavigateToNote) {
-                        await onNavigateToNote(surah, ayah);
-                         if (!keepNavigationOpen) setShowNotes(false);
-                    }
-                }} /></Suspense>}
+            {words}
+            {notes}
             <HowToUseGuide isOpen={showHelpModal} onClose={() => setShowHelpModal(false)} language={currentLanguage} />
-            <VerseCalculatorModal isOpen={showVerseCalculator} onClose={() => setShowVerseCalculator(false)}
-                currentLanguage={currentLanguage} memorizationRatings={memorizationRatings} />
+            {calculator}
         </div>
     );
 }

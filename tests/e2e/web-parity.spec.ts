@@ -21,6 +21,12 @@ async function clickReaderControl(control: Locator, opened: Locator) {
     await expect(opened).toBeVisible({ timeout: 15_000 });
 }
 
+async function clickShelfControl(page: Page, category: string, action: string, opened: Locator) {
+    const tab = page.locator(`[data-shelf-category="${category}"]`);
+    if (await tab.getAttribute('aria-expanded') !== 'true') await tab.click();
+    await clickReaderControl(page.locator(`[data-shelf-panel] [data-shelf-action="${action}"]`), opened);
+}
+
 test('shows numbered rounds with detailed correction and reviews a persisted mistake', async ({ page }) => {
     await openReader(page);
     const opener = page.locator('[data-open-web-mutashabihat-quiz]');
@@ -128,9 +134,8 @@ test('restores app JSON and legacy notes without replacing local data and downlo
     const localBookmark = { page: 4, surahName: 'البقرة', juz: 1, timestamp: 1000 };
     await page.evaluate(bookmark => localStorage.setItem('quran_page_bookmarks', JSON.stringify([bookmark])), localBookmark);
     await page.reload();
-    await clickReaderControl(page.locator('#tour-settings-btn'), page.locator('[data-settings-dialog]'));
-    await page.locator('[data-settings-section-button="backup"]').click();
     const panel = page.locator('[data-personal-backup]');
+    await clickShelfControl(page, 'library', 'backup', panel);
     const input = panel.locator('input[type="file"]');
     const payload = (value: unknown) => ({
         name: 'mushaf-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)),
@@ -172,31 +177,21 @@ test('restores app JSON and legacy notes without replacing local data and downlo
     });
 });
 
-test('organizes settings like the app and keeps drafts until save', async ({ page }) => {
+test('opens separate preference panels and keeps drafts until save', async ({ page }) => {
     await openReader(page);
-    const opener = page.locator('#tour-settings-btn');
     const settings = page.locator('[data-settings-dialog]');
-    await clickReaderControl(opener, settings);
-    const sections = settings.locator('[data-settings-section-button]');
-    await expect(sections).toHaveCount(9);
-    expect(await sections.evaluateAll(rows => rows.map(row => row.getAttribute('data-settings-section-button'))))
-        .toEqual(['tools', 'appearance', 'notifications', 'audio', 'downloads', 'backup', 'reading', 'help', 'about']);
-    await expect(settings.locator('.settings-tile')).toHaveCount(0);
-    await settings.locator('[data-settings-section-button="about"]').click();
+    await clickShelfControl(page, 'settings', 'about', settings.locator('[data-settings-section="about"]'));
     await settings.locator('[data-mushaf-sources] summary').click();
     await expect(settings.locator('[data-mushaf-sources] a').first()).toBeVisible();
-    const appearance = settings.locator('[data-settings-section-button="appearance"]');
-    await appearance.click();
+    await clickShelfControl(page, 'settings', 'appearance', settings.locator('[data-settings-section="appearance"]'));
     await settings.locator('[data-reading-high-contrast]').click();
     await expect(settings.locator('[data-settings-actions]')).toBeVisible();
-    const reading = settings.locator('[data-settings-section-button="reading"]');
-    await reading.click();
-    await expect(appearance).toHaveAttribute('aria-expanded', 'false');
-    await expect(settings.locator('[data-verse-display-options] input[type="checkbox"]')).toHaveCount(3);
-    await settings.locator('.settings-close').click();
+    await page.locator('[data-shelf-category="reading"]').click();
+    await page.locator('[data-shelf-panel] [data-shelf-action="reading-settings"]').click();
     await expect(settings.locator('[data-settings-confirm]')).toBeVisible();
     await settings.locator('[data-settings-confirm] .settings-save').click();
-    await expect(settings).toHaveCount(0);
+    await expect(settings.locator('[data-verse-display-options] input[type="checkbox"]')).toHaveCount(3);
+    await expect(settings.locator('[data-settings-section="appearance"]')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).theme))
         .toBe('high-contrast');
 });
@@ -204,8 +199,7 @@ test('organizes settings like the app and keeps drafts until save', async ({ pag
 test('keeps Turkish download text inside the reference dialog on desktop and narrow screens', async ({ page }) => {
     await openReader(page);
     const settings = page.locator('[data-settings-dialog]');
-    await clickReaderControl(page.locator('#tour-settings-btn'), settings);
-    await settings.locator('[data-settings-section-button="appearance"]').click();
+    await clickShelfControl(page, 'settings', 'appearance', settings);
     await settings.getByRole('combobox').first().selectOption('tr');
     await settings.locator('[data-settings-actions] .settings-save').click();
 
@@ -225,26 +219,24 @@ test('keeps Turkish download text inside the reference dialog on desktop and nar
     await expect(download).toHaveCount(0);
 });
 
-test('shows More shortcuts in Settings and applies them only on save', async ({ page }) => {
+test('configures the desktop reader shortcuts and applies them only on save', async ({ page }) => {
     await openReader(page);
-    const more = page.locator('[data-web-reading-more]');
     const settings = page.locator('[data-settings-dialog]');
-    const opener = page.locator('[data-open-web-reading-more]');
-    await clickReaderControl(opener, more);
-    await expect(more.locator('[data-reading-action="theme"]')).toHaveCount(0);
-    await more.locator('[data-reading-action="more-shortcuts"]').click();
-
-    const options = settings.locator('[data-settings-more-shortcuts]');
-    await expect(options).toHaveAttribute('open', '');
-    await expect(options.locator('[data-pinned-more-shortcut]')).toHaveCount(9);
-    const checkbox = options.locator('[data-more-shortcut="theme"]');
+    const aside = page.locator('.shelf-context-shortcuts');
+    const help = aside.locator('[data-shelf-action="help"]');
+    await expect(help).toHaveCount(0);
+    await clickShelfControl(page, 'reading', 'reading-settings', settings);
+    const options = settings.locator('[data-settings-reader-shortcuts]');
+    await options.locator('summary').click();
+    const checkbox = options.locator('[data-more-shortcut="help"]');
     await checkbox.check();
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).moreShortcuts?.theme)).toBeUndefined();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_app_settings')!).moreShortcuts?.help)).toBeUndefined();
     await settings.locator('[data-settings-actions] .settings-save').click();
 
     await expect(settings).toHaveCount(0);
-    await clickReaderControl(opener, more);
-    await expect(more.locator('[data-reading-action="theme"]')).toBeVisible();
+    await expect(help).toBeVisible();
+    await help.click();
+    await expect(settings.locator('[data-settings-section="help"]')).toBeVisible();
 });
 
 test('uses the app practice tabs and returns to the selected quiz scope', async ({ page }) => {
@@ -312,10 +304,8 @@ test('backs up recorded and imported audio independently and restores it without
             await api.mergeImportedRecitations('5e64ae10-6d5b-4b7a-8f2e-a87c12d0fb3c', 'قارئ تجريبي', 100,
                 imported.map(([ayah, marker]) => ({ surah: 1, ayah, audio: wave(marker), updatedAt: 100 })));
         }, { samples, imported });
-        const settings = target.locator('[data-settings-dialog]');
-        await clickReaderControl(target.locator('#tour-settings-btn'), settings);
-        await settings.locator('[data-settings-section-button="backup"]').click();
-        const panel = settings.locator('[data-personal-backup]');
+        const panel = target.locator('[data-personal-backup]');
+        await clickShelfControl(target, 'library', 'backup', panel);
         return panel;
     }
 

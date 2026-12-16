@@ -106,16 +106,10 @@ async function openReader(page: Page, startPage = 4) {
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
 
-async function openControl(page: Page, opener: Locator, destination: Locator) {
-    const navigation = page.locator('#navigation-bar');
-    await expect(async () => {
-        if (await destination.isVisible()) return;
-        if (await navigation.evaluate(node => getComputedStyle(node).pointerEvents === 'none')) {
-            await page.locator('main').dispatchEvent('click');
-        }
-        await opener.click({ timeout: 1800 });
-        await expect(destination).toBeVisible({ timeout: 900 });
-    }).toPass({ timeout: 15_000 });
+async function clickShelfAction(page: Page, category: string, action: string) {
+    const tab = page.locator(`[data-shelf-category="${category}"]`);
+    if (await tab.getAttribute('aria-expanded') !== 'true') await tab.click();
+    await page.locator(`[data-shelf-panel] [data-shelf-action="${action}"]`).click();
 }
 
 async function playback(page: Page) {
@@ -124,16 +118,13 @@ async function playback(page: Page) {
 
 async function openBackupSettings(page: Page) {
     const settings = page.locator('[data-settings-dialog]');
-    await openControl(page, page.locator('#tour-settings-btn'), settings);
-    await settings.locator('[data-settings-section-button="backup"]').click();
+    await clickShelfAction(page, 'library', 'backup');
     const backup = settings.locator('[data-personal-backup]');
     return { settings, backup };
 }
 
 async function openRecordingsLibrary(page: Page) {
-    const more = page.locator('[data-web-reading-more]');
-    await openControl(page, page.locator('[data-open-web-reading-more]'), more);
-    await more.locator('[data-reading-action="recordings-library"]').click();
+    await clickShelfAction(page, 'library', 'recordings-library');
     return page.locator('[data-personal-recitations]');
 }
 
@@ -284,7 +275,7 @@ test('the desktop recorder leaves the reading controls available and saves a tak
 
 test('plays restored library and personal recordings as selectable sources', async ({ page }) => {
     await openReader(page);
-    const { settings, backup } = await openBackupSettings(page);
+    const { backup } = await openBackupSettings(page);
     await backup.locator('input[type="file"]').setInputFiles(makeBackup([
         { id: 'local:own', name: '', clips: [{ surah: 1, ayah: 2, duration: .58 }] },
         { id: 'local:import:85454c06-6acd-429a-bcb8-1098213c73cb', name: 'قارئ مستعاد', authorId,
@@ -295,8 +286,7 @@ test('plays restored library and personal recordings as selectable sources', asy
     await expect(backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
 
     const player = page.locator('#tour-audio-player');
-    await settings.locator('[data-settings-section-button="audio"]').click();
-    await settings.getByRole('button', { name: 'مشغّل التلاوة', exact: true }).click();
+    await clickShelfAction(page, 'audio', 'audio-player');
     await expect(player).toBeVisible();
     const reader = player.locator('select');
     await reader.selectOption({ label: 'قارئ مستعاد' });
@@ -508,8 +498,7 @@ test('records consecutive verses, exports their audio, and plays it after restor
             await expect(destination.backup.getByRole('status')).toContainText(/أُضيف [٢2] عنصر/);
 
             const player = restored.locator('#tour-audio-player');
-            await destination.settings.locator('[data-settings-section-button="audio"]').click();
-            await destination.settings.getByRole('button', { name: 'مشغّل التلاوة', exact: true }).click();
+            await clickShelfAction(restored, 'audio', 'audio-player');
             await player.locator('select').selectOption('local:own');
             await player.locator('[data-reader-surahs-shortcut]').click();
             const surahs = restored.locator('[data-reciter-surahs="own"]');
