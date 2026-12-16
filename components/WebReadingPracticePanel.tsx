@@ -8,6 +8,7 @@ import { practiceQuizPresets, type QuizScope } from '../services/mutashabihatPra
 import quizText from '../i18n/mutashabihatPracticeText.json';
 import { ViewMode } from '../types';
 import { readingPracticeModeLabel, readingPracticeOptions } from './readingPracticeOptions';
+import { readingControlsText } from '../i18n/readingControlsText';
 import './readingPracticePanel.css';
 
 export type QuizChoice = 'locate' | 'review' | QuizScope;
@@ -45,6 +46,7 @@ export default function ReadingPracticePanel({
     const [showDifficultHelp, setShowDifficultHelp] = useState(false);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const NextIcon = isRTL ? ChevronLeft : ChevronRight;
+    const BackIcon = isRTL ? ChevronRight : ChevronLeft;
     const quizMenu = (quizText[language] ?? quizText.en).menu;
     const categoryLabel = (mode: ViewMode) => {
         if (mode === ViewMode.TOGGLE_FIRST_WORD) return t.hideFirstWord;
@@ -73,7 +75,7 @@ export default function ReadingPracticePanel({
             if (event.key === "Escape" && openMode !== null) { event.stopPropagation(); handleBack(); }
         }}>
             <header className="reading-practice-heading">
-                <button type="button" className="modal-standard-close" aria-label={t.close} onClick={handleBack}>
+                <button type="button" className="modal-standard-close" aria-label={t.close} onClick={quiz ? onBack : handleBack}>
                     <X size={22} aria-hidden="true" />
                 </button>
                 <div className="reading-practice-heading-text">
@@ -149,6 +151,10 @@ export default function ReadingPracticePanel({
                 </div>
             ) : (
                 <div id={`tour-dropdown-${openMode}`} className="reading-practice-options">
+                    {quiz && <button type="button" className="reading-practice-reset justify-self-start" onClick={handleBack}>
+                        <BackIcon size={17} aria-hidden="true" />
+                        <span>{readingControlsText(language).changePractice}</span>
+                    </button>}
                     {readingPracticeOptions(openMode, t).map(({ label, state, icon: Icon, color }) => {
                         const selected = currentMode === openMode && toggleState === state;
                         const difficultWords = openMode === ViewMode.HIDE_RANDOM_WORDS && state === 2;

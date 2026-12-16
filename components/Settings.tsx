@@ -483,7 +483,7 @@ export default function Settings({
                             </button>}
                             <SettingsToggle label={t.pageFlipSound} checked={localSettings.soundEnabled}
                                 onChange={checked => setDraft('soundEnabled', checked)} />
-                            <SettingsToggle label={t.wordAudioLongPress}
+                            <SettingsToggle label={isNative ? t.wordAudioLongPress : t.wordReview.playWordLabel}
                                 detail={labels.offlineWordAudio}
                                 checked={localSettings.enableWordLongPressAudio !== false}
                                 onChange={checked => setDraft('enableWordLongPressAudio', checked)} />

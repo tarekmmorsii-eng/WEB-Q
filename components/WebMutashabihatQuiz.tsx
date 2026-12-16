@@ -24,6 +24,7 @@ interface Props {
     onSelectMode: (mode: ViewMode, state?: number) => void;
     onNavigate: (page: number, surah: number, ayah: number) => void;
     initialTab?: ReadingPracticeTab;
+    keepModePickerOpen?: boolean;
 }
 
 export default function WebMutashabihatQuiz(props: Props) {
@@ -58,7 +59,10 @@ export default function WebMutashabihatQuiz(props: Props) {
                 <WebReadingPracticePanel currentMode={props.currentMode} toggleState={props.toggleState}
                     t={t} language={language as Language} isRTL={t.dir === 'rtl'}
                     practiceLabel={readingControlsText(language as Language).practice}
-                    onBack={onClose} onSelect={(mode, state) => { props.onSelectMode(mode, state); onClose(); }}
+                    onBack={onClose} onSelect={(mode, state) => {
+                        props.onSelectMode(mode, state);
+                        if (!props.keepModePickerOpen) onClose();
+                    }}
                     quiz={{ tab, onSelectTab: setTab, onOpen: key => { lastChoice.current = key; setChoice(key); } }} />
             </section>
         </div>

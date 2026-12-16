@@ -80,7 +80,7 @@ test('theme switch retains visible glyphs frame by frame and preserves hidden wo
  const practice=page.locator('[data-web-mutashabihat-quiz]');
  await practice.locator('#tour-btn-HIDE_ALL_AYAHS').click();
  await practice.locator('[data-practice-option="0"]').click();
- await expect(practice).toHaveCount(0);
+ await expect(practice.locator('[data-practice-option="0"]')).toHaveAttribute('aria-pressed','true');
  const hidden=await page.locator('.swiper-slide-active [data-reveal-key]').count();expect(hidden).toBeGreaterThan(0);
  await settingsCategory.click();
  await page.locator('[data-shelf-panel] [data-shelf-action="theme"]').click();await page.waitForTimeout(150);

@@ -30,7 +30,12 @@ async function openMore(page: Page) {
 async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
     const more = await openMore(page);
     await expect(more.locator('[data-web-reading-edition]')).toHaveCount(2);
+    const docked = await more.getAttribute('aria-modal') === 'false';
     await more.locator('[data-web-reading-edition="' + edition + '"]').click();
+    if (docked) {
+        await expect(more).toBeVisible();
+        await more.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    }
     await expect(more).toHaveCount(0);
 }
 

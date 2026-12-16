@@ -1,13 +1,14 @@
 import { useDialogBack } from '../hooks/useDialogBack';
 import AyahPronunciation from './AyahTransliteration';
 import { Mic, Share2, Square } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import AyahDialogButton from './AyahDialogButton';
 import DeleteIcon from './DeleteIcon';
 import ModalTitleIcon from './ModalTitleIcon';
 import { notesDirection } from '../i18n/ayahToolsText';
 import { formatRecitationMessage, personalRecitationText } from '../i18n/personalRecitationText';
 import { ayahVoiceRecorderText } from '../i18n/ayahVoiceRecorderText';
+import settingsText from '../i18n/webSettingsText.json';
 import { translations } from '../i18n/translations';
 import type { Language } from '../i18n/translations';
 import { AYAH_RECORDING_LIMIT_MS, AyahVoiceRecordingError, startAyahVoiceRecording } from '../services/ayahVoiceRecorder';
@@ -20,6 +21,8 @@ interface Props {
     ayah: number;
     language: Language;
     onClose: () => void;
+    switchGuard?: MutableRefObject<((open: () => void) => void) | null>;
+    onBeforeCapture?: () => void;
     onSaved?: () => void;
     onShare?: () => void;
     showAyahText?: boolean;
@@ -115,15 +118,18 @@ function useAudioUrl(audio: Blob | null) {
 
 export default function RecordAyahModal({
     surah, ayah, language, onClose, onSaved, onShare, showAyahText, onShowAyahTextChange, onSaveAndNext, autoStart,
+    switchGuard, onBeforeCapture,
 }: Props) {
     const t = ayahVoiceRecorderText(language);
     const common = personalRecitationText(language);
+    const closeText = settingsText[language];
     const surahNames = (translations[language] || translations.en).surahNames;
     const surahName = surahNames?.[surah - 1];
     const titleId = useId();
     const context = useRef(0);
     const capture = useRef<Capture | null>(null);
     const writing = useRef(false);
+    const pendingSwitch = useRef<(() => void) | null>(null);
     const lastAutoStartedVerse = useRef<string>(undefined);
     const scrollBody = useRef<HTMLDivElement>(null);
     const savedPlayer = useRef<HTMLAudioElement>(null);
@@ -133,6 +139,7 @@ export default function RecordAyahModal({
     const [savedAudio, setSaved] = useState<Blob | null>(null);
     const [draftAudio, setDraft] = useState<Blob | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [confirmSwitch, setConfirmSwitch] = useState(false);
     const [error, setError] = useState('');
     const [status, setStatus] = useState<'saved' | 'deleted' | ''>('');
     const [sessionSaved, setSessionSaved] = useState<RecitationVerse[]>([]);
@@ -212,6 +219,12 @@ export default function RecordAyahModal({
         if (!isDocumentHidden()) void start();
     });
 
+    useLayoutEffect(() => {
+        if (!switchGuard) return;
+        switchGuard.current = requestSwitch;
+        return () => { switchGuard.current = null; };
+    });
+
     function cancelCapture() {
         const take = capture.current;
         if (!take) return;
@@ -220,7 +233,34 @@ export default function RecordAyahModal({
         take.controller.abort();
     }
 
+    function requestSwitch(open: () => void) {
+        const hasTake = capture.current && (capture.current.recording || phase !== 'starting');
+        if (!writing.current && !draft && !hasTake) {
+            cancelCapture();
+            open();
+            return;
+        }
+        pendingSwitch.current = open;
+        setConfirmSwitch(true);
+        if (capture.current?.recording) void stop();
+    }
+
+    function cancelSwitch() {
+        pendingSwitch.current = null;
+        setConfirmSwitch(false);
+    }
+
+    function finishSwitch() {
+        const open = pendingSwitch.current;
+        if (!open) return false;
+        cancelSwitch();
+        cancelCapture();
+        open();
+        return true;
+    }
+
     function close() {
+        if (switchGuard) { requestSwitch(onClose); return; }
         if (writing.current) return;
         cancelCapture();
         onClose();
@@ -228,7 +268,8 @@ export default function RecordAyahModal({
 
     useDialogBack('recorder', true, () => {
         if (writing.current) return;
-        if (confirmDelete) {
+        if (confirmSwitch) cancelSwitch();
+        else if (confirmDelete) {
             setConfirmDelete(false);
             setError('');
         } else close();
@@ -236,6 +277,7 @@ export default function RecordAyahModal({
 
     async function start() {
         if (capture.current || writing.current || busy || !loaded || isDocumentHidden()) return;
+        onBeforeCapture?.();
         savedPlayer.current?.pause();
         draftPlayer.current?.pause();
         setError('');
@@ -313,6 +355,7 @@ export default function RecordAyahModal({
             setDraft(null);
             if (!advance || !onSaveAndNext) setStatus('saved');
             onSaved?.();
+            if (finishSwitch()) return;
             if (advance) onSaveAndNext?.();
         } catch {
             if (version === context.current) {
@@ -339,6 +382,7 @@ export default function RecordAyahModal({
             setSaved(null);
             setConfirmDelete(false);
             setStatus('deleted');
+            finishSwitch();
         } catch {
             if (version === context.current) setError(t.deleteError);
         } finally {
@@ -349,7 +393,7 @@ export default function RecordAyahModal({
 
     return (
         <div className="app-modal dialog-harmonized fixed inset-0 z-[1100] flex" dir={notesDirection(language)}>
-            <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="modal-size-small ayah-recording-modal flex flex-col border border-[var(--dialog-line)]" data-testid="ayah-recording-dialog">
+            <section role="dialog" aria-modal={!switchGuard} aria-labelledby={titleId} className="modal-size-small ayah-recording-modal flex flex-col border border-[var(--dialog-line)]" data-testid="ayah-recording-dialog">
                 <header className="modal-standard-header shrink-0 justify-between border-b border-[var(--dialog-line)]">
                     <h2 id={titleId} className="modal-branded-title dialog-heading text-sm font-bold"><ModalTitleIcon icon={Mic} />{t.title}</h2>
                     <AyahDialogButton language={language} label={common.close} disabled={isWriting} onClick={close} />
@@ -411,6 +455,14 @@ export default function RecordAyahModal({
                     </div>}
                 </div>
                 <footer className="ayah-recording-footer grid shrink-0 gap-2 border-t border-[var(--dialog-line)] p-3 text-sm leading-snug" data-testid="ayah-recording-footer">
+                    {confirmSwitch && <div className="dialog-surface-subtle grid gap-2 rounded-lg p-2" data-testid="ayah-recording-switch">
+                        <p role="status" className="font-bold">{closeText.saveBeforeClosing}</p>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button type="button" className={button} onClick={cancelSwitch}>{closeText.keepEditing}</button>
+                            <button type="button" className={`${button} dialog-action--danger`} disabled={busy}
+                                onClick={finishSwitch}>{closeText.discard}</button>
+                        </div>
+                    </div>}
                     {recording && <MicInputMeter recording={recording} labels={t} />}
                     {status === 'deleted' && <p role="status" className="dialog-status dialog-status--success font-bold">{t.deleted}</p>}
                     {confirmDelete && <div className="space-y-2">
@@ -428,10 +480,10 @@ export default function RecordAyahModal({
                         <button type="button" className={`${button} dialog-action--danger`} onClick={() => { setError(''); setConfirmDelete(true); }}><DeleteIcon size={16} />{t.delete}</button>
                     </div>}
                     {!isCapturing && draft && <div className="grid grid-cols-2 gap-2">
-                        <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{saved ? t.replace : t.save}</button>
-                        <button type="button" className={button} disabled={busy} onClick={() => { setDraft(null); setError(''); }} data-testid="ayah-recording-discard">{t.discard}</button>
+                        <button type="button" className={`${button} dialog-action--primary`} disabled={busy} onClick={() => void save(draft)} data-testid="ayah-recording-save">{confirmSwitch ? closeText.saveAndClose : saved ? t.replace : t.save}</button>
+                        {!confirmSwitch && <button type="button" className={button} disabled={busy} onClick={() => { setDraft(null); setError(''); }} data-testid="ayah-recording-discard">{t.discard}</button>}
                     </div>}
-                    {onSaveAndNext && (phase === 'recording' || (!isCapturing && draft)) && (
+                    {!confirmSwitch && onSaveAndNext && (phase === 'recording' || (!isCapturing && draft)) && (
                         <button type="button" className={`${button} dialog-action--primary w-full`} disabled={isWriting}
                             onClick={() => void (phase === 'recording' ? stop(true) : save(draft, true))} data-testid="ayah-recording-save-and-next">
                             {saved ? t.replaceAndNext : t.saveAndNext}
@@ -440,7 +492,7 @@ export default function RecordAyahModal({
                     {phase === 'recording' ? (
                         <button type="button" className={`${button} dialog-action--danger w-full`} onClick={() => void stop()} data-testid="ayah-recording-stop"><Square size={16} />{t.stop}</button>
                     ) : (
-                        <button type="button" className={`${button} w-full`} disabled={!loaded || busy || confirmDelete} onClick={() => void start()} data-testid="ayah-recording-start"><Mic size={16} />{saved || draft ? t.newTake : t.start}</button>
+                        <button type="button" className={`${button} w-full`} disabled={!loaded || busy || confirmDelete || confirmSwitch} onClick={() => void start()} data-testid="ayah-recording-start"><Mic size={16} />{saved || draft ? t.newTake : t.start}</button>
                     )}
                 </footer>
             </section>

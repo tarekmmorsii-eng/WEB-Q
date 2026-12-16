@@ -13,7 +13,7 @@
     --shelf-rail-width: 70px;
     --shelf-panel-width: clamp(170px, 15vw, 224px);
     --shelf-tools-width: calc(var(--shelf-rail-width) + var(--shelf-panel-width) + 8px);
-    --shelf-context-width: minmax(163px, 221px);
+    --shelf-context-width: clamp(300px, 24vw, 420px);
     --shelf-gap: clamp(14px, 2vw, 30px);
     height: 100dvh;
     min-height: 0;
@@ -95,11 +95,11 @@
     grid-template-areas:
         "dock reader tools"
         "dock pages tools";
-    grid-template-columns: var(--shelf-context-width) minmax(0, 1fr) max-content;
+    grid-template-columns: var(--shelf-context-width) minmax(0, 1fr) var(--shelf-tools-width);
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 8px var(--shelf-gap);
     width: 100%;
-    max-inline-size: 1560px;
+    max-inline-size: 1680px;
     min-block-size: 0;
     flex: 1;
     align-items: start;
@@ -641,6 +641,38 @@
 
 .shelf-dock-dialogs { color-scheme: light; }
 .dark .shelf-dock-dialogs { color-scheme: dark; }
+
+[data-web-shelf]:not([data-dialog-high-contrast]) .shelf-dock-dialogs :is(.app-modal, .app-dialog-colors) {
+    --dialog-surface: var(--shelf-card);
+    --dialog-subtle: var(--shelf-panel);
+    --dialog-pressed: var(--shelf-tint);
+    --dialog-ink: var(--shelf-ink);
+    --dialog-muted: var(--shelf-muted);
+    --dialog-line: var(--shelf-line);
+    --dialog-edge: color-mix(in srgb, var(--shelf-line) 45%, var(--shelf-muted));
+    --dialog-accent: var(--shelf-accent);
+    --dialog-selected: var(--shelf-tint);
+    --dialog-primary: var(--shelf-ink);
+    --dialog-primary-hover: color-mix(in srgb, var(--shelf-ink) 85%, var(--shelf-card));
+    --dialog-on-primary: var(--shelf-card);
+    --bg-primary: var(--dialog-surface);
+    --bg-secondary: var(--dialog-subtle);
+    --bg-card: var(--dialog-surface);
+    --bg-body: var(--dialog-surface);
+    --text-primary: var(--dialog-ink);
+    --text-secondary: var(--dialog-muted);
+    --border-primary: var(--dialog-line);
+    --accent-color: var(--dialog-accent);
+    --accent-primary: var(--dialog-accent);
+}
+
+.shelf-dock-dialogs .app-modal :is(.modal-standard-header, .settings-header, .web-more-header, .reading-practice-heading, .tajweed-learning-header),
+.shelf-dock-dialogs [data-shelf-word-header] {
+    background-color: var(--dialog-subtle, var(--bg-secondary));
+}
+.shelf-dock-dialogs [data-shelf-word-header] { opacity: 1; }
+.shelf-dock-dialogs [data-shelf-word-header] > span { color: var(--dialog-accent, var(--accent-color)); }
+
 .shelf-dock-dialogs :where(input, select, textarea) { max-inline-size: 100%; }
 .shelf-dock-dialogs :where(h1, h2, h3, p, label, button) {
     min-inline-size: 0;
@@ -665,14 +697,6 @@
 .shelf-word-dismiss:hover, .shelf-word-dismiss:focus-visible { background-color: var(--bg-secondary); }
 
 @media (min-width: 1121px) {
-    .shelf-workspace:has(.shelf-dock-dialogs :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) {
-        --shelf-context-width: clamp(310px, 25vw, 390px);
-    }
-
-    .shelf-workspace:has(.shelf-dock-dialogs .app-modal.fixed:not([data-covered="true"]) :is(.modal-size-large, .app-modal-panel, .tajweed-learning-sheet, #surah-index-title)) {
-        --shelf-context-width: clamp(330px, 28vw, 448px);
-    }
-
     .shelf-dock-dialogs {
         display: none;
         position: relative;
@@ -691,7 +715,7 @@
         display: none;
     }
 
-    .shelf-dock-dialogs:has(:is([role="alertdialog"], .ayah-recording-modal, [data-shelf-alarm],
+    .shelf-dock-dialogs:has(:is([role="alertdialog"], [data-shelf-alarm],
         [data-shelf-language-selection], [data-language-download], [aria-labelledby="measurement-title"]))::before {
         content: "";
         position: fixed;
@@ -716,25 +740,23 @@
         padding: 0 !important;
         background: none;
         backdrop-filter: none;
-        pointer-events: auto;
+        pointer-events: none;
     }
 
     .shelf-dock-dialogs .app-modal--notes-aligned.fixed.inset-0 {
-        align-items: center !important;
+        align-items: stretch !important;
         justify-content: flex-start !important;
     }
     .shelf-dock-dialogs .app-modal--notes-aligned::before { content: none; }
 
     .shelf-dock-dialogs :is(.app-modal.fixed.inset-0 > :is(div, section):not(.absolute, .fixed), .tajweed-learning-sheet) {
+        inline-size: 100%;
         min-inline-size: 0;
         max-inline-size: 100%;
         max-block-size: 100% !important;
         border-radius: 14px;
         box-shadow: var(--shelf-shadow);
-    }
-
-    .shelf-dock-dialogs .app-modal.fixed.inset-0 > .modal-size-small:not(.fixed, .absolute) {
-        max-inline-size: min(100%, calc(23rem / var(--modal-scale, 1)));
+        pointer-events: auto;
     }
 
     .shelf-dock-dialogs .app-modal--notes-aligned > .modal-size-small:not(.fixed, .absolute) {
@@ -749,7 +771,7 @@
     .shelf-dock-dialogs :is(h1, h2, h3).modal-branded-title { overflow-wrap: anywhere; }
     .shelf-dock-dialogs .modal-title-icon { flex-shrink: 0; }
 
-    .shelf-dock-dialogs [data-shelf-word-meaning] { position: absolute; inset: 0 0 auto; max-block-size: 100%; }
+    .shelf-dock-dialogs [data-shelf-word-meaning] { position: absolute; inset: 0 0 auto; max-inline-size: 100%; max-block-size: 100%; }
     .shelf-dock-dialogs [data-shelf-word-body] { max-block-size: 100%; }
 
     .shelf-dock-dialogs :is([data-shelf-alarm], [data-shelf-language-selection]) {

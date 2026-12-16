@@ -23,6 +23,7 @@ import { ayahToolsText } from '../i18n/ayahToolsText';
 import { personalRecitationText } from '../i18n/personalRecitationText';
 import irabText from '../i18n/webIrabText.json';
 import { hasOwnRecitation } from '../services/personalRecitations';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 const AyahToolsModal=lazy(()=>import('./AyahToolsModal'));
 const AyahIrabModal = lazy(() => import('./AyahIrabModal'));
 const EMPTY_SIMILAR:Mutashabiha[]=[];
@@ -68,6 +69,7 @@ export default function AyahOptionsModal({
     selectedReciterId='husary',
     shareMutashabihat=EMPTY_SIMILAR
 }: AyahOptionsModalProps) {
+    const { docked } = useWebShelfDialogPolicy();
     const [showTafsir, setShowTafsir] = useState(false);
     const hasArabicTafsir = language === 'ar' && !tafsir?.trim();
     const localExplanation = useGuideTafsir('ar', isOpen && showTafsir && hasArabicTafsir);
@@ -196,7 +198,7 @@ export default function AyahOptionsModal({
 
     const handleBookmark = () => {
         onBookmark();
-        onClose();
+        if (!docked) onClose();
     };
 
     const arabicTafsir = tafsir;
@@ -224,7 +226,7 @@ export default function AyahOptionsModal({
                 }),
             } as React.CSSProperties}
         >
-            <div role="dialog" aria-modal="true" aria-labelledby="ayah-options-title" data-ayah-options
+            <div role="dialog" aria-modal={!docked} aria-labelledby="ayah-options-title" data-ayah-options
                 onKeyDown={event => {
                     if (event.key !== "Escape") return;
                     event.stopPropagation();
@@ -308,7 +310,7 @@ export default function AyahOptionsModal({
                 <div data-ayah-options-actions className="flex flex-col gap-[var(--ayah-menu-space)]">
                     <button
                         type="button"
-                        onClick={() => { onPlay?.(); onClose(); }}
+                        onClick={() => { onPlay?.(); if (!docked) onClose(); }}
                         className={`${actionClass} dialog-action--primary`}
                     >
                         <Play size={16} fill="currentColor" aria-hidden="true" /><span>{t.playAyah}</span>

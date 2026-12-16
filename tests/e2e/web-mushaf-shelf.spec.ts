@@ -275,6 +275,8 @@ test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse n
     await verse.click();
     const options = page.locator('[data-ayah-options]');
     await options.locator('[data-ayah-bookmark]').click();
+    await expect(options).toBeVisible();
+    await options.locator('[data-ayah-dialog-button="close"]').click();
     await expect(options).toHaveCount(0);
     const marker = verse.locator('.ayah-separator-container [data-ayah-bookmark-marker] path');
     await expect(marker).toBeVisible();
@@ -343,18 +345,46 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(practice.locator('[data-practice-tab="hide"]')).toHaveAttribute('aria-selected', 'true');
     await practice.locator('#tour-btn-HIDE_RANDOM_WORDS').click();
     await practice.locator('[data-practice-option="0"]').click();
+    await expect(practice.locator('[data-practice-option="0"]')).toHaveAttribute('aria-pressed', 'true');
+    const hidden = activePage.locator('[data-reveal-key]');
+    await expect(hidden.first()).toBeAttached();
+    const mask = await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')));
+    const dock = page.locator('.shelf-dock');
+    const dockBox = (await dock.boundingBox())!;
+    const expectStableReader = async () => {
+        expect(await main.boundingBox()).toEqual(readingBox);
+        expect(await dock.boundingBox()).toEqual(dockBox);
+        expect(await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')))).toEqual(mask);
+    };
+    await expectStableReader();
+
+    await action(page, 'similar-verses').click();
     await expect(practice).toHaveCount(0);
-    await expect(main.locator('.swiper-slide-active [data-reveal-key]').first()).toBeAttached();
-    await action(page, 'show-all').click();
+    const guide = page.locator('[data-mutashabihat-guide]');
+    await expectInLeftDock(page, guide);
+    const guideHeader = await guide.locator('.modal-standard-header').evaluate(header => getComputedStyle(header).backgroundColor);
+    const guideBox = (await guide.boundingBox())!;
+    expect(guideBox.width).toBeCloseTo(dockBox.width, 0);
+    await expectStableReader();
+
+    await category(page, 'audio').click();
+    await action(page, 'audio-player').click();
+    await expect(page.locator('[data-shelf-embedded-player]')).toBeVisible();
+    await expect(guide).toBeVisible();
+    await expectStableReader();
 
     await category(page, 'library').click();
     await action(page, 'backup').click();
     const settings = page.locator('[data-settings-dialog]');
+    await expect(guide).toHaveCount(0);
     await expectInLeftDock(page, settings.locator('.settings-window'));
+    await expect(settings.locator('.settings-header')).toHaveCSS('background-color', guideHeader);
+    await expectStableReader();
     const backup = settings.locator('[data-personal-backup]');
     await expect(settings.locator('[data-settings-section-button="backup"]')).toHaveAttribute('aria-expanded', 'true');
     await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
     await settings.locator('.settings-close').click();
+    await expectStableReader();
 
     await expect(category(page, 'library')).toBeVisible();
     await expect(main.locator('.swiper-slide-active [data-word-surah]').first()).toHaveAttribute('data-word-ayah', startAyah!);
@@ -363,6 +393,56 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(category(page, 'library')).toBeFocused();
     await expect(category(page, 'library')).toHaveAttribute('aria-expanded', 'false');
     await expect(firstWord).toHaveAttribute('data-word-ayah', startAyah!);
+    await expectStableReader();
+    await category(page, 'review').click();
+    await action(page, 'show-all').click();
+    await expect(hidden).toHaveCount(0);
+});
+
+test('a mouse click opens the word card and plays the word while a touch tap leaves it closed', async ({ page, browser, baseURL }) => {
+    await page.setViewportSize({ width: 1536, height: 768 });
+    await page.addInitScript(() => {
+        const state = window as Window & { testedWordAudio: string[] };
+        state.testedWordAudio = [];
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () {
+            if (!this.src.includes('/wbw/')) return play.call(this);
+            state.testedWordAudio.push(this.src);
+            return Promise.resolve();
+        };
+    });
+    await openMushaf(page, 'ar', 'classic-mushaf', 1);
+    const firstWord = page.locator('#tour-word-long-press');
+    const wordCard = page.locator('[data-shelf-word-meaning]');
+    const arabicMeaning = () => page.evaluate(() => (window as any).__ma3anyData?.['1:2']?.[1]?.meaning);
+    await expect.poll(arabicMeaning).toBeTruthy();
+    await firstWord.click();
+    await expectInLeftDock(page, wordCard);
+    await expect(wordCard.getByText(await arabicMeaning(), { exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as any).testedWordAudio)).toEqual([
+        'https://audio.qurancdn.com/wbw/001_002_001.mp3',
+    ]);
+    await category(page, 'review').click();
+    await expect(wordCard).toBeVisible();
+    await action(page, 'hide-practice').click();
+    await expect(wordCard).toHaveCount(0);
+
+    const phone = await browser.newContext({ baseURL, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    try {
+        const touchPage = await phone.newPage();
+        await openMushaf(touchPage, 'ar', 'classic-mushaf', 1);
+        const touchWord = touchPage.locator('#tour-word-long-press');
+        const touchCard = touchPage.locator('[data-shelf-word-meaning]');
+        await touchWord.tap();
+        await expect(touchCard).toHaveCount(0);
+        const box = (await touchWord.boundingBox())!;
+        const touch = await phone.newCDPSession(touchPage);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+        await expect(touchCard).toBeVisible();
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+        await phone.close();
+    }
 });
 
 test('on a narrow screen all five sections stay readable and the reading tools fit below the page', async ({ browser, baseURL }) => {

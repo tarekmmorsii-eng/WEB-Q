@@ -1,7 +1,7 @@
 import { getWebTajweedWordFont, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
 import { getWebTafsirPassage, type WebTafsirEdition } from '../services/webMushafTafsir';
 import { guideTafsirAyahUnavailable } from '../i18n/guideTafsirText';
-import { useWordReviews, wordReviewKey, WordReview } from '../services/wordReview';
+import { useWordReviews, wordReviewKey } from '../services/wordReview';
 
 /**
  * QPC V2 Page Renderer - Merged Version
@@ -12,7 +12,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffe
 import clsx from 'clsx';
 import { ViewMode, MemorizationRating, VerseBookmark, Mutashabiha } from '../types';
 import { Bookmark, WifiOff } from 'lucide-react';
-import WordMeaningTooltip from './WordMeaningTooltip';
+import WordMeaningTooltip, { type WordMeaningDetails } from './WordMeaningTooltip';
 import { STOP_SIGNS } from '../src/generated/stopSigns';
 import { SURAHS } from '../constants/surahData'; // Or local SURAH_NAMES if defined there
 import SurahFrame from './SurahFrame';
@@ -365,6 +365,7 @@ interface QPCV2PageRendererProps {
     audioModeActive?: boolean;
     playingAyahId?: string | null;
     onAyahClickForAudio?: (surah: number, ayah: number) => void;
+    onOpenDesktopWordMeaning?: (details: WordMeaningDetails, play?: () => void) => void;
     readingFontSize?: number;
     readingGestureRef?: React.MutableRefObject<boolean>;
 }
@@ -404,6 +405,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     audioModeActive = false,
     playingAyahId = null,
     onAyahClickForAudio,
+    onOpenDesktopWordMeaning,
     readingFontSize,
     readingGestureRef
 }) => {
@@ -497,7 +499,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     });
 
     const wordReviews = useWordReviews();
-    const [selectedWordMeaning, setSelectedWordMeaning] = useState<{ word: string, meaning: string, x: number, y: number, isFallback?: boolean, review: WordReview } | null>(null);
+    const [selectedWordMeaning, setSelectedWordMeaning] = useState<WordMeaningDetails | null>(null);
     const [wbwTranslationData, setWbwTranslationData] = useState<any>(null);
     const languageDataVersion = useLanguageDataVersion(language);
     // ⭐ Ref لضمان الوصول لأحدث بيانات WbW في معالجات الأحداث (حل مشكلة Closure القديم)
@@ -615,6 +617,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     };
     const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
     const isLongPressRef = useRef<boolean>(false);
+    const mousePressRef = useRef(false);
     const pointerStartPosRef = useRef<{ x: number, y: number } | null>(null);
 
     const linesContainerRef = useRef<HTMLDivElement>(null);
@@ -2031,6 +2034,35 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         };
     }, [pageData, pageNumber, deviceType, orientation, mode, toggleState, fontSizeClass, isReadingView, fontName, webShelfPage]);
 
+    function openWord(word: AdaptedWord, x: number, y: number, desktop: boolean) {
+        if (word.isEnd || !word.word) return;
+        const play = audioEnabledRef.current && word.surah && word.ayah ? () => {
+            void playWordAudio(word.surah, word.ayah, word.word);
+            if (!desktop) navigator.vibrate?.(50);
+        } : undefined;
+        if (!showWordMeanings) { play?.(); return; }
+
+        const arabicMeaning = (window as any).__ma3anyData?.[`${word.surah}:${word.ayah}`]?.[word.word];
+        const displayWord = arabicMeaning?.phrase || word.originalText || '';
+        const wbwData = wbwDataRef.current;
+        const foreignMeaning = language !== 'ar' && wbwData
+            ? getWbwWordMeaning(wbwData, word.surah, word.ayah, word.word)
+            : undefined;
+        const key = wordReviewKey(word.surah, word.ayah, word.word);
+        const details: WordMeaningDetails = {
+            review: wordReviews[key] ?? {
+                key, surah: word.surah, ayah: word.ayah, position: word.word, page: pageNumber,
+                word: word.originalText || displayWord, forgotten: false, pronunciation: false, note: '',
+            },
+            word: displayWord,
+            meaning: foreignMeaning || arabicMeaning?.meaning || word.meaning || t.wordReview.meaningUnavailable,
+            position: { x, y },
+            isFallback: language !== 'ar' && !foreignMeaning && !hasWbwSupport(language),
+        };
+        if (desktop && onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
+        else { play?.(); setSelectedWordMeaning(details); }
+    }
+
     // Clear meaning on page change
     useEffect(() => {
         setSelectedWordMeaning(null);
@@ -2312,11 +2344,12 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                         } : {}),
                                                     }}
                                                     onPointerDown={(e) => {
-                                                        if (readingGestureRef?.current) return;
+                                                        if (e.button !== 0 || readingGestureRef?.current) return;
                                                         // A second finger must not orphan the first finger's
                                                         // timer before the pinch-start cancellation can run.
                                                         if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
                                                         isLongPressRef.current = false;
+                                                        mousePressRef.current = webShelfPage && isActive && e.pointerType === 'mouse';
                                                         const startX = e.clientX;
                                                         const startY = e.clientY;
                                                         pointerStartPosRef.current = { x: startX, y: startY };
@@ -2359,54 +2392,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                                 }
                                                             }
 
-                                                            if (audioEnabledRef.current && word.surah && word.ayah && word.word) {
-                                                                playWordAudio(word.surah, word.ayah, word.word);
-                                                                if (navigator.vibrate) navigator.vibrate(50);
-                                                            }
-
-                                                            // ⭐ منطق المعاني المزدوج: عربي + مترجم
-                                                            if (showWordMeanings) {
-                                                                // استخراج المعنى العربي من __ma3anyData
-                                                                const ma3anyData = (window as any).__ma3anyData || {};
-                                                                const ayahKey = `${word.surah}:${word.ayah}`;
-                                                                const meaningsObj = ma3anyData[ayahKey] || {};
-                                                                const arabicMeaning = !word.isEnd ? meaningsObj[word.word.toString()] : null;
-
-                                                                // الكلمة العربية النظيفة من phrase
-                                                                const displayWord = arabicMeaning?.phrase || word.originalText || "";
-
-                                                                // للغات غير العربية: ابحث في بيانات WbW المحفوظة
-                                                                const currentWbwData = wbwDataRef.current;
-                                                                let foreignMeaning: string | null = null;
-                                                                if (language !== 'ar' && !word.isEnd && currentWbwData) {
-                                                                    const wbwMeaning = getWbwWordMeaning(
-                                                                        currentWbwData,
-                                                                        word.surah,
-                                                                        word.ayah,
-                                                                        word.word
-                                                                    );
-                                                                    if (wbwMeaning) {
-                                                                        foreignMeaning = wbwMeaning;
-                                                                    }
-                                                                }
-
-                                                                // الترجمة الأجنبية أولاً، ثم المعنى العربي كاحتياطي
-                                                                const displayMeaning = foreignMeaning || arabicMeaning?.meaning || word.meaning || null;
-
-                                                                // ⭐ كشف Fallback: إذا لم تتوفر ترجمة أجنبية واستخدمنا العربية/الإنجليزية كبديل
-                                                                const isFallback = language !== 'ar' && !foreignMeaning && !hasWbwSupport(language);
-
-                                                                if (!word.isEnd) {
-                                                                    setSelectedWordMeaning({
-                                                                        review: {key:wordReviewKey(word.surah,word.ayah,word.word),surah:word.surah,ayah:word.ayah,position:word.word,page:pageNumber,word:word.originalText || displayWord,forgotten:false,pronunciation:false,note:''},
-                                                                        word: displayWord,
-                                                                        meaning: displayMeaning || t.wordReview.meaningUnavailable,
-                                                                        x: startX,
-                                                                        y: startY,
-                                                                        isFallback
-                                                                    });
-                                                                }
-                                                            }
+                                                            openWord(word, startX, startY, mousePressRef.current);
                                                         }, 600);
                                                     }}
                                                     onPointerMove={(e) => {
@@ -2439,7 +2425,9 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             return;
                                                         }
 
-                                                        if (isReadingView && audioModeActive && !word.isEnd && !shouldHide) {
+                                                        const mouseWordClick = e.detail > 0 && mousePressRef.current
+                                                            && (showWordMeanings || audioEnabledRef.current);
+                                                        if (!mouseWordClick && isReadingView && audioModeActive && !word.isEnd && !shouldHide) {
                                                             // Keep the normal page tap bubbling to the shared
                                                             // player/menu toggle while recitation is active.
                                                             onAyahClickForAudio?.(word.surah, word.ayah);
@@ -2462,18 +2450,13 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             // كي لا تصل إلى المستمع العام الذي يُظهر/يُخفي الأشرطة.
                                                             e.stopPropagation();
                                                             toggleReveal(wordId, word.surah, word.ayah);
-                                                        } else if (wouldBeHidden(idx, wIdx) && revealedIndices.has(wordId)) {
-                                                            // عنصر مكشوف ينتمي للنظام (سبق إخفاؤه ثم كشفه).
-                                                            // التبديل (إعادة الإخفاء) ومنع القوائم يعملان على آخر عنصر مكشوف فقط:
-                                                            if (lastRevealedIdsRef.current?.has(wordId) === true) {
-                                                                // هذا هو العنصر الأخير المكشوف → أعد إخفائه وأوقف انتشار النقرة.
-                                                                e.stopPropagation();
-                                                                toggleReveal(wordId, word.surah, word.ayah);
-                                                            }
-                                                            // وإلا (عنصر مكشوف سابق وليس الأخير): لا تخفِه ولا توقف انتشار النقرة،
-                                                            // فتمر النقرة بسلام لإظهار القوائم العامة كأنه نص عادي تماماً.
+                                                        } else if (lastRevealedIdsRef.current?.has(wordId) && wouldBeHidden(idx, wIdx) && revealedIndices.has(wordId)) {
+                                                            e.stopPropagation();
+                                                            toggleReveal(wordId, word.surah, word.ayah);
+                                                        } else if (mouseWordClick) {
+                                                            e.stopPropagation();
+                                                            openWord(word, e.clientX, e.clientY, true);
                                                         }
-                                                        // كلمة طبيعية (خارجة عن النظام): لا شيء → النقرة تمر لإظهار/إخفاء القوائم.
                                                     }}
                                                 >
                                                     {!webShelfPage && decoration?.bookmarked && (
@@ -2547,13 +2530,9 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
                 {selectedWordMeaning && (
                     <WordMeaningTooltip
+                        {...selectedWordMeaning}
                         language={language}
-                        review={wordReviews[selectedWordMeaning.review.key] || selectedWordMeaning.review}
-                        word={selectedWordMeaning.word}
-                        meaning={selectedWordMeaning.meaning}
-                        position={{ x: selectedWordMeaning.x, y: selectedWordMeaning.y }}
                         onClose={() => setSelectedWordMeaning(null)}
-                        isFallback={selectedWordMeaning.isFallback}
                         fallbackMessage={t.wbwFallbackMessage || undefined}
                         hideTooltipHint={t.hideTooltipHint || undefined}
                     />

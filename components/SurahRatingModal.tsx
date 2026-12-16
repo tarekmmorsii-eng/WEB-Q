@@ -4,6 +4,7 @@ import { X, BarChart3, ThumbsUp as GoodIcon, ThumbsDown as WeakIcon } from 'luci
 import clsx from 'clsx';
 import { translations, Language } from '../i18n/translations';
 import { SURAHS } from '../constants/surahData';
+import { useWebShelfDialogPolicy } from './WebShelfDialogs';
 
 interface SurahRatingModalProps {
     isOpen: boolean;
@@ -28,6 +29,7 @@ export default function SurahRatingModal({
     ayahCount,
     language
 }: SurahRatingModalProps) {
+    const { docked } = useWebShelfDialogPolicy();
     if (!isOpen) return null;
 
     const t = translations[language as Language] || translations['ar'];
@@ -54,8 +56,7 @@ export default function SurahRatingModal({
         } else {
             onRate(rating);
         }
-        // Close modal after rating
-        setTimeout(() => onClose(), 300);
+        if (!docked) setTimeout(onClose, 300);
     };
 
     const handleApplyRangeRating = () => {

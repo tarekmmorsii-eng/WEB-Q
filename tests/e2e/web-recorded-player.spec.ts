@@ -219,6 +219,54 @@ test('keeps all right-hand menus fully visible during recitation with the Tajwee
     await expect(legend).toBeVisible();
 });
 
+test('the desktop recorder leaves the reading controls available and saves a take before switching windows', async ({ baseURL }, testInfo) => {
+    const browser = await chromium.launch({
+        channel: testInfo.project.use.channel,
+        args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    });
+
+    try {
+        const context = await browser.newContext({
+            baseURL, serviceWorkers: 'block', permissions: ['microphone'], viewport: { width: 1536, height: 768 },
+        });
+        const page = await context.newPage();
+        await openReader(page, 1);
+        await page.locator('[data-shelf-category="audio"]').click();
+        const record = page.locator('[data-shelf-panel] [data-shelf-action="record-ayah"]');
+        const index = page.locator('.shelf-reading-actions [data-shelf-action="index"]');
+        const search = page.locator('.shelf-reading-actions [data-shelf-action="search"]');
+        const recorder = page.getByTestId('ayah-recording-dialog');
+        const question = recorder.getByTestId('ayah-recording-switch');
+        const start = recorder.getByTestId('ayah-recording-start');
+        const draft = recorder.getByTestId('ayah-recording-draft-audio');
+
+        await record.click();
+        await expect(recorder).toHaveAttribute('aria-modal', 'false');
+        await index.click();
+        await expect(page.locator('#surah-index-title')).toBeVisible();
+        await expect(recorder).toHaveCount(0);
+
+        await record.click();
+        await start.click();
+        await expect(recorder.getByRole('status').filter({ hasText: 'تم التقاط الصوت' })).toBeVisible();
+        await search.click();
+        await expect(question).toBeVisible();
+        await expect(draft).toBeVisible();
+        await question.getByRole('button', { name: 'متابعة التعديل' }).click();
+        await expect(question).toHaveCount(0);
+        await expect(draft).toBeVisible();
+        await search.click();
+        await recorder.getByTestId('ayah-recording-save').click();
+        await expect(page.locator('[data-search-panel]')).toBeVisible();
+        await expect(recorder).toHaveCount(0);
+
+        await record.click();
+        await expect(recorder.getByTestId('ayah-recording-saved-audio')).toBeVisible();
+    } finally {
+        await browser.close();
+    }
+});
+
 test('plays restored library and personal recordings as selectable sources', async ({ page }) => {
     await openReader(page);
     const { settings, backup } = await openBackupSettings(page);

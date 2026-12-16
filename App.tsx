@@ -43,6 +43,7 @@ import 'swiper/css';
 import clsx from 'clsx';
 import Header from './components/Header';
 import QPCV2PageRenderer from './components/QPCV2PageRenderer';
+import WordMeaningTooltip, { type WordMeaningDetails } from './components/WordMeaningTooltip';
 import EnlargedReadingView, { clampReadingSize } from './components/EnlargedReadingView';
 import { ReadingUiScaleProvider, ReadingDialogScale } from './components/ReadingUiScale';
 import SurahIndex from './components/SurahIndex';
@@ -829,9 +830,10 @@ export default function App() {
 
   const openAudioPlayer = useCallback(() => {
     setAudioModeActive(true);
-    // Mutual exclusivity: reset view mode when opening audio bar
-    setViewMode(ViewMode.SHOW_ALL);
-    setToggleState(0);
+    if (isNative) {
+      setViewMode(ViewMode.SHOW_ALL);
+      setToggleState(0);
+    }
   }, []);
 
   const handleAyahClickForAudio = async (surah: number, ayah: number) => {
@@ -955,12 +957,14 @@ export default function App() {
   const [tajweedWitness, setTajweedWitness] = useState<LessonPassage | null>(null);
   const witnessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [recordingVerse, setRecordingVerse] = useState<(RecitationVerse & { autoStart?: boolean }) | null>(null);
+  const [desktopWordMeaning, setDesktopWordMeaning] = useState<WordMeaningDetails | null>(null);
+  const closeDesktopWordMeaning = useCallback(() => setDesktopWordMeaning(null), []);
+  const recordingSwitchGuard = useRef<((open: () => void) => void) | null>(null);
   const [recordings, setRecordings] = useState<{ initialVerse?: RecitationVerse; focusExport?: boolean } | null>(null);
   const [showRecordingAyah, setShowRecordingAyah] = useState(() => {
     try { return localStorage.getItem(RECORDING_SHOW_AYAH_KEY) !== 'false'; } catch { return true; }
   });
   const openRecording = (verse: RecitationVerse) => {
-    closeAudioPlayer();
     setRecordingVerse(verse);
   };
   const closeRecording = () => {
@@ -2561,8 +2565,7 @@ export default function App() {
 
     handleUiInteraction();
     
-    // Close audio player when any top menu button is clicked
-    if (audioModeActive) {
+    if (isNative && audioModeActive) {
       closeAudioPlayer();
     }
 
@@ -2721,6 +2724,11 @@ export default function App() {
         e.preventDefault();
         return;
       }
+      if (!e.defaultPrevented && e.key === 'Escape' && desktopWordMeaning) {
+        closeDesktopWordMeaning();
+        e.preventDefault();
+        return;
+      }
       if (
         document.activeElement?.tagName === 'INPUT' ||
         document.activeElement?.tagName === 'TEXTAREA' ||
@@ -2741,7 +2749,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, isReadingMoreOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -2828,7 +2836,7 @@ export default function App() {
       saveSurahRatings(updated);
     }
 
-    setRatingModalData(null);
+    if (!dockWebTools) setRatingModalData(null);
   };
 
 
@@ -3082,7 +3090,7 @@ export default function App() {
 
   function openShelfWindow(open: () => void) {
     if (!dockWebTools) return open();
-    if (recordingVerse || activeAlarm || showLanguageSelection || measurementVisible) return;
+    if (activeAlarm || showLanguageSelection || measurementVisible) return;
     const switchWindow = () => {
       const historyState = window.history.state;
       if (historyState?.webTajweedLessons || historyState?.webMutashabihatQuiz || historyState?.webReadingMore) {
@@ -3116,11 +3124,17 @@ export default function App() {
       setSurahRatingModalData(null);
       setMutashabihatReturnAyah(null);
       setReciterSurahs(null);
+      setRecordingVerse(null);
       setRecordings(null);
+      closeDesktopWordMeaning();
       open();
     };
-    if (settingsSwitchGuard.current) settingsSwitchGuard.current(switchWindow);
-    else switchWindow();
+    const checkSettings = () => {
+      if (settingsSwitchGuard.current) settingsSwitchGuard.current(switchWindow);
+      else switchWindow();
+    };
+    if (recordingSwitchGuard.current) recordingSwitchGuard.current(checkSettings);
+    else checkSettings();
   }
 
   // Keep the page renderer memoized while these callbacks read the latest App state.
@@ -3128,6 +3142,12 @@ export default function App() {
     openShelfWindow(() => handleRateAyah(...args)));
   const stableOnRateSurah = useStableCallback((surah: number) => openShelfWindow(() => handleRateSurah(surah)));
   const stableOnAyahClickForAudio = useStableCallback(handleAyahClickForAudio);
+  const stableOnOpenDesktopWordMeaning = useStableCallback((details: WordMeaningDetails, play?: () => void) => {
+    openShelfWindow(() => {
+      setDesktopWordMeaning(details);
+      play?.();
+    });
+  });
   const stableOnDeleteSimilarAyah = useStableCallback(handleDeleteSimilarAyah);
   const stableOnAddSimilarAyah = useStableCallback(handleAddSimilarAyah);
   const stableOnOpenMutashabihat = useStableCallback(
@@ -3186,7 +3206,10 @@ export default function App() {
     ...action, onClick: trigger => {
       const open = () => action.onClick(trigger);
       if (action.dialog) openFromReadingMore(open);
-      else { closeReadingMore(); open(); }
+      else {
+        if (!dockWebTools) closeReadingMore();
+        open();
+      }
     },
   });
   const pinnedReadingMore = isReadingMoreOpen ? Object.values(readingActions).map(inReadingMore) : [];
@@ -3306,6 +3329,7 @@ export default function App() {
       audioModeActive={audioModeActive}
       playingAyahId={playingAyahId}
       onAyahClickForAudio={stableOnAyahClickForAudio}
+      onOpenDesktopWordMeaning={dockWebTools ? stableOnOpenDesktopWordMeaning : undefined}
       {...(enlargedFontSize !== undefined ? { readingFontSize: enlargedFontSize, readingGestureRef } : {})}
     />
   );
@@ -3424,7 +3448,7 @@ export default function App() {
           isAudioSettingsOpen, isHowToUseOpen, showLanguageSelection, !!activeAlarm
         ]} 
         onCloseAudio={closeAudioPlayer} 
-        preserveAudio={showWebShelf && !recordingVerse && !activeAlarm && !showLanguageSelection}
+        preserveAudio={showWebShelf && (dockWebTools || !recordingVerse) && !activeAlarm && !showLanguageSelection}
         onClosePrayerMode={() => setSettings(prev => ({ ...prev, prayerMode: false }))}
       />
       <div
@@ -3649,6 +3673,12 @@ export default function App() {
           <div ref={setShelfDialogHost} className="shelf-dock-dialogs" data-shelf-dialogs />
         </div>}
         </div>
+
+        {dockWebTools && desktopWordMeaning && (
+          <WordMeaningTooltip {...desktopWordMeaning} key={desktopWordMeaning.review.key}
+            language={language} onClose={closeDesktopWordMeaning} persistent
+            fallbackMessage={t.wbwFallbackMessage} hideTooltipHint={t.hideTooltipHint} />
+        )}
 
 
         {!showWebShelf && <div
@@ -3982,10 +4012,10 @@ export default function App() {
                 if (dockWebTools) openShelfWindow(() => openWebMutashabihatQuiz());
                 else { setIsSettingsOpen(false); openWebMutashabihatQuiz(); }
               }}
-              onOpenReciterSelection={() => { setSettingsAudioActive(true); openAudioPlayer(); }}
+              onOpenReciterSelection={() => { setSettingsAudioActive(!dockWebTools); openAudioPlayer(); }}
               onTogglePageBookmark={() => {
                 togglePageBookmark();
-                setIsSettingsOpen(false);
+                if (!dockWebTools) setIsSettingsOpen(false);
               }}
               isPageBookmarked={isPageBookmarked}
               hasUpdate={hasAppUpdate}
@@ -4189,8 +4219,8 @@ export default function App() {
           <ReadingDialogScale fullScreen>
             <WebReadingMore language={settings.language as Language} t={t} title={readingMoreLabel}
               tajweed={readingEditions.tajweed} tafsir={readingEditions.tafsir} onClose={closeReadingMore}
-              onTajweed={() => { readingEditions.toggleTajweed(); closeReadingMore(); }}
-              onTafsir={() => { readingEditions.toggleTafsir(); closeReadingMore(); }}
+              onTajweed={() => { readingEditions.toggleTajweed(); if (!dockWebTools) closeReadingMore(); }}
+              onTafsir={() => { readingEditions.toggleTafsir(); if (!dockWebTools) closeReadingMore(); }}
               onLessons={openTajweedLessons}
               onSettings={showWebShelf ? undefined : () => openFromReadingMore(() => openShelfSettings())}
               onCustomize={() => openFromReadingMore(() => {
@@ -4218,6 +4248,11 @@ export default function App() {
           <Suspense fallback={null}>
             <ReadingDialogScale>
               <RecordAyahModal {...recordingVerse} language={settings.language as Language}
+                switchGuard={dockWebTools ? recordingSwitchGuard : undefined}
+                onBeforeCapture={() => {
+                  stopAudio();
+                  setPlayingAyahId(null);
+                }}
                 showAyahText={showRecordingAyah}
                 onShowAyahTextChange={show => {
                   setShowRecordingAyah(show);
@@ -4260,7 +4295,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen>
               <WebMutashabihatQuiz key={webPractice.session} page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
-                initialTab={webPractice.tab}
+                initialTab={webPractice.tab} keepModePickerOpen={showWebShelf}
                 currentMode={viewMode} toggleState={toggleState} onSelectMode={handleSetMode}
                 onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
                   navigateToReaderAyah(page, surah, ayah);

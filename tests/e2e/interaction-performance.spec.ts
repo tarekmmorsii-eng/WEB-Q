@@ -165,6 +165,8 @@ test('production pager keeps page identity and hiding across forward/back naviga
             const practice = page.locator('[data-web-mutashabihat-quiz]');
             await practice.locator('#tour-btn-'+mode).click();
             await practice.locator('[data-practice-option="0"]').click();
+            await expect(practice.locator('[data-practice-option="0"]')).toHaveAttribute('aria-pressed','true');
+            await practice.getByRole('button', { name: 'إغلاق', exact: true }).click();
             await expect(practice).toHaveCount(0);
         }
         await page.waitForTimeout(400);
