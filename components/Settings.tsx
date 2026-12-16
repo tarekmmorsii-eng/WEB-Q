@@ -61,6 +61,7 @@ interface SettingsProps {
     onOpenPersonalRecitations?: () => void;
     showLegacyBottomBarOptions?: boolean;
     showMeasurementChoice?: boolean;
+    showSwipeUpGesture?: boolean;
     initialDestination?: SettingsDestination;
     hasUpdate?: boolean;
     onUpdateApp?: () => void;
@@ -138,7 +139,8 @@ export default function Settings({
     onBeforeWordAudio, onNavigateToNote, onOpenIndex, onOpenSearch, onOpenMemorization,
     onOpenReminders, onOpenNotifications, notificationUnreadCount = 0, onOpenMutashabihat, onOpenColorPicker,
     onTogglePageBookmark, isPageBookmarked = false, onOpenReciterSelection, onOpenQuiz,
-    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, showMeasurementChoice = true, initialDestination,
+    onOpenPersonalRecitations, showLegacyBottomBarOptions = isNative, showMeasurementChoice = true,
+    showSwipeUpGesture = true, initialDestination,
     hasUpdate = false, onUpdateApp, memorizationRatings = [], onStartInteractiveTour,
     highlightHelp = false, highlightOffline = false, onOpenShare, onOpenAudioDownload, onOpenTranslationManager,
 }: SettingsProps) {
@@ -545,8 +547,8 @@ export default function Settings({
                                 onChange={checked => setDraft('gestureTwoFingerTap', checked)} />
                             <SettingsToggle label={t.gestureDoubleTap} checked={localSettings.gestureDoubleTap !== false}
                                 onChange={checked => setDraft('gestureDoubleTap', checked)} />
-                            <SettingsToggle label={t.gestureSwipeUp} checked={localSettings.gestureSwipeUp !== false}
-                                onChange={checked => setDraft('gestureSwipeUp', checked)} />
+                            {showSwipeUpGesture && <SettingsToggle label={t.gestureSwipeUp} checked={localSettings.gestureSwipeUp !== false}
+                                onChange={checked => setDraft('gestureSwipeUp', checked)} />}
                         </details>
 
                         {!isNative && <details data-settings-reader-shortcuts className="settings-options-group">

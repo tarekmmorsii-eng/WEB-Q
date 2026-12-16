@@ -681,6 +681,62 @@ test('mobile keeps the five shelf sections in a drawer with working reader tools
     }
 });
 
+test('mobile swipe up keeps reading tools in the shelf', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    try {
+        const page = await context.newPage();
+        await openMushaf(page);
+        const menu = page.locator('[data-mobile-shelf-trigger]');
+        const settings = page.locator('[data-settings-dialog]');
+        await page.locator('main.shelf-reading-main').evaluate(reader => {
+            const start = new Touch({ identifier: 1, target: reader, clientX: 180, clientY: 550 });
+            const end = new Touch({ identifier: 1, target: reader, clientX: 180, clientY: 300 });
+            reader.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start] }));
+            reader.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }));
+        });
+        // Allow the settings dialog's lazy import to finish if the gesture opens it.
+        await page.waitForTimeout(500);
+        await expect(settings).toHaveCount(0);
+        await menu.tap();
+        await action(page, 'reading-settings').tap();
+        const readingSettings = settings.locator('[data-settings-section="reading"]');
+        await expect(readingSettings).toBeVisible();
+        await readingSettings.getByText('إيماءات اللمس (للموبايل والتابلت)', { exact: true }).tap();
+        await expect(readingSettings.getByRole('checkbox', { name: 'سحب للأعلى (الإعدادات)' })).toHaveCount(0);
+    } finally {
+        await context.close();
+    }
+});
+
+test('mobile closes the hiding test after applying its choice and shows the masked page', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    try {
+        const page = await context.newPage();
+        await openMushaf(page);
+        const menu = page.locator('[data-mobile-shelf-trigger]');
+        const practice = page.locator('[data-web-mutashabihat-quiz]');
+        const hidden = page.locator('main .swiper-slide-active [data-reveal-key]');
+
+        for (const mode of ['HIDE_RANDOM_WORDS', 'HIDE_RANDOM_AYAHS', 'TOGGLE_FIRST_WORD', 'TOGGLE_LAST_WORD', 'HIDE_ALL_AYAHS']) {
+            await menu.tap();
+            await category(page, 'review').tap();
+            await action(page, 'hide-practice').tap();
+            await practice.locator(`#tour-btn-${mode}`).tap();
+            await practice.locator('[data-practice-option="0"]').tap();
+            await expect(practice).toHaveCount(0);
+            await expect(hidden.first()).toBeAttached();
+            await expect(menu).toBeFocused();
+        }
+        await menu.tap();
+        await action(page, 'hide-practice').tap();
+        await practice.locator('[data-reading-action="show-all"]').tap();
+        await expect(practice).toHaveCount(0);
+        await expect(hidden).toHaveCount(0);
+    } finally {
+        await context.close();
+    }
+});
+
 for (const [language, direction] of [['ar', 'rtl'], ['tr', 'ltr'], ['ur', 'rtl']] as const) {
     test(`mobile drawer and category rail follow the ${language} interface direction`, async ({ browser, baseURL }) => {
         const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -704,6 +760,15 @@ for (const [language, direction] of [['ar', 'rtl'], ['tr', 'ltr'], ['ur', 'rtl']
                 expect(box.x).toBeCloseTo(0, 0);
                 expect(rail.x + rail.width).toBeLessThan(tools.x);
             }
+            const drawerHeading = drawer.locator('.mobile-shelf-drawer-heading');
+            await drawerHeading.locator('img').tap();
+            await expect(drawer).toBeHidden();
+            await expect(menu).toBeFocused();
+            await menu.tap();
+            await drawerHeading.locator('#mobile-shelf-title').tap();
+            await expect(drawer).toBeHidden();
+            await expect(menu).toBeFocused();
+            await menu.tap();
             await page.keyboard.press('Escape');
             await expect(drawer).toBeHidden();
             await expect(menu).toBeFocused();

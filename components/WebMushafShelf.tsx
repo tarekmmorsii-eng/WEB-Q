@@ -128,13 +128,11 @@ export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, aud
                     const { left, right } = event.currentTarget.getBoundingClientRect();
                     if (event.clientX < left || event.clientX > right) close();
                 }}>
-                <div className="mobile-shelf-drawer-heading">
+                <button type="button" className="mobile-shelf-drawer-heading" aria-label={t.close} onClick={close}>
                     <img src="/icons/icon-96.webp" width={35} height={35} alt="" />
-                    <h2 id="mobile-shelf-title">{toolsLabel}</h2>
-                    <button type="button" className="shelf-dismiss" aria-label={t.close} onClick={close}>
-                        <X size={20} aria-hidden="true" />
-                    </button>
-                </div>
+                    <span id="mobile-shelf-title" className="mobile-shelf-drawer-title">{toolsLabel}</span>
+                    <span className="shelf-dismiss" aria-hidden="true"><X size={20} /></span>
+                </button>
                 <div className="mobile-shelf-columns">
                     <nav id="navigation-bar" className="shelf-categories" aria-label={toolsLabel}>
                         <ShelfCategoryButtons labels={labels} selected={selected} panelId="mobile-shelf-tools" onSelect={setSelected} />

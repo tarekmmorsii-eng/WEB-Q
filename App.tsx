@@ -2068,6 +2068,7 @@ export default function App() {
   // --- Touch Gesture System ---
   const pinchZoomEnabledRef = useRef(settings.gesturePinchZoom !== false);
   pinchZoomEnabledRef.current = settings.gesturePinchZoom !== false;
+  const swipeUpOpensSettings = !mobileWeb && (!showWebShelf || settings.gestureSwipeUp !== false);
   const openSwipeUpPreferences = useStableCallback(() => {
     if (showWebShelf) openShelfWindow(() => openShelfSettings('reading'));
     else setIsSettingsOpen(true);
@@ -2159,7 +2160,7 @@ export default function App() {
       const isLandscape = window.matchMedia('(orientation: landscape)').matches;
       const isMobileOrTablet = window.innerWidth <= 1440;
 
-      if ((!showWebShelf || settings.gestureSwipeUp !== false) && deltaY > 100 && deltaY > deltaX * 1.5) {
+      if (swipeUpOpensSettings && deltaY > 100 && deltaY > deltaX * 1.5) {
         if (isLandscape && isMobileOrTablet) {
           // DO NOTHING - allow standard browser scroll
           return;
@@ -2207,7 +2208,7 @@ export default function App() {
       main.removeEventListener('touchend', onTouchEnd);
       main.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [handleUiInteraction, openSwipeUpPreferences, settings.gestureSwipeUp, showWebShelf]);
+  }, [handleUiInteraction, openSwipeUpPreferences, swipeUpOpensSettings]);
 
   const playPageFlipSound = () => {
     if (!settings.soundEnabled) return;
@@ -3990,6 +3991,7 @@ export default function App() {
               key={settingsWindowKey}
               showLegacyBottomBarOptions={!showWebShelf}
               showMeasurementChoice={!mobileWeb}
+              showSwipeUpGesture={!mobileWeb}
               switchGuard={dockWebTools ? settingsSwitchGuard : undefined}
               covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || shelfTourOpen}
               onClose={() => setIsSettingsOpen(false)}
@@ -4303,7 +4305,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ReadingDialogScale fullScreen>
               <WebMutashabihatQuiz key={webPractice.session} page={currentPage} data={actualMutashabihatData} language={settings.language} t={t}
-                initialTab={webPractice.tab} keepModePickerOpen={showWebShelf}
+                initialTab={webPractice.tab} keepModePickerOpen={showWebShelf && !mobileWeb}
                 currentMode={viewMode} toggleState={toggleState} onSelectMode={handleSetMode}
                 onClose={closeWebMutashabihatQuiz} onNavigate={(page, surah, ayah) => {
                   navigateToReaderAyah(page, surah, ayah);
