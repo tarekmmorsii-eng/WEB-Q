@@ -220,9 +220,16 @@ test('keeps all right-hand menus fully visible during recitation with the Tajwee
 });
 
 test('the desktop recorder leaves the reading controls available and saves a take before switching windows', async ({ baseURL }, testInfo) => {
+    const microphonePath = testInfo.outputPath('dock-microphone.wav');
+    await mkdir(testInfo.outputDir, { recursive: true });
+    await writeFile(microphonePath, wave(2, 12000, 48000));
     const browser = await chromium.launch({
         channel: testInfo.project.use.channel,
-        args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+        args: [
+            '--use-fake-device-for-media-stream',
+            '--use-fake-ui-for-media-stream',
+            '--use-file-for-fake-audio-capture=' + microphonePath,
+        ],
     });
 
     try {

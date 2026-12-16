@@ -440,6 +440,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // scheduleFitRef holds the latest fit scheduler so the swipe-end subscription
     // callback can trigger a deferred fit without depending on effect closures.
     const scheduleFitRef = useRef<(() => void) | null>(null);
+    const redrawShelfMasks = useRef<(() => void) | null>(null);
     useEffect(() => {
         return subscribeSwipeActive((v) => {
             swipeActiveRef.current = v;
@@ -1406,7 +1407,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
     // UNIFIED AYAH SHADOW: DOM Overlays for HIDE_ALL_AYAHS mode
     // Creates a single continuous shadow block per ayah per line
     // =============================================================
-    useLayoutEffect(() => {
+    const paintAyahShadows = () => {
         if (isReadingView) return; // Each hidden word owns its shadow in flowing text.
         const container = linesContainerRef.current;
         if (!container) return;
@@ -1501,7 +1502,15 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                 lineEl.appendChild(overlay);
             });
         });
-    }, [mode, pageData, revealedIndices, isDarkMode, toggleState, deviceType, orientation, ayahWordMap, randomMasks, isReadingView]);
+    };
+
+    const resizeShelfMasks = webShelfPage && isActive && !isReadingView;
+    useLayoutEffect(() => {
+        paintAyahShadows();
+        if (!resizeShelfMasks || mode === ViewMode.SHOW_ALL || mode === ViewMode.HIDE_RANDOM_WORDS) return;
+        redrawShelfMasks.current = paintAyahShadows;
+        return () => { redrawShelfMasks.current = null; };
+    }, [mode, pageData, revealedIndices, isDarkMode, toggleState, deviceType, orientation, ayahWordMap, randomMasks, isReadingView, resizeShelfMasks]);
 
     // --- Prefetching Neighbor Pages ---
     useEffect(() => {
@@ -2022,6 +2031,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             if (slide && !slide.classList.contains('swiper-slide-active')) return;
             cancelAnimationFrame(raf);
             fitLines();
+            redrawShelfMasks.current?.();
         });
         widthObserver.observe(container);
 

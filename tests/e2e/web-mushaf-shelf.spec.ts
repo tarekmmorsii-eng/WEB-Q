@@ -343,9 +343,9 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(quiz).toBeFocused();
     await action(page, 'hide-practice').click();
     await expect(practice.locator('[data-practice-tab="hide"]')).toHaveAttribute('aria-selected', 'true');
-    await practice.locator('#tour-btn-HIDE_RANDOM_WORDS').click();
-    await practice.locator('[data-practice-option="0"]').click();
-    await expect(practice.locator('[data-practice-option="0"]')).toHaveAttribute('aria-pressed', 'true');
+    await practice.locator('#tour-btn-TOGGLE_FIRST_WORD').click();
+    await practice.locator('[data-practice-option="1"]').click();
+    await expect(practice.locator('[data-practice-option="1"]')).toHaveAttribute('aria-pressed', 'true');
     const hidden = activePage.locator('[data-reveal-key]');
     await expect(hidden.first()).toBeAttached();
     const mask = await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')));
@@ -394,6 +394,22 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(category(page, 'library')).toHaveAttribute('aria-expanded', 'false');
     await expect(firstWord).toHaveAttribute('data-word-ayah', startAyah!);
     await expectStableReader();
+    await page.setViewportSize({ width: 1121, height: 900 });
+    await expect(activePage.locator('.ayah-shadow-overlay').first()).toBeAttached();
+    await expect.poll(() => activePage.evaluate(slide => {
+        let overlap = 0;
+        for (const line of slide.querySelectorAll('.qpc-v2-line')) {
+            const masks = Array.from(line.querySelectorAll('.ayah-shadow-overlay'), mask => mask.getBoundingClientRect());
+            for (const word of line.querySelectorAll('[data-word-surah]:not([data-reveal-key], [data-open-ayah-options])')) {
+                const bounds = word.getBoundingClientRect();
+                for (const mask of masks) {
+                    overlap = Math.max(overlap, Math.min(bounds.right, mask.right) - Math.max(bounds.left, mask.left));
+                }
+            }
+        }
+        return overlap;
+    })).toBeLessThan(6);
+    expect(await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')))).toEqual(mask);
     await category(page, 'review').click();
     await action(page, 'show-all').click();
     await expect(hidden).toHaveCount(0);
