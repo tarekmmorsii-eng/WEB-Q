@@ -21,6 +21,7 @@ export function WebShelfDialogs({ children }: { children: ReactNode }) {
 }
 
 const wideQuery = '(min-width: 1121px)';
+export const desktopShelfQuery = '(min-width: 801px)';
 
 function subscribeToDockWidth(notify: () => void) {
     const media = window.matchMedia(wideQuery);
@@ -32,6 +33,20 @@ export function useWideWebShelf() {
     return useSyncExternalStore(
         subscribeToDockWidth,
         () => window.matchMedia(wideQuery).matches,
+        () => false,
+    );
+}
+
+function subscribeToDesktopWidth(notify: () => void) {
+    const media = window.matchMedia(desktopShelfQuery);
+    media.addEventListener('change', notify);
+    return () => media.removeEventListener('change', notify);
+}
+
+export function useDesktopWebShelf() {
+    return useSyncExternalStore(
+        subscribeToDesktopWidth,
+        () => window.matchMedia(desktopShelfQuery).matches,
         () => false,
     );
 }

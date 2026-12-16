@@ -4,7 +4,7 @@ import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import { formatNumber } from '../utils/quranUtils';
-import { useWebShelfDialogPolicy } from './WebShelfDialogs';
+import { desktopShelfQuery, useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webMushafShelf.css';
 
 const categories = [
@@ -15,7 +15,7 @@ const categories = [
     { id: 'settings', icon: Wrench },
 ] as const;
 
-type ShelfCategory = typeof categories[number]['id'];
+export type ShelfCategory = typeof categories[number]['id'];
 export type ShelfAction = {
     id: string;
     label: string;
@@ -70,32 +70,34 @@ export function WebShelfHeader({ t }: { t: Translations }) {
     );
 }
 
-export function WebShelfNavigation({ language, t, groups }: {
+export function WebShelfNavigation({ language, t, groups, tourCategory }: {
     language: Language;
     t: Translations;
     groups: ShelfGroups;
+    tourCategory?: ShelfCategory;
 }) {
-    const [selected, setSelected] = useState<ShelfCategory | null>(() =>
-        window.matchMedia('(min-width: 801px)').matches ? 'reading' : null);
+    const [selection, setSelected] = useState<ShelfCategory | null>(() =>
+        window.matchMedia(desktopShelfQuery).matches ? 'reading' : null);
+    const selected = tourCategory ?? selection;
     const containerRef = useRef<HTMLDivElement>(null);
     const navRef = useRef<HTMLElement>(null);
     const text = webMushafShelfText(language);
     const labels = { ...text, settings: text.siteTools };
     const toolLabel = readingControlsText(language).tools;
     const close = () => {
-        if (!selected) return;
+        if (!selected || tourCategory) return;
         navRef.current?.querySelector<HTMLButtonElement>(`[data-shelf-category="${selected}"]`)?.focus();
         setSelected(null);
     };
     useEffect(() => {
-        if (!selected) return;
+        if (!selected || tourCategory) return;
         const dismissMobilePanel = (event: PointerEvent) => {
             if (window.matchMedia('(max-width: 800px)').matches && event.target instanceof Node
                 && !containerRef.current?.contains(event.target)) setSelected(null);
         };
         document.addEventListener('pointerdown', dismissMobilePanel);
         return () => document.removeEventListener('pointerdown', dismissMobilePanel);
-    }, [selected]);
+    }, [selected, tourCategory]);
     return (
         <div ref={containerRef} className="shelf-tools" dir={t.dir} data-shelf-controls data-shelf-open={Boolean(selected) || undefined} onKeyDown={event => {
             if (event.key !== 'Escape' || !selected) return;
