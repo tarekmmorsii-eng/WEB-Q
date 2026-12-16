@@ -2069,14 +2069,14 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             position: { x, y },
             isFallback: language !== 'ar' && !foreignMeaning && !hasWbwSupport(language),
         };
-        if (desktop && onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
+        if (onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
         else { play?.(); setSelectedWordMeaning(details); }
     }
 
-    // Clear meaning on page change
+    // Clear a floating meaning when the page or placement changes.
     useEffect(() => {
         setSelectedWordMeaning(null);
-    }, [pageNumber]);
+    }, [pageNumber, onOpenDesktopWordMeaning]);
 
     // Pre-decode upcoming page fonts so swiping doesn't freeze.
     // Each page has its own ~150KB font; decoding it the first time you land on

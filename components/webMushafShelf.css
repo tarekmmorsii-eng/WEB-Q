@@ -641,6 +641,7 @@
 
 .shelf-dock-dialogs { color-scheme: light; }
 .dark .shelf-dock-dialogs { color-scheme: dark; }
+.shelf-dock-panels { display: contents; }
 
 [data-web-shelf]:not([data-dialog-high-contrast]) .shelf-dock-dialogs :is(.app-modal, .app-dialog-colors) {
     --dialog-surface: var(--shelf-card);
@@ -708,8 +709,19 @@
     }
 
     .shelf-dock-dialogs:has(:is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
     }
+
+    .shelf-dock-panels {
+        display: block;
+        position: relative;
+        flex: 1 1 0;
+        min-block-size: 0;
+    }
+
+    .shelf-dock-panels:empty { display: none; }
 
     .shelf-dock:has(> .shelf-dock-dialogs :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-word-meaning], [data-shelf-alarm], [data-shelf-language-selection])) > .shelf-context {
         display: none;
@@ -724,7 +736,7 @@
         pointer-events: auto;
     }
 
-    .shelf-dock-dialogs > .reading-dialog-scale {
+    .shelf-dock-panels > .reading-dialog-scale {
         position: absolute;
         inset: 0;
     }
@@ -771,8 +783,20 @@
     .shelf-dock-dialogs :is(h1, h2, h3).modal-branded-title { overflow-wrap: anywhere; }
     .shelf-dock-dialogs .modal-title-icon { flex-shrink: 0; }
 
-    .shelf-dock-dialogs [data-shelf-word-meaning] { position: absolute; inset: 0 0 auto; max-inline-size: 100%; max-block-size: 100%; }
-    .shelf-dock-dialogs [data-shelf-word-body] { max-block-size: 100%; }
+    .shelf-dock-dialogs > [data-shelf-word-meaning] {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        max-inline-size: 100%;
+        max-block-size: 100%;
+    }
+
+    .shelf-dock-dialogs:has(> .shelf-dock-panels :is(.app-modal.fixed:not([data-covered="true"]), [data-shelf-alarm], [data-shelf-language-selection]))
+        > [data-shelf-word-meaning] {
+        max-block-size: 45%;
+    }
+
+    .shelf-dock-dialogs > [data-shelf-word-meaning] [data-shelf-word-body] { min-block-size: 0; }
 
     .shelf-dock-dialogs :is([data-shelf-alarm], [data-shelf-language-selection]) {
         border-radius: 14px;
@@ -797,7 +821,7 @@
     .shelf-dock, .shelf-dock-dialogs { display: contents; }
     .shelf-context { display: none; }
 
-    .shelf-dock-dialogs:has(> :is([data-shelf-language-selection], [data-shelf-alarm]))::before {
+    .shelf-dock-panels:has(> :is([data-shelf-language-selection], [data-shelf-alarm]))::before {
         content: "";
         position: fixed;
         inset: 0;

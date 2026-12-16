@@ -1486,6 +1486,9 @@ export default function App() {
   const wideWebShelf = useWideWebShelf();
   const dockWebTools = showWebShelf && wideWebShelf;
   const keepNavigationOpen = showWebShelf && (wideWebShelf || !isTouchDevice);
+  useEffect(() => {
+    if (!dockWebTools) closeDesktopWordMeaning();
+  }, [dockWebTools, closeDesktopWordMeaning]);
   const [shelfDialogHost, setShelfDialogHost] = useState<HTMLDivElement | null>(null);
   const [settingsWindowKey, setSettingsWindowKey] = useState(0);
   const settingsSwitchGuard = useRef<((open: () => void) => void) | null>(null);
@@ -2723,12 +2726,12 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.defaultPrevented && e.key === 'Escape' && recordingVerse && dismissDialogStep('recorder')) {
+      if (!e.defaultPrevented && e.key === 'Escape' && desktopWordMeaning) {
+        closeDesktopWordMeaning();
         e.preventDefault();
         return;
       }
-      if (!e.defaultPrevented && e.key === 'Escape' && desktopWordMeaning) {
-        closeDesktopWordMeaning();
+      if (!e.defaultPrevented && e.key === 'Escape' && recordingVerse && dismissDialogStep('recorder')) {
         e.preventDefault();
         return;
       }
@@ -3150,10 +3153,8 @@ export default function App() {
   const stableOnRateSurah = useStableCallback((surah: number) => openShelfWindow(() => handleRateSurah(surah)));
   const stableOnAyahClickForAudio = useStableCallback(handleAyahClickForAudio);
   const stableOnOpenDesktopWordMeaning = useStableCallback((details: WordMeaningDetails, play?: () => void) => {
-    openShelfWindow(() => {
-      setDesktopWordMeaning(details);
-      play?.();
-    });
+    setDesktopWordMeaning(details);
+    play?.();
   });
   const stableOnDeleteSimilarAyah = useStableCallback(handleDeleteSimilarAyah);
   const stableOnAddSimilarAyah = useStableCallback(handleAddSimilarAyah);
@@ -3678,15 +3679,16 @@ export default function App() {
             ...(settings.bottomBar.showNotifications ? [readerShortcuts.notifications] : []),
             ...(settings.bottomBar.showMemorization ? [readerShortcuts.stats] : []),
           ]} />
-          <div ref={setShelfDialogHost} className="shelf-dock-dialogs" data-shelf-dialogs />
+          <div className="shelf-dock-dialogs" data-shelf-dialogs>
+            {dockWebTools && desktopWordMeaning && (
+              <WordMeaningTooltip {...desktopWordMeaning} key={desktopWordMeaning.review.key}
+                language={language} onClose={closeDesktopWordMeaning} stacked
+                fallbackMessage={t.wbwFallbackMessage} hideTooltipHint={t.hideTooltipHint} />
+            )}
+            <div ref={setShelfDialogHost} className="shelf-dock-panels" />
+          </div>
         </div>}
         </div>
-
-        {dockWebTools && desktopWordMeaning && (
-          <WordMeaningTooltip {...desktopWordMeaning} key={desktopWordMeaning.review.key}
-            language={language} onClose={closeDesktopWordMeaning} persistent
-            fallbackMessage={t.wbwFallbackMessage} hideTooltipHint={t.hideTooltipHint} />
-        )}
 
 
         {!showWebShelf && <div

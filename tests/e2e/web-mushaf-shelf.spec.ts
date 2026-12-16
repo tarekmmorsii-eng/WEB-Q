@@ -356,6 +356,13 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
         expect(await dock.boundingBox()).toEqual(dockBox);
     };
     await expectStableReader();
+    await activePage.locator('[data-word-surah]:not([data-reveal-key], [data-open-ayah-options])').first().click();
+    const practiceMeaning = page.locator('[data-shelf-word-meaning]');
+    await expect(practiceMeaning).toBeVisible();
+    await expect(practice).toBeVisible();
+    expect(await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')))).toEqual(mask);
+    await practiceMeaning.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    await expect(practiceMeaning).toHaveCount(0);
     await page.setViewportSize({ width: 1121, height: 900 });
     await expect(activePage.locator('.ayah-shadow-overlay').first()).toBeAttached();
     await expect.poll(() => activePage.evaluate(slide => {
@@ -420,7 +427,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expectStableReader();
 });
 
-test('a mouse click opens the word card and plays the word while a touch tap leaves it closed', async ({ page, browser, baseURL }) => {
+test('a mouse click stacks the word card above an open window and an outside click dismisses it', async ({ page, browser, baseURL }) => {
     await page.setViewportSize({ width: 1536, height: 768 });
     await page.addInitScript(() => {
         const state = window as Window & { testedWordAudio: string[] };
@@ -433,20 +440,51 @@ test('a mouse click opens the word card and plays the word while a touch tap lea
         };
     });
     await openMushaf(page, 'ar', 'classic-mushaf', 1);
+    await page.locator('.shelf-reading-actions [data-shelf-action="search"]').click();
+    const search = page.locator('[data-search-panel]');
+    const pageSearch = search.locator('input[type="number"]').first();
+    await pageSearch.fill('22');
+    const searchTop = (await search.boundingBox())!.y;
+    const reader = page.locator('main.shelf-reading-main');
+    const readerBox = await reader.boundingBox();
+
     const firstWord = page.locator('#tour-word-long-press');
     const wordCard = page.locator('[data-shelf-word-meaning]');
     const arabicMeaning = () => page.evaluate(() => (window as any).__ma3anyData?.['1:2']?.[1]?.meaning);
     await expect.poll(arabicMeaning).toBeTruthy();
     await firstWord.click();
     await expectInLeftDock(page, wordCard);
-    await expect(wordCard.getByText(await arabicMeaning(), { exact: true })).toBeVisible();
+    const meaningText = wordCard.getByText(await arabicMeaning(), { exact: true });
+    await expect(meaningText).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as any).testedWordAudio)).toEqual([
         'https://audio.qurancdn.com/wbw/001_002_001.mp3',
     ]);
-    await category(page, 'review').click();
+    await expectInLeftDock(page, search);
+    const meaningBox = (await wordCard.boundingBox())!;
+    expect(meaningBox.y).toBeCloseTo(searchTop, 0);
+    expect((await search.boundingBox())!.y).toBeGreaterThanOrEqual(meaningBox.y + meaningBox.height);
+    expect(await reader.boundingBox()).toEqual(readerBox);
+    await expect(pageSearch).toHaveValue('22');
+    await meaningText.click();
     await expect(wordCard).toBeVisible();
-    await action(page, 'hide-practice').click();
+
+    await search.locator('summary').click();
     await expect(wordCard).toHaveCount(0);
+    await expect(search.locator('details')).toHaveAttribute('open', '');
+    await expect(pageSearch).toHaveValue('22');
+    expect((await search.boundingBox())!.y).toBeCloseTo(searchTop, 0);
+
+    await firstWord.click();
+    const wordHeading = wordCard.locator('[data-shelf-word-header] > span');
+    const firstHeading = (await wordHeading.textContent())!;
+    await page.locator('.swiper-slide-active [data-word-surah="1"][data-word-ayah="2"]:not([data-open-ayah-options])').nth(1).click();
+    await expect(wordHeading).toBeVisible();
+    await expect(wordHeading).not.toHaveText(firstHeading);
+    await category(page, 'review').click();
+    await expect(wordCard).toHaveCount(0);
+    await expect(search).toBeVisible();
+    await action(page, 'hide-practice').click();
+    await expect(search).toHaveCount(0);
 
     const phone = await browser.newContext({ baseURL, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     try {

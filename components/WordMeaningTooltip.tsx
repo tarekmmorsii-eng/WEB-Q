@@ -20,12 +20,12 @@ interface WordMeaningTooltipProps extends Omit<WordMeaningDetails, 'review'> {
     language?: string;
     review?: WordReview;
     onClose: () => void;
-    persistent?: boolean;
+    stacked?: boolean;
     fallbackMessage?: string;
     hideTooltipHint?: string;
 }
 
-const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, persistent = false, isFallback = false, fallbackMessage, hideTooltipHint }) => {
+const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, stacked = false, isFallback = false, fallbackMessage, hideTooltipHint }) => {
     const locale=translations[language as Language]||translations.en;
     const text=locale.wordReview;
     const reviews = useWordReviews();
@@ -33,6 +33,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
     const [editing, setEditing] = useState(false);
     const readingScale = useReadingUiScale();
     const dock = useWebShelfDialogTarget();
+    const inDock = stacked || Boolean(dock);
     const enlarged = readingScale > 1;
     const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
     const [isVisible, setIsVisible] = useState(false);
@@ -40,10 +41,10 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
     const [tooltipHeight, setTooltipHeight] = useState<number>(0);
 
     useLayoutEffect(() => {
-        if (!dock && tooltipRef.current) {
+        if (!inDock && tooltipRef.current) {
             setTooltipHeight(tooltipRef.current.offsetHeight);
         }
-    }, [dock, word, meaning, isFallback, readingScale, viewport, editing, review, language]);
+    }, [inDock, word, meaning, isFallback, readingScale, viewport, editing, review, language]);
 
     useEffect(() => {
         const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -53,23 +54,39 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
 
     useEffect(() => {
         const entryTimeout = setTimeout(() => setIsVisible(true), 10);
-        if (persistent) return () => clearTimeout(entryTimeout);
 
-        const handleGlobalClick = (e: PointerEvent) => {
-            if (tooltipRef.current?.contains(e.target as Node)) return;
-            onClose();
+        const dismissOutside = (event: Event) => {
+            if (event.target instanceof Node && !tooltipRef.current?.contains(event.target)) onClose();
         };
 
+        if (stacked) {
+            // Dismiss on the click so the underlying control can receive it
+            // before the other window moves. Ignore release of the opening press.
+            let pointerStarted = false;
+            const trackPointer = () => { pointerStarted = true; };
+            const onClick = (event: MouseEvent) => {
+                if (pointerStarted || event.detail === 0) dismissOutside(event);
+                pointerStarted = false;
+            };
+            document.addEventListener('pointerdown', trackPointer, true);
+            document.addEventListener('click', onClick, true);
+            return () => {
+                clearTimeout(entryTimeout);
+                document.removeEventListener('pointerdown', trackPointer, true);
+                document.removeEventListener('click', onClick, true);
+            };
+        }
+
         const listenerTimeout = setTimeout(() => {
-            document.addEventListener('pointerdown', handleGlobalClick);
+            document.addEventListener('pointerdown', dismissOutside);
         }, 150);
 
         return () => {
             clearTimeout(entryTimeout);
             clearTimeout(listenerTimeout);
-            document.removeEventListener('pointerdown', handleGlobalClick);
+            document.removeEventListener('pointerdown', dismissOutside);
         };
-    }, [onClose, enlarged, persistent]);
+    }, [onClose, enlarged, stacked]);
 
     // Dimensions constraints
     const width = Math.min(260 * readingScale, (enlarged ? viewport.width : window.innerWidth) - 40);
@@ -90,16 +107,16 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
     // Arrow positioning
     const arrowLeft = Math.max(16, Math.min(width - 16, position.x - left));
 
-    return createPortal(
+    const tooltip = (
         <div
-            className="app-dialog-colors word-meaning-tooltip fixed z-[99999] pointer-events-auto"
+            className={clsx("app-dialog-colors word-meaning-tooltip z-[99999] pointer-events-auto", !stacked && "fixed")}
             data-reading-meaning-scale={enlarged ? readingScale : undefined}
-            data-shelf-word-meaning={dock ? true : undefined}
-            role={persistent ? 'dialog' : undefined}
-            aria-label={persistent ? word : undefined}
-            dir={dock ? locale.dir : undefined}
+            data-shelf-word-meaning={inDock ? true : undefined}
+            role={stacked ? 'dialog' : undefined}
+            aria-label={stacked ? word : undefined}
+            dir={inDock ? locale.dir : undefined}
             onPointerDown={e => e.stopPropagation()}
-            style={dock ? undefined : {
+            style={inDock ? undefined : {
                 color: 'var(--text-primary, #1e293b)',
                 left: `${left}px`,
                 top: `${top}px`,
@@ -110,17 +127,17 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
             {/* The main box */}
             <div
                 ref={tooltipRef}
-                style={{ maxHeight: dock ? undefined : viewport.height - safeTop - safeBottom, overflowY: 'auto', overscrollBehavior: 'contain' }}
-                data-shelf-word-body={dock ? true : undefined}
+                style={{ maxHeight: inDock ? undefined : viewport.height - safeTop - safeBottom, overflowY: 'auto', overscrollBehavior: 'contain' }}
+                data-shelf-word-body={inDock ? true : undefined}
                 className={clsx(
                     "relative bg-[var(--bg-card)] bg-opacity-95 backdrop-blur-xl border-2 border-[var(--border-primary)] shadow-lg rounded-xl transition-all duration-300 ease-out transform",
                     isVisible ? "scale-100 opacity-100" : "scale-95 opacity-0"
                 )}
             >
                 {/* Word/Phrase Header */}
-                <div data-shelf-word-header={dock ? true : undefined} className="bg-amber-50 dark:bg-amber-900/20 px-4 py-2 border-b border-[var(--border-primary)] opacity-80 rounded-t-[10px]"
+                <div data-shelf-word-header={inDock ? true : undefined} className="bg-amber-50 dark:bg-amber-900/20 px-4 py-2 border-b border-[var(--border-primary)] opacity-80 rounded-t-[10px]"
                     style={enlarged ? { padding: `${8 * readingScale}px ${16 * readingScale}px` } : undefined}>
-                    {dock && <button type="button" onClick={onClose} aria-label={locale.close} className="shelf-word-dismiss">
+                    {inDock && <button type="button" onClick={onClose} aria-label={locale.close} className="shelf-word-dismiss">
                         <X size={17} aria-hidden="true" />
                     </button>}
                     <span
@@ -166,7 +183,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                 {review && !editing && <button type="button" onClick={()=>setEditing(true)} className="w-full border-t border-[var(--border-primary)] bg-amber-500/5 px-3 py-2 text-xs text-[var(--text-primary)]" dir={locale.dir}>{review.forgotten||review.pronunciation ? text.reviewRecorded : review.note ? text.noteRecorded : '✎ '+text.openReview} ‹</button>}
 
                 {/* Tooltip Arrow */}
-                {!dock && <div
+                {!inDock && <div
                     className={clsx(
                         "absolute w-3.5 h-3.5 bg-[var(--bg-card)] bg-opacity-95 rotate-45 pointer-events-none",
                         isAbove
@@ -181,10 +198,10 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
             </div>
 
             {/* Accessibility note */}
-            {!persistent && <div className="sr-only">اضغط في أي مكان خارج هذا الصندوق للإغلاق</div>}
-        </div>,
-        dock ?? document.body
+            {!stacked && <div className="sr-only">اضغط في أي مكان خارج هذا الصندوق للإغلاق</div>}
+        </div>
     );
+    return stacked ? tooltip : createPortal(tooltip, dock ?? document.body);
 };
 
 export default WordMeaningTooltip;
