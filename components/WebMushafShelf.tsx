@@ -63,7 +63,7 @@ export function WebShelfHeader({ t }: { t: Translations }) {
     return (
         <header id="mushaf-controls-header" className="shelf-header" dir={t.dir} data-shelf-controls>
             <div className="shelf-brand">
-                <span className="shelf-brand-mark"><BookOpen size={23} aria-hidden="true" /></span>
+                <img className="shelf-brand-mark" src="/icons/icon-96.webp" alt="" width={42} height={42} />
                 <strong>{t.mushafAlMurajaa}</strong>
             </div>
         </header>

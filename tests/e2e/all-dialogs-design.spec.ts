@@ -109,9 +109,9 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  await openSection('notifications');
  await expect(settings.locator('[data-push-notifications]')).toBeVisible();
  await openSection('help');
- await expect(settings.locator('#tour-tutorials-btn')).toBeVisible();
+ await expect(settings.locator('#tour-tutorials-btn')).toHaveCount(0);
  for(const locale of ['en','tr']){await page.evaluate(locale=>(window as any).setLocale(locale),locale);await expect(settings.locator('#tour-tutorials-btn')).toHaveCount(0);}
- await page.evaluate(()=>(window as any).setLocale('ar'));await expect(settings.locator('#tour-tutorials-btn')).toBeVisible();
+ await page.evaluate(()=>(window as any).setLocale('ar'));
   await openSection('backup');
  await expect(settings.locator('[data-personal-backup]')).toBeVisible();
  await expect(settings).not.toContainText('ملحوظة: التثبيت يتم على خطوتين');

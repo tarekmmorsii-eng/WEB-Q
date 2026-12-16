@@ -570,7 +570,8 @@ export default function Settings({
 
                     <SettingsSection id="help" {...sections.help} {...sectionProps}>
                         <WebSettingsHelp t={t} language={currentLanguage} onStartInteractiveTour={onStartInteractiveTour}
-                            onOpenFeedback={() => openFeedback('settings_notes')} onOpenGuide={() => setShowHelpModal(true)} />
+                            onOpenFeedback={() => openFeedback('settings_notes')}
+                            onOpenGuide={isNative ? () => setShowHelpModal(true) : undefined} />
                     </SettingsSection>
 
                     <SettingsSection id="about" {...sections.about} {...sectionProps}>

@@ -1126,20 +1126,18 @@ export default function App() {
     setIsSelectorOpen(true);
   };
 
-  // Handle URL parameters for direct linking (e.g. ?guide=1)
+  // Handle existing direct links.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('guide') === '1') {
-      setIsHowToUseOpen(true);
-      // Clean up URL without refreshing
-      const newUrl = window.location.pathname;
-      window.history.replaceState({}, '', newUrl);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('guide') === '1') {
+      if (isNative) setIsHowToUseOpen(true);
+      url.searchParams.delete('guide');
+      window.history.replaceState(window.history.state, '', url);
     }
 
-    // Direct Route handling for /dashboard
-    if (window.location.pathname === '/dashboard') {
+    if (url.pathname === '/dashboard') {
       setIsMemorizationStatsOpen(true);
-    } else if (window.location.pathname === '/index') {
+    } else if (url.pathname === '/index') {
       setIsIndexOpen(true);
     }
   }, []);

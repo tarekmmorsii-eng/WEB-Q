@@ -82,7 +82,7 @@ export function WebSettingsHelp({ t, language, onStartInteractiveTour, onOpenFee
     language: Language;
     onStartInteractiveTour?: () => void;
     onOpenFeedback: () => void;
-    onOpenGuide: () => void;
+    onOpenGuide?: () => void;
 }) {
     const rtl = t.dir === 'rtl';
     return (
@@ -90,7 +90,7 @@ export function WebSettingsHelp({ t, language, onStartInteractiveTour, onOpenFee
             {onStartInteractiveTour && <ActionRow rtl={rtl} icon={PlayCircle} onClick={onStartInteractiveTour}>
                 {t.interactiveTour}
             </ActionRow>}
-            {language === 'ar' && <ActionRow rtl={rtl} icon={BookOpen} id="tour-tutorials-btn" onClick={onOpenGuide}>
+            {language === 'ar' && onOpenGuide && <ActionRow rtl={rtl} icon={BookOpen} id="tour-tutorials-btn" onClick={onOpenGuide}>
                 {t.guideAction}
             </ActionRow>}
             <ActionRow rtl={rtl} icon={Youtube} href="https://youtu.be/t-oQKcEHSpA?si=eZEPZOHSJ8UL1OA4">

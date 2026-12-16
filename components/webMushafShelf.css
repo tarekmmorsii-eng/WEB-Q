@@ -66,16 +66,19 @@
 
 .shelf-brand-mark,
 .shelf-context-mark {
-    display: grid;
-    place-items: center;
     flex: none;
     inline-size: 42px;
     block-size: 42px;
-    border-radius: 13px;
 }
 
-.shelf-brand-mark { background: var(--shelf-ink); color: var(--shelf-top); }
-.shelf-context-mark { background: var(--shelf-tint); color: var(--shelf-accent); }
+.shelf-brand-mark { border-radius: 50%; object-fit: contain; }
+.shelf-context-mark {
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--shelf-tint);
+    color: var(--shelf-accent);
+}
 
 .shelf-reading-actions {
     display: flex;
@@ -867,8 +870,7 @@
 @media (max-width: 800px) {
     .shelf-header { min-block-size: 58px; padding: 6px 11px; }
     .shelf-brand { gap: 7px; font-size: .86rem; }
-    .shelf-brand-mark { inline-size: 34px; block-size: 34px; border-radius: 9px; }
-    .shelf-brand-mark svg { inline-size: 19px; block-size: 19px; }
+    .shelf-brand-mark { inline-size: 34px; block-size: 34px; }
     .shelf-workspace {
         grid-template-areas: "tools" "reader" "pages";
         grid-template-columns: minmax(0, 1fr);

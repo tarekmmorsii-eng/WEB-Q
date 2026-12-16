@@ -52,6 +52,11 @@ test('opens named tools from the shelf without a general Settings or More menu',
 
     await expect(category(page, 'settings')).toHaveText('أدوات الموقع');
     await expect(page.locator('.shelf-header button')).toHaveCount(0);
+    const brand = page.locator('.shelf-header .shelf-brand');
+    await expect(brand.locator('strong')).toHaveText('مصحف المراجعة');
+    const logo = brand.locator('img');
+    await expect(logo).toHaveAttribute('src', '/icons/icon-96.webp');
+    await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator('[data-open-web-reading-more]')).toHaveCount(0);
     await category(page, 'settings').click();
     await expect(panel(page).getByRole('heading')).toHaveText('أدوات الموقع');
@@ -73,7 +78,10 @@ test('opens named tools from the shelf without a general Settings or More menu',
     await action(page, 'help').click();
     await expectTool('help', 'المساعدة والتعليمات');
     await expectInLeftDock(page, preferences.locator('.settings-window'));
-    await expect(preferences.locator('#tour-tutorials-btn')).toBeVisible();
+    await expect(preferences.getByText('شرح استخدام المصحف (بالصور)', { exact: true })).toHaveCount(0);
+    await expect(preferences.getByRole('button', { name: 'جولة افتراضية للشرح' })).toBeVisible();
+    await expect(preferences.getByRole('link', { name: 'فيديو شرح المصحف' })).toBeVisible();
+    await expect(preferences.getByRole('button', { name: 'إرسال ملاحظة' })).toBeVisible();
 
     await action(page, 'download').click();
     await expectTool('downloads', 'تثبيت وتحميل المصحف');
@@ -116,6 +124,16 @@ test('opens named tools from the shelf without a general Settings or More menu',
     await expect(index.getByRole('button', { name: 'المرجعيات والسجل', exact: true })).toBeVisible();
     await expect(index.getByText('مرجعيات الصفحات', { exact: true })).toBeVisible();
     await expect(index.getByText('مرجعيات الآيات', { exact: true })).toBeVisible();
+});
+
+test('opens the reader from old links to the illustrated guide', async ({ page }) => {
+    await openMushaf(page);
+    for (const path of ['/guide/', '/?guide=1']) {
+        await page.goto(path);
+        await expect(page).toHaveURL(new URL('/', page.url()).href);
+        await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
+        await expect(page.locator('#how-to-use-title')).toHaveCount(0);
+    }
 });
 
 test('keeps the color legend and recitation at bottom right while windows use the left dock', async ({ page }) => {
@@ -535,12 +553,15 @@ test('on a narrow screen all five sections stay readable and the reading tools f
         const page = await context.newPage();
         await openMushaf(page);
         await expect(page.locator('.shelf-header button')).toHaveCount(0);
+        await expect(page.locator('.shelf-brand img')).toBeInViewport();
+        await expect(page.locator('.shelf-brand img')).toHaveCSS('width', '34px');
         await category(page, 'settings').tap();
         await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
         await action(page, 'help').tap();
         const settings = page.locator('[data-settings-dialog]');
         await expect(settings.locator('#settings-title')).toHaveText('المساعدة والتعليمات');
         await expect(settings.locator('[data-settings-section]')).toHaveCount(1);
+        await expect(settings.locator('#tour-tutorials-btn')).toHaveCount(0);
         await settings.locator('.settings-close').tap();
         const audio = category(page, 'audio');
         await expect(audio).toHaveAttribute('aria-expanded', 'false');
