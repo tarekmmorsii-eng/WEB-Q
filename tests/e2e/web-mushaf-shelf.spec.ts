@@ -354,45 +354,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     const expectStableReader = async () => {
         expect(await main.boundingBox()).toEqual(readingBox);
         expect(await dock.boundingBox()).toEqual(dockBox);
-        expect(await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')))).toEqual(mask);
     };
-    await expectStableReader();
-
-    await action(page, 'similar-verses').click();
-    await expect(practice).toHaveCount(0);
-    const guide = page.locator('[data-mutashabihat-guide]');
-    await expectInLeftDock(page, guide);
-    const guideHeader = await guide.locator('.modal-standard-header').evaluate(header => getComputedStyle(header).backgroundColor);
-    const guideBox = (await guide.boundingBox())!;
-    expect(guideBox.width).toBeCloseTo(dockBox.width, 0);
-    await expectStableReader();
-
-    await category(page, 'audio').click();
-    await action(page, 'audio-player').click();
-    await expect(page.locator('[data-shelf-embedded-player]')).toBeVisible();
-    await expect(guide).toBeVisible();
-    await expectStableReader();
-
-    await category(page, 'library').click();
-    await action(page, 'backup').click();
-    const settings = page.locator('[data-settings-dialog]');
-    await expect(guide).toHaveCount(0);
-    await expectInLeftDock(page, settings.locator('.settings-window'));
-    await expect(settings.locator('.settings-header')).toHaveCSS('background-color', guideHeader);
-    await expectStableReader();
-    const backup = settings.locator('[data-personal-backup]');
-    await expect(settings.locator('[data-settings-section-button="backup"]')).toHaveAttribute('aria-expanded', 'true');
-    await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
-    await settings.locator('.settings-close').click();
-    await expectStableReader();
-
-    await expect(category(page, 'library')).toBeVisible();
-    await expect(main.locator('.swiper-slide-active [data-word-surah]').first()).toHaveAttribute('data-word-ayah', startAyah!);
-    await action(page, 'bookmarks').focus();
-    await page.keyboard.press('Escape');
-    await expect(category(page, 'library')).toBeFocused();
-    await expect(category(page, 'library')).toHaveAttribute('aria-expanded', 'false');
-    await expect(firstWord).toHaveAttribute('data-word-ayah', startAyah!);
     await expectStableReader();
     await page.setViewportSize({ width: 1121, height: 900 });
     await expect(activePage.locator('.ayah-shadow-overlay').first()).toBeAttached();
@@ -410,9 +372,52 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
         return overlap;
     })).toBeLessThan(6);
     expect(await hidden.evaluateAll(words => words.map(word => word.getAttribute('data-reveal-key')))).toEqual(mask);
-    await category(page, 'review').click();
-    await action(page, 'show-all').click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await action(page, 'similar-verses').click();
+    await expect(practice).toHaveCount(0);
     await expect(hidden).toHaveCount(0);
+    await expect(activePage.locator('.ayah-shadow-overlay')).toHaveCount(0);
+    const guide = page.locator('[data-mutashabihat-guide]');
+    await expectInLeftDock(page, guide);
+    const guideHeader = await guide.locator('.modal-standard-header').evaluate(header => getComputedStyle(header).backgroundColor);
+    const guideBox = (await guide.boundingBox())!;
+    expect(guideBox.width).toBeCloseTo(dockBox.width, 0);
+    await expectStableReader();
+
+    await action(page, 'hide-practice').click();
+    await practice.locator('#tour-btn-TOGGLE_FIRST_WORD').click();
+    await practice.locator('[data-practice-option="1"]').click();
+    await expect(hidden.first()).toBeAttached();
+    await category(page, 'audio').click();
+    await expect(hidden.first()).toBeAttached();
+    await action(page, 'audio-player').click();
+    await expect(page.locator('[data-shelf-embedded-player]')).toBeVisible();
+    await expect(hidden).toHaveCount(0);
+    await expect(practice).toBeVisible();
+    await expectStableReader();
+
+    await category(page, 'library').click();
+    await action(page, 'backup').click();
+    const settings = page.locator('[data-settings-dialog]');
+    await expect(practice).toHaveCount(0);
+    await expectInLeftDock(page, settings.locator('.settings-window'));
+    await expect(settings.locator('.settings-header')).toHaveCSS('background-color', guideHeader);
+    await expectStableReader();
+    const backup = settings.locator('[data-personal-backup]');
+    await expect(settings.locator('[data-settings-section-button="backup"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(backup.getByRole('checkbox', { name: 'تلاواتي المسجّلة' })).toBeVisible();
+    await settings.locator('.settings-close').click();
+    await expectStableReader();
+
+    await expect(category(page, 'library')).toBeVisible();
+    await expect(main.locator('.swiper-slide-active [data-word-surah]').first()).toHaveAttribute('data-word-ayah', startAyah!);
+    await action(page, 'bookmarks').focus();
+    await page.keyboard.press('Escape');
+    await expect(category(page, 'library')).toBeFocused();
+    await expect(category(page, 'library')).toHaveAttribute('aria-expanded', 'false');
+    await expect(firstWord).toHaveAttribute('data-word-ayah', startAyah!);
+    await expectStableReader();
 });
 
 test('a mouse click opens the word card and plays the word while a touch tap leaves it closed', async ({ page, browser, baseURL }) => {

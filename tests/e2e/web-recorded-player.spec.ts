@@ -161,7 +161,15 @@ test('plays an imported recitation inside the Mushaf from its first saved verse'
     await expect(page.locator('.swiper-slide-active [data-word-surah="1"]').first()).toBeVisible();
     // Opening a surah sets up the player. Audio begins when the user presses play.
     expect(await playback(page)).toEqual([]);
+    await page.locator('[data-shelf-category="review"]').click();
+    await page.locator('[data-shelf-panel] [data-shelf-action="hide-practice"]').click();
+    const practice = page.locator('[data-web-mutashabihat-quiz]');
+    await practice.locator('#tour-btn-TOGGLE_FIRST_WORD').click();
+    await practice.locator('[data-practice-option="1"]').click();
+    const hidden = page.locator('.swiper-slide-active [data-reveal-key]');
+    await expect(hidden.first()).toBeAttached();
     await player.getByRole('button', { name: 'تلاوة الآية', exact: true }).click();
+    await expect(hidden).toHaveCount(0);
     await expect.poll(async () => (await playback(page)).length).toBe(2);
     const clips = await playback(page);
     expect(clips[0].duration).toBeCloseTo(.42, 2);

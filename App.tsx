@@ -828,18 +828,21 @@ export default function App() {
     if (!audioModeActive) setSettingsAudioActive(false);
   }, [audioModeActive]);
 
-  const openAudioPlayer = useCallback(() => {
-    setAudioModeActive(true);
-    if (isNative) {
-      setViewMode(ViewMode.SHOW_ALL);
-      setToggleState(0);
-    }
+  const revealMushafText = useCallback(() => {
+    setViewMode(ViewMode.SHOW_ALL);
+    setToggleState(0);
   }, []);
+
+  const openAudioPlayer = useCallback(() => {
+    revealMushafText();
+    setAudioModeActive(true);
+  }, [revealMushafText]);
 
   const handleAyahClickForAudio = async (surah: number, ayah: number) => {
       if (audioModeActive) return;
       const globalNum = getGlobalAyahNumber(surah, ayah);
       if (globalNum > 0) {
+          if (!isNative) revealMushafText();
           closeAudioPlayer();
           const highlight = () => setPlayingAyahId(`${surah}-${ayah}`);
           const local = isLocalReciter(selectedReciterId);
@@ -3088,8 +3091,12 @@ export default function App() {
     };
   }, []);
 
-  function openShelfWindow(open: () => void) {
-    if (!dockWebTools) return open();
+  function openShelfWindow(open: () => void, keepHiddenWords = false) {
+    const openNextWindow = () => {
+      if (showWebShelf && !keepHiddenWords) revealMushafText();
+      open();
+    };
+    if (!dockWebTools) return openNextWindow();
     if (activeAlarm || showLanguageSelection || measurementVisible) return;
     const switchWindow = () => {
       const historyState = window.history.state;
@@ -3127,7 +3134,7 @@ export default function App() {
       setRecordingVerse(null);
       setRecordings(null);
       closeDesktopWordMeaning();
-      open();
+      openNextWindow();
     };
     const checkSettings = () => {
       if (settingsSwitchGuard.current) settingsSwitchGuard.current(switchWindow);
@@ -3246,7 +3253,7 @@ export default function App() {
     ],
     review: [
       shelfQuiz,
-      { id: 'hide-practice', label: readingControlsText(language).practice, icon: Eye, dialog: true,
+      { id: 'hide-practice', label: readingControlsText(language).practice, icon: Eye, dialog: true, keepHiddenWords: true,
         onClick: trigger => openWebMutashabihatQuiz('hide', trigger) },
       readingActions.showAll,
       { id: 'similar-verses', label: t.similarVersesAlert, icon: Layers3, dialog: true,
@@ -3369,6 +3376,7 @@ export default function App() {
         onTogglePlay={() => {
             if (ayahAudio.isPlayingSeq) {
                 if (ayahAudio.isPaused) {
+                    if (!isNative) revealMushafText();
                     ayahAudio.resumeAudio();
                 } else {
                     ayahAudio.pauseAudio();

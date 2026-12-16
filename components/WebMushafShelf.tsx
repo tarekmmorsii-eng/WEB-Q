@@ -21,6 +21,7 @@ export type ShelfAction = Omit<ReadingMoreAction, 'onClick'> & {
     onClick: (trigger: HTMLButtonElement) => void;
     elementId?: string;
     dialog?: boolean;
+    keepHiddenWords?: boolean;
     expanded?: boolean;
     quizEntry?: boolean;
     badge?: number;
@@ -45,7 +46,7 @@ function ShelfButton({ action, dir, variant, buttonRef }: {
             aria-pressed={action.active} disabled={action.disabled}
             title={variant === 'quiet' ? action.label : undefined}
             onClick={({ currentTarget }) => {
-                if (action.dialog) openWindow(() => action.onClick(currentTarget));
+                if (action.dialog) openWindow(() => action.onClick(currentTarget), action.keepHiddenWords);
                 else action.onClick(currentTarget);
             }}>
             <span className="shelf-action-icon"><Icon size={18} aria-hidden="true" /></span>
