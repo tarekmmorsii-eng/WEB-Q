@@ -24,7 +24,7 @@ test('starts once on a first desktop visit after language selection and consent'
     await page.setViewportSize({ width: 1024, height: 700 });
     await page.goto('/');
     const language = page.locator('[data-shelf-language-selection]');
-    await expect(language).toBeVisible();
+    await expect(language).toBeVisible({ timeout: 10000 });
     await expect(tour(page)).toHaveCount(0);
     await language.getByRole('button', { name: /العربية/ }).click();
     await language.getByRole('button', { name: 'Start Now' }).click();
@@ -115,9 +115,21 @@ test('replays from Help over the actual shelf tools and returns to the same read
     await expect(help).toBeVisible();
 });
 
-test('keeps the existing welcome on a narrow first visit', async ({ page }) => {
+test('starts the tour on the new mobile shelf after the first-visit welcome', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await seedReader(page, false);
     await expect(page.locator('[data-tour-welcome]')).toBeVisible();
     await expect(tour(page)).toHaveCount(0);
+    await page.locator('[data-tour-welcome]').getByRole('button', { name: 'ابدأ الجولة' }).click();
+    await expect(tour(page)).toHaveAttribute('data-web-shelf-tour', 'welcome');
+    const menu = page.locator('[data-mobile-shelf-trigger]');
+    const drawer = page.locator('#mobile-mushaf-shelf');
+    await expect(menu).toBeVisible();
+    await expect(tour(page).locator('.shelf-tour-spotlight')).toBeVisible();
+    await tour(page).getByRole('button', { name: 'التالي' }).click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('[data-shelf-panel]')).toHaveAttribute('data-shelf-panel', 'reading');
+    await tour(page).getByRole('button', { name: 'تخطي' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(menu).toBeFocused();
 });

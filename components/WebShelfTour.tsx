@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Archive, BookOpen, ChevronLeft, ChevronRight, Headphones, Layers3, ListOrdered, Wrench, type LucideIcon } from 'lucide-react';
+import { Archive, BookOpen, ChevronLeft, ChevronRight, Headphones, Layers3, ListOrdered, Menu, Wrench, type LucideIcon } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import { webShelfTourText, type WebShelfTourStop } from '../i18n/webShelfTourText';
@@ -23,7 +23,8 @@ const cardGap = 14;
 type Spotlight = { left: number; top: number; width: number; height: number };
 type TourLayout = { left: number; top: number; spotlight: Spotlight | null };
 
-function findTarget({ id, selector, category }: WebShelfTourStep): HTMLElement | null {
+function findTarget({ id, selector, category }: WebShelfTourStep, mobile: boolean): HTMLElement | null {
+    if (mobile && id === 'welcome') return document.querySelector<HTMLElement>('[data-mobile-shelf-trigger]');
     if (id === 'verse') {
         const reader = document.querySelector('.shelf-reading-main');
         if (reader) {
@@ -38,7 +39,9 @@ function findTarget({ id, selector, category }: WebShelfTourStep): HTMLElement |
             const line = visibleLines.find(element => element.querySelector('[data-open-ayah-options]')) ?? visibleLines[0];
             if (line) return line;
         }
+        if (mobile) return document.querySelector<HTMLElement>('.mobile-shelf-heading');
     }
+    if (mobile && category) return document.querySelector<HTMLElement>('#mobile-shelf-section-title');
     return document.querySelector<HTMLElement>(selector ?? `[data-shelf-panel="${category}"]`);
 }
 
@@ -73,10 +76,11 @@ function layoutTour(viewport: HTMLDialogElement, card: HTMLElement, target: HTML
     };
 }
 
-export default function WebShelfTour({ stepIndex, language, t, onStepChange, onDismiss }: {
+export default function WebShelfTour({ stepIndex, language, t, mobile = false, onStepChange, onDismiss }: {
     stepIndex: number;
     language: Language;
     t: Translations;
+    mobile?: boolean;
     onStepChange: (stepIndex: number) => void;
     onDismiss: () => void;
 }) {
@@ -90,7 +94,7 @@ export default function WebShelfTour({ stepIndex, language, t, onStepChange, onD
     const lastStep = stepIndex === webShelfTourSteps.length - 1;
     const Next = t.dir === 'rtl' ? ChevronLeft : ChevronRight;
     const Previous = t.dir === 'rtl' ? ChevronRight : ChevronLeft;
-    const Icon = icons[step.id];
+    const Icon = mobile && step.id === 'welcome' ? Menu : icons[step.id];
 
     useLayoutEffect(() => {
         const dialog = dialogRef.current;
@@ -103,7 +107,7 @@ export default function WebShelfTour({ stepIndex, language, t, onStepChange, onD
         const dialog = dialogRef.current;
         const card = cardRef.current;
         if (!dialog || !card) return;
-        const target = findTarget(step);
+        const target = findTarget(step, mobile);
         const update = () => setLayout(layoutTour(dialog, card, target));
         update();
         headingRef.current?.focus({ preventScroll: true });
@@ -116,7 +120,7 @@ export default function WebShelfTour({ stepIndex, language, t, onStepChange, onD
             observer.disconnect();
             window.removeEventListener('scroll', update, true);
         };
-    }, [language, step]);
+    }, [language, mobile, step]);
 
     return (
         <dialog ref={dialogRef} className="shelf-tour" data-web-shelf-tour={step.id}

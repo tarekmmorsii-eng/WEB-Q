@@ -23,6 +23,8 @@ test('mobile reading starts without a choice and feedback prompts inline before 
     await expect(page.locator('main .swiper-slide-active [data-word-surah]').first()).toBeVisible();
     await expect(page.locator('#measurement-title')).toHaveCount(0);
 
+    const menu = page.locator('[data-mobile-shelf-trigger]');
+    await menu.tap();
     await page.locator('[data-shelf-category="settings"]').tap();
     const shelf = page.locator('[data-shelf-panel="settings"]');
     await shelf.locator('[data-shelf-action="about"]').tap();
@@ -33,7 +35,7 @@ test('mobile reading starts without a choice and feedback prompts inline before 
     await expect(page.locator('#measurement-title')).toHaveCount(0);
 
     await page.getByRole('dialog', { name: 'عن التطبيق' }).getByRole('button', { name: 'إغلاق', exact: true }).tap();
-    if (!await shelf.isVisible()) await page.locator('[data-shelf-category="settings"]').tap();
+    await menu.tap();
     await shelf.locator('[data-shelf-action="help"]').tap();
     await page.locator('[data-settings-section="help"]').getByRole('button', { name: 'إرسال ملاحظة' }).tap();
     const feedback = page.getByRole('dialog', { name: 'إرسال ملاحظة' });

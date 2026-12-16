@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 
 async function openMushaf(page: Page, language = 'ar', theme = 'classic-mushaf', initialPage = 4) {
     await page.addInitScript(({ options, initialPage }) => {
@@ -586,17 +586,27 @@ test('a mouse click stacks the word card above an open window and an outside cli
     }
 });
 
-test('on a narrow screen all five sections stay readable and the reading tools fit below the page', async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+test('mobile keeps the five shelf sections in a drawer with working reader tools', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 360, height: 640 }, serviceWorkers: 'block' });
     try {
         const page = await context.newPage();
         await openMushaf(page);
-        await expect(page.locator('.shelf-header button')).toHaveCount(0);
-        await expect(page.locator('.shelf-brand img')).toBeInViewport();
-        await expect(page.locator('.shelf-brand img')).toHaveCSS('width', '34px');
+        const menu = page.locator('[data-mobile-shelf-trigger]');
+        const drawer = page.locator('#mobile-mushaf-shelf');
+        const closeDrawer = drawer.locator('.mobile-shelf-drawer-heading .shelf-dismiss');
+        const readingFrame = page.locator('main.shelf-reading-main');
+        const closedHeight = (await readingFrame.boundingBox())!.height;
+        await expect(menu).toBeInViewport();
+        await expect(drawer).toBeHidden();
+        await expect(category(page, 'reading')).toBeHidden();
+        await menu.tap();
+        await expect(drawer).toBeVisible();
+        await expect(drawer.locator('img')).toHaveAttribute('src', '/icons/icon-96.webp');
+        for (const id of ['reading', 'review', 'audio', 'library', 'settings']) await expect(category(page, id)).toBeInViewport();
         await category(page, 'settings').tap();
-        await expect.poll(() => panel(page).evaluate(menu => menu.scrollHeight - menu.clientHeight)).toBeLessThanOrEqual(1);
+        await expect(action(page, 'help')).toBeInViewport();
         await action(page, 'help').tap();
+        await expect(drawer).toBeHidden();
         const settings = page.locator('[data-settings-dialog]');
         await expect(settings.locator('#settings-title')).toHaveText('المساعدة والتعليمات');
         await expect(settings.locator('[data-settings-section]')).toHaveCount(1);
@@ -607,19 +617,12 @@ test('on a narrow screen all five sections stay readable and the reading tools f
         await expect(feedback.getByLabel('موديل الهاتف أو رقم الطراز')).toBeVisible();
         await feedback.getByRole('button', { name: 'إغلاق الملاحظات' }).tap();
         await settings.locator('.settings-close').tap();
-        const audio = category(page, 'audio');
-        await expect(audio).toHaveAttribute('aria-expanded', 'false');
-        for (const id of ['reading', 'review', 'audio', 'library', 'settings']) await expect(category(page, id)).toBeInViewport();
-        const readingFrame = page.locator('main.shelf-reading-main');
-        const closedHeight = (await readingFrame.boundingBox())!.height;
-        await audio.tap();
+        await menu.tap();
+        await category(page, 'audio').tap();
         await expect(panel(page)).toHaveAttribute('data-shelf-panel', 'audio');
-        const navBox = (await page.locator('#navigation-bar').boundingBox())!;
-        const panelBox = (await panel(page).boundingBox())!;
-        expect(panelBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
         expect((await readingFrame.boundingBox())!.height).toBe(closedHeight);
         await action(page, 'audio-player').tap();
-        const player = page.locator('[data-shelf-embedded-player]');
+        const player = drawer.locator('[data-shelf-embedded-player]');
         await expect(player).toBeVisible();
         await expect(player.locator('select')).toBeVisible();
         await category(page, 'reading').tap();
@@ -627,37 +630,88 @@ test('on a narrow screen all five sections stay readable and the reading tools f
         const legend = page.locator('[data-shelf-reader-tools] [data-web-tajweed-colors]');
         await expect(legend).toHaveAttribute('open', '');
         await expect(legend.locator('li').last()).toBeInViewport();
-        const main = (await page.locator('main.shelf-reading-main').boundingBox())!;
-        const legendBox = (await legend.boundingBox())!;
-        const playerBox = (await player.boundingBox())!;
-        const footerBox = (await page.locator('[data-shelf-page-navigation]').boundingBox())!;
-        expect(main.height).toBeGreaterThan(180);
-        expect(legendBox.y).toBeGreaterThan(main.y + main.height - 1);
-        expect(playerBox.y).toBeGreaterThan(legendBox.y + legendBox.height - 1);
-        expect(playerBox.y + playerBox.height).toBeLessThanOrEqual(footerBox.y + 1);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await expect(player).toBeHidden();
+        expect((await readingFrame.boundingBox())!.height).toBe(closedHeight);
+        await closeDrawer.tap();
+        await expect(drawer).toBeHidden();
+        await expect(menu).toBeFocused();
+        await menu.tap();
+        await category(page, 'audio').tap();
         await player.getByRole('button', { name: 'إغلاق', exact: true }).tap();
-        await expect(audio).toHaveAttribute('aria-expanded', 'false');
-        await audio.tap();
+        await expect(player).toHaveCount(0);
         await action(page, 'recordings-library').tap();
         const library = page.locator('[data-shelf-dialogs] [data-personal-recitations]');
         await expect(library).toBeVisible();
         await expect.poll(async () => {
             const box = await library.boundingBox();
-            return Boolean(box && box.width <= 360 && box.y + box.height >= 750);
+            return Boolean(box && box.width <= 360 && box.y + box.height >= 610);
         }).toBe(true);
         await library.getByRole('button', { name: 'إغلاق', exact: true }).tap();
-        await page.locator('.shelf-reading-actions [data-shelf-action="search"]').tap();
+        await menu.tap();
+        await category(page, 'library').tap();
+        await action(page, 'backup').tap();
+        await expect(page.locator('[data-personal-backup]')).toBeVisible();
+        await settings.locator('.settings-close').tap();
+        await menu.tap();
+        await category(page, 'review').tap();
+        await action(page, 'hide-practice').tap();
+        await expect(drawer).toBeHidden();
+        await expect(page.locator('[data-web-mutashabihat-quiz]')).toBeVisible();
+        await page.goBack();
+        await expect(menu).toBeFocused();
+
+        await menu.tap();
+        await category(page, 'reading').tap();
+        await action(page, 'search').tap();
         const search = page.locator('[data-search-panel]');
         const pageInput = search.locator('input[type="number"]').first();
-        await pageInput.fill('3');
+        await pageInput.fill('604');
         await pageInput.press('Enter');
         await expect(search).toHaveCount(0);
-        await expect(page.locator('.swiper-slide-active [data-word-surah="2"][data-word-ayah="6"]').first()).toBeInViewport();
+        const slide = readingFrame.locator('.swiper-slide-active[data-swiper-slide-index="603"]');
+        await expect(slide.locator('.qpc-v2-line')).toHaveCount(15);
+        await expect(slide.locator('[data-word-surah="114"][data-word-ayah="6"]').last()).toBeInViewport({ ratio: 1 });
+        expect(await slide.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(menu).toBeVisible();
+        await expect(slide.locator('[data-word-surah="114"][data-word-ayah="6"]').last()).toBeInViewport({ ratio: 1 });
+        expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
     } finally {
         await context.close();
     }
 });
+
+for (const [language, direction] of [['ar', 'rtl'], ['tr', 'ltr'], ['ur', 'rtl']] as const) {
+    test(`mobile drawer and category rail follow the ${language} interface direction`, async ({ browser, baseURL }) => {
+        const context = await browser.newContext({ ...devices['Pixel 7'], baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+        try {
+            const page = await context.newPage();
+            await openMushaf(page, language);
+            const menu = page.locator('[data-mobile-shelf-trigger]');
+            const drawer = page.locator('#mobile-mushaf-shelf');
+            const menuBox = (await menu.boundingBox())!;
+            await menu.tap();
+            await expect(drawer).toHaveAttribute('dir', direction);
+            const [box, rail, tools] = (await Promise.all([
+                drawer.boundingBox(), drawer.locator('nav').boundingBox(), panel(page).boundingBox(),
+            ])).map(box => box!);
+            if (direction === 'rtl') {
+                expect(menuBox.x).toBeGreaterThan(300);
+                expect(box.x + box.width).toBeCloseTo(390, 0);
+                expect(rail.x).toBeGreaterThan(tools.x + tools.width);
+            } else {
+                expect(menuBox.x).toBeLessThan(15);
+                expect(box.x).toBeCloseTo(0, 0);
+                expect(rail.x + rail.width).toBeLessThan(tools.x);
+            }
+            await page.keyboard.press('Escape');
+            await expect(drawer).toBeHidden();
+            await expect(menu).toBeFocused();
+        } finally {
+            await context.close();
+        }
+    });
+}
 
 test('the left-to-right shelf follows the current verse and uses the existing dark theme', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

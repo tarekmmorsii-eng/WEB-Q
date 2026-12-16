@@ -1,0 +1,245 @@
+[data-mobile-shelf] {
+    --mobile-shelf-width: 560px;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+[data-mobile-shelf][data-web-shelf-theme="classic-mushaf"] {
+    --shelf-top: #f9f6ed;
+    --shelf-card: #fffdf6;
+    --shelf-line: #ded8ca;
+    --shelf-accent: #28584d;
+    --shelf-tint: #eaf2ed;
+    --shelf-selection-line: #81a296;
+    --mobile-shelf-paper: #fffdf6;
+}
+
+.mobile-shelf-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    inline-size: min(100%, var(--mobile-shelf-width));
+    min-block-size: 49px;
+    margin-inline: auto;
+    padding: 2px 8px;
+    border-block-end: 1px solid var(--shelf-line);
+    background: var(--shelf-top);
+}
+
+.mobile-shelf-menu {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 10px;
+    color: var(--shelf-accent);
+    background: var(--shelf-tint);
+    touch-action: manipulation;
+}
+
+.mobile-shelf-heading { min-inline-size: 0; }
+.mobile-shelf-heading h1 {
+    overflow: hidden;
+    color: var(--shelf-ink);
+    font: 700 .98rem/1.25 Almarai, system-ui, sans-serif;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.mobile-shelf-heading > span { display: block; color: var(--shelf-muted); font-size: .7rem; line-height: 1.3; }
+
+.mobile-shelf-drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    inline-size: min(349px, 93vw);
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border-inline-end: 1px solid var(--shelf-line);
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+    background: var(--shelf-top);
+    color: var(--shelf-ink);
+    box-shadow: 0 10px 38px #16201940;
+}
+.mobile-shelf-drawer[open] { display: flex; flex-direction: column; }
+.mobile-shelf-drawer[inert] { z-index: 35; }
+.mobile-shelf-drawer::backdrop { background: rgb(25 31 27 / .40); }
+
+.mobile-shelf-drawer-heading {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 58px;
+    padding: 5px 10px;
+    border-block-end: 1px solid var(--shelf-line);
+}
+.mobile-shelf-drawer-heading > img { border-radius: 50%; }
+.mobile-shelf-drawer-heading > h2 { font: 700 1.02rem/1.3 Almarai, system-ui, sans-serif; overflow-wrap: anywhere; }
+.mobile-shelf-drawer-heading .shelf-dismiss { block-size: 44px; }
+
+.mobile-shelf-columns {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    min-block-size: 0;
+    padding: 10px;
+}
+.mobile-shelf-columns > .shelf-categories {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.mobile-shelf-columns .shelf-categories button {
+    min-block-size: 54px;
+    padding: 4px;
+    border-color: var(--shelf-line);
+    background: var(--shelf-card);
+    color: var(--shelf-ink);
+    touch-action: manipulation;
+}
+.mobile-shelf-columns .shelf-categories button[aria-expanded="true"] {
+    border-color: var(--shelf-selection-line);
+    background: var(--shelf-tint);
+    color: var(--shelf-accent);
+}
+
+.mobile-shelf-tools {
+    min-inline-size: 0;
+    max-block-size: 100%;
+    padding-block: 2px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+}
+.mobile-shelf-tools h3 { margin-block: 0 7px; color: var(--shelf-accent); font: 700 .91rem/1.4 Almarai, system-ui, sans-serif; }
+.mobile-shelf-actions { display: grid; gap: 4px; }
+.mobile-shelf-actions .shelf-action { gap: 7px; min-block-size: 44px; padding: 5px 8px; touch-action: manipulation; }
+.mobile-shelf-actions .shelf-action-icon { inline-size: 28px; block-size: 28px; }
+.mobile-shelf-actions .shelf-action-icon svg { inline-size: 17px; block-size: 17px; }
+
+.mobile-shelf-drawer .mobile-shelf-accessory {
+    inline-size: auto;
+    max-block-size: min(32dvh, 10rem);
+    margin: 0;
+    padding: 6px 10px 8px;
+    border-block-start: 1px solid var(--shelf-line);
+}
+.mobile-shelf-drawer .mobile-shelf-accessory[hidden] { display: none; }
+
+[data-mobile-shelf] .shelf-workspace {
+    grid-template-areas: "reader" "pages";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    inline-size: min(100%, var(--mobile-shelf-width));
+    gap: 0;
+    padding: 0;
+}
+[data-mobile-shelf] :is(.shelf-dock, .shelf-dock-dialogs) { display: contents; }
+[data-mobile-shelf] :is(.shelf-reader, .shelf-reader-pages) { gap: 0; max-inline-size: none; }
+[data-mobile-shelf] .shelf-reading-main { border: 0; border-radius: 0; box-shadow: none; }
+[data-mobile-shelf] .shelf-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    min-block-size: 44px;
+    padding-inline: 8px;
+    border-block-start: 1px solid var(--shelf-line);
+    background: var(--shelf-top);
+}
+[data-mobile-shelf] .shelf-pages :is(.shelf-action, .shelf-page-number) {
+    min-block-size: 44px;
+    padding-inline: 4px;
+    color: var(--shelf-accent);
+    font-size: .77rem;
+    touch-action: manipulation;
+}
+[data-mobile-shelf] .shelf-pages .shelf-page-number {
+    min-inline-size: 52px;
+    border-color: transparent;
+    background: var(--shelf-tint);
+}
+
+/* Fit the original QPC lines inside the reading viewport, including short phones. */
+.shelf-reading-main[data-mobile-page-fit] { overflow: hidden; background: var(--mobile-shelf-paper, var(--bg-primary)); }
+.shelf-reading-main[data-mobile-page-fit] .swiper-slide { overflow: hidden !important; scrollbar-gutter: auto; }
+.shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc.shelf-mushaf-page {
+    --mobile-page-margin: clamp(7px, 2.7cqw, 16px);
+    --mobile-script-width: calc(100cqw - 2 * var(--mobile-page-margin));
+    --mobile-script-rows: max(1, var(--qpc-page-lines, 15));
+    --shelf-glyph-size: min(calc(var(--mobile-script-width) / 17.6), calc((100cqh - 34px) / var(--mobile-script-rows) / 1.6), 42px);
+    --shelf-script-measure: min(100%, calc(18.5 * var(--shelf-glyph-size)));
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 5px var(--mobile-page-margin) 7px !important;
+    background: var(--mobile-shelf-paper, var(--bg-primary)) !important;
+}
+.shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc.shelf-mushaf-page > .page-header {
+    flex: none;
+    block-size: 22px;
+    margin-block: 0;
+    font-size: .72rem !important;
+}
+.shelf-reading-main[data-mobile-page-fit] .page-header > div { min-inline-size: 0; padding-inline: 4px; }
+.shelf-reading-main[data-mobile-page-fit] .page-header > div > div { gap: 4px; font-size: .63rem; }
+
+.shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc .quran-lines-container {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: repeat(var(--mobile-script-rows), minmax(0, 1fr));
+    min-block-size: 0;
+}
+.shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc.shelf-mushaf-page .qpc-v2-line {
+    min-block-size: 0 !important;
+    block-size: 100% !important;
+}
+.shelf-reading-main[data-mobile-page-fit] .shelf-mushaf-page .qpc-v2-line > .flex-grow {
+    max-inline-size: calc(.38 * var(--shelf-glyph-size));
+}
+.shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc.shelf-mushaf-page.special-page-frame { outline: 0; }
+.shelf-reading-main[data-mobile-page-fit] .special-page-frame .quran-lines-container {
+    max-block-size: calc(var(--mobile-script-rows) * (2 * var(--shelf-glyph-size) + 3px));
+    margin-block: auto !important;
+    padding-block: 0 !important;
+    gap: 0 !important;
+}
+.shelf-reading-main[data-mobile-page-fit] .qpc-basmalah {
+    block-size: 100% !important;
+    margin-block: 0 !important;
+}
+
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 510px) {
+    [data-mobile-shelf] { --mobile-shelf-width: 900px; }
+    .shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc.shelf-mushaf-page:not(.special-page-frame) {
+        --mobile-script-width: calc((100cqw - 2 * var(--mobile-page-margin) - 12px) / 2);
+        --mobile-script-rows: max(1, var(--qpc-page-column-lines, 8));
+        --shelf-script-measure: min(100%, calc(37 * var(--shelf-glyph-size) + 12px));
+    }
+    .shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc:not(.special-page-frame) .quran-lines-container {
+        position: relative;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: column;
+        column-gap: 12px;
+    }
+    .shelf-reading-main[data-mobile-page-fit] .mushaf-page-qpc:not(.special-page-frame) .quran-lines-container::before {
+        content: "";
+        position: absolute;
+        inset-block: 2%;
+        inset-inline-start: 50%;
+        border-inline-start: 1px solid var(--shelf-line);
+        pointer-events: none;
+    }
+}

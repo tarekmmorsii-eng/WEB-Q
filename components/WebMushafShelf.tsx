@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Wrench, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Menu, Wrench, X, type LucideIcon } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
 import { formatNumber } from '../utils/quranUtils';
 import { desktopShelfQuery, useWebShelfDialogPolicy } from './WebShelfDialogs';
 import './webMushafShelf.css';
+import './webMobileMushafShelf.css';
 
 const categories = [
     { id: 'reading', icon: BookOpen },
@@ -30,6 +31,22 @@ export type ShelfAction = {
     badge?: number;
 };
 export type ShelfGroups = Record<ShelfCategory, ShelfAction[]>;
+
+function ShelfCategoryButtons({ labels, selected, panelId, onSelect }: {
+    labels: Record<ShelfCategory, string>;
+    selected: ShelfCategory | null;
+    panelId: string;
+    onSelect: (id: ShelfCategory) => void;
+}) {
+    return categories.map(({ id, icon: Icon }) => (
+        <button key={id} type="button" data-shelf-category={id}
+            aria-controls={panelId} aria-expanded={selected === id}
+            onClick={() => onSelect(id)}>
+            <Icon size={20} aria-hidden="true" />
+            <span>{labels[id]}</span>
+        </button>
+    ));
+}
 
 function ShelfButton({ action, dir, variant }: {
     action: ShelfAction;
@@ -70,6 +87,85 @@ export function WebShelfHeader({ t }: { t: Translations }) {
     );
 }
 
+export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, audio, tajweed, tourCategory }: {
+    t: Translations;
+    language: Language;
+    title?: string;
+    juz?: number;
+    groups: ShelfGroups;
+    drawerRef: RefObject<HTMLDialogElement | null>;
+    audio?: ReactNode;
+    tajweed?: ReactNode;
+    tourCategory?: ShelfCategory;
+}) {
+    const [selection, setSelected] = useState<ShelfCategory>('reading');
+    const [open, setOpen] = useState(false);
+    const selected = tourCategory ?? selection;
+    const text = webMushafShelfText(language);
+    const labels = { ...text, settings: text.siteTools };
+    const toolsLabel = readingControlsText(language).tools;
+    const close = () => drawerRef.current?.close();
+
+    return (
+        <header id="mushaf-controls-header" className="mobile-shelf-header" dir={t.dir} data-shelf-controls>
+            <button type="button" className="mobile-shelf-menu" data-mobile-shelf-trigger
+                aria-label={toolsLabel} aria-haspopup="dialog" aria-controls="mobile-mushaf-shelf" aria-expanded={open || !!tourCategory}
+                onClick={() => {
+                    drawerRef.current?.showModal();
+                    setOpen(true);
+                }}>
+                <Menu size={22} aria-hidden="true" />
+            </button>
+            <div className="mobile-shelf-heading">
+                <h1>{title ?? t.mushafAlMurajaa}</h1>
+                {juz && <span>{t.juz} {formatNumber(juz, language)}</span>}
+            </div>
+            <dialog ref={drawerRef} id="mobile-mushaf-shelf" className="mobile-shelf-drawer" dir={t.dir}
+                open={tourCategory ? true : undefined} inert={!!tourCategory}
+                aria-labelledby="mobile-shelf-title" onClose={() => setOpen(false)}
+                onClick={event => {
+                    if (event.target !== event.currentTarget) return;
+                    const { left, right } = event.currentTarget.getBoundingClientRect();
+                    if (event.clientX < left || event.clientX > right) close();
+                }}>
+                <div className="mobile-shelf-drawer-heading">
+                    <img src="/icons/icon-96.webp" width={35} height={35} alt="" />
+                    <h2 id="mobile-shelf-title">{toolsLabel}</h2>
+                    <button type="button" className="shelf-dismiss" aria-label={t.close} onClick={close}>
+                        <X size={20} aria-hidden="true" />
+                    </button>
+                </div>
+                <div className="mobile-shelf-columns">
+                    <nav id="navigation-bar" className="shelf-categories" aria-label={toolsLabel}>
+                        <ShelfCategoryButtons labels={labels} selected={selected} panelId="mobile-shelf-tools" onSelect={setSelected} />
+                    </nav>
+                    <section key={selected} className="mobile-shelf-tools" id="mobile-shelf-tools"
+                        data-shelf-panel={selected} aria-labelledby="mobile-shelf-section-title">
+                        <h3 id="mobile-shelf-section-title">{labels[selected]}</h3>
+                        <div className="mobile-shelf-actions">
+                            {groups[selected].map(action => (
+                                <ShelfButton key={action.id} dir={t.dir} variant="card" action={{
+                                    ...action,
+                                    onClick: trigger => {
+                                        // The player and legend are visible within their sections.
+                                        // Other direct actions return to the reader to show the result.
+                                        if (!action.dialog && action.id !== 'audio-player' && action.id !== 'tajweed') close();
+                                        action.onClick(trigger);
+                                    },
+                                }} />
+                            ))}
+                        </div>
+                    </section>
+                </div>
+                {tajweed && <div className="shelf-reader-tools mobile-shelf-accessory" hidden={selected !== 'reading'}
+                    data-shelf-reader-tools>{tajweed}</div>}
+                {audio && <div className="shelf-reader-tools mobile-shelf-accessory" hidden={selected !== 'audio'}
+                    data-shelf-reader-tools>{audio}</div>}
+            </dialog>
+        </header>
+    );
+}
+
 export function WebShelfNavigation({ language, t, groups, tourCategory }: {
     language: Language;
     t: Translations;
@@ -105,14 +201,8 @@ export function WebShelfNavigation({ language, t, groups, tourCategory }: {
             close();
         }}>
             <nav ref={navRef} id="navigation-bar" className="shelf-categories" aria-label={toolLabel}>
-                {categories.map(({ id, icon: Icon }) => (
-                    <button key={id} type="button" data-shelf-category={id}
-                        aria-controls="mushaf-shelf-tools" aria-expanded={selected === id}
-                        onClick={() => setSelected(current => current === id ? null : id)}>
-                        <Icon size={20} aria-hidden="true" />
-                        <span>{labels[id]}</span>
-                    </button>
-                ))}
+                <ShelfCategoryButtons labels={labels} selected={selected} panelId="mushaf-shelf-tools"
+                    onSelect={id => setSelected(current => current === id ? null : id)} />
             </nav>
             <section id="mushaf-shelf-tools" className="shelf-panel" hidden={!selected}
                 data-shelf-panel={selected ?? undefined} aria-labelledby="shelf-panel-title">

@@ -5,7 +5,7 @@ import { personalRecitationText } from './i18n/personalRecitationText';
 import { isLocalReciter, listLocalReciters, OWN_RECITER_ID, subscribeLocalRecitations, type LocalReciter, type RecitationVerse } from './services/personalRecitations';
 import { dismissDialogStep } from './hooks/useDialogBack';
 import { WebTafsirEditionControls, WebTajweedColors } from './components/WebReadingEditions';
-import { WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
+import { WebMobileShelf, WebShelfContext, WebShelfHeader, WebShelfNavigation, WebShelfPages, WebShelfReadingHeading, type ShelfAction, type ShelfGroups } from './components/WebMushafShelf';
 import { WebShelfDialogs, WebShelfDialogPolicy, WebShelfDialogTarget, useDesktopWebShelf, useWideWebShelf } from './components/WebShelfDialogs';
 import { webShelfTourSteps } from './utils/webShelfTourSteps';
 import type { ReadingPracticeTab } from './components/WebReadingPracticePanel';
@@ -79,7 +79,9 @@ const RECORDING_SHOW_AYAH_KEY = 'mushaf-recording-show-ayah';
 
 function returnToReaderControl(...controls: Array<HTMLElement | null>) {
   requestAnimationFrame(() => {
-    controls.find(control => control?.isConnected && control.getClientRects().length)?.focus({ preventScroll: true });
+    const target = controls.find(control => control?.isConnected && control.getClientRects().length)
+      ?? document.querySelector<HTMLElement>('[data-mobile-shelf-trigger]');
+    target?.focus({ preventScroll: true });
   });
 }
 
@@ -1476,17 +1478,21 @@ export default function App() {
   const [showTourWelcome, setShowTourWelcome] = useState(false);
   const [showTourClickOverlay, setShowTourClickOverlay] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
-  const [desktopTourStep, setDesktopTourStep] = useState<number | null>(null);
+  const [shelfTourStep, setShelfTourStep] = useState<number | null>(null);
   const desktopShelfViewport = useDesktopWebShelf();
-  const desktopShelfLayout = !isNative && desktopShelfViewport;
-  const mobileWeb = !isNative && (!desktopShelfViewport || /Android|iPhone|iPod/i.test(navigator.userAgent));
+  const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const desktopShelfLayout = !isNative && !mobileWeb;
   const measurementVisible = !mobileWeb && measurementDialogVisible;
-  const desktopTourOpen = desktopShelfLayout && desktopTourStep !== null;
-  const desktopTourTrigger = useRef<HTMLElement | null>(null);
+  const shelfTourTrigger = useRef<HTMLElement | null>(null);
   const showWebShelf = !isNative && !isTourActive && !preparingSettingsTour;
+  const mobileShelf = showWebShelf && mobileWeb;
+  const shelfTourOpen = showWebShelf && shelfTourStep !== null;
+  const shelfTourItem = shelfTourOpen ? webShelfTourSteps[shelfTourStep] : undefined;
+  const mobileShelfDrawer = useRef<HTMLDialogElement>(null);
   const wideWebShelf = useWideWebShelf();
-  const dockWebTools = showWebShelf && wideWebShelf;
-  const keepNavigationOpen = showWebShelf && (wideWebShelf || !isTouchDevice);
+  const dockWebTools = showWebShelf && !mobileShelf && wideWebShelf;
+  const keepNavigationOpen = showWebShelf && !mobileShelf && (wideWebShelf || !isTouchDevice);
   useEffect(() => {
     if (!dockWebTools) closeDesktopWordMeaning();
   }, [dockWebTools, closeDesktopWordMeaning]);
@@ -1513,18 +1519,18 @@ export default function App() {
     return;
   }, []);
 
-  const finishDesktopTour = useStableCallback(() => {
-    if (desktopTourStep === null) return false;
+  const finishShelfTour = useStableCallback(() => {
+    if (shelfTourStep === null) return false;
     localStorage.setItem('hasSeenTour', 'true');
-    setDesktopTourStep(null);
-    returnToReaderControl(desktopTourTrigger.current, document.querySelector<HTMLElement>('[data-shelf-category="reading"]'));
-    desktopTourTrigger.current = null;
+    setShelfTourStep(null);
+    returnToReaderControl(shelfTourTrigger.current, document.querySelector<HTMLElement>('[data-shelf-category="reading"]'));
+    shelfTourTrigger.current = null;
     return true;
   });
 
   useEffect(() => {
-    if (!desktopShelfLayout && desktopTourStep !== null) finishDesktopTour();
-  }, [desktopShelfLayout, desktopTourStep, finishDesktopTour]);
+    if (!showWebShelf && shelfTourStep !== null) finishShelfTour();
+  }, [showWebShelf, shelfTourStep, finishShelfTour]);
 
   // 4. Alarm Auto-close Logic (59 seconds)
   useEffect(() => {
@@ -1652,7 +1658,7 @@ export default function App() {
       // Prevent standard back action
       // event.preventDefault(); // popstate is not cancellable, but good for intent
 
-      if (finishDesktopTour()) {
+      if (finishShelfTour()) {
         window.history.pushState(event.state, '');
         return;
       }
@@ -1717,7 +1723,7 @@ export default function App() {
       window.removeEventListener('touchstart', initTrap);
       window.removeEventListener('click', initTrap);
     };
-  }, [finishDesktopTour]);
+  }, [finishShelfTour]);
 
   const toggleFullScreen = useCallback(() => {
     const doc = document as any;
@@ -1790,15 +1796,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!desktopShelfLayout || !showWebShelf || desktopTourStep !== null || showSplash || showLanguageSelection ||
+    if (!desktopShelfLayout || !showWebShelf || shelfTourStep !== null || showSplash || showLanguageSelection ||
       showTourWelcome || showTourClickOverlay || measurementVisible || loading || activeAlarm ||
       isSettingsOpen || isIndexOpen || isSearchOpen || isMemorizationStatsOpen) return;
     if (localStorage.getItem('hasSeenTour') || !localStorage.getItem('quran_language_selected')) return;
 
     // Let language selection and consent finish laying out before opening the tour.
-    const frame = requestAnimationFrame(() => setDesktopTourStep(0));
+    const frame = requestAnimationFrame(() => setShelfTourStep(0));
     return () => cancelAnimationFrame(frame);
-  }, [desktopShelfLayout, showWebShelf, desktopTourStep, showSplash, showLanguageSelection, showTourWelcome,
+  }, [desktopShelfLayout, showWebShelf, shelfTourStep, showSplash, showLanguageSelection, showTourWelcome,
     showTourClickOverlay, measurementVisible, loading, activeAlarm, isSettingsOpen, isIndexOpen, isSearchOpen, isMemorizationStatsOpen]);
 
   useEffect(() => {
@@ -1821,6 +1827,10 @@ export default function App() {
   const handleStartTour = () => {
     setShowTourWelcome(false);
     localStorage.setItem('hasSeenTour', 'true');
+    if (mobileShelf) {
+      setShelfTourStep(0);
+      return;
+    }
     // Start Step 2: Click Tutorial
     setShowTourClickOverlay(true);
     // Hide UI initially to force interaction
@@ -1887,9 +1897,9 @@ export default function App() {
   }, [t, isNative]);
 
   const handleStartInteractiveTour = () => {
-    if (desktopShelfLayout) {
-      desktopTourTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      setDesktopTourStep(0);
+    if (showWebShelf) {
+      shelfTourTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setShelfTourStep(0);
       return;
     }
     // Keep the settings session mounted while the interactive tour uses the reader.
@@ -2747,7 +2757,7 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (desktopTourOpen) return;
+      if (shelfTourOpen) return;
       if (!e.defaultPrevented && e.key === 'Escape' && desktopWordMeaning) {
         closeDesktopWordMeaning();
         e.preventDefault();
@@ -2777,7 +2787,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning, desktopTourOpen]);
+  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning, shelfTourOpen]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);
@@ -3118,6 +3128,7 @@ export default function App() {
 
   function openShelfWindow(open: () => void, keepHiddenWords = false) {
     const openNextWindow = () => {
+      mobileShelfDrawer.current?.close();
       if (showWebShelf && !keepHiddenWords) revealMushafText();
       open();
     };
@@ -3471,6 +3482,7 @@ export default function App() {
       <div
         data-mushaf-viewport
         data-web-shelf={showWebShelf || undefined}
+        data-mobile-shelf={mobileShelf || undefined}
         data-web-shelf-theme={showWebShelf ? currentTheme.id : undefined}
         data-dialog-high-contrast={currentTheme.id === HIGH_CONTRAST_THEME_ID || undefined}
         className={clsx(
@@ -3491,7 +3503,7 @@ export default function App() {
           requireConfirmation={confirmLanguageDownload}
           forceTranslationRefresh={!!import.meta.env.VITE_TEST_LANGUAGE_ONBOARDING && !confirmLanguageDownload}
           onDownloadStart={() => { if (initialDownloadLanguage) localStorage.setItem('quran_initial_download_language', initialDownloadLanguage); }}
-          ready={!showSplash && !showLanguageSelection && !measurementVisible && !!localStorage.getItem('hasSeenTour') && !showTourWelcome && !showTourClickOverlay && !isTourActive && !desktopTourOpen}
+          ready={!showSplash && !showLanguageSelection && !measurementVisible && !!localStorage.getItem('hasSeenTour') && !showTourWelcome && !showTourClickOverlay && !isTourActive && !shelfTourOpen}
           onDismiss={() => { localStorage.removeItem('quran_initial_download_language'); setInitialDownloadLanguage(null); }} />
         </WebShelfDialogs>
 
@@ -3538,7 +3550,12 @@ export default function App() {
         {/* Main Content hidden while splash is showing to prevent flash? Optional. 
           For now we overlay it. */}
 
-        {showWebShelf ? (
+        {mobileShelf ? (
+          <WebMobileShelf t={t} language={language} title={shelfSurahTitle(firstAyahOnPage?.surah?.number)}
+            juz={firstAyahOnPage?.juz} groups={shelfGroups} drawerRef={mobileShelfDrawer}
+            tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
+            audio={audioModeActive ? readerAudioPlayer : null} tajweed={tajweedControls} />
+        ) : showWebShelf ? (
           <WebShelfHeader t={t} />
         ) : <Header
           currentMode={viewMode}
@@ -3553,10 +3570,10 @@ export default function App() {
         />}
 
         <div className={showWebShelf ? "shelf-workspace" : "contents"} dir={showWebShelf ? t.dir : undefined}>
-        {showWebShelf && (
+        {showWebShelf && !mobileShelf && (
           <div className="shelf-sidebar" dir={t.dir}>
             <WebShelfNavigation language={language} t={t} groups={shelfGroups}
-              tourCategory={desktopTourOpen ? webShelfTourSteps[desktopTourStep].category : undefined} />
+              tourCategory={shelfTourItem?.category} />
             {(tajweedControls || audioModeActive) && (
               <div className="shelf-reader-tools" data-shelf-reader-tools data-shelf-controls>
                 {tajweedControls}
@@ -3566,7 +3583,7 @@ export default function App() {
           </div>
         )}
         <div className={showWebShelf ? "shelf-reader" : "contents"} dir={showWebShelf ? t.dir : undefined}>
-        {showWebShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
+        {showWebShelf && !mobileShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
           title={shelfSurahTitle(firstAyahOnPage?.surah?.number)} juz={firstAyahOnPage?.juz}
           actions={[
             shelfIndex,
@@ -3583,6 +3600,7 @@ export default function App() {
         )}
         <main
           ref={mainRef}
+          data-mobile-page-fit={mobileShelf && !isEnlargedReading && !readingEditions.tafsir || undefined}
           className={clsx(
             "flex-1 w-full overflow-auto relative transition-colors duration-500 ease-in-out flex flex-col",
             "pt-0",
@@ -3675,12 +3693,12 @@ export default function App() {
           </div>
         )}
         {showWebShelf && <div className="shelf-dock" dir={t.dir}>
-          <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
+          {!mobileShelf && <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
           surahName={shelfSurahTitle(shelfVerse?.surah)}
           text={viewMode === ViewMode.SHOW_ALL ? contextAyah?.text.trim() : undefined}
           options={{ id: 'ayah-options', label: t.ayahOptions.replace('{ayah}', formatNumber(shelfVerse?.ayah ?? 1, language)),
             icon: Layers3, dialog: true, onClick: () => { if (shelfVerse) handleRateAyah(shelfVerse.surah, shelfVerse.ayah, null); } }}
-          shortcuts={[{ ...shelfQuiz, quizEntry: true }, shelfPlay, ...enabledReaderShortcuts]} />
+          shortcuts={[{ ...shelfQuiz, quizEntry: true }, shelfPlay, ...enabledReaderShortcuts]} />}
           <div className="shelf-dock-dialogs" data-shelf-dialogs>
             {dockWebTools && desktopWordMeaning && (
               <WordMeaningTooltip {...desktopWordMeaning} key={desktopWordMeaning.review.key}
@@ -3973,7 +3991,7 @@ export default function App() {
               showLegacyBottomBarOptions={!showWebShelf}
               showMeasurementChoice={!mobileWeb}
               switchGuard={dockWebTools ? settingsSwitchGuard : undefined}
-              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || desktopTourOpen}
+              covered={isIndexOpen || isSearchOpen || isMemorizationStatsOpen || isNotificationOpen || isNotificationsModalOpen || isPushCenterOpen || isColorPickerOpen || isMutashabihatIndexOpen || isMutashabihatModalOpen || isWebMutashabihatQuizOpen || isSelectorOpen || isAudioDownloadOpen || isTranslationManagerOpen || isShareModalOpen || isAudioSettingsOpen || isHowToUseOpen || !!recordings || measurementVisible || (audioModeActive && settingsAudioActive) || preparingSettingsTour || isTourActive || shelfTourOpen}
               onClose={() => setIsSettingsOpen(false)}
               settings={settings}
               onSave={(next) => {
@@ -4618,10 +4636,10 @@ export default function App() {
             />
           )
         }
-        {desktopTourOpen && (
+        {shelfTourOpen && (
           <Suspense fallback={null}>
-            <WebShelfTour stepIndex={desktopTourStep} language={language} t={t}
-              onStepChange={setDesktopTourStep} onDismiss={finishDesktopTour} />
+            <WebShelfTour stepIndex={shelfTourStep} language={language} t={t} mobile={mobileShelf}
+              onStepChange={setShelfTourStep} onDismiss={finishShelfTour} />
           </Suspense>
         )}
         <WebShelfDialogs>

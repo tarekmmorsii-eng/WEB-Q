@@ -107,6 +107,8 @@ async function openReader(page: Page, startPage = 4) {
 }
 
 async function clickShelfAction(page: Page, category: string, action: string) {
+    const mobileMenu = page.locator('[data-mobile-shelf-trigger]');
+    if (await mobileMenu.isVisible() && !await page.locator('#mobile-mushaf-shelf').isVisible()) await mobileMenu.click();
     const tab = page.locator(`[data-shelf-category="${category}"]`);
     if (await tab.getAttribute('aria-expanded') !== 'true') await tab.click();
     await page.locator(`[data-shelf-panel] [data-shelf-action="${action}"]`).click();

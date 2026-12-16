@@ -2162,6 +2162,10 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             data-web-tafsir-page={webReadingTafsir ? pageNumber : undefined}
             style={{
                 ...(isReadingView ? { fontFamily: fontName } : containerStyles),
+                ...(webShelfPage && !isReadingView ? {
+                    '--qpc-page-lines': pageData.lines.length,
+                    '--qpc-page-column-lines': Math.ceil(pageData.lines.length / 2)
+                } as React.CSSProperties : {}),
                 backgroundColor: 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 // Apply "Book" constraint
