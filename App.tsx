@@ -3483,7 +3483,7 @@ export default function App() {
         }}
       >
         <WebShelfDialogs>
-        <FeedbackModal />
+        <FeedbackModal desktopWeb={desktopShelfLayout} />
         <MeasurementConsent language={settings.language} ready={!showSplash && !showLanguageSelection} onVisibilityChange={setMeasurementVisible} />
         <InitialLanguageDownload key={`${initialDownloadLanguage}-${confirmLanguageDownload}`} language={initialDownloadLanguage}
           requireConfirmation={confirmLanguageDownload}

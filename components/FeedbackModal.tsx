@@ -7,8 +7,9 @@ import { useFeedback } from '../contexts/FeedbackContext';
 import { translations, Language } from '../i18n/translations';
 import { getFeedbackFormText } from '../i18n/feedbackFormText';
 import { FeedbackScreenshot, prepareFeedbackScreenshot, usesNativeFeedbackImages, chooseNativeFeedbackScreenshot } from '../services/feedbackScreenshot';
-const FeedbackModal = () => {
+const FeedbackModal = ({ desktopWeb = false }: { desktopWeb?: boolean }) => {
     const { isOpen, closeFeedback, initialType, contextData, language } = useFeedback();
+    const feedbackContext = desktopWeb ? null : contextData;
     const t = translations[language as Language] || translations['ar'];
     const copy = getFeedbackFormText(language);
     const [message, setMessage] = useState('');
@@ -114,11 +115,13 @@ const FeedbackModal = () => {
             subTypeLabel: '',
             message: message.trim(),
             screenshot,
-            context: contextData,
+            context: feedbackContext,
             deviceInfo: {
-                androidVersion: androidVersion === 'other' ? otherAndroidVersion.trim() : androidVersion,
-                phoneBrand: phoneBrand.trim(),
-                phoneModel: phoneModel.trim(),
+                ...(!desktopWeb && {
+                    androidVersion: androidVersion === 'other' ? otherAndroidVersion.trim() : androidVersion,
+                    phoneBrand: phoneBrand.trim(),
+                    phoneModel: phoneModel.trim(),
+                }),
                 userAgent: navigator.userAgent,
                 screen: `${window.innerWidth}x${window.innerHeight}`,
                 timestamp: new Date().toISOString()
@@ -189,40 +192,43 @@ const FeedbackModal = () => {
                           <fieldset disabled={isSubmitting} className="space-y-4 min-w-0">
 
                             {/* Context Info (if any) */}
-                            {contextData && (
+                            {feedbackContext && (
                                 <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg text-xs text-blue-700 dark:text-blue-300 flex items-start gap-2">
                                     <Bug size={14} className="mt-0.5 shrink-0" />
                                     <div>
                                         <span className="font-bold block mb-1">{t.feedbackAttachedData}</span>
                                         <code className="block font-mono bg-white/50 dark:bg-black/20 p-1 rounded">
-                                            {JSON.stringify(contextData, null, 2)}
+                                            {JSON.stringify(feedbackContext, null, 2)}
                                         </code>
                                     </div>
                                 </div>
                             )}
 
-                            {/* Message Input */}
-                            <div className="space-y-2">
-                                <label htmlFor="feedback-android" className="block text-sm font-medium text-[var(--text-primary)]">{copy.android}</label>
-                                <select id="feedback-android" value={androidVersion} onChange={e => setAndroidVersion(e.target.value)} className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500">
-                                    <option value="">{copy.selectAndroid}</option>
-                                    {Array.from({ length: 11 }, (_, i) => 16 - i).map(version => <option key={version} value={String(version)}>Android {version}</option>)}
-                                    <option value="other">{copy.other}</option>
-                                    <option value="unknown">{copy.unknown}</option>
-                                    <option value="not_android">{copy.notAndroid}</option>
-                                </select>
-                                {androidVersion === 'other' && <input required aria-label={copy.otherVersion} placeholder={copy.otherVersion} maxLength={30} value={otherAndroidVersion} onChange={e => setOtherAndroidVersion(e.target.value)} className="w-full p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)]" />}
-                            </div>
-                            <div className="space-y-2">
-                                <label htmlFor="feedback-phone" className="block text-sm font-medium text-[var(--text-primary)]">{copy.phone}</label>
-                                <input id="feedback-phone" list="feedback-phone-models" value={phoneBrand} onChange={e => setPhoneBrand(e.target.value)} maxLength={120} placeholder={copy.phonePlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
-                                <datalist id="feedback-phone-models">
-                                    {['Samsung', 'Xiaomi / Redmi', 'OPPO', 'realme', 'vivo', 'Huawei', 'HONOR', 'Google Pixel', 'OnePlus', 'Motorola', 'Nokia', 'Infinix', 'TECNO', 'iPhone'].map(model => <option key={model} value={model} />)}
-                                </datalist>
-                                <label htmlFor="feedback-phone-model" className="block text-sm font-medium text-[var(--text-primary)]">{copy.model}</label>
-                                <input id="feedback-phone-model" value={phoneModel} onChange={e => setPhoneModel(e.target.value)} maxLength={120} placeholder={copy.modelPlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
-                                <p id="feedback-phone-hint" className="text-xs text-[var(--text-primary)] opacity-60">{copy.phoneHint}</p>
-                            </div>
+                            {!desktopWeb && (
+                                <>
+                                    <div className="space-y-2">
+                                        <label htmlFor="feedback-android" className="block text-sm font-medium text-[var(--text-primary)]">{copy.android}</label>
+                                        <select id="feedback-android" value={androidVersion} onChange={e => setAndroidVersion(e.target.value)} className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500">
+                                            <option value="">{copy.selectAndroid}</option>
+                                            {Array.from({ length: 11 }, (_, i) => 16 - i).map(version => <option key={version} value={String(version)}>Android {version}</option>)}
+                                            <option value="other">{copy.other}</option>
+                                            <option value="unknown">{copy.unknown}</option>
+                                            <option value="not_android">{copy.notAndroid}</option>
+                                        </select>
+                                        {androidVersion === 'other' && <input required aria-label={copy.otherVersion} placeholder={copy.otherVersion} maxLength={30} value={otherAndroidVersion} onChange={e => setOtherAndroidVersion(e.target.value)} className="w-full p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)]" />}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label htmlFor="feedback-phone" className="block text-sm font-medium text-[var(--text-primary)]">{copy.phone}</label>
+                                        <input id="feedback-phone" list="feedback-phone-models" value={phoneBrand} onChange={e => setPhoneBrand(e.target.value)} maxLength={120} placeholder={copy.phonePlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
+                                        <datalist id="feedback-phone-models">
+                                            {['Samsung', 'Xiaomi / Redmi', 'OPPO', 'realme', 'vivo', 'Huawei', 'HONOR', 'Google Pixel', 'OnePlus', 'Motorola', 'Nokia', 'Infinix', 'TECNO', 'iPhone'].map(model => <option key={model} value={model} />)}
+                                        </datalist>
+                                        <label htmlFor="feedback-phone-model" className="block text-sm font-medium text-[var(--text-primary)]">{copy.model}</label>
+                                        <input id="feedback-phone-model" value={phoneModel} onChange={e => setPhoneModel(e.target.value)} maxLength={120} placeholder={copy.modelPlaceholder} aria-describedby="feedback-phone-hint" className="w-full min-w-0 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500" />
+                                        <p id="feedback-phone-hint" className="text-xs text-[var(--text-primary)] opacity-60">{copy.phoneHint}</p>
+                                    </div>
+                                </>
+                            )}
                             <div>
                                 <label htmlFor="feedback-message" className="block text-sm font-medium text-[var(--text-primary)] opacity-80 mb-1">
                                     {t.feedbackDetails}
@@ -231,15 +237,19 @@ const FeedbackModal = () => {
                                     id="feedback-message"
                                     maxLength={10000}
                                     required
+                                    autoFocus={desktopWeb}
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     placeholder={t.feedbackPlaceholder}
-                                    className="w-full h-32 p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none resize-none transition-all"
+                                    className={clsx(
+                                        "w-full p-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none resize-none transition-all",
+                                        desktopWeb ? "h-40" : "h-32",
+                                    )}
                                 />
                             </div>
 
                             <div className="space-y-3">
-                                <p className="text-sm font-medium text-[var(--text-primary)]">{copy.screenshot}</p>
+                                {!desktopWeb && <p className="text-sm font-medium text-[var(--text-primary)]">{copy.screenshot}</p>}
                                 <p id="feedback-screenshot-hint" className="text-sm rounded-xl p-3 bg-amber-50 text-amber-900 border border-amber-200">{copy.screenshotHint}</p>
                                 <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleScreenshot} className="hidden" aria-label={copy.add} />
                                 <button type="button" onClick={chooseScreenshot} disabled={isPreparingImage} aria-describedby="feedback-screenshot-hint" className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500 p-3 text-[var(--text-primary)] disabled:opacity-50">

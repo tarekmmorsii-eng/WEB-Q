@@ -126,6 +126,45 @@ test('opens named tools from the shelf without a general Settings or More menu',
     await expect(index.getByText('مرجعيات الآيات', { exact: true })).toBeVisible();
 });
 
+test('desktop feedback keeps the message and screenshot with no phone fields', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 760 });
+    await openMushaf(page);
+    await page.evaluate(() => localStorage.setItem('mushaf_measurement_choice_v1',
+        JSON.stringify({ version: 1, age: 'adult', allowed: false })));
+
+    const endpoint = 'https://script.google.com/macros/s/**';
+    await page.route(endpoint, route => route.fulfill({ status: 200, json: { result: 'success' } }));
+    await category(page, 'settings').click();
+    await action(page, 'help').click();
+    await page.locator('[data-settings-section="help"]').getByRole('button', { name: 'إرسال ملاحظة' }).click();
+
+    const feedback = page.getByRole('dialog', { name: 'إرسال ملاحظة', exact: true });
+    await expectInLeftDock(page, feedback);
+    await expect(feedback.locator('select, datalist, input:not([type="file"])')).toHaveCount(0);
+    const message = feedback.getByLabel('تفاصيل الملاحظة');
+    const send = feedback.getByRole('button', { name: 'إرسال ملاحظة', exact: true });
+    await expect(message).toBeFocused();
+    await expect(send).toBeDisabled();
+    const attach = feedback.getByRole('button', { name: 'إضافة لقطة شاشة' });
+    await expect(attach).toHaveAccessibleDescription('أرفق لقطة شاشة إذا كانت توضح المشكلة.');
+    await message.fill('اقتراح لتسهيل مراجعة الصفحة على الكمبيوتر');
+    const chooser = page.waitForEvent('filechooser');
+    await attach.click();
+    await (await chooser).setFiles('public/icons/icon-96.webp');
+    await expect(feedback.getByAltText('لقطة شاشة', { exact: true })).toBeVisible();
+
+    const submission = page.waitForRequest(request => request.method() === 'POST' && request.url().startsWith('https://script.google.com/macros/s/'));
+    await send.click();
+    const payload = JSON.parse((await submission).postData()!);
+    expect(payload).toMatchObject({
+        type: 'settings_notes',
+        message: 'اقتراح لتسهيل مراجعة الصفحة على الكمبيوتر',
+        screenshot: { mimeType: 'image/jpeg', base64: expect.any(String) },
+    });
+    for (const field of ['androidVersion', 'phoneBrand', 'phoneModel']) expect(payload.deviceInfo).not.toHaveProperty(field);
+    await expect(feedback.getByText('تم إرسال طلب الملاحظة')).toBeVisible();
+});
+
 test('opens the reader from old links to the illustrated guide', async ({ page }) => {
     await openMushaf(page);
     for (const path of ['/guide/', '/?guide=1']) {
@@ -562,6 +601,11 @@ test('on a narrow screen all five sections stay readable and the reading tools f
         await expect(settings.locator('#settings-title')).toHaveText('المساعدة والتعليمات');
         await expect(settings.locator('[data-settings-section]')).toHaveCount(1);
         await expect(settings.locator('#tour-tutorials-btn')).toHaveCount(0);
+        await settings.getByRole('button', { name: 'إرسال ملاحظة' }).tap();
+        const feedback = page.getByRole('dialog', { name: 'إرسال ملاحظة', exact: true });
+        await expect(feedback.getByLabel('إصدار أندرويد')).toBeVisible();
+        await expect(feedback.getByLabel('موديل الهاتف أو رقم الطراز')).toBeVisible();
+        await feedback.getByRole('button', { name: 'إغلاق الملاحظات' }).tap();
         await settings.locator('.settings-close').tap();
         const audio = category(page, 'audio');
         await expect(audio).toHaveAttribute('aria-expanded', 'false');
