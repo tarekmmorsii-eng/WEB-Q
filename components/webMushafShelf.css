@@ -952,6 +952,17 @@
 }
 .shelf-word-dismiss:hover, .shelf-word-dismiss:focus-visible { background-color: var(--bg-secondary); }
 
+@keyframes shelf-dialog-arrival {
+    0%, 25% {
+        box-shadow: var(--shelf-shadow),
+            0 0 0 2px color-mix(in srgb, var(--shelf-accent) 48%, transparent),
+            0 0 18px color-mix(in srgb, var(--shelf-accent) 34%, transparent);
+    }
+    100% {
+        box-shadow: var(--shelf-shadow), 0 0 0 2px transparent, 0 0 18px transparent;
+    }
+}
+
 @media (min-width: 1121px) {
     :where([data-web-shelf]:not([data-mobile-shelf])) {
         .shelf-dock-dialogs {
@@ -1025,6 +1036,18 @@
             border-radius: 14px;
             box-shadow: var(--shelf-shadow);
             pointer-events: auto;
+        }
+
+        .shelf-dock-dialogs :is(
+            .app-modal.fixed:not([data-covered="true"]) > :is(div, section):not(.absolute, .fixed, .contents),
+            [data-shelf-word-body], [data-shelf-alarm], [data-shelf-language-selection]
+        ) {
+            animation: shelf-dialog-arrival 1.1s ease-out;
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+                outline: 1px solid var(--shelf-selection-line);
+                outline-offset: 1px;
+            }
         }
 
         .shelf-dock-dialogs .app-modal--notes-aligned > .modal-size-small:not(.fixed, .absolute) {

@@ -142,6 +142,29 @@ test('opens named tools from the shelf without a general Settings or More menu',
     await expect(index.getByText('مرجعيات الآيات', { exact: true })).toBeVisible();
 });
 
+test('opening a desktop shelf window briefly highlights the docked panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openMushaf(page);
+
+    const reading = category(page, 'reading');
+    if (await reading.getAttribute('aria-expanded') !== 'true') await reading.click();
+    const search = page.locator('[data-search-panel]');
+    const index = page.locator('[role="dialog"][aria-labelledby="surah-index-title"]');
+    await action(page, 'search').click();
+    await expectInDock(page, search);
+    await expect(search).toHaveCSS('animation-name', 'shelf-dialog-arrival');
+
+    await action(page, 'index').click();
+    await expect(search).toHaveCount(0);
+    await expectInDock(page, index);
+    await expect(index).toHaveCSS('animation-name', 'shelf-dialog-arrival');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(index).toHaveCSS('animation-name', 'none');
+    await expect(index).toHaveCSS('outline-style', 'solid');
+});
+
 test('desktop feedback keeps the message and screenshot with no phone fields', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 760 });
     await openMushaf(page);
@@ -822,6 +845,7 @@ test('a mouse click stacks the word card above an open window and an outside cli
     await expect.poll(arabicMeaning).toBeTruthy();
     await firstWord.click();
     await expectInDock(page, wordCard);
+    await expect(wordCard.locator('[data-shelf-word-body]')).toHaveCSS('animation-name', 'shelf-dialog-arrival');
     const meaningText = wordCard.getByText(await arabicMeaning(), { exact: true });
     await expect(meaningText).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as any).testedWordAudio)).toEqual([
