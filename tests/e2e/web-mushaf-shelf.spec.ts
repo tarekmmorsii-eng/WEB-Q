@@ -387,6 +387,60 @@ test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse n
     await expect(page.locator('#next-page-btn')).toBeInViewport();
 });
 
+test('desktop fullscreen fits the whole Quran page and restores scrolling on exit', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await openMushaf(page);
+    const reader = page.locator('main.shelf-reading-main');
+    const fullscreen = action(page, 'fullscreen');
+    const slide = reader.locator('.swiper-slide-active');
+    const expectCompletePage = async (pageNumber: number, lineCount: number) => {
+        await expect(slide).toHaveAttribute('data-swiper-slide-index', String(pageNumber - 1));
+        await expect(slide.locator('.qpc-v2-line')).toHaveCount(lineCount);
+        await expect(slide.locator('.page-header')).toBeInViewport({ ratio: .99 });
+        await expect(slide.locator('.qpc-v2-line').first()).toBeInViewport({ ratio: .99 });
+        await expect(slide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
+        await expect.poll(() => slide.evaluate(element => {
+            element.scrollTop = element.scrollHeight;
+            return element.scrollTop;
+        })).toBe(0);
+    };
+
+    await slide.evaluate(element => { element.scrollTop = 200; });
+    expect(await slide.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await category(page, 'settings').click();
+    await fullscreen.click();
+    await expect(page.locator('[data-desktop-fullscreen]')).toBeAttached();
+    expect(await page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
+    await expectCompletePage(4, 15);
+
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await expectCompletePage(4, 15);
+    await page.locator('#next-page-btn').click();
+    await expectCompletePage(5, 15);
+
+    const jumpToPage = async (pageNumber: number) => {
+        await page.locator('.shelf-reading-heading [data-shelf-action="search"]').click();
+        const dialog = page.locator('[data-search-dialog]');
+        const search = dialog.locator('input[type="number"]').first();
+        await search.fill(String(pageNumber));
+        await search.press('Enter');
+        await expect(slide).toHaveAttribute('data-swiper-slide-index', String(pageNumber - 1));
+        await dialog.getByRole('button', { name: 'إغلاق', exact: true }).click();
+    };
+    await jumpToPage(1);
+    await expectCompletePage(1, 8);
+    await jumpToPage(604);
+    await expectCompletePage(604, 15);
+    await expect(slide.locator('[data-word-surah="114"][data-word-ayah="6"]').last()).toBeInViewport({ ratio: 1 });
+
+    await page.locator('.shelf-header [data-shelf-action="fullscreen"]').click();
+    await expect(page.locator('[data-desktop-fullscreen]')).toHaveCount(0);
+    await expect(slide).toHaveAttribute('data-swiper-slide-index', '603');
+    await expect(slide.locator('.qpc-v2-line').last()).not.toBeInViewport();
+    await slide.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await expect(slide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
+});
+
 test('the desktop shelf keeps reading tools alongside the same page and opens real review and backup tools', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMushaf(page);

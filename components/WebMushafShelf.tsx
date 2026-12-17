@@ -90,13 +90,18 @@ function ShelfAppDownload({ label }: { label: string }) {
     );
 }
 
-export function WebShelfHeader({ t, language }: { t: Translations; language: Language }) {
+export function WebShelfHeader({ t, language, fullscreenExit }: {
+    t: Translations;
+    language: Language;
+    fullscreenExit?: ShelfAction;
+}) {
     return (
         <header id="mushaf-controls-header" className="shelf-header" dir={t.dir} data-shelf-controls>
             <div className="shelf-brand">
                 <img className="shelf-brand-mark" src="/icons/icon-96.webp" alt="" width={42} height={42} />
                 <strong>{t.mushafAlMurajaa}</strong>
             </div>
+            {fullscreenExit && <ShelfButton action={fullscreenExit} dir={t.dir} variant="outline" />}
             <ShelfAppDownload label={webMushafShelfText(language).downloadApp} />
         </header>
     );

@@ -955,8 +955,15 @@ export default function App() {
 
   const [showUi, setShowUi] = useState(true);
   const [hasReadingZoom, setIsEnlargedReading] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const desktopShelfViewport = useDesktopWebShelf();
+  const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const desktopShelfLayout = !isNative && !mobileWeb;
+  const fitFullscreenPage = desktopShelfLayout && isFullscreen;
   const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
-  const isEnlargedReading = hasReadingZoom;
+  const isEnlargedReading = hasReadingZoom && !fitFullscreenPage;
+  const showInlineTafsir = readingEditions.tafsir && !fitFullscreenPage;
   const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
   const [tajweedWitness, setTajweedWitness] = useState<LessonPassage | null>(null);
   const witnessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -1417,9 +1424,6 @@ export default function App() {
   // 1. Manual Update Logic (Top Level)
   const [toastActions, setToastActions] = useState<{ label: string, onClick: () => void, variant?: 'primary' | 'secondary' }[] | undefined>(undefined);
 
-  // 2. Fullscreen State
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
   // 3. Alarm State
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [activeAlarm, setActiveAlarm] = useState<NotificationItem | null>(null);
@@ -1481,10 +1485,6 @@ export default function App() {
   const [showTourClickOverlay, setShowTourClickOverlay] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
   const [shelfTourStep, setShelfTourStep] = useState<number | null>(null);
-  const desktopShelfViewport = useDesktopWebShelf();
-  const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
-  const desktopShelfLayout = !isNative && !mobileWeb;
   const measurementVisible = !mobileWeb && measurementDialogVisible;
   const shelfTourTrigger = useRef<HTMLElement | null>(null);
   const showWebShelf = !isNative && !isTourActive && !preparingSettingsTour;
@@ -3222,7 +3222,11 @@ export default function App() {
     zoom: { id: 'zoom', label: isEnlargedReading ? readingLabels.original : readingLabels.open, icon: ZoomIn,
       active: isEnlargedReading, onClick: () => {
         if (isEnlargedReading) exitWebReadingView();
-        else { setIsEnlargedReading(true); handleUiInteraction(); }
+        else {
+          if (fitFullscreenPage) toggleFullscreen();
+          setIsEnlargedReading(true);
+          handleUiInteraction();
+        }
       } },
     search: { id: 'search', label: t.search, icon: Search, dialog: true, onClick: () => setIsSearchOpen(true) },
     prayer: { id: 'prayer', label: t.prayerMode, icon: CircleDot, active: settings.prayerMode,
@@ -3273,7 +3277,10 @@ export default function App() {
     reading: [
       shelfIndex, readingActions.search,
       { id: 'tajweed', label: webEditionLabels[language].tajweed, icon: BookOpen, active: readingEditions.tajweed, onClick: readingEditions.toggleTajweed },
-      { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: readingEditions.tafsir, onClick: readingEditions.toggleTafsir },
+      { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: showInlineTafsir, onClick: () => {
+        if (fitFullscreenPage) toggleFullscreen();
+        if (!fitFullscreenPage || !readingEditions.tafsir) readingEditions.toggleTafsir();
+      } },
       readingActions.zoom, readingActions.bookmark, readingActions.prayer,
       { id: 'reading-settings', label: webSettingsLabels[language].reading, icon: BookOpenText, dialog: true,
         onClick: () => openShelfSettings('reading') },
@@ -3337,7 +3344,7 @@ export default function App() {
       webShelfPage={showWebShelf}
       tajweedWitness={tajweedWitness?.page === p ? tajweedWitness : undefined}
       showWebTajweed={readingEditions.tajweed && readingEditions.readyFontPages.has(p)}
-      webReadingTafsir={readingEditions.tafsir ? readingEditions.edition : undefined}
+      webReadingTafsir={showInlineTafsir ? readingEditions.edition : undefined}
       isActive={p === currentPage}
       fontSize={settings.defaultFontSize as any}
       isDarkMode={currentTheme.isDark}
@@ -3494,6 +3501,7 @@ export default function App() {
         data-mushaf-viewport
         data-web-shelf={showWebShelf || undefined}
         data-mobile-shelf={mobileShelf || undefined}
+        data-desktop-fullscreen={showWebShelf && fitFullscreenPage || undefined}
         data-web-shelf-theme={showWebShelf ? currentTheme.id : undefined}
         data-dialog-high-contrast={currentTheme.id === HIGH_CONTRAST_THEME_ID || undefined}
         onPointerDownCapture={mobileShelf ? keepMobileRecitationPlayerVisible : undefined}
@@ -3570,7 +3578,7 @@ export default function App() {
             tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
             tajweed={tajweedControls} />
         ) : showWebShelf ? (
-          <WebShelfHeader t={t} language={language} />
+          <WebShelfHeader t={t} language={language} fullscreenExit={fitFullscreenPage ? readerShortcuts.fullscreen : undefined} />
         ) : <Header
           currentMode={viewMode}
           setMode={handleSetMode}
@@ -3604,7 +3612,7 @@ export default function App() {
             readingActions.search,
             { ...readingActions.zoom, elementId: 'enlarged-reading-toggle' },
           ]} />}
-        {readingEditions.tafsir && !readingEditions.edition && (
+        {showInlineTafsir && !readingEditions.edition && (
           <div role="status" data-web-tafsir-status className="px-2 text-xs text-[var(--text-secondary)]">
             {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
             {readingEditions.tafsirError && (
@@ -4649,7 +4657,8 @@ export default function App() {
 
         {/* Fullscreen Exit Button - Hide when overlays are open */}
         {
-          isFullscreen && !isIndexOpen && !isSettingsOpen && !isSearchOpen && !isMemorizationStatsOpen && !isNotificationOpen && (
+          isFullscreen && !(showWebShelf && fitFullscreenPage) &&
+          !isIndexOpen && !isSettingsOpen && !isSearchOpen && !isMemorizationStatsOpen && !isNotificationOpen && (
             <FullscreenExitButton
               onDismiss={toggleFullScreen}
               currentPage={currentPage}

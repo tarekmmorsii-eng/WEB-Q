@@ -554,6 +554,59 @@
     flex-grow: 0 !important;
 }
 
+[data-desktop-fullscreen] .shelf-header {
+    min-block-size: 54px;
+    padding-block: 4px;
+}
+
+[data-desktop-fullscreen] .shelf-workspace { padding-block-start: 8px; }
+[data-desktop-fullscreen] .shelf-reading-heading { min-block-size: 0; }
+[data-desktop-fullscreen] .shelf-reading-title h1 { font-size: 1.4rem; }
+
+[data-desktop-fullscreen] .shelf-reading-main { overflow: clip; }
+[data-desktop-fullscreen] .shelf-reading-main .swiper-slide {
+    overflow: clip !important;
+    scrollbar-gutter: auto;
+}
+
+/* Size the script by the page's actual line count and the space below its header. */
+[data-desktop-fullscreen] .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page {
+    --fullscreen-page-padding: clamp(5px, 1.6cqh, 12px);
+    --fullscreen-header-height: 24px;
+    --fullscreen-line-height: calc((100cqh - 2 * var(--fullscreen-page-padding) - var(--fullscreen-header-height)) / var(--qpc-page-lines, 15));
+    --shelf-glyph-size: min(38px, calc(var(--fullscreen-line-height) / 1.65), calc((100cqw - 2 * var(--shelf-page-margin)) / 18.35));
+    height: 100% !important;
+    min-height: 0 !important;
+    padding-block: var(--fullscreen-page-padding) !important;
+}
+
+[data-desktop-fullscreen] .shelf-mushaf-page > .page-header {
+    flex: none;
+    block-size: var(--fullscreen-header-height);
+    max-inline-size: min(100%, max(20rem, var(--shelf-script-measure)));
+    margin-block: 0;
+}
+
+[data-desktop-fullscreen] .shelf-reading-main .mushaf-page-qpc.shelf-mushaf-page .qpc-v2-line {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+}
+
+[data-desktop-fullscreen] .shelf-reading-main .special-page-frame .quran-lines-container {
+    padding-block: 0 !important;
+    gap: 0 !important;
+}
+
+[data-desktop-fullscreen] .shelf-reading-main .shelf-mushaf-page.special-page-frame .qpc-v2-line {
+    flex: 0 1 calc(1.85 * var(--shelf-glyph-size)) !important;
+}
+
+[data-desktop-fullscreen] .shelf-mushaf-page .qpc-basmalah,
+[data-desktop-fullscreen] .shelf-mushaf-page .qpc-v2-line[data-line-type="surah_name"] > div {
+    block-size: 100% !important;
+    margin-block: 0 !important;
+}
+
 .shelf-reading-main .enlarged-reading-toolbar {
     position: relative;
     inset: auto;
