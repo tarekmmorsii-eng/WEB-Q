@@ -3259,7 +3259,7 @@ export default function App() {
 
   const ayahsOnPage = pageData?.number === currentPage
     ? pageData.ayahs
-    : desktopFullscreen ? getCachedPageAyahs(currentPage) : undefined;
+    : showWebShelf && !mobileShelf ? getCachedPageAyahs(currentPage) : undefined;
   const firstAyahOnPage = ayahsOnPage?.[0];
   const contextAyah = ayahsOnPage?.find(ayah => `${ayah.surah?.number}-${ayah.numberInSurah}` === playingAyahId)
     ?? ayahsOnPage?.find(ayah => ayah.surah?.number === shelfSelectedAyah?.surah && ayah.numberInSurah === shelfSelectedAyah?.ayah)
@@ -3734,7 +3734,6 @@ export default function App() {
         )}
         {showWebShelf && <div className="shelf-dock" dir={t.dir}>
           {!mobileShelf && <WebShelfContext t={t} language={language} ayahNumber={shelfVerse?.ayah}
-          scrollablePreview={desktopFullscreen}
           surahName={shelfSurahTitle(shelfVerse?.surah)}
           text={viewMode === ViewMode.SHOW_ALL ? contextAyah?.text.trim() : undefined}
           options={{ id: 'ayah-options', label: t.ayahOptions.replace('{ayah}', formatNumber(shelfVerse?.ayah ?? 1, language)),

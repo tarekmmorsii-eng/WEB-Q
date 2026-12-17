@@ -407,20 +407,25 @@
 }
 
 .shelf-reading-title { min-inline-size: 0; }
+.shelf-reader .shelf-reading-title { flex: 1 1 0; }
+.shelf-reader .shelf-reading-actions { flex: none; }
 
 .shelf-reading-title h1 {
     font: 700 clamp(1.35rem, 2.35vw, 2rem)/1.23 Almarai, system-ui, sans-serif;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .shelf-location {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     margin-block-end: 5px;
+    overflow: hidden;
     font-size: .74rem;
     color: var(--shelf-muted);
+    white-space: nowrap;
 }
 
 .shelf-location-dot { inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--shelf-accent); }
@@ -580,8 +585,7 @@
 }
 
 [data-desktop-fullscreen] .shelf-brand { flex: none; max-inline-size: min(22vw, 14rem); }
-[data-desktop-fullscreen] .shelf-brand strong,
-.shelf-fullscreen-controls .shelf-reading-title h1 {
+[data-desktop-fullscreen] .shelf-brand strong {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -619,12 +623,9 @@
 .shelf-fullscreen-controls .shelf-reading-title { inline-size: clamp(7rem, 22cqi, 12rem); }
 .shelf-fullscreen-controls .shelf-reading-title h1 { font-size: clamp(1rem, 1.35vw, 1.35rem); }
 .shelf-fullscreen-controls .shelf-location {
-    flex-wrap: nowrap;
     gap: 4px;
     margin-block-end: 2px;
-    overflow: hidden;
     font-size: .66rem;
-    white-space: nowrap;
 }
 
 .shelf-fullscreen-controls :is(.shelf-reading-actions, .shelf-pages) { flex: none; gap: 2px; }
@@ -642,13 +643,10 @@
 }
 
 .shelf-fullscreen-controls .shelf-page-number {
-    inline-size: 4.5rem;
-    padding-inline: 4px;
     border-color: var(--shelf-selection-line);
     border-radius: 8px;
     background: var(--shelf-tint);
     color: var(--shelf-accent);
-    font-variant-numeric: tabular-nums;
 }
 
 @container fullscreen-controls (max-width: 44rem) {
@@ -752,6 +750,13 @@
     font-size: .72rem;
 }
 
+[data-web-shelf]:not([data-mobile-shelf]) .shelf-page-number {
+    inline-size: 4.5rem;
+    padding-inline: 4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .shelf-page-number span { opacity: .56; }
 
 .shelf-context {
@@ -762,9 +767,11 @@
     padding-block-start: 9px;
     overflow: auto;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
 }
 
 .shelf-context-header { display: flex; align-items: center; gap: 9px; margin-block-end: 10px; }
+.shelf-context-header > div { flex: 1 1 0; min-inline-size: 0; }
 .shelf-context-header p,
 .shelf-context-ayah p,
 .shelf-context-shortcuts h3 { color: var(--shelf-muted); font-size: .75rem; line-height: 1.45; }
@@ -786,27 +793,22 @@
     line-height: 1.75;
     font-size: 1.32rem;
     overflow-wrap: anywhere;
-}
-
-.shelf-context-ayah .shelf-action { inline-size: 100%; }
-.shelf-context-shortcuts h3 { font-family: Almarai, system-ui, sans-serif; margin-block-end: 2px; }
-
-[data-desktop-fullscreen] .shelf-context { scrollbar-gutter: stable; }
-[data-desktop-fullscreen] .shelf-context-header > div { min-inline-size: 0; }
-[data-desktop-fullscreen] :is(.shelf-context-header h2, .shelf-context-ayah .shelf-action-label) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-[data-desktop-fullscreen] .shelf-context-ayah blockquote {
     block-size: clamp(2lh, 14dvh, 3lh);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-gutter: stable;
 }
 
-[data-desktop-fullscreen] .shelf-context-ayah blockquote:focus-visible {
+.shelf-context-ayah .shelf-action { inline-size: 100%; }
+.shelf-context-shortcuts h3 { font-family: Almarai, system-ui, sans-serif; margin-block-end: 2px; }
+
+:is(.shelf-context-header h2, .shelf-context-ayah p, .shelf-context-ayah .shelf-action-label) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shelf-context-ayah blockquote:focus-visible {
     outline: 2px solid var(--shelf-accent);
     outline-offset: 2px;
 }

@@ -330,7 +330,7 @@ export function WebShelfPages({ t, language, page, total, previous, next, index 
     );
 }
 
-export function WebShelfContext({ t, language, surahName, ayahNumber, text, options, shortcuts, scrollablePreview }: {
+export function WebShelfContext({ t, language, surahName, ayahNumber, text, options, shortcuts }: {
     t: Translations;
     language: Language;
     surahName?: string;
@@ -338,7 +338,6 @@ export function WebShelfContext({ t, language, surahName, ayahNumber, text, opti
     text?: string;
     options: ShelfAction;
     shortcuts: ShelfAction[];
-    scrollablePreview?: boolean;
 }) {
     const labels = webMushafShelfText(language);
     return (
@@ -350,8 +349,7 @@ export function WebShelfContext({ t, language, surahName, ayahNumber, text, opti
                 </header>
                 {ayahNumber && <div className="shelf-context-ayah" data-shelf-context-ayah={ayahNumber}>
                     <p>{t.ayahNumber} · {formatNumber(ayahNumber, language)}</p>
-                    {text && <blockquote key={scrollablePreview ? text : undefined}
-                        tabIndex={scrollablePreview ? 0 : undefined} className="font-quran notranslate" lang="ar" dir="rtl">
+                    {text && <blockquote key={text} tabIndex={0} className="font-quran notranslate" lang="ar" dir="rtl">
                         {text}
                     </blockquote>}
                     <ShelfButton action={options} dir={t.dir} variant="outline" />
