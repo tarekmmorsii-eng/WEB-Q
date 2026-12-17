@@ -76,6 +76,7 @@ import TourWelcomeModal from './components/TourWelcomeModal';
 
 const EMPTY_ARRAY: any[] = [];
 const RECORDING_SHOW_AYAH_KEY = 'mushaf-recording-show-ayah';
+const FULLSCREEN_DISPLAY_QUERY = '(display-mode: fullscreen)';
 
 function returnToReaderControl(...controls: Array<HTMLElement | null>) {
   requestAnimationFrame(() => {
@@ -956,14 +957,14 @@ export default function App() {
   const [showUi, setShowUi] = useState(true);
   const [hasReadingZoom, setReadingZoom] = useState(false);
   const [hasFullscreenReadingZoom, setFullscreenReadingZoom] = useState(false);
-  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
-  const [isViewportFullscreen, setViewportFullscreen] = useState(false);
+  const [isDocumentFullscreen, setDocumentFullscreen] = useState(false);
+  const [isFullscreenDisplay, setFullscreenDisplay] = useState(() => window.matchMedia(FULLSCREEN_DISPLAY_QUERY).matches);
   const fullscreenRequestPending = useRef(false);
   const desktopShelfViewport = useDesktopWebShelf();
   const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
   const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
   const desktopShelfLayout = !isNative && !mobileWeb;
-  const isFullscreen = isBrowserFullscreen || (desktopShelfLayout && isViewportFullscreen);
+  const isFullscreen = isDocumentFullscreen || (desktopShelfLayout && isFullscreenDisplay);
   const desktopFullscreen = desktopShelfLayout && isFullscreen;
   const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
   const isEnlargedReading = desktopFullscreen ? hasFullscreenReadingZoom : hasReadingZoom;
@@ -1732,45 +1733,46 @@ export default function App() {
     };
   }, [finishShelfTour]);
 
-  const exitViewportFullscreen = useCallback(() => {
-    setViewportFullscreen(false);
-    setFullscreenReadingZoom(false);
-  }, []);
-
-  useEffect(() => {
-    if (!desktopShelfLayout && isViewportFullscreen) exitViewportFullscreen();
-  }, [desktopShelfLayout, isViewportFullscreen, exitViewportFullscreen]);
-
   const toggleFullScreen = useStableCallback(async () => {
     if (fullscreenRequestPending.current) return;
-    if (isViewportFullscreen) {
-      exitViewportFullscreen();
-      return;
-    }
 
     const doc = document as any;
     const root = document.documentElement as any;
-    const browserFullscreen = doc.fullscreenElement ||
+    const fullscreenElement = doc.fullscreenElement ||
       doc.webkitFullscreenElement ||
       doc.mozFullScreenElement ||
       doc.msFullscreenElement;
+    const showFullscreenHint = () => {
+      if (!desktopShelfLayout) return;
+      setToastActions(undefined);
+      setToastMessage(shelfLabels.fullscreenHint);
+    };
 
     fullscreenRequestPending.current = true;
     try {
-      if (browserFullscreen) {
+      if (fullscreenElement) {
         const exit = doc.exitFullscreen ?? doc.webkitExitFullscreen ?? doc.mozCancelFullScreen ?? doc.msExitFullscreen;
         await exit?.call(doc);
         return;
       }
 
-      const request = root.requestFullscreen ?? root.webkitRequestFullscreen ?? root.mozRequestFullScreen ?? root.msRequestFullscreen;
-      if (doc.fullscreenEnabled !== false && request) {
-        await request.call(root);
+      if (desktopShelfLayout && window.matchMedia(FULLSCREEN_DISPLAY_QUERY).matches) {
+        showFullscreenHint();
         return;
       }
-      if (desktopShelfLayout) setViewportFullscreen(true);
+
+      const request = root.requestFullscreen ?? root.webkitRequestFullscreen ?? root.mozRequestFullScreen ?? root.msRequestFullscreen;
+      if (doc.fullscreenEnabled !== false && request) {
+        if (root.requestFullscreen) {
+          await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+        } else {
+          await request.call(root);
+        }
+        return;
+      }
+      showFullscreenHint();
     } catch (error) {
-      if (!browserFullscreen && desktopShelfLayout) setViewportFullscreen(true);
+      if (desktopShelfLayout) showFullscreenHint();
       else console.error('Unable to change fullscreen mode', error);
     } finally {
       fullscreenRequestPending.current = false;
@@ -1778,24 +1780,29 @@ export default function App() {
   });
 
   useEffect(() => {
+    const display = window.matchMedia(FULLSCREEN_DISPLAY_QUERY);
     const handleFullscreenChange = () => {
       const doc = document as any;
-      const active = !!(
+      const documentActive = !!(
         doc.fullscreenElement ||
         doc.webkitFullscreenElement ||
         doc.mozFullScreenElement ||
         doc.msFullscreenElement
       );
-      setIsBrowserFullscreen(active);
-      if (!active) setFullscreenReadingZoom(false);
+      setDocumentFullscreen(documentActive);
+      setFullscreenDisplay(display.matches);
+      if (!documentActive && !display.matches) setFullscreenReadingZoom(false);
     };
 
+    handleFullscreenChange();
+    display.addEventListener('change', handleFullscreenChange);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
     document.addEventListener('mozfullscreenchange', handleFullscreenChange);
     document.addEventListener('MSFullscreenChange', handleFullscreenChange);
 
     return () => {
+      display.removeEventListener('change', handleFullscreenChange);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
       document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
@@ -2800,8 +2807,7 @@ export default function App() {
       event.preventDefault();
       return;
     }
-    const exitingViewportFullscreen = event.key === 'Escape' && desktopFullscreen && isViewportFullscreen;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && !exitingViewportFullscreen) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
     if (isWebMutashabihatQuizOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs) return;
     if (!dockWebTools && (isSearchOpen || isIndexOpen || isSettingsOpen)) return;
@@ -2812,10 +2818,6 @@ export default function App() {
     if (showWebShelf && document.querySelector('dialog[open], [aria-modal="true"]')) return;
 
     event.preventDefault();
-    if (exitingViewportFullscreen) {
-      exitViewportFullscreen();
-      return;
-    }
     if (event.key === 'ArrowLeft') handleNextPage();
     else handlePrevPage();
   });

@@ -107,12 +107,47 @@ const downloadAppLabels: Record<Language, string> = {
     zh: '下载应用',
 };
 
+const fullscreenHints: Record<Language, string> = {
+    ar: 'استخدم «ملء الشاشة» من قائمة المتصفح، أو اضغط F11 على ويندوز.',
+    en: 'Use Full Screen in the browser menu, or press F11 on Windows.',
+    am: 'ከአሳሹ ምናሌ ሙሉ ማያ ገጽን ይምረጡ ወይም በዊንዶውስ F11 ይጫኑ።',
+    bn: 'ব্রাউজারের মেনু থেকে পূর্ণ পর্দা নির্বাচন করুন, অথবা উইন্ডোজে F11 চাপুন।',
+    bs: 'Odaberite puni ekran u meniju preglednika ili pritisnite F11 u Windowsu.',
+    de: 'Wählen Sie im Browsermenü „Vollbild“ oder drücken Sie unter Windows F11.',
+    es: 'Usa la pantalla completa del menú del navegador o pulsa F11 en Windows.',
+    fa: 'از منوی مرورگر گزینهٔ تمام‌صفحه را انتخاب کنید یا در ویندوز F11 را بزنید.',
+    fr: 'Utilisez le mode plein écran du navigateur ou appuyez sur F11 sous Windows.',
+    ha: 'Zaɓi cikakken allo a menu na burauza ko danna F11 a Windows.',
+    hi: 'ब्राउज़र के मेनू में फ़ुल स्क्रीन चुनें या Windows पर F11 दबाएँ।',
+    id: 'Pilih Layar Penuh di menu peramban atau tekan F11 di Windows.',
+    ja: 'ブラウザーのメニューで全画面表示を選ぶか、Windows で F11 を押してください。',
+    kk: 'Браузер мәзірінен толық экран режимін таңдаңыз немесе Windows жүйесінде F11 пернесін басыңыз.',
+    ko: '브라우저 메뉴에서 전체 화면을 선택하거나 Windows에서 F11을 누르세요.',
+    ku: 'Di menuya gerokê de dîmendera tijî hilbijêre an li Windowsê F11 bitikîne.',
+    ms: 'Pilih Skrin Penuh dalam menu pelayar atau tekan F11 pada Windows.',
+    om: 'Menyu hordoftuu keessaa iskiriinii guutuu filadhu yookaan Windows irratti F11 tuqi.',
+    ru: 'Включите полноэкранный режим в меню браузера или нажмите F11 в Windows.',
+    rw: 'Hitamo ecran yuzuye muri menu ya mushakisha cyangwa ukande F11 kuri Windows.',
+    si: 'බ්‍රවුසර මෙනුවෙන් සම්පූර්ණ තිරය තෝරන්න, නැත්නම් Windows හි F11 ඔබන්න.',
+    sq: 'Zgjidhni ekranin e plotë nga menyja e shfletuesit ose shtypni F11 në Windows.',
+    sw: 'Chagua Skrini Kamili kwenye menyu ya kivinjari au bonyeza F11 kwenye Windows.',
+    ta: 'உலாவி மெனுவில் முழுத்திரையைத் தேர்வுசெய்யுங்கள் அல்லது Windows இல் F11 ஐ அழுத்துங்கள்.',
+    tl: 'Piliin ang Buong Screen sa menu ng browser o pindutin ang F11 sa Windows.',
+    tr: 'Tarayıcı menüsünden tam ekranı seçin veya Windows’ta F11’e basın.',
+    ur: 'براؤزر کے مینو میں فل اسکرین منتخب کریں، یا ونڈوز میں F11 دبائیں۔',
+    uz: 'Brauzer menyusidan to‘liq ekran rejimini tanlang yoki Windows’da F11 tugmasini bosing.',
+    vi: 'Chọn Toàn màn hình trong menu trình duyệt hoặc nhấn F11 trên Windows.',
+    yo: 'Yan ojú-ìbojú kíkún nínú àkójọ aṣàwákiri tàbí tẹ F11 lórí Windows.',
+    zh: '请在浏览器菜单中选择全屏，或在 Windows 上按 F11。',
+};
+
 export function webMushafShelfText(language: Language) {
     const [reading, review, audio, library, nowReading, shortcuts] = labels[language] ?? labels.en;
     const [siteTools, bookmarks] = navigationLabels[language] ?? navigationLabels.en;
     return {
         reading, review, audio, library, nowReading, shortcuts, siteTools, bookmarks,
         downloadApp: downloadAppLabels[language] ?? downloadAppLabels.en,
+        fullscreenHint: fullscreenHints[language] ?? fullscreenHints.en,
         ...readingActionLabels[language]
     };
 }

@@ -577,37 +577,68 @@ test('the desktop reading toolbar opens fullscreen and keeps enlarged reading in
     await expect(enlarged).toBeVisible();
 });
 
-test('desktop reader fits the page even when the browser rejects fullscreen', async ({ page }) => {
+test('desktop fullscreen stays windowed after a rejection and can be retried', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.addInitScript(() => {
-        Element.prototype.requestFullscreen = () => Promise.reject(new DOMException('Fullscreen request denied', 'NotAllowedError'));
+        const requestFullscreen = Element.prototype.requestFullscreen;
+        let rejectNextRequest = true;
+        Element.prototype.requestFullscreen = function (options) {
+            if (rejectNextRequest) {
+                rejectNextRequest = false;
+                return Promise.reject(new DOMException('Fullscreen request denied', 'NotAllowedError'));
+            }
+            return requestFullscreen.call(this, options);
+        };
     });
     await openMushaf(page);
 
     const fullscreen = page.locator('[data-desktop-fullscreen]');
     const heading = page.locator('.shelf-reader .shelf-reading-heading');
     const header = page.locator('.shelf-header');
-    const exit = header.locator('[data-shelf-action="fullscreen"]');
-    const enlarged = page.locator('[data-enlarged-reading]');
-    const activeSlide = page.locator('main .swiper-slide-active');
     await heading.locator('[data-shelf-action="fullscreen"]').click();
-    await expect(fullscreen).toBeAttached();
-    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
-    await expect(activeSlide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
-
-    await header.locator('[data-shelf-action="zoom"]').click();
-    await expect(enlarged).toBeVisible();
-    await expect(fullscreen).toBeAttached();
-    await exit.click();
+    await expect(page.getByText('استخدم «ملء الشاشة» من قائمة المتصفح، أو اضغط F11 على ويندوز.')).toBeVisible();
     await expect(fullscreen).toHaveCount(0);
-    await expect(enlarged).toHaveCount(0);
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
 
     await category(page, 'settings').click();
     await action(page, 'fullscreen').click();
     await expect(fullscreen).toBeAttached();
-    await exit.focus();
-    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
+    await header.locator('[data-shelf-action="fullscreen"]').click();
     await expect(fullscreen).toHaveCount(0);
+});
+
+test('desktop reader fits the entire page when the browser window enters fullscreen', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.addInitScript(() => {
+        const query = '(display-mode: fullscreen)';
+        const matchMedia = window.matchMedia.bind(window);
+        const display = matchMedia(query);
+        let fullscreen = false;
+        Object.defineProperty(display, 'matches', { get: () => fullscreen });
+        window.matchMedia = media => media === query ? display : matchMedia(media);
+        window.addEventListener('test-browser-fullscreen', () => {
+            fullscreen = !fullscreen;
+            display.dispatchEvent(new Event('change'));
+        });
+    });
+    await openMushaf(page);
+
+    const fullscreen = page.locator('[data-desktop-fullscreen]');
+    const header = page.locator('.shelf-header');
+    const activeSlide = page.locator('main .swiper-slide-active');
+    const enlarged = page.locator('[data-enlarged-reading]');
+    const toggleBrowserFullscreen = () => page.evaluate(() => window.dispatchEvent(new Event('test-browser-fullscreen')));
+    await toggleBrowserFullscreen();
+    await expect(fullscreen).toBeAttached();
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+    await expect(activeSlide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
+    await header.locator('[data-shelf-action="zoom"]').click();
+    await expect(enlarged).toBeVisible();
+
+    await toggleBrowserFullscreen();
+    await expect(fullscreen).toHaveCount(0);
+    await expect(enlarged).toHaveCount(0);
     await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '3');
 });
 
