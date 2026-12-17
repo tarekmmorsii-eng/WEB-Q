@@ -3481,6 +3481,23 @@ export default function App() {
     />
   );
 
+  const currentSurahTitle = shelfSurahTitle(firstAyahOnPage?.surah?.number);
+  const shelfReadingHeading = (
+    <WebShelfReadingHeading t={t} language={language} page={currentPage}
+      title={currentSurahTitle} juz={firstAyahOnPage?.juz}
+      actions={[
+        shelfIndex,
+        readingActions.search,
+        { ...readingActions.zoom, elementId: 'enlarged-reading-toggle' },
+      ]} />
+  );
+  const shelfPagination = (
+    <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
+      previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn' }}
+      next={{ ...readerShortcuts.next, elementId: 'next-page-btn' }}
+      index={shelfIndex} />
+  );
+
   return (
     <ReadingUiScaleProvider active={isEnlargedReading} fontSize={readingFontSize}>
     <WebShelfDialogTarget.Provider value={showWebShelf ? shelfDialogHost : null}>
@@ -3573,12 +3590,14 @@ export default function App() {
           For now we overlay it. */}
 
         {mobileShelf ? (
-          <WebMobileShelf t={t} language={language} title={shelfSurahTitle(firstAyahOnPage?.surah?.number)}
+          <WebMobileShelf t={t} language={language} title={currentSurahTitle}
             juz={firstAyahOnPage?.juz} groups={shelfGroups} drawerRef={mobileShelfDrawer}
             tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
             tajweed={tajweedControls} />
         ) : showWebShelf ? (
-          <WebShelfHeader t={t} language={language} fullscreenExit={fitFullscreenPage ? readerShortcuts.fullscreen : undefined} />
+          <WebShelfHeader t={t} language={language} fullscreenExit={fitFullscreenPage ? readerShortcuts.fullscreen : undefined}>
+            {fitFullscreenPage && <>{shelfReadingHeading}{shelfPagination}</>}
+          </WebShelfHeader>
         ) : <Header
           currentMode={viewMode}
           setMode={handleSetMode}
@@ -3605,13 +3624,7 @@ export default function App() {
           </div>
         )}
         <div className={showWebShelf ? "shelf-reader" : "contents"} dir={showWebShelf ? t.dir : undefined}>
-        {showWebShelf && !mobileShelf && <WebShelfReadingHeading t={t} language={language} page={currentPage}
-          title={shelfSurahTitle(firstAyahOnPage?.surah?.number)} juz={firstAyahOnPage?.juz}
-          actions={[
-            shelfIndex,
-            readingActions.search,
-            { ...readingActions.zoom, elementId: 'enlarged-reading-toggle' },
-          ]} />}
+        {showWebShelf && !mobileShelf && !fitFullscreenPage && shelfReadingHeading}
         {showInlineTafsir && !readingEditions.edition && (
           <div role="status" data-web-tafsir-status className="px-2 text-xs text-[var(--text-secondary)]">
             {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
@@ -3711,12 +3724,9 @@ export default function App() {
             {readerAudioPlayer}
           </WebMobileRecitationPlayer>
         )}
-        {showWebShelf && (
+        {showWebShelf && !fitFullscreenPage && (
           <div className="shelf-reader-pages" dir={t.dir}>
-            <WebShelfPages t={t} language={language} page={currentPage} total={TOTAL_PAGES}
-              previous={{ ...readerShortcuts.previous, elementId: 'prev-page-btn' }}
-              next={{ ...readerShortcuts.next, elementId: 'next-page-btn' }}
-              index={shelfIndex} />
+            {shelfPagination}
           </div>
         )}
         {showWebShelf && <div className="shelf-dock" dir={t.dir}>

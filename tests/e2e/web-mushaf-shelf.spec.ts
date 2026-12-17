@@ -387,11 +387,12 @@ test('the original Mushaf keeps an even line pitch, anchors bookmarks to verse n
     await expect(page.locator('#next-page-btn')).toBeInViewport();
 });
 
-test('desktop fullscreen fits the whole Quran page and restores scrolling on exit', async ({ page }) => {
+test('desktop fullscreen moves reading and page controls to the header and fits the whole Quran page', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await openMushaf(page);
     const reader = page.locator('main.shelf-reading-main');
     const fullscreen = action(page, 'fullscreen');
+    const header = page.locator('.shelf-header');
     const slide = reader.locator('.swiper-slide-active');
     const expectCompletePage = async (pageNumber: number, lineCount: number) => {
         await expect(slide).toHaveAttribute('data-swiper-slide-index', String(pageNumber - 1));
@@ -407,19 +408,29 @@ test('desktop fullscreen fits the whole Quran page and restores scrolling on exi
 
     await slide.evaluate(element => { element.scrollTop = 200; });
     expect(await slide.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    const windowedHeight = await reader.evaluate(element => element.clientHeight);
     await category(page, 'settings').click();
     await fullscreen.click();
     await expect(page.locator('[data-desktop-fullscreen]')).toBeAttached();
     expect(await page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
+    await expect(header.locator('.shelf-reading-title h1')).toHaveText('سورة البقرة');
+    await expect(page.locator('.shelf-workspace .shelf-reading-heading, .shelf-reader-pages')).toHaveCount(0);
+    expect(await reader.evaluate(element => element.clientHeight)).toBeGreaterThan(windowedHeight + 80);
     await expectCompletePage(4, 15);
 
     await page.setViewportSize({ width: 1024, height: 600 });
+    for (const id of ['index', 'search', 'zoom', 'previous-page', 'next-page']) {
+        await expect(header.locator('[data-shelf-action="' + id + '"]')).toBeInViewport({ ratio: .99 });
+    }
+    await expect(header.locator('.shelf-page-number')).toBeInViewport({ ratio: .99 });
     await expectCompletePage(4, 15);
-    await page.locator('#next-page-btn').click();
+    await header.locator('#next-page-btn').click();
     await expectCompletePage(5, 15);
+    await header.locator('#prev-page-btn').click();
+    await expectCompletePage(4, 15);
 
     const jumpToPage = async (pageNumber: number) => {
-        await page.locator('.shelf-reading-heading [data-shelf-action="search"]').click();
+        await header.locator('[data-shelf-action="search"]').click();
         const dialog = page.locator('[data-search-dialog]');
         const search = dialog.locator('input[type="number"]').first();
         await search.fill(String(pageNumber));
@@ -433,8 +444,11 @@ test('desktop fullscreen fits the whole Quran page and restores scrolling on exi
     await expectCompletePage(604, 15);
     await expect(slide.locator('[data-word-surah="114"][data-word-ayah="6"]').last()).toBeInViewport({ ratio: 1 });
 
-    await page.locator('.shelf-header [data-shelf-action="fullscreen"]').click();
+    await header.locator('[data-shelf-action="fullscreen"]').click();
     await expect(page.locator('[data-desktop-fullscreen]')).toHaveCount(0);
+    await expect(header.locator('.shelf-fullscreen-controls')).toHaveCount(0);
+    await expect(page.locator('.shelf-reader .shelf-reading-heading')).toBeVisible();
+    await expect(page.locator('.shelf-reader-pages #prev-page-btn')).toBeVisible();
     await expect(slide).toHaveAttribute('data-swiper-slide-index', '603');
     await expect(slide.locator('.qpc-v2-line').last()).not.toBeInViewport();
     await slide.evaluate(element => { element.scrollTop = element.scrollHeight; });

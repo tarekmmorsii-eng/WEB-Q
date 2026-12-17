@@ -556,12 +556,111 @@
 
 [data-desktop-fullscreen] .shelf-header {
     min-block-size: 54px;
-    padding-block: 4px;
+    gap: clamp(6px, 1vw, 14px);
+    padding: 4px clamp(12px, 2.2vw, 36px);
 }
 
-[data-desktop-fullscreen] .shelf-workspace { padding-block-start: 8px; }
-[data-desktop-fullscreen] .shelf-reading-heading { min-block-size: 0; }
-[data-desktop-fullscreen] .shelf-reading-title h1 { font-size: 1.4rem; }
+[data-desktop-fullscreen] .shelf-brand { flex: none; max-inline-size: min(22vw, 14rem); }
+[data-desktop-fullscreen] .shelf-brand strong,
+.shelf-fullscreen-controls .shelf-reading-title h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-desktop-fullscreen] .shelf-header > .shelf-action { flex: none; max-inline-size: 13rem; }
+[data-desktop-fullscreen] .shelf-header > .shelf-app-download { max-inline-size: min(21vw, 12rem); }
+
+.shelf-fullscreen-controls {
+    container: fullscreen-controls / inline-size;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 1.4vw, 22px);
+    min-inline-size: 0;
+    max-inline-size: 61rem;
+    margin-inline: auto;
+    padding-inline-start: clamp(8px, 1.4vw, 22px);
+    border-inline-start: 1px solid var(--shelf-line);
+}
+
+.shelf-fullscreen-controls .shelf-reading-heading {
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.shelf-fullscreen-controls .shelf-reading-title h1 { font-size: clamp(1rem, 1.35vw, 1.35rem); }
+.shelf-fullscreen-controls .shelf-location {
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-block-end: 2px;
+    overflow: hidden;
+    font-size: .66rem;
+    white-space: nowrap;
+}
+
+.shelf-fullscreen-controls :is(.shelf-reading-actions, .shelf-pages) { flex: none; gap: 2px; }
+.shelf-fullscreen-controls .shelf-pages {
+    padding: 2px;
+    border: 1px solid var(--shelf-line);
+    border-radius: 12px;
+    background: var(--shelf-panel);
+}
+
+.shelf-fullscreen-controls :is(.shelf-action, .shelf-page-number) {
+    min-block-size: 36px;
+    padding: 4px 8px;
+    white-space: nowrap;
+}
+
+.shelf-fullscreen-controls .shelf-page-number {
+    min-inline-size: 54px;
+    border-color: var(--shelf-selection-line);
+    border-radius: 8px;
+    background: var(--shelf-tint);
+    color: var(--shelf-accent);
+}
+
+@container fullscreen-controls (max-width: 44rem) {
+    .shelf-fullscreen-controls .shelf-action { inline-size: 36px; padding-inline: 0; }
+    .shelf-fullscreen-controls .shelf-action-label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+[data-desktop-fullscreen] .shelf-workspace {
+    grid-template-areas: "dock reader tools";
+    grid-template-rows: minmax(0, 1fr);
+    max-inline-size: none;
+    padding-block: 8px;
+}
+
+[data-desktop-fullscreen] .shelf-reader { max-inline-size: none; }
+
+@media (max-width: 1120px) {
+    [data-desktop-fullscreen] .shelf-workspace { grid-template-areas: "reader tools"; }
+    [data-desktop-fullscreen] .shelf-header > .shelf-action { inline-size: 44px; padding-inline: 0; }
+    [data-desktop-fullscreen] .shelf-header > .shelf-action .shelf-action-label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    [data-desktop-fullscreen] .shelf-header > .shelf-app-download { gap: 6px; padding-inline: 6px; }
+    [data-desktop-fullscreen] .shelf-app-download-icon { inline-size: 30px; block-size: 30px; }
+    [data-desktop-fullscreen] .shelf-app-download-label strong { font-size: .78rem; }
+    [data-desktop-fullscreen] .shelf-app-download-arrow { display: none; }
+}
 
 [data-desktop-fullscreen] .shelf-reading-main { overflow: clip; }
 [data-desktop-fullscreen] .shelf-reading-main .swiper-slide {
@@ -574,9 +673,10 @@
     --fullscreen-page-padding: clamp(5px, 1.6cqh, 12px);
     --fullscreen-header-height: 24px;
     --fullscreen-line-height: calc((100cqh - 2 * var(--fullscreen-page-padding) - var(--fullscreen-header-height)) / var(--qpc-page-lines, 15));
-    --shelf-glyph-size: min(38px, calc(var(--fullscreen-line-height) / 1.65), calc((100cqw - 2 * var(--shelf-page-margin)) / 18.35));
+    --shelf-glyph-size: min(52px, calc(var(--fullscreen-line-height) / 1.7), calc((100cqw - 2 * var(--shelf-page-margin)) / 18.35));
     height: 100% !important;
     min-height: 0 !important;
+    max-width: none !important;
     padding-block: var(--fullscreen-page-padding) !important;
 }
 

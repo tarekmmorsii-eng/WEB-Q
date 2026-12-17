@@ -48,10 +48,11 @@ function ShelfCategoryButtons({ labels, selected, panelId, onSelect }: {
     ));
 }
 
-function ShelfButton({ action, dir, variant }: {
+function ShelfButton({ action, dir, variant, showLabelTooltip = variant === 'quiet' }: {
     action: ShelfAction;
     dir: string;
     variant: 'card' | 'quiet' | 'outline';
+    showLabelTooltip?: boolean;
 }) {
     const Icon = action.icon;
     const Disclosure = dir === 'rtl' ? ChevronLeft : ChevronRight;
@@ -62,7 +63,7 @@ function ShelfButton({ action, dir, variant }: {
             data-open-web-mutashabihat-quiz={action.quizEntry || undefined}
             aria-haspopup={action.dialog ? 'dialog' : undefined}
             aria-pressed={action.active} disabled={action.disabled}
-            title={variant === 'quiet' ? action.label : undefined}
+            title={showLabelTooltip ? action.label : undefined}
             onClick={({ currentTarget }) => {
                 if (action.dialog) openWindow(() => action.onClick(currentTarget), action.keepHiddenWords);
                 else action.onClick(currentTarget);
@@ -90,10 +91,11 @@ function ShelfAppDownload({ label }: { label: string }) {
     );
 }
 
-export function WebShelfHeader({ t, language, fullscreenExit }: {
+export function WebShelfHeader({ t, language, fullscreenExit, children }: {
     t: Translations;
     language: Language;
     fullscreenExit?: ShelfAction;
+    children?: ReactNode;
 }) {
     return (
         <header id="mushaf-controls-header" className="shelf-header" dir={t.dir} data-shelf-controls>
@@ -101,7 +103,8 @@ export function WebShelfHeader({ t, language, fullscreenExit }: {
                 <img className="shelf-brand-mark" src="/icons/icon-96.webp" alt="" width={42} height={42} />
                 <strong>{t.mushafAlMurajaa}</strong>
             </div>
-            {fullscreenExit && <ShelfButton action={fullscreenExit} dir={t.dir} variant="outline" />}
+            {fullscreenExit && <ShelfButton action={fullscreenExit} dir={t.dir} variant="outline" showLabelTooltip />}
+            {children && <div className="shelf-fullscreen-controls">{children}</div>}
             <ShelfAppDownload label={webMushafShelfText(language).downloadApp} />
         </header>
     );
