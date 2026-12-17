@@ -157,8 +157,11 @@ const loadQuranData = async () => {
   }
 };
 
+export const getCachedPageAyahs = (pageNumber: number): Ayah[] | undefined =>
+  ayahsByPage?.[pageNumber];
+
 export const getCachedPageFirstAyah = (pageNumber: number): Ayah | undefined =>
-  ayahsByPage?.[pageNumber]?.[0];
+  getCachedPageAyahs(pageNumber)?.[0];
 
 export const fetchPage = async (pageNumber: number): Promise<PageData> => {
   // 1. Check Local Storage (Offline capability for visited pages)
@@ -171,8 +174,8 @@ export const fetchPage = async (pageNumber: number): Promise<PageData> => {
     await loadQuranData();
   }
 
-  if (ayahsByPage && ayahsByPage[pageNumber]) {
-    const pageAyahs = ayahsByPage[pageNumber];
+  const pageAyahs = getCachedPageAyahs(pageNumber);
+  if (pageAyahs) {
 
     const pageData: PageData = {
       number: pageNumber,

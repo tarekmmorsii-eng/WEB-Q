@@ -462,6 +462,50 @@ test('desktop fullscreen moves reading and page controls to the header and fits 
     await expect(slide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
 });
 
+test('fullscreen page turns keep the toolbar and left shortcuts in place across a surah change', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 });
+    await openMushaf(page, 'ar', 'classic-mushaf', 48);
+    const header = page.locator('.shelf-header');
+    const verse = page.locator('.shelf-context-ayah');
+    const preview = verse.locator('blockquote');
+    await expect(verse).toHaveAttribute('data-shelf-context-ayah', '282');
+    await page.locator('.shelf-reading-heading [data-shelf-action="fullscreen"]').click();
+    await expect(page.locator('[data-desktop-fullscreen]')).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await preview.evaluate(element => {
+        element.scrollTop = 100;
+        return element.scrollTop;
+    })).toBeGreaterThan(0);
+
+    const controls = [
+        header.locator('.shelf-reading-title'),
+        header.locator('[data-shelf-action="index"]'),
+        header.locator('.shelf-page-number'),
+        verse,
+        page.locator('.shelf-context-shortcuts'),
+    ];
+    const positions = () => Promise.all(controls.map(control => control.boundingBox()));
+    const original = await positions();
+    await page.keyboard.press('ArrowLeft');
+    await expect(verse).toHaveAttribute('data-shelf-context-ayah', '283');
+    await expect.poll(() => preview.evaluate(element => element.scrollTop)).toBe(0);
+    expect(await positions()).toEqual(original);
+
+    await header.locator('#next-page-btn').click();
+    await expect(header.locator('h1')).toHaveText('سورة آل عمران');
+    await expect(verse).toHaveAttribute('data-shelf-context-ayah', '1');
+    expect(await positions()).toEqual(original);
+
+    await header.locator('[data-shelf-action="search"]').click();
+    const search = page.locator('[data-search-panel]');
+    await expect(search).toHaveAttribute('aria-modal', 'false');
+    const searchPosition = await search.boundingBox();
+    await header.locator('h1').click();
+    await page.keyboard.press('ArrowRight');
+    await expect(header.locator('h1')).toHaveText('سورة البقرة');
+    expect(await search.boundingBox()).toEqual(searchPosition);
+});
+
 test('the desktop reading toolbar opens fullscreen and keeps enlarged reading inside it', async ({ page }) => {
     await page.setViewportSize({ width: 1121, height: 768 });
     await openMushaf(page);
