@@ -140,11 +140,10 @@
 
 .shelf-workspace {
     display: grid;
-    direction: ltr;
     grid-template-areas:
-        "dock reader tools"
-        "dock pages tools";
-    grid-template-columns: var(--shelf-context-width) minmax(0, 1fr) var(--shelf-tools-width);
+        "tools reader dock"
+        "tools pages dock";
+    grid-template-columns: var(--shelf-tools-width) minmax(0, 1fr) var(--shelf-context-width);
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 8px var(--shelf-gap);
     width: 100%;
@@ -661,7 +660,7 @@
 }
 
 [data-desktop-fullscreen] .shelf-workspace {
-    grid-template-areas: "dock reader tools";
+    grid-template-areas: "tools reader dock";
     grid-template-rows: minmax(0, 1fr);
     max-inline-size: none;
     padding-block: 8px;
@@ -670,7 +669,7 @@
 [data-desktop-fullscreen] .shelf-reader { max-inline-size: none; }
 
 @media (max-width: 1120px) {
-    [data-desktop-fullscreen] .shelf-workspace { grid-template-areas: "reader tools"; }
+    [data-desktop-fullscreen] .shelf-workspace { grid-template-areas: "tools reader"; }
     [data-desktop-fullscreen] .shelf-header > .shelf-action { inline-size: 44px; padding-inline: 0; }
     [data-desktop-fullscreen] .shelf-header > .shelf-action .shelf-action-label {
         position: absolute;
@@ -1072,9 +1071,9 @@
     }
     .shelf-workspace {
         grid-template-areas:
-            "reader tools"
-            "pages tools";
-        grid-template-columns: minmax(0, 1fr) max-content;
+            "tools reader"
+            "tools pages";
+        grid-template-columns: max-content minmax(0, 1fr);
     }
     .shelf-dock, .shelf-dock-dialogs { display: contents; }
     .shelf-context { display: none; }

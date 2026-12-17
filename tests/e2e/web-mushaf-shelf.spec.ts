@@ -20,16 +20,32 @@ const category = (page: Page, id: string) => page.locator(`[data-shelf-category=
 const panel = (page: Page) => page.locator('[data-shelf-panel]');
 const action = (page: Page, id: string) => panel(page).locator(`[data-shelf-action="${id}"]`);
 
-async function expectInLeftDock(page: Page, surface: Locator) {
+async function expectInDock(page: Page, surface: Locator) {
     const reader = page.locator('main.shelf-reading-main');
     const dock = page.locator('.shelf-dock');
+    const rtl = await page.locator('.shelf-workspace').getAttribute('dir') === 'rtl';
     await expect(surface).toBeVisible();
     await expect.poll(async () => {
         const [box, dockBox, readerBox] = await Promise.all([surface.boundingBox(), dock.boundingBox(), reader.boundingBox()]);
         return Boolean(box && dockBox && readerBox &&
             box.x >= dockBox.x - 1 && box.x + box.width <= dockBox.x + dockBox.width + 1 &&
             box.y >= dockBox.y - 1 && box.y + box.height <= dockBox.y + dockBox.height + 1 &&
-            box.x + box.width < readerBox.x);
+            (rtl ? box.x + box.width < readerBox.x : box.x > readerBox.x + readerBox.width));
+    }).toBe(true);
+}
+
+async function expectDesktopShelfOrder(page: Page, direction: 'rtl' | 'ltr') {
+    await expect(page.locator('.shelf-workspace')).toHaveAttribute('dir', direction);
+    await expect.poll(async () => {
+        const [tools, reader, dock] = await Promise.all([
+            page.locator('.shelf-sidebar').boundingBox(),
+            page.locator('main.shelf-reading-main').boundingBox(),
+            page.locator('.shelf-dock').boundingBox(),
+        ]);
+        if (!tools || !reader || !dock) return false;
+        return direction === 'rtl'
+            ? dock.x + dock.width < reader.x && reader.x + reader.width < tools.x
+            : tools.x + tools.width < reader.x && reader.x + reader.width < dock.x;
     }).toBe(true);
 }
 
@@ -77,7 +93,7 @@ test('opens named tools from the shelf without a general Settings or More menu',
 
     await action(page, 'help').click();
     await expectTool('help', 'المساعدة والتعليمات');
-    await expectInLeftDock(page, preferences.locator('.settings-window'));
+    await expectInDock(page, preferences.locator('.settings-window'));
     await expect(preferences.getByText('شرح استخدام المصحف (بالصور)', { exact: true })).toHaveCount(0);
     await expect(preferences.getByRole('button', { name: 'جولة افتراضية للشرح' })).toBeVisible();
     await expect(preferences.getByRole('link', { name: 'فيديو شرح المصحف' })).toBeVisible();
@@ -113,7 +129,7 @@ test('opens named tools from the shelf without a general Settings or More menu',
     for (const [id, selector] of [['notes', '[data-notes-library]'], ['words', '[data-words-library]']]) {
         await action(page, id).click();
         const collection = page.locator(selector);
-        await expectInLeftDock(page, collection);
+        await expectInDock(page, collection);
         await expect(preferences).toHaveCount(0);
         await collection.locator('.library-close').click();
         await expect(collection).toHaveCount(0);
@@ -139,7 +155,7 @@ test('desktop feedback keeps the message and screenshot with no phone fields', a
     await page.locator('[data-settings-section="help"]').getByRole('button', { name: 'إرسال ملاحظة' }).click();
 
     const feedback = page.getByRole('dialog', { name: 'إرسال ملاحظة', exact: true });
-    await expectInLeftDock(page, feedback);
+    await expectInDock(page, feedback);
     await expect(feedback.locator('select, datalist, input:not([type="file"])')).toHaveCount(0);
     const message = feedback.getByLabel('تفاصيل الملاحظة');
     const send = feedback.getByRole('button', { name: 'إرسال ملاحظة', exact: true });
@@ -231,12 +247,12 @@ test('keeps the color legend and recitation at bottom right while windows use th
 
     await player.getByRole('button', { name: 'إعدادات التلاوة' }).click();
     const audioSettings = page.locator('[data-shelf-dialogs] [data-audio-settings-dialog] > [role="dialog"]');
-    await expectInLeftDock(page, audioSettings);
+    await expectInDock(page, audioSettings);
     await audioSettings.getByRole('button', { name: 'إغلاق', exact: true }).click();
 
     await page.locator('.shelf-reading-actions [data-shelf-action="search"]').click();
     const search = page.locator('[data-shelf-dialogs] [data-search-panel]');
-    await expectInLeftDock(page, search);
+    await expectInDock(page, search);
     await expect(search.locator('summary')).toContainText('البحث في القرآن');
     await expect(legend).toHaveAttribute('open', '');
     await expect(player.locator('select')).toBeInViewport();
@@ -254,7 +270,7 @@ test('keeps the color legend and recitation at bottom right while windows use th
     await action(page, 'similar-verses').click();
     await expect(search).toHaveCount(0);
     const guide = page.locator('[data-mutashabihat-guide]');
-    await expectInLeftDock(page, guide);
+    await expectInDock(page, guide);
     expect((await guide.boundingBox())!.y).toBeCloseTo((await page.locator('.shelf-dock').boundingBox())!.y, 0);
     await expect(legend.locator('li').first()).toBeInViewport();
     await expect(player.locator('select')).toBeInViewport();
@@ -619,7 +635,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     const quiz = action(page, 'quiz');
     await quiz.click();
     const practice = page.locator('[data-web-mutashabihat-quiz]');
-    await expectInLeftDock(page, practice);
+    await expectInDock(page, practice);
     await expect(practice.locator('[data-practice-tab="similarities"]')).toHaveAttribute('aria-selected', 'true');
     await action(page, 'hide-practice').click();
     await expect(practice.locator('[data-practice-tab="hide"]')).toHaveAttribute('aria-selected', 'true');
@@ -672,7 +688,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await expect(hidden).toHaveCount(0);
     await expect(activePage.locator('.ayah-shadow-overlay')).toHaveCount(0);
     const guide = page.locator('[data-mutashabihat-guide]');
-    await expectInLeftDock(page, guide);
+    await expectInDock(page, guide);
     const guideHeader = await guide.locator('.modal-standard-header').evaluate(header => getComputedStyle(header).backgroundColor);
     const guideBox = (await guide.boundingBox())!;
     expect(guideBox.width).toBeCloseTo(dockBox.width, 0);
@@ -694,7 +710,7 @@ test('the desktop shelf keeps reading tools alongside the same page and opens re
     await action(page, 'backup').click();
     const settings = page.locator('[data-settings-dialog]');
     await expect(practice).toHaveCount(0);
-    await expectInLeftDock(page, settings.locator('.settings-window'));
+    await expectInDock(page, settings.locator('.settings-window'));
     await expect(settings.locator('.settings-header')).toHaveCSS('background-color', guideHeader);
     await expectStableReader();
     const backup = settings.locator('[data-personal-backup]');
@@ -739,13 +755,13 @@ test('a mouse click stacks the word card above an open window and an outside cli
     const arabicMeaning = () => page.evaluate(() => (window as any).__ma3anyData?.['1:2']?.[1]?.meaning);
     await expect.poll(arabicMeaning).toBeTruthy();
     await firstWord.click();
-    await expectInLeftDock(page, wordCard);
+    await expectInDock(page, wordCard);
     const meaningText = wordCard.getByText(await arabicMeaning(), { exact: true });
     await expect(meaningText).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as any).testedWordAudio)).toEqual([
         'https://audio.qurancdn.com/wbw/001_002_001.mp3',
     ]);
-    await expectInLeftDock(page, search);
+    await expectInDock(page, search);
     const meaningBox = (await wordCard.boundingBox())!;
     expect(meaningBox.y).toBeCloseTo(searchTop, 0);
     expect((await search.boundingBox())!.y).toBeGreaterThanOrEqual(meaningBox.y + meaningBox.height);
@@ -991,22 +1007,55 @@ for (const [language, direction] of [['ar', 'rtl'], ['tr', 'ltr'], ['ur', 'rtl']
     });
 }
 
+test('desktop shelves and docked windows swap sides when the interface language changes', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openMushaf(page, 'ar', 'classic-mushaf', 14);
+    await expectDesktopShelfOrder(page, 'rtl');
+    await category(page, 'settings').click();
+
+    const settings = page.locator('[data-settings-dialog]');
+    const changeLanguage = async (language: 'ar' | 'en') => {
+        await action(page, 'appearance').click();
+        await expectInDock(page, settings.locator('.settings-window'));
+        await settings.locator('.settings-language-select').selectOption(language);
+        await settings.locator('.settings-save').click();
+        await expect(settings).toHaveCount(0);
+    };
+
+    await changeLanguage('en');
+    const download = page.locator('[data-language-download]');
+    await download.getByRole('button', { name: 'Continue to the Mushaf', exact: true }).click();
+    await expectDesktopShelfOrder(page, 'ltr');
+    await expect(page.locator('main .swiper-slide-active')).toHaveAttribute('data-swiper-slide-index', '13');
+    await expect(page.locator('main .swiper')).toHaveAttribute('dir', 'rtl');
+    const readingHeading = page.locator('.shelf-reading-heading');
+    await readingHeading.locator('[data-shelf-action="search"]').click();
+    const search = page.locator('[data-search-panel]');
+    await expectInDock(page, search);
+    await search.getByRole('button', { name: 'Close', exact: true }).click();
+
+    await readingHeading.locator('[data-shelf-action="fullscreen"]').click();
+    const fullscreen = page.locator('[data-desktop-fullscreen]');
+    await expect(fullscreen).toBeAttached();
+    await expectDesktopShelfOrder(page, 'ltr');
+    await changeLanguage('ar');
+    await expect(fullscreen).toBeAttached();
+    await expectDesktopShelfOrder(page, 'rtl');
+    await expect(page.locator('main .swiper-slide-active')).toHaveAttribute('data-swiper-slide-index', '13');
+});
+
 test('the left-to-right shelf follows the current verse and uses the existing dark theme', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMushaf(page, 'en', 'calm-night');
-    const workspace = page.locator('.shelf-workspace');
-    await expect(workspace).toHaveAttribute('dir', 'ltr');
+    await expectDesktopShelfOrder(page, 'ltr');
     await expect(page.locator('[data-web-shelf]')).toHaveAttribute('data-web-shelf-theme', 'calm-night');
     await expect(category(page, 'reading')).toHaveText('Reading');
-    const shelfBox = (await panel(page).boundingBox())!;
     const main = page.locator('main.shelf-reading-main');
-    const mainBox = (await main.boundingBox())!;
-    expect(shelfBox.x).toBeGreaterThanOrEqual(mainBox.x + mainBox.width - 1);
 
     const verse = main.locator('.swiper-slide-active [data-open-ayah-options="2:18"]');
     await verse.click();
     const options = page.locator('[data-ayah-options]');
-    await expectInLeftDock(page, options);
+    await expectInDock(page, options);
     await options.locator('[data-ayah-dialog-button="close"]').click();
     await expect(page.locator('.shelf-context [data-shelf-context-ayah]')).toHaveAttribute('data-shelf-context-ayah', '18');
     await page.locator('#next-page-btn').click();
