@@ -577,9 +577,44 @@ test('the desktop reading toolbar opens fullscreen and keeps enlarged reading in
     await expect(enlarged).toBeVisible();
 });
 
+test('desktop reader fits the page even when the browser rejects fullscreen', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.addInitScript(() => {
+        Element.prototype.requestFullscreen = () => Promise.reject(new DOMException('Fullscreen request denied', 'NotAllowedError'));
+    });
+    await openMushaf(page);
+
+    const fullscreen = page.locator('[data-desktop-fullscreen]');
+    const heading = page.locator('.shelf-reader .shelf-reading-heading');
+    const header = page.locator('.shelf-header');
+    const exit = header.locator('[data-shelf-action="fullscreen"]');
+    const enlarged = page.locator('[data-enlarged-reading]');
+    const activeSlide = page.locator('main .swiper-slide-active');
+    await heading.locator('[data-shelf-action="fullscreen"]').click();
+    await expect(fullscreen).toBeAttached();
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+    await expect(activeSlide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
+
+    await header.locator('[data-shelf-action="zoom"]').click();
+    await expect(enlarged).toBeVisible();
+    await expect(fullscreen).toBeAttached();
+    await exit.click();
+    await expect(fullscreen).toHaveCount(0);
+    await expect(enlarged).toHaveCount(0);
+
+    await category(page, 'settings').click();
+    await action(page, 'fullscreen').click();
+    await expect(fullscreen).toBeAttached();
+    await exit.focus();
+    await page.keyboard.press('Escape');
+    await expect(fullscreen).toHaveCount(0);
+    await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '3');
+});
+
 test('desktop arrow keys page through the RTL Mushaf beside a docked search and preserve input editing', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMushaf(page);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const heading = page.locator('.shelf-reading-heading');
     const search = page.locator('[data-search-panel]');
     const expectPage = (number: number) => expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe(String(number));
@@ -1036,12 +1071,18 @@ test('desktop shelves and docked windows swap sides when the interface language 
 
     await readingHeading.locator('[data-shelf-action="fullscreen"]').click();
     const fullscreen = page.locator('[data-desktop-fullscreen]');
+    const activeSlide = page.locator('main .swiper-slide-active');
     await expect(fullscreen).toBeAttached();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
     await expectDesktopShelfOrder(page, 'ltr');
+    await page.keyboard.press('ArrowLeft');
+    await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '14');
+    await page.keyboard.press('ArrowRight');
+    await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '13');
     await changeLanguage('ar');
     await expect(fullscreen).toBeAttached();
     await expectDesktopShelfOrder(page, 'rtl');
-    await expect(page.locator('main .swiper-slide-active')).toHaveAttribute('data-swiper-slide-index', '13');
+    await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '13');
 });
 
 test('the left-to-right shelf follows the current verse and uses the existing dark theme', async ({ page }) => {
@@ -1061,9 +1102,9 @@ test('the left-to-right shelf follows the current verse and uses the existing da
     await page.locator('#next-page-btn').click();
     await expect(page.locator('.shelf-location')).toContainText('Page 5');
     await expect(page.locator('.shelf-context [data-shelf-context-ayah]')).not.toHaveAttribute('data-shelf-context-ayah', '18');
-    await page.keyboard.press('ArrowLeft');
-    await expect(page.locator('.shelf-location')).toContainText('Page 4');
     await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.shelf-location')).toContainText('Page 4');
+    await page.keyboard.press('ArrowLeft');
     await expect(page.locator('.shelf-location')).toContainText('Page 5');
     await expect(category(page, 'reading')).toBeVisible();
 });

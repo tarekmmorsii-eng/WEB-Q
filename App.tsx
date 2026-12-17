@@ -956,11 +956,14 @@ export default function App() {
   const [showUi, setShowUi] = useState(true);
   const [hasReadingZoom, setReadingZoom] = useState(false);
   const [hasFullscreenReadingZoom, setFullscreenReadingZoom] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
+  const [isViewportFullscreen, setViewportFullscreen] = useState(false);
+  const fullscreenRequestPending = useRef(false);
   const desktopShelfViewport = useDesktopWebShelf();
   const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
   const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
   const desktopShelfLayout = !isNative && !mobileWeb;
+  const isFullscreen = isBrowserFullscreen || (desktopShelfLayout && isViewportFullscreen);
   const desktopFullscreen = desktopShelfLayout && isFullscreen;
   const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
   const isEnlargedReading = desktopFullscreen ? hasFullscreenReadingZoom : hasReadingZoom;
@@ -1729,39 +1732,50 @@ export default function App() {
     };
   }, [finishShelfTour]);
 
-  const toggleFullScreen = useCallback(() => {
-    const doc = document as any;
-    const docEl = document.documentElement as any;
+  const exitViewportFullscreen = useCallback(() => {
+    setViewportFullscreen(false);
+    setFullscreenReadingZoom(false);
+  }, []);
 
-    const isCurrentlyFullscreen = doc.fullscreenElement ||
+  useEffect(() => {
+    if (!desktopShelfLayout && isViewportFullscreen) exitViewportFullscreen();
+  }, [desktopShelfLayout, isViewportFullscreen, exitViewportFullscreen]);
+
+  const toggleFullScreen = useStableCallback(async () => {
+    if (fullscreenRequestPending.current) return;
+    if (isViewportFullscreen) {
+      exitViewportFullscreen();
+      return;
+    }
+
+    const doc = document as any;
+    const root = document.documentElement as any;
+    const browserFullscreen = doc.fullscreenElement ||
       doc.webkitFullscreenElement ||
       doc.mozFullScreenElement ||
       doc.msFullscreenElement;
 
-    if (!isCurrentlyFullscreen) {
-      // Enter fullscreen
-      if (docEl.requestFullscreen) {
-        docEl.requestFullscreen();
-      } else if (docEl.webkitRequestFullscreen) {
-        docEl.webkitRequestFullscreen();
-      } else if (docEl.mozRequestFullScreen) {
-        docEl.mozRequestFullScreen();
-      } else if (docEl.msRequestFullscreen) {
-        docEl.msRequestFullscreen();
+    fullscreenRequestPending.current = true;
+    try {
+      if (browserFullscreen) {
+        const exit = doc.exitFullscreen ?? doc.webkitExitFullscreen ?? doc.mozCancelFullScreen ?? doc.msExitFullscreen;
+        await exit?.call(doc);
+        return;
       }
-    } else {
-      // Exit fullscreen
-      if (doc.exitFullscreen) {
-        doc.exitFullscreen();
-      } else if (doc.webkitExitFullscreen) {
-        doc.webkitExitFullscreen();
-      } else if (doc.mozCancelFullScreen) {
-        doc.mozCancelFullScreen();
-      } else if (doc.msExitFullscreen) {
-        doc.msExitFullscreen();
+
+      const request = root.requestFullscreen ?? root.webkitRequestFullscreen ?? root.mozRequestFullScreen ?? root.msRequestFullscreen;
+      if (doc.fullscreenEnabled !== false && request) {
+        await request.call(root);
+        return;
       }
+      if (desktopShelfLayout) setViewportFullscreen(true);
+    } catch (error) {
+      if (!browserFullscreen && desktopShelfLayout) setViewportFullscreen(true);
+      else console.error('Unable to change fullscreen mode', error);
+    } finally {
+      fullscreenRequestPending.current = false;
     }
-  }, []);
+  });
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -1772,7 +1786,7 @@ export default function App() {
         doc.mozFullScreenElement ||
         doc.msFullscreenElement
       );
-      setIsFullscreen(active);
+      setIsBrowserFullscreen(active);
       if (!active) setFullscreenReadingZoom(false);
     };
 
@@ -2786,7 +2800,8 @@ export default function App() {
       event.preventDefault();
       return;
     }
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const exitingViewportFullscreen = event.key === 'Escape' && desktopFullscreen && isViewportFullscreen;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && !exitingViewportFullscreen) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
     if (isWebMutashabihatQuizOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs) return;
     if (!dockWebTools && (isSearchOpen || isIndexOpen || isSettingsOpen)) return;
@@ -2796,9 +2811,12 @@ export default function App() {
         focused?.closest('input, textarea, select, dialog, [role="dialog"], [role="alertdialog"], [role="slider"], [role="tablist"]')) return;
     if (showWebShelf && document.querySelector('dialog[open], [aria-modal="true"]')) return;
 
-    const nextKey = showWebShelf && !isRTL ? 'ArrowRight' : 'ArrowLeft';
     event.preventDefault();
-    if (event.key === nextKey) handleNextPage();
+    if (exitingViewportFullscreen) {
+      exitViewportFullscreen();
+      return;
+    }
+    if (event.key === 'ArrowLeft') handleNextPage();
     else handlePrevPage();
   });
 
@@ -3025,23 +3043,6 @@ export default function App() {
     handleUiInteraction();
   };
 
-  // Swiper handles touch navigation natively, no need for manual touch state.
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen()
-        .then(() => setIsFullscreen(true))
-        .catch(e => {
-          console.error(`Error attempting to enable fullscreen mode: ${e.message} (${e.name})`);
-        });
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen()
-          .then(() => setIsFullscreen(false))
-          .catch(e => console.error(e));
-      }
-    }
-  };
-
   const currentTheme = getThemeById(settings.theme);
 
   const handleMouseEnterUi = useCallback(() => {
@@ -3248,7 +3249,7 @@ export default function App() {
       onClick: () => setIsMemorizationStatsOpen(true) },
     share: { id: 'share', shortcut: 'share', label: t.shareWebsite, icon: Share2, dialog: true, onClick: handleOpenShare },
     fullscreen: { id: 'fullscreen', shortcut: 'fullscreen', label: isFullscreen ? t.exitFullscreen : t.fullscreen,
-      icon: isFullscreen ? Minimize : Maximize, onClick: toggleFullscreen },
+      icon: isFullscreen ? Minimize : Maximize, onClick: toggleFullScreen },
     previous: { id: 'previous-page', shortcut: 'page-navigation', label: readingLabels.previous,
       icon: isRTL ? ChevronRight : ChevronLeft, disabled: currentPage <= 1, onClick: handlePrevPage },
     next: { id: 'next-page', shortcut: 'page-navigation', label: readingLabels.next,
@@ -3280,7 +3281,7 @@ export default function App() {
       shelfIndex, readingActions.search,
       { id: 'tajweed', label: webEditionLabels[language].tajweed, icon: BookOpen, active: readingEditions.tajweed, onClick: readingEditions.toggleTajweed },
       { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: showInlineTafsir, onClick: () => {
-        if (desktopFullscreen) toggleFullscreen();
+        if (desktopFullscreen) void toggleFullScreen();
         if (!desktopFullscreen || !readingEditions.tafsir) readingEditions.toggleTafsir();
       } },
       readingActions.zoom, readingActions.bookmark, readingActions.prayer,
