@@ -49,9 +49,23 @@
 }
 .mobile-shelf-heading > span { display: block; color: var(--shelf-muted); font-size: .7rem; line-height: 1.3; }
 
-.mobile-shelf-header .shelf-app-download { gap: 6px; padding-inline: 6px; }
+.mobile-shelf-header .shelf-app-download {
+    gap: 6px;
+    max-inline-size: min(15rem, 52%);
+    padding: 0 6px;
+}
 .mobile-shelf-header .shelf-app-download-icon { inline-size: 30px; block-size: 30px; }
-.mobile-shelf-header .shelf-app-download-label strong { font-size: .74rem; }
+.mobile-shelf-header .shelf-app-download-label { gap: 0; }
+.mobile-shelf-header .shelf-app-download-label strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: .74rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.mobile-shelf-header .shelf-app-download-label bdi { line-height: 1; }
 .mobile-shelf-header .shelf-app-download-arrow { display: none; }
 
 .mobile-shelf-drawer {
