@@ -954,16 +954,18 @@ export default function App() {
   }, [ayahAudio, startPagePlayback, selectedReciterId, audioSettings]);
 
   const [showUi, setShowUi] = useState(true);
-  const [hasReadingZoom, setIsEnlargedReading] = useState(false);
+  const [hasReadingZoom, setReadingZoom] = useState(false);
+  const [hasFullscreenReadingZoom, setFullscreenReadingZoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const desktopShelfViewport = useDesktopWebShelf();
   const tabletSafari = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
   const mobileWeb = !isNative && (!desktopShelfViewport || tabletSafari || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
   const desktopShelfLayout = !isNative && !mobileWeb;
-  const fitFullscreenPage = desktopShelfLayout && isFullscreen;
+  const desktopFullscreen = desktopShelfLayout && isFullscreen;
   const readingEditions = useWebReadingEditions(currentPage, settings.language as Language);
-  const isEnlargedReading = hasReadingZoom && !fitFullscreenPage;
-  const showInlineTafsir = readingEditions.tafsir && !fitFullscreenPage;
+  const isEnlargedReading = desktopFullscreen ? hasFullscreenReadingZoom : hasReadingZoom;
+  const setIsEnlargedReading = desktopFullscreen ? setFullscreenReadingZoom : setReadingZoom;
+  const showInlineTafsir = readingEditions.tafsir && !desktopFullscreen;
   const [tajweedLearningScreen, setTajweedLearningScreen] = useState<TajweedLearningScreen | null>(null);
   const [tajweedWitness, setTajweedWitness] = useState<LessonPassage | null>(null);
   const witnessTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -1764,12 +1766,14 @@ export default function App() {
   useEffect(() => {
     const handleFullscreenChange = () => {
       const doc = document as any;
-      setIsFullscreen(!!(
+      const active = !!(
         doc.fullscreenElement ||
         doc.webkitFullscreenElement ||
         doc.mozFullScreenElement ||
         doc.msFullscreenElement
-      ));
+      );
+      setIsFullscreen(active);
+      if (!active) setFullscreenReadingZoom(false);
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -2030,6 +2034,11 @@ export default function App() {
     handleUiInteraction();
   };
 
+  const toggleWebReadingView = () => {
+    setIsEnlargedReading(!isEnlargedReading);
+    handleUiInteraction();
+  };
+
   const toggleDarkMode = () => {
     setSettings(prev => {
       const newThemeId = getThemeById(prev.theme).isDark ? 'classic-mushaf' : 'calm-night';
@@ -2218,7 +2227,7 @@ export default function App() {
       main.removeEventListener('touchend', onTouchEnd);
       main.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [handleUiInteraction, openSwipeUpPreferences, swipeUpOpensSettings]);
+  }, [handleUiInteraction, openSwipeUpPreferences, setIsEnlargedReading, swipeUpOpensSettings]);
 
   const playPageFlipSound = () => {
     if (!settings.soundEnabled) return;
@@ -3220,14 +3229,7 @@ export default function App() {
   const readingActions = {
     showAll: { id: 'show-all', label: t.showAll, icon: Eye, onClick: () => handleSetMode(ViewMode.SHOW_ALL, 0) },
     zoom: { id: 'zoom', label: isEnlargedReading ? readingLabels.original : readingLabels.open, icon: ZoomIn,
-      active: isEnlargedReading, onClick: () => {
-        if (isEnlargedReading) exitWebReadingView();
-        else {
-          if (fitFullscreenPage) toggleFullscreen();
-          setIsEnlargedReading(true);
-          handleUiInteraction();
-        }
-      } },
+      active: isEnlargedReading, onClick: toggleWebReadingView },
     search: { id: 'search', label: t.search, icon: Search, dialog: true, onClick: () => setIsSearchOpen(true) },
     prayer: { id: 'prayer', label: t.prayerMode, icon: CircleDot, active: settings.prayerMode,
       onClick: () => setSettings(previous => ({ ...previous, prayerMode: !previous.prayerMode })) },
@@ -3278,8 +3280,8 @@ export default function App() {
       shelfIndex, readingActions.search,
       { id: 'tajweed', label: webEditionLabels[language].tajweed, icon: BookOpen, active: readingEditions.tajweed, onClick: readingEditions.toggleTajweed },
       { id: 'tafsir', label: mushafTafsirControls[language][0], icon: ScrollText, active: showInlineTafsir, onClick: () => {
-        if (fitFullscreenPage) toggleFullscreen();
-        if (!fitFullscreenPage || !readingEditions.tafsir) readingEditions.toggleTafsir();
+        if (desktopFullscreen) toggleFullscreen();
+        if (!desktopFullscreen || !readingEditions.tafsir) readingEditions.toggleTafsir();
       } },
       readingActions.zoom, readingActions.bookmark, readingActions.prayer,
       { id: 'reading-settings', label: webSettingsLabels[language].reading, icon: BookOpenText, dialog: true,
@@ -3486,6 +3488,7 @@ export default function App() {
     <WebShelfReadingHeading t={t} language={language} page={currentPage}
       title={currentSurahTitle} juz={firstAyahOnPage?.juz}
       actions={[
+        ...(supportsFullscreen && !desktopFullscreen ? [readerShortcuts.fullscreen] : []),
         shelfIndex,
         readingActions.search,
         { ...readingActions.zoom, elementId: 'enlarged-reading-toggle' },
@@ -3518,7 +3521,7 @@ export default function App() {
         data-mushaf-viewport
         data-web-shelf={showWebShelf || undefined}
         data-mobile-shelf={mobileShelf || undefined}
-        data-desktop-fullscreen={showWebShelf && fitFullscreenPage || undefined}
+        data-desktop-fullscreen={showWebShelf && desktopFullscreen || undefined}
         data-web-shelf-theme={showWebShelf ? currentTheme.id : undefined}
         data-dialog-high-contrast={currentTheme.id === HIGH_CONTRAST_THEME_ID || undefined}
         onPointerDownCapture={mobileShelf ? keepMobileRecitationPlayerVisible : undefined}
@@ -3595,8 +3598,8 @@ export default function App() {
             tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
             tajweed={tajweedControls} />
         ) : showWebShelf ? (
-          <WebShelfHeader t={t} language={language} fullscreenExit={fitFullscreenPage ? readerShortcuts.fullscreen : undefined}>
-            {fitFullscreenPage && <>{shelfReadingHeading}{shelfPagination}</>}
+          <WebShelfHeader t={t} language={language} fullscreenExit={desktopFullscreen ? readerShortcuts.fullscreen : undefined}>
+            {desktopFullscreen && <>{shelfReadingHeading}{shelfPagination}</>}
           </WebShelfHeader>
         ) : <Header
           currentMode={viewMode}
@@ -3624,7 +3627,7 @@ export default function App() {
           </div>
         )}
         <div className={showWebShelf ? "shelf-reader" : "contents"} dir={showWebShelf ? t.dir : undefined}>
-        {showWebShelf && !mobileShelf && !fitFullscreenPage && shelfReadingHeading}
+        {showWebShelf && !mobileShelf && !desktopFullscreen && shelfReadingHeading}
         {showInlineTafsir && !readingEditions.edition && (
           <div role="status" data-web-tafsir-status className="px-2 text-xs text-[var(--text-secondary)]">
             {readingEditions.tafsirError ? t.dataError : t.loadingTexts}
@@ -3724,7 +3727,7 @@ export default function App() {
             {readerAudioPlayer}
           </WebMobileRecitationPlayer>
         )}
-        {showWebShelf && !fitFullscreenPage && (
+        {showWebShelf && !desktopFullscreen && (
           <div className="shelf-reader-pages" dir={t.dir}>
             {shelfPagination}
           </div>
@@ -4133,10 +4136,7 @@ export default function App() {
           onOpenSearch={() => setIsSearchOpen(true)}
           notificationUnreadCount={totalUnread}
           isEnlargedReading={isEnlargedReading}
-          onToggleEnlargedReading={() => {
-            if (isEnlargedReading) exitWebReadingView();
-            else { setIsEnlargedReading(true); handleUiInteraction(); }
-          }}
+          onToggleEnlargedReading={toggleWebReadingView}
         />}
 
         <InAppNotificationsModal
@@ -4667,7 +4667,7 @@ export default function App() {
 
         {/* Fullscreen Exit Button - Hide when overlays are open */}
         {
-          isFullscreen && !(showWebShelf && fitFullscreenPage) &&
+          isFullscreen && !(showWebShelf && desktopFullscreen) &&
           !isIndexOpen && !isSettingsOpen && !isSearchOpen && !isMemorizationStatsOpen && !isNotificationOpen && (
             <FullscreenExitButton
               onDismiss={toggleFullScreen}

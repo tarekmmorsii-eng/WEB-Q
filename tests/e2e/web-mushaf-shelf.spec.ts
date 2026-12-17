@@ -455,6 +455,55 @@ test('desktop fullscreen moves reading and page controls to the header and fits 
     await expect(slide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
 });
 
+test('the desktop reading toolbar opens fullscreen and keeps enlarged reading inside it', async ({ page }) => {
+    await page.setViewportSize({ width: 1121, height: 768 });
+    await openMushaf(page);
+    const tools = page.locator('.shelf-reader .shelf-reading-actions');
+    const enterFullscreen = tools.getByRole('button', { name: 'ملء الشاشة', exact: true });
+    const header = page.locator('.shelf-header');
+    const fullscreen = page.locator('[data-desktop-fullscreen]');
+    const zoom = header.locator('[data-shelf-action="zoom"]');
+    const enlarged = page.locator('[data-enlarged-reading]');
+    const activeSlide = page.locator('main .swiper-slide-active');
+    const isFullscreen = () => page.evaluate(() => document.fullscreenElement === document.documentElement);
+
+    await expect(tools.locator('button').first()).toHaveAttribute('data-shelf-action', 'fullscreen');
+    await enterFullscreen.click();
+    await expect(fullscreen).toBeAttached();
+    await zoom.click();
+    await expect(enlarged).toBeVisible();
+    expect(await isFullscreen()).toBe(true);
+    await enlarged.getByRole('button', { name: 'تكبير الخط', exact: true }).click();
+    await expect(enlarged.locator('output')).toHaveText('106%');
+    await expect.poll(() => enlarged.locator('.enlarged-reading-scroll').evaluate(element => {
+        element.scrollTop = 100;
+        return element.scrollTop;
+    })).toBeGreaterThan(0);
+    await header.locator('#next-page-btn').click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('5');
+
+    await zoom.click();
+    await expect(enlarged).toHaveCount(0);
+    expect(await isFullscreen()).toBe(true);
+    await expect(activeSlide).toHaveAttribute('data-swiper-slide-index', '4');
+    await expect(activeSlide.locator('.qpc-v2-line').last()).toBeInViewport({ ratio: .99 });
+
+    await zoom.click();
+    await expect(enlarged).toBeVisible();
+    await header.getByRole('button', { name: 'خروج من ملء الشاشة', exact: true }).click();
+    await expect(fullscreen).toHaveCount(0);
+    await expect(enlarged).toHaveCount(0);
+
+    await tools.getByRole('button', { name: 'قراءة مكبّرة', exact: true }).click();
+    await expect(enlarged).toBeVisible();
+    await enterFullscreen.click();
+    await expect(fullscreen).toBeAttached();
+    await expect(enlarged).toHaveCount(0);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(fullscreen).toHaveCount(0);
+    await expect(enlarged).toBeVisible();
+});
+
 test('the desktop shelf keeps reading tools alongside the same page and opens real review and backup tools', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openMushaf(page);

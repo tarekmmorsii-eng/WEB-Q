@@ -378,6 +378,25 @@
 
 .shelf-reader-pages { grid-area: pages; }
 
+[data-web-shelf]:not([data-mobile-shelf], [data-desktop-fullscreen]) .shelf-reader {
+    container: desktop-reading-column / inline-size;
+}
+
+@container desktop-reading-column (max-width: 36rem) {
+    .shelf-reading-actions { flex: none; gap: 3px; }
+    .shelf-reading-actions .shelf-action:not([data-shelf-action="fullscreen"]) {
+        inline-size: 40px;
+        padding-inline: 0;
+    }
+    .shelf-reading-actions .shelf-action:not([data-shelf-action="fullscreen"]) .shelf-action-label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
 .shelf-reading-heading {
     display: flex;
     flex: none;
