@@ -413,6 +413,11 @@ test('desktop fullscreen moves reading and page controls to the header and fits 
     await fullscreen.click();
     await expect(page.locator('[data-desktop-fullscreen]')).toBeAttached();
     expect(await page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
+    const exit = header.locator('[data-shelf-action="fullscreen"]');
+    const download = header.locator('[data-shelf-action="fullscreen"] + .shelf-app-download');
+    await expect(download).toBeVisible();
+    const [exitBox, downloadBox] = await Promise.all([exit.boundingBox(), download.boundingBox()]);
+    expect(exitBox!.x).toBeGreaterThanOrEqual(downloadBox!.x + downloadBox!.width - 1);
     await expect(header.locator('.shelf-reading-title h1')).toHaveText('سورة البقرة');
     await expect(page.locator('.shelf-workspace .shelf-reading-heading, .shelf-reader-pages')).toHaveCount(0);
     expect(await reader.evaluate(element => element.clientHeight)).toBeGreaterThan(windowedHeight + 80);
@@ -426,7 +431,7 @@ test('desktop fullscreen moves reading and page controls to the header and fits 
     await expectCompletePage(4, 15);
     await header.locator('#next-page-btn').click();
     await expectCompletePage(5, 15);
-    await header.locator('#prev-page-btn').click();
+    await page.keyboard.press('ArrowRight');
     await expectCompletePage(4, 15);
 
     const jumpToPage = async (pageNumber: number) => {
@@ -443,8 +448,10 @@ test('desktop fullscreen moves reading and page controls to the header and fits 
     await jumpToPage(604);
     await expectCompletePage(604, 15);
     await expect(slide.locator('[data-word-surah="114"][data-word-ayah="6"]').last()).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('ArrowLeft');
+    await expectCompletePage(604, 15);
 
-    await header.locator('[data-shelf-action="fullscreen"]').click();
+    await exit.click();
     await expect(page.locator('[data-desktop-fullscreen]')).toHaveCount(0);
     await expect(header.locator('.shelf-fullscreen-controls')).toHaveCount(0);
     await expect(page.locator('.shelf-reader .shelf-reading-heading')).toBeVisible();
@@ -479,7 +486,7 @@ test('the desktop reading toolbar opens fullscreen and keeps enlarged reading in
         element.scrollTop = 100;
         return element.scrollTop;
     })).toBeGreaterThan(0);
-    await header.locator('#next-page-btn').click();
+    await page.keyboard.press('ArrowLeft');
     await expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe('5');
 
     await zoom.click();
@@ -502,6 +509,36 @@ test('the desktop reading toolbar opens fullscreen and keeps enlarged reading in
     await page.evaluate(() => document.exitFullscreen());
     await expect(fullscreen).toHaveCount(0);
     await expect(enlarged).toBeVisible();
+});
+
+test('desktop arrow keys page through the RTL Mushaf beside a docked search and preserve input editing', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openMushaf(page);
+    const heading = page.locator('.shelf-reading-heading');
+    const search = page.locator('[data-search-panel]');
+    const expectPage = (number: number) => expect.poll(() => page.evaluate(() => localStorage.getItem('quran_last_page'))).toBe(String(number));
+
+    await page.keyboard.press('ArrowLeft');
+    await expectPage(5);
+    await page.keyboard.press('ArrowRight');
+    await expectPage(4);
+
+    await heading.locator('[data-shelf-action="search"]').click();
+    await expect(search).toHaveAttribute('aria-modal', 'false');
+    await search.locator('summary').click();
+    const field = search.locator('input[type="text"]');
+    await field.fill('قرآن');
+    await field.evaluate((input: HTMLInputElement) => input.setSelectionRange(2, 2));
+    await field.press('ArrowLeft');
+    expect(await field.evaluate((input: HTMLInputElement) => input.selectionStart)).not.toBe(2);
+    await expectPage(4);
+
+    await heading.locator('h1').click();
+    await page.keyboard.press('ArrowLeft');
+    await expectPage(5);
+    await page.keyboard.press('ArrowRight');
+    await expectPage(4);
+    await expect(search).toBeVisible();
 });
 
 test('the desktop shelf keeps reading tools alongside the same page and opens real review and backup tools', async ({ page }) => {
@@ -925,5 +962,9 @@ test('the left-to-right shelf follows the current verse and uses the existing da
     await page.locator('#next-page-btn').click();
     await expect(page.locator('.shelf-location')).toContainText('Page 5');
     await expect(page.locator('.shelf-context [data-shelf-context-ayah]')).not.toHaveAttribute('data-shelf-context-ayah', '18');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.shelf-location')).toContainText('Page 4');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.shelf-location')).toContainText('Page 5');
     await expect(category(page, 'reading')).toBeVisible();
 });

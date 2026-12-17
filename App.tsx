@@ -2775,39 +2775,37 @@ export default function App() {
     }
   };
 
+  const handleReaderKeyDown = useStableCallback((event: KeyboardEvent) => {
+    if (shelfTourOpen || event.defaultPrevented) return;
+    if (event.key === 'Escape' && desktopWordMeaning) {
+      closeDesktopWordMeaning();
+      event.preventDefault();
+      return;
+    }
+    if (event.key === 'Escape' && recordingVerse && dismissDialogStep('recorder')) {
+      event.preventDefault();
+      return;
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+    if (isWebMutashabihatQuizOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs) return;
+    if (!dockWebTools && (isSearchOpen || isIndexOpen || isSettingsOpen)) return;
+
+    const focused = document.activeElement;
+    if ((focused instanceof HTMLElement && focused.isContentEditable) ||
+        focused?.closest('input, textarea, select, dialog, [role="dialog"], [role="alertdialog"], [role="slider"], [role="tablist"]')) return;
+    if (showWebShelf && document.querySelector('dialog[open], [aria-modal="true"]')) return;
+
+    const nextKey = showWebShelf && !isRTL ? 'ArrowRight' : 'ArrowLeft';
+    event.preventDefault();
+    if (event.key === nextKey) handleNextPage();
+    else handlePrevPage();
+  });
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (shelfTourOpen) return;
-      if (!e.defaultPrevented && e.key === 'Escape' && desktopWordMeaning) {
-        closeDesktopWordMeaning();
-        e.preventDefault();
-        return;
-      }
-      if (!e.defaultPrevented && e.key === 'Escape' && recordingVerse && dismissDialogStep('recorder')) {
-        e.preventDefault();
-        return;
-      }
-      if (
-        document.activeElement?.tagName === 'INPUT' ||
-        document.activeElement?.tagName === 'TEXTAREA' ||
-        e.defaultPrevented || isWebMutashabihatQuizOpen || tajweedLearningScreen || recordingVerse || recordings || reciterSurahs ||
-        isSearchOpen ||
-        isIndexOpen ||
-        isSettingsOpen
-      ) {
-        return;
-      }
-
-      if (e.key === 'ArrowRight') {
-        handlePrevPage();
-      } else if (e.key === 'ArrowLeft') {
-        handleNextPage();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, isSearchOpen, isIndexOpen, isSettingsOpen, isEnlargedReading, isWebMutashabihatQuizOpen, tajweedLearningScreen, recordingVerse, recordings, reciterSurahs, desktopWordMeaning, closeDesktopWordMeaning, shelfTourOpen]);
+    window.addEventListener('keydown', handleReaderKeyDown);
+    return () => window.removeEventListener('keydown', handleReaderKeyDown);
+  }, [handleReaderKeyDown]);
 
   // Check if current page is bookmarked
   const isPageBookmarked = pageBookmarks.some(b => b.page === currentPage);

@@ -103,8 +103,8 @@ export function WebShelfHeader({ t, language, fullscreenExit, children }: {
                 <img className="shelf-brand-mark" src="/icons/icon-96.webp" alt="" width={42} height={42} />
                 <strong>{t.mushafAlMurajaa}</strong>
             </div>
-            {fullscreenExit && <ShelfButton action={fullscreenExit} dir={t.dir} variant="outline" showLabelTooltip />}
             {children && <div className="shelf-fullscreen-controls">{children}</div>}
+            {fullscreenExit && <ShelfButton action={fullscreenExit} dir={t.dir} variant="outline" showLabelTooltip />}
             <ShelfAppDownload label={webMushafShelfText(language).downloadApp} />
         </header>
     );

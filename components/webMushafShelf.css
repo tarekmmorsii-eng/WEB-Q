@@ -588,7 +588,10 @@
 }
 
 [data-desktop-fullscreen] .shelf-header > .shelf-action { flex: none; max-inline-size: 13rem; }
-[data-desktop-fullscreen] .shelf-header > .shelf-app-download { max-inline-size: min(21vw, 12rem); }
+[data-desktop-fullscreen] .shelf-header > .shelf-app-download {
+    max-inline-size: min(21vw, 12rem);
+    margin-inline-start: 0;
+}
 
 .shelf-fullscreen-controls {
     container: fullscreen-controls / inline-size;
