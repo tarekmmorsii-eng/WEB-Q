@@ -3570,7 +3570,7 @@ export default function App() {
             tourCategory={shelfTourItem?.id === 'verse' ? undefined : shelfTourItem?.category}
             tajweed={tajweedControls} />
         ) : showWebShelf ? (
-          <WebShelfHeader t={t} />
+          <WebShelfHeader t={t} language={language} />
         ) : <Header
           currentMode={viewMode}
           setMode={handleSetMode}

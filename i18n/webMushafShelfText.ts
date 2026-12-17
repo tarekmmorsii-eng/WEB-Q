@@ -73,8 +73,46 @@ const readingActionLabels: Partial<Record<Language, { pageBookmark: string; reci
     en: { pageBookmark: 'Bookmark this page', recitationPlayer: 'Recitation player' },
 };
 
+const downloadAppLabels: Record<Language, string> = {
+    ar: 'حمّل التطبيق',
+    en: 'Get the app',
+    am: 'መተግበሪያውን ያግኙ',
+    bn: 'অ্যাপ ডাউনলোড করুন',
+    bs: 'Preuzmi aplikaciju',
+    de: 'App herunterladen',
+    es: 'Descargar la app',
+    fa: 'دانلود برنامه',
+    fr: 'Télécharger l’appli',
+    ha: 'Sauke manhajar',
+    hi: 'ऐप डाउनलोड करें',
+    id: 'Unduh aplikasi',
+    ja: 'アプリを入手',
+    kk: 'Қолданбаны жүктеу',
+    ko: '앱 다운로드',
+    ku: 'Sepanê dakêşin',
+    ms: 'Muat turun aplikasi',
+    om: 'Appicha buufadhu',
+    ru: 'Скачать приложение',
+    rw: 'Kuramo porogaramu',
+    si: 'යෙදුම බාගන්න',
+    sq: 'Shkarko aplikacionin',
+    sw: 'Pakua programu',
+    ta: 'செயலியைப் பதிவிறக்கவும்',
+    tl: 'I-download ang app',
+    tr: 'Uygulamayı indir',
+    ur: 'ایپ ڈاؤن لوڈ کریں',
+    uz: 'Ilovani yuklab olish',
+    vi: 'Tải ứng dụng',
+    yo: 'Gba ohun èlò náà',
+    zh: '下载应用',
+};
+
 export function webMushafShelfText(language: Language) {
     const [reading, review, audio, library, nowReading, shortcuts] = labels[language] ?? labels.en;
     const [siteTools, bookmarks] = navigationLabels[language] ?? navigationLabels.en;
-    return { reading, review, audio, library, nowReading, shortcuts, siteTools, bookmarks, ...readingActionLabels[language] };
+    return {
+        reading, review, audio, library, nowReading, shortcuts, siteTools, bookmarks,
+        downloadApp: downloadAppLabels[language] ?? downloadAppLabels.en,
+        ...readingActionLabels[language]
+    };
 }

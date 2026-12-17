@@ -49,6 +49,11 @@
 }
 .mobile-shelf-heading > span { display: block; color: var(--shelf-muted); font-size: .7rem; line-height: 1.3; }
 
+.mobile-shelf-header .shelf-app-download { gap: 6px; padding-inline: 6px; }
+.mobile-shelf-header .shelf-app-download-icon { inline-size: 30px; block-size: 30px; }
+.mobile-shelf-header .shelf-app-download-label strong { font-size: .74rem; }
+.mobile-shelf-header .shelf-app-download-arrow { display: none; }
+
 .mobile-shelf-drawer {
     position: fixed;
     inset-block: 0;

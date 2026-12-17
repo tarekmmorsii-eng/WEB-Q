@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Archive, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Headphones, Layers3, Menu, Wrench, X, type LucideIcon } from 'lucide-react';
+import { Archive, ArrowUpRight, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Download, Headphones, Layers3, Menu, Wrench, X, type LucideIcon } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import { readingControlsText } from '../i18n/readingControlsText';
 import { webMushafShelfText } from '../i18n/webMushafShelfText';
@@ -76,13 +76,28 @@ function ShelfButton({ action, dir, variant }: {
     );
 }
 
-export function WebShelfHeader({ t }: { t: Translations }) {
+function ShelfAppDownload({ label }: { label: string }) {
+    return (
+        <a className="shelf-app-download" href="https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app"
+            target="_blank" rel="noopener noreferrer">
+            <span className="shelf-app-download-icon"><Download size={17} aria-hidden="true" /></span>
+            <span className="shelf-app-download-label">
+                <strong>{label}</strong>
+                <bdi dir="ltr" lang="en">Google Play</bdi>
+            </span>
+            <ArrowUpRight className="shelf-app-download-arrow" size={16} aria-hidden="true" />
+        </a>
+    );
+}
+
+export function WebShelfHeader({ t, language }: { t: Translations; language: Language }) {
     return (
         <header id="mushaf-controls-header" className="shelf-header" dir={t.dir} data-shelf-controls>
             <div className="shelf-brand">
                 <img className="shelf-brand-mark" src="/icons/icon-96.webp" alt="" width={42} height={42} />
                 <strong>{t.mushafAlMurajaa}</strong>
             </div>
+            <ShelfAppDownload label={webMushafShelfText(language).downloadApp} />
         </header>
     );
 }
@@ -119,6 +134,7 @@ export function WebMobileShelf({ t, language, title, juz, groups, drawerRef, taj
                 <h1>{title ?? t.mushafAlMurajaa}</h1>
                 {juz && <span>{t.juz} {formatNumber(juz, language)}</span>}
             </div>
+            <ShelfAppDownload label={text.downloadApp} />
             <dialog ref={drawerRef} id="mobile-mushaf-shelf" className="mobile-shelf-drawer" dir={t.dir}
                 open={tourCategory ? true : undefined} inert={!!tourCategory}
                 aria-labelledby="mobile-shelf-title" onClose={() => setOpen(false)}
