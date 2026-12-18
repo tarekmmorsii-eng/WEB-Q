@@ -1,5 +1,6 @@
 import { getWebTajweedWordFont, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
 import { getWebTafsirPassage, type WebTafsirEdition } from '../services/webMushafTafsir';
+import AyahPronunciation, { hasAyahPronunciation } from './AyahTransliteration';
 import { guideTafsirAyahUnavailable } from '../i18n/guideTafsirText';
 import { useWordReviews, wordReviewKey } from '../services/wordReview';
 
@@ -1580,24 +1581,38 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             });
             previous = verse;
         }
-        return blocks;
+        return { blocks, hiddenVerses };
     }, [webReadingTafsir, pageData, mode, isHidden]);
 
     const renderWebTafsir = (word: AdaptedWord) => {
-        if (!word.isEnd || !webReadingTafsir) return null;
+        if (!word.isEnd || !webReadingTafsir || !webCommentary) return null;
         const verseKey = word.surah + ':' + word.ayah;
-        const block = webCommentary?.get(verseKey);
-        if (!block || block.hidden) return null;
-        const passage = block.passage === undefined ? undefined : webReadingTafsir.passages[block.passage];
-        const label = block.first === word.ayah ? formatNumber(word.ayah, language)
-            : `${formatNumber(block.first, language)}–${formatNumber(word.ayah, language)}`;
+        const block = webCommentary.blocks.get(verseKey);
+        const showPronunciation = isActive && !webCommentary.hiddenVerses.has(verseKey)
+            && hasAyahPronunciation(language, word.surah, word.ayah);
+        const tafsir = block && !block.hidden ? block : undefined;
+        if (!showPronunciation && !tafsir) return null;
+        const passage = tafsir?.passage === undefined ? undefined : webReadingTafsir.passages[tafsir.passage];
+        const ayahLabel = formatNumber(word.ayah, language);
+        const label = tafsir && tafsir.first !== word.ayah
+            ? `${formatNumber(tafsir.first, language)}–${ayahLabel}`
+            : ayahLabel;
         return (
-            <article key={verseKey} data-web-tafsir-verse={verseKey} className="web-tafsir-card"
-                lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
-                <h3>{t.tafsirAyah} · {label}</h3>
-                <p>{passage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
-                {passage?.footnotes && <p className="web-tafsir-footnotes">{passage.footnotes}</p>}
-            </article>
+            <React.Fragment key={verseKey}>
+                {showPronunciation && (
+                    <div className="web-tafsir-pronunciation">
+                        <AyahPronunciation language={language} surah={word.surah} ayah={word.ayah} />
+                    </div>
+                )}
+                {tafsir && (
+                    <article data-web-tafsir-verse={verseKey} className="web-tafsir-card"
+                        lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
+                        <h3>{t.tafsirAyah} · {label}</h3>
+                        <p>{passage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
+                        {passage?.footnotes && <p className="web-tafsir-footnotes">{passage.footnotes}</p>}
+                    </article>
+                )}
+            </React.Fragment>
         );
     };
 

@@ -1,13 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-async function openReader(page: Page, location: number) {
-    await page.addInitScript(startPage => {
+const turkishPronunciation = JSON.parse(readFileSync(new URL('../../src/assets/turkish-transliteration.json', import.meta.url), 'utf8')) as string[][];
+
+async function openReader(page: Page, location: number, language = 'ar') {
+    await page.addInitScript(({ startPage, language }) => {
         localStorage.setItem('hasSeenTour', 'true');
         localStorage.setItem('quran_language_selected', 'true');
         localStorage.setItem('quran_last_page', String(startPage));
-        localStorage.setItem('quran_app_settings', JSON.stringify({ language: 'ar', theme: 'classic-mushaf' }));
+        localStorage.setItem('quran_app_settings', JSON.stringify({ language, theme: 'classic-mushaf' }));
         localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
-    }, location);
+    }, { startPage: location, language });
     await page.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
     await page.goto('/');
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
@@ -80,6 +83,26 @@ test('keeps Tafsir and reading magnification independent', async ({ page }) => {
     await chooseEdition(page, 'tafsir');
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-word-surah="1"]').first()).toBeVisible();
+});
+
+test('shows Turkish pronunciation with Tafsir in both reading sizes', async ({ page }) => {
+    await openReader(page, 1, 'tr');
+    const active = page.locator('.swiper-slide-active');
+    const pronunciation = '[data-ayah-transliteration="1:2"]';
+    const tafsir = '[data-web-tafsir-verse="1:2"]';
+    await expect(active.locator(pronunciation)).toHaveCount(0);
+    await chooseEdition(page, 'tafsir');
+    await expect(active.locator(pronunciation)).toBeVisible();
+    await expect(active.locator(pronunciation)).toHaveText(turkishPronunciation[0][1]);
+    await expect(active.locator(tafsir)).toHaveAttribute('lang', 'tr');
+
+    await page.locator('#enlarged-reading-toggle').click();
+    const magnified = page.locator('[data-enlarged-reading]');
+    await expect(magnified.locator(pronunciation)).toBeVisible();
+    await expect(magnified.locator(tafsir)).toBeVisible();
+    await page.locator('#enlarged-reading-toggle').click();
+    await chooseEdition(page, 'tafsir');
+    await expect(active.locator(pronunciation)).toHaveCount(0);
 });
 
 test('opens the reference Tajweed lessons, changes language, and completes a rule quiz', async ({ page }) => {

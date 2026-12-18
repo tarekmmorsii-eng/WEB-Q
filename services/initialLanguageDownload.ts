@@ -1,5 +1,5 @@
 import { getTranslation, getWbwData, saveTranslation, saveWbwData } from './translationStorageService';
-import { TRANSLATION_EDITIONS, getAlQuranCloudUrl } from '../utils/translationMapper';
+import { TRANSLATION_EDITIONS, getAlQuranCloudUrl, getFawazAhmedSurahUrl } from '../utils/translationMapper';
 
 export class WordMeaningsDownloadError extends Error {
     constructor(cause: unknown) {
@@ -18,6 +18,64 @@ async function json(url: string) {
         if (!response.ok) throw new Error(`Download failed: ${response.status}`);
         return await response.json();
     } finally { clearTimeout(timer); }
+}
+
+type CloudTranslation = {
+    surahs: { number: number; ayahs: { numberInSurah: number; text: string }[] }[];
+};
+type PublishedVerse = { chapter: number; verse: number; text: string };
+
+// Restore known blank rows from the same translators' published texts, as in Android 1.10 (19).
+const missingCloudVerses: Partial<Record<string, {
+    surah: number;
+    ayah: number;
+    url: string;
+    sha256: string;
+    read: (response: any) => PublishedVerse | undefined;
+}>> = {
+    'ko.korean': {
+        surah: 40, ayah: 81,
+        url: 'https://quranenc.com/api/v1/translation/aya/korean_hamid/40/81',
+        sha256: '45f8818b984988a0db0aabaa24494848859b3ac4e911bcc7cb6d3d7a5219b4d6',
+        read: response => {
+            const row = response?.result;
+            return row && { chapter: Number(row.sura), verse: Number(row.aya), text: row.translation };
+        },
+    },
+    'ku.asan': {
+        surah: 108, ayah: 3,
+        url: getFawazAhmedSurahUrl('kur-burhanmuhammada', 108),
+        sha256: '53a929e3bfed05778fe9c1dbdae4c590073802944cd75703a062989fe05aa372',
+        read: response => response?.chapter?.find((row: PublishedVerse) => row.chapter === 108 && row.verse === 3),
+    },
+};
+
+export async function downloadAlQuranCloudTranslation(editionId: string): Promise<CloudTranslation> {
+    const response = await json(getAlQuranCloudUrl(editionId));
+    if (response?.code !== 200 || !Array.isArray(response.data?.surahs)) throw new Error('Invalid translation');
+    const data = response.data as CloudTranslation;
+    const supplement = missingCloudVerses[editionId];
+    if (!supplement) return data;
+
+    const chapter = data.surahs.find(surah => surah.number === supplement.surah);
+    const missing = chapter?.ayahs.find(ayah => ayah.numberInSurah === supplement.ayah);
+    if (missing && !(typeof missing.text === 'string' && missing.text.trim())) {
+        const verse = supplement.read(await json(supplement.url));
+        if (verse?.chapter !== supplement.surah || verse.verse !== supplement.ayah || typeof verse.text !== 'string') {
+            throw new Error('The published translation did not match the missing ayah');
+        }
+        const text = verse.text.normalize('NFC').replace(/\s+/gu, ' ').trim();
+        const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+        const sha256 = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        if (sha256 !== supplement.sha256) throw new Error('The published translation has changed');
+        missing.text = text;
+    }
+    if (needsCloudTranslationRefresh(editionId, data)) throw new Error('Incomplete translation');
+    return data;
+}
+
+export function needsCloudTranslationRefresh(editionId: string, data: unknown): boolean {
+    return Boolean(missingCloudVerses[editionId]) && !validTranslation(data);
 }
 
 export function validTranslation(data: any): boolean {
@@ -58,9 +116,7 @@ async function download(language: string, progress: (percent: number) => void, f
     if (forceTranslationRefresh || !validTranslation(existing?.data)) {
         let data: any;
         if (edition.source === 'alquran-cloud') {
-            const result = await json(getAlQuranCloudUrl(edition.editionId));
-            if (result.code !== 200) throw new Error('Invalid translation');
-            data = result.data;
+            data = await downloadAlQuranCloudTranslation(edition.editionId);
         } else {
             const id = edition.editionId.replace(/_/g, '-');
             const result = await json(`https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/${id}.json`);
