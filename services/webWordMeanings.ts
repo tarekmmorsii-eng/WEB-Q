@@ -40,7 +40,7 @@ function syncedWordMeaningsKey(language: string) {
 export async function getDownloadedWebWordMeanings(language: string): Promise<StoredWbwData | null> {
     if (Capacitor.isNativePlatform() || !languages.has(language)) return null;
     const synced = await getWbwData(syncedWordMeaningsKey(language));
-    if (synced || !isLoopbackAddress(window.location.hostname)) return synced;
+    if (synced || hasWebWordMeanings(language) || !isLoopbackAddress(window.location.hostname)) return synced;
     return getWbwData(localWordMeaningKey(language));
 }
 
@@ -48,7 +48,7 @@ export async function getReaderWordMeanings(language: string): Promise<StoredWbw
     const downloaded = await getDownloadedWebWordMeanings(language).catch(() => null);
     if (downloaded) return downloaded;
     const installed = await getWbwData(language).catch(() => null);
-    if (installed || Capacitor.isNativePlatform()) return installed;
+    if (installed || Capacitor.isNativePlatform() || hasWebWordMeanings(language)) return installed;
     return loadPreviewMeanings(language);
 }
 
