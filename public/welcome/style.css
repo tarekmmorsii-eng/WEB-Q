@@ -433,3 +433,15 @@ figcaption { margin-block-start: 13px; font-size: 15px; line-height: 1.6; text-a
   .header-content .brand { flex-shrink: 0; }
   .header-actions { flex-shrink: 1; }
 }
+
+.footer-social { align-items: center; gap: 6px; }
+.footer-social a {
+  justify-content: center;
+  min-inline-size: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf7;
+}
+.footer-social a:hover { background: #efebe0; }
+.footer-social svg { inline-size: 23px; block-size: 23px; }
+.footer-social img { border-radius: 5px; }
