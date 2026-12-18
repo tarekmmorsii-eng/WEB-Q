@@ -1,6 +1,6 @@
 const welcomeLanguage = document.documentElement.lang;
 const welcomeRTL = document.documentElement.dir === 'rtl';
-const welcomeMedia = new URL('media/', document.currentScript.src);
+const welcomeMedia = new URL('media/', document.baseURI);
 const welcomeT = key => typeof welcomeCopy === 'undefined' ? key : (welcomeCopy[key] ?? key);
 const reader = document.getElementById('page-600');
 const wordsContainer = document.getElementById('demo-word-targets');
@@ -128,10 +128,11 @@ const galleries = {
 };
 
 for (const gallery of document.querySelectorAll('[data-gallery]')) {
-  const entries = galleries[gallery.dataset.gallery];
+  const catalogue = galleries[gallery.dataset.gallery];
+  const entries = welcomeLanguage === 'ur' && gallery.dataset.gallery === 'tajweed' ? catalogue.slice(0, 1) : catalogue;
   const track = document.createElement('div');
   track.className = 'gallery-track';
-  track.tabIndex = 0;
+  if (entries.length > 1) track.tabIndex = 0;
   track.setAttribute('aria-label', welcomeT('اللقطات، استخدم السهمين للتنقل'));
   const controls = document.createElement('div');
   controls.className = 'gallery-controls';
@@ -169,7 +170,8 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     track.append(figure);
     return figure;
   });
-  gallery.append(track, controls);
+  gallery.append(track);
+  if (entries.length > 1) gallery.append(controls);
 
   let index = 0;
   const arabic = new Intl.NumberFormat(welcomeLanguage === 'ar' ? 'ar-EG' : welcomeLanguage);

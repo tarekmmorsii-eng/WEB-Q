@@ -162,6 +162,7 @@ h2 { font-size: clamp(31px, 3.25vw, 48px); line-height: 1.35; }
 }
 
 .hero-detail img { width: 100%; height: auto; }
+.hero-detail-localized img { aspect-ratio: 1240 / 709; object-fit: cover; object-position: center 30%; }
 .word-section { background: #eee8dc; border-block: 1px solid var(--line); }
 .word-grid, .review-grid { display: grid; align-items: center; grid-template-columns: .8fr 1.2fr; gap: clamp(28px, 6vw, 100px); padding-block: 82px; }
 figcaption { margin-block-start: 13px; font-size: 15px; line-height: 1.6; text-align: center; color: #62513e; }

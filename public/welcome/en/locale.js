@@ -6,7 +6,7 @@ const welcomeCopy = {
   "تسجيل متتابع من آية إلى التالية": "Record consecutive verses",
   "تلاوتك على صفحة المصحف مع تظليل الآية": "Play your recitation with verse highlighting",
   "مشاركة التلاوة داخل المصحف أو كملف صوتي": "Share in the Mushaf or as an audio file",
-  "ألوان أحكام التجويد في جزء عمّ": "Tajweed rule colors in Juz’ Amma",
+  "ألوان أحكام التجويد في جزء عمّ": "Tajweed rule colors on the Mushaf page",
   "شرح حكم المدّ الطبيعي": "Natural elongation explained",
   "أمثلة من الصفحة الحالية": "Examples from the current page",
   "أمثلة من السورة": "Examples from the surah",
