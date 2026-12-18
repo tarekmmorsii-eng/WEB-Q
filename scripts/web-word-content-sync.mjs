@@ -58,11 +58,11 @@ export function createSyncClient(clientId, token, request = fetch) {
             const response = await get(url, 25000);
             if (response.status === 410 && previousToken) return changes(group, id);
             if (!response.ok) throw new Error('Content Sync HTTP ' + response.status);
-            const { sync, mutations } = await response.json();
-            if (!sync || !Array.isArray(mutations) || typeof sync.has_more !== 'boolean') {
+            const { sync } = await response.json();
+            if (!sync || !Array.isArray(sync.mutations) || typeof sync.has_more !== 'boolean') {
                 throw new Error('Unexpected Content Sync response');
             }
-            for (const change of mutations) {
+            for (const change of sync.mutations) {
                 if (change.resource_group !== group || Number(change.resource_id) !== id) {
                     throw new Error('Unexpected Content Sync resource');
                 }

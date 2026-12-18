@@ -3,7 +3,7 @@ import test from 'node:test';
 import { alignWords, compileWordMeanings, createSyncClient } from './web-word-content-sync.mjs';
 
 const mutation = type => ({ type, resource_group: 'word_by_word_translations', resource_id: 555 });
-const reply = (mutations, sync) => Response.json({ mutations, sync });
+const reply = (mutations, sync) => Response.json({ sync: { ...sync, mutations } });
 
 test('follows publisher pages and returns only the final checkpoint', async () => {
     const urls = [];
