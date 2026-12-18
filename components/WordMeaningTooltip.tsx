@@ -15,6 +15,7 @@ export interface WordMeaningDetails {
     position: { x: number; y: number };
     isFallback?: boolean;
     needsWebMeaning?: boolean;
+    fromQuranFoundation?: boolean;
     review: WordReview;
 }
 
@@ -27,7 +28,7 @@ interface WordMeaningTooltipProps extends Omit<WordMeaningDetails, 'review'> {
     hideTooltipHint?: string;
 }
 
-const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, stacked = false, isFallback = false, needsWebMeaning = false, fallbackMessage, hideTooltipHint }) => {
+const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, stacked = false, isFallback = false, needsWebMeaning = false, fromQuranFoundation = false, fallbackMessage, hideTooltipHint }) => {
     const locale=translations[language as Language]||translations.en;
     const text=locale.wordReview;
     const reviews = useWordReviews();
@@ -170,14 +171,14 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                 {editing && review ? <div className="p-3 text-[var(--text-primary)]"><button type="button" dir={locale.dir} style={{color:'var(--text-primary, #1e293b)',backgroundColor:'var(--bg-card, #fff)',border:'1px solid var(--border-primary, #ddd)',borderRadius:6,padding:'6px 10px'}} className="text-xs mb-3" onClick={()=>setEditing(false)}><span aria-hidden="true">{locale.dir==='rtl'?'→':'←'}</span> {text.backToMeaning}</button><WordReviewEditor record={review} language={language}/></div> : <div className="p-3 px-4" style={enlarged ? { padding: `${12 * readingScale}px ${16 * readingScale}px` } : undefined}>
                     <p
                         dir="auto"
-                        lang={webMeaning ? language : undefined}
+                        lang={webMeaning || fromQuranFoundation ? language : undefined}
                         className="text-[var(--text-primary)] text-lg md:text-xl leading-relaxed text-center font-medium m-0"
                         style={{ fontFamily: "'Amiri', serif", ...(enlarged ? { fontSize: 20 * readingScale } : {}) }}
                     >
                         {webMeaning ?? meaning}
                     </p>
 
-                    {webMeaning && <a href="https://quran.foundation/" target="_blank" rel="noreferrer"
+                    {(webMeaning || fromQuranFoundation) && <a href="https://quran.foundation/" target="_blank" rel="noreferrer"
                         className="dialog-muted mt-1 block text-center text-xs underline" lang="en" dir="ltr">Quran Foundation</a>}
 
                     {/* Fallback message - يظهر فقط عند استخدام لغة بديلة */}

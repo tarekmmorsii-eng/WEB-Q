@@ -116,6 +116,7 @@ export interface StoredWbwData {
     languageCode: string;
     data: any; // { "surah:ayah": { "position": { translation: "..." } } }
     timestamp: number;
+    revision?: string;
     phrases?: Record<string, Partial<Record<number, { arabic: string; translation: string }>>>;
 }
 

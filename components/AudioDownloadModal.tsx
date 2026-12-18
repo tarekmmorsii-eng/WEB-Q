@@ -18,6 +18,8 @@ import {
     clearAllAudioCache 
 } from '../services/audioCacheService';
 import DownloadProgressBar from './DownloadProgressBar';
+import WebWordMeaningDownloads from './WebWordMeaningDownloads';
+import { canDownloadWebWordMeanings, webWordMeaningLanguages } from '../services/webWordMeanings';
 
 
 
@@ -30,11 +32,12 @@ interface AudioDownloadModalProps {
 export default function AudioDownloadModal({ isOpen, onClose, language }: AudioDownloadModalProps) {
     const t = translations[language as Language] || translations['ar'];
     const isArabic = language === 'ar';
+    const showWordMeaningDownloads = webWordMeaningLanguages.some(canDownloadWebWordMeanings);
     const { reciters } = useReciters();
     const { preCacheAudio } = useAyahAudio();
     const { preCacheWords } = useWordByWordAudio();
 
-    const [activeTab, setActiveTab] = useState<'full' | 'words'>('full');
+    const [activeTab, setActiveTab] = useState<'full' | 'words' | 'meanings'>('full');
     
     // Tab 1 state
     const [selectedReciter, setSelectedReciter] = useState<string>('husary');
@@ -309,7 +312,7 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
             data-audio-download-dialog
             className="app-modal dialog-harmonized fixed inset-0 z-[150] flex items-center justify-center animate-in fade-in duration-200"
             onClick={handleBackdropClick}
-            dir={isArabic ? 'rtl' : 'ltr'}
+            dir={isArabic || showWordMeaningDownloads ? t.dir : 'ltr'}
         >
             <div role="dialog" aria-modal={!showConfirmDelete} aria-labelledby="audio-download-title"
                 aria-describedby="audio-download-description" inert={showConfirmDelete}
@@ -358,6 +361,18 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
                         <BookOpen size={16} className="shrink-0" aria-hidden="true" />
                         {t.wordsAudio}
                     </button>
+                    {showWordMeaningDownloads && (
+                        <button
+                            type="button"
+                            data-audio-download-tab="meanings"
+                            aria-pressed={activeTab === 'meanings'}
+                            onClick={() => setActiveTab('meanings')}
+                            className="dialog-action dialog-selection flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-bold"
+                        >
+                            <BookOpen size={16} className="shrink-0" aria-hidden="true" />
+                            {t.downloadingMeanings}
+                        </button>
+                    )}
                 </div>
 
                 {/* Content */}
@@ -513,7 +528,8 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
                             })}
                         </div>
                     )}
-                    <div className="mt-8 border-t border-[var(--dialog-line)] pt-4">
+                    {activeTab === 'meanings' && <WebWordMeaningDownloads t={t} isArabic={isArabic} />}
+                    {activeTab !== 'meanings' && <div className="mt-8 border-t border-[var(--dialog-line)] pt-4">
                         <button
                             type="button"
                             onClick={() => setShowConfirmDelete(true)}
@@ -522,7 +538,7 @@ export default function AudioDownloadModal({ isOpen, onClose, language }: AudioD
                             <DeleteIcon size={18} />
                             {t.clearAudioCache.replace('{{size}}', cacheSizeMB)}
                         </button>
-                    </div>
+                    </div>}
                 </div>
             </div>
 

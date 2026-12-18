@@ -504,6 +504,7 @@ export interface Translations {
     selectReciter: string;
     alreadyDownloaded: string;
     downloading: string;
+    downloadingMeanings: string;
     downloadSurah: string;
     downloaded: string;
     downloadAction: string;

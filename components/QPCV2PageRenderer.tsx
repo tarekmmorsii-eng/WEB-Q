@@ -24,7 +24,7 @@ import { JUZ_SECTIONS } from '../constants';
 import { translations, Language } from '../i18n/translations';
 import { getMushafData, saveMushafData } from '../utils/db';
 import { getWbwWordMeaning, type StoredWbwData } from '../services/translationStorageService';
-import { getReaderWordMeanings } from '../services/localWordMeaningPreview';
+import { getReaderWordMeanings } from '../services/webWordMeanings';
 import { useLanguageDataVersion } from '../hooks/useLanguageDataVersion';
 import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
@@ -2063,6 +2063,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             position: { x, y },
             needsWebMeaning: language !== 'ar' && !foreignMeaning,
             isFallback: language !== 'ar' && !foreignMeaning && !hasWbwSupport(language),
+            fromQuranFoundation: Boolean(foreignMeaning && stored?.revision),
         };
         if (onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
         else { play?.(); setSelectedWordMeaning(details); }

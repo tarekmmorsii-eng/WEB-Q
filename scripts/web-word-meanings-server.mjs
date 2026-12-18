@@ -117,9 +117,11 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
             response.writeHead(204).end();
             return;
         }
-        const match = request.method === 'GET' &&
+        const word = request.method === 'GET' &&
             /^\/reader\/word-meaning\/(tr|fr|fa)\/(\d{1,3})\/(\d{1,3})\/(\d{1,3})$/.exec(request.url ?? '');
-        if (!match) {
+        const download = request.method === 'GET' &&
+            /^\/reader\/word-meanings\/(tr|fr|fa)(?:\?revision=([a-f\d]{64}))?$/.exec(request.url ?? '');
+        if (!word && !download) {
             response.writeHead(404).end();
             return;
         }
@@ -130,9 +132,9 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
             return;
         }
         response.setHeader('Access-Control-Allow-Origin', siteOrigin);
-        const [, language, surah, ayah, position] = match;
-        const location = `${surah}:${ayah}:${position}`;
-        if (!Object.hasOwn(reference, location)) {
+        const language = (download || word)[1];
+        const location = word ? word.slice(2).join(':') : null;
+        if (location && !Object.hasOwn(reference, location)) {
             response.writeHead(404).end();
             return;
         }
@@ -140,7 +142,7 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
         void refresh();
         const record = state[language];
         if (record?.removed || state.core?.removed) {
-            response.writeHead(404).end();
+            response.writeHead(download ? 410 : 404).end();
             return;
         }
         if (!record?.digest || record.coreDigest !== state.core?.digest || Date.now() - record.syncedAt > maximumAge) {
@@ -148,7 +150,21 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
             return;
         }
         const pack = await readAsset(language, record.digest);
-        const meaning = pack?.data[`${surah}:${ayah}`]?.[position]?.translation;
+        if (!pack) {
+            response.writeHead(503, { 'Retry-After': '30' }).end();
+            return;
+        }
+        if (download) {
+            if (download[2] === record.digest) {
+                response.writeHead(204).end();
+                return;
+            }
+            response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+                .end(JSON.stringify({ ...pack, revision: record.digest }));
+            return;
+        }
+        const [, , surah, ayah, position] = word;
+        const meaning = pack.data[`${surah}:${ayah}`]?.[position]?.translation;
         if (!meaning) {
             response.writeHead(404).end();
             return;

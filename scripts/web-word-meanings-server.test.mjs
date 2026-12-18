@@ -6,14 +6,18 @@ import test from 'node:test';
 import { resources } from './web-word-content-sync.mjs';
 import { startWebWordMeanings } from './web-word-meanings-server.mjs';
 
-test('serves only a requested, aligned word in the selected language', async () => {
+test('serves aligned lookups and updates installed reader copies for the configured site', async t => {
     const directory = await mkdtemp(join(tmpdir(), 'mushaf-word-meanings-test-'));
     const siteOrigin = 'https://mushafalmurajaa.com';
     const texts = { tr: 'Hamd', fr: 'Louange', fa: 'ستایش' };
     const synced = [];
+    let withdrawn;
     const source = {
         async changes(group, id) {
             synced.push([group, id]);
+            if (group === 'word_by_word_translations' && id === withdrawn) {
+                return { action: 'remove', token: `removed-${id}` };
+            }
             return { action: 'snapshot', token: `fixture-${id}` };
         },
         async snapshot(group, id) {
@@ -44,11 +48,34 @@ test('serves only a requested, aligned word in the selected language', async () 
             assert.equal(response.headers.get('cache-control'), 'no-store');
             assert.equal(response.headers.get('access-control-allow-origin'), siteOrigin);
             assert.deepEqual(await response.json(), { language, location: '1:2:1', meaning });
+            const download = await request(`/reader/word-meanings/${language}`);
+            assert.equal(download.status, 200);
+            assert.equal(download.headers.get('cache-control'), 'no-store');
+            assert.equal(download.headers.get('access-control-allow-origin'), siteOrigin);
+            const { revision, ...pack } = await download.json();
+            assert.match(revision, /^[a-f\d]{64}$/);
+            assert.deepEqual(pack, {
+                languageCode: language, data: { '1:2': { 1: { translation: meaning } } },
+                coverage: { translated: 1, total: 2 },
+            });
+            assert.equal((await request(`/reader/word-meanings/${language}?revision=${revision}`)).status, 204);
+            assert.equal((await request(`/reader/word-meanings/${language}?revision=${'0'.repeat(64)}`)).status, 200);
         }
         assert.equal((await request('/reader/word-meaning/tr/1/2/2')).status, 404);
         assert.equal((await request('/reader/word-meaning/tr/1/2/9')).status, 404);
         assert.equal((await request('/word-meanings/tr')).status, 404);
         assert.equal((await request('/reader/word-meaning/tr/1/2/1', 'https://other.invalid')).status, 403);
+        assert.equal((await request('/reader/word-meanings/tr', 'https://other.invalid')).status, 403);
+        assert.equal((await fetch(address + '/reader/word-meanings/tr')).status, 403);
+
+        // Withdrawals remove installed copies; an ordinary lookup continues to report no meaning.
+        withdrawn = resources.tr.id;
+        const later = Date.now() + 2 * 86_400_000;
+        t.mock.method(Date, 'now', () => later);
+        await refresh();
+        assert.equal((await request('/reader/word-meanings/tr')).status, 410);
+        assert.equal((await request('/reader/word-meaning/tr/1/2/1')).status, 404);
+        assert.equal((await request('/reader/word-meanings/fr')).status, 200);
     } finally {
         await new Promise((ready, failed) => server.close(error => error ? failed(error) : ready()));
         for (const file of await readdir(directory)) await unlink(join(directory, file));

@@ -1,4 +1,4 @@
-import { getWbwData, type StoredWbwData } from './translationStorageService';
+import type { StoredWbwData } from './translationStorageService';
 
 export const localWordMeaningLanguages = ['tr', 'fr', 'fa'] as const;
 export const localWordMeaningPreviewPath = '/';
@@ -13,9 +13,16 @@ export function localWordMeaningKey(language: string): string {
 
 const previewRequests = new Map<string, Promise<StoredWbwData | null>>();
 
-function loadPreviewMeanings(language: string): Promise<StoredWbwData | null> {
+export function hasLocalWordMeaningPreview(language: string): boolean {
     const port = import.meta.env.VITE_LOCAL_WORD_PREVIEW_PORT;
-    if (!port || !/^[0-9]{1,5}$/.test(port)) return Promise.resolve(null);
+    return isLoopbackAddress(window.location.hostname)
+        && localWordMeaningLanguages.some(code => code === language)
+        && Boolean(port && /^[0-9]{1,5}$/.test(port));
+}
+
+export function loadPreviewMeanings(language: string): Promise<StoredWbwData | null> {
+    if (!hasLocalWordMeaningPreview(language) || navigator.onLine === false) return Promise.resolve(null);
+    const port = import.meta.env.VITE_LOCAL_WORD_PREVIEW_PORT;
     const existing = previewRequests.get(language);
     if (existing) return existing;
     const request = fetch(`http://127.0.0.1:${port}/word-meanings/${language}`, {
@@ -33,14 +40,4 @@ function loadPreviewMeanings(language: string): Promise<StoredWbwData | null> {
     });
     previewRequests.set(language, request);
     return request;
-}
-
-export async function getReaderWordMeanings(language: string) {
-    const allowPreview = isLoopbackAddress(window.location.hostname)
-        && localWordMeaningLanguages.some(code => code === language);
-    if (!allowPreview) return getWbwData(language);
-    const installed = await getWbwData(language).catch(() => null);
-    if (installed) return installed;
-    const preview = await loadPreviewMeanings(language);
-    return preview ?? getWbwData(localWordMeaningKey(language));
 }
