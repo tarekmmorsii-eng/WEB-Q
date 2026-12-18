@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -108,7 +109,7 @@ test('adult disclosure scrolls while both actions remain visible on small screen
  const file=fs.readdirSync('dist/assets').find(n=>n.startsWith('index-')&&n.endsWith('.css'))!;
  const css=fs.readFileSync('dist/assets/'+file,'utf8');
  for(const viewport of [{width:360,height:640},{width:832,height:384}]){
-  await page.setViewportSize(viewport);await open(page,'en');await page.addStyleTag({content:css});
+  await page.setViewportSize(viewport);await open(page,'en');await addIsolatedStyles(page, css);
   await page.locator('#measurement-age').selectOption('adult');
   const scroll=page.locator('[data-age-scroll]'),actions=page.locator('[data-age-actions]');
   await expect(page.getByRole('button',{name:'I agree to contribute',exact:true})).toBeInViewport();

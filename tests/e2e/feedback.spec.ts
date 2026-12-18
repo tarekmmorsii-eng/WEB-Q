@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ async function open(page:any,language='ar',ageDialog=false){
  await page.route('https://feedback.test/**',(route:any)=>route.fulfill({contentType:'text/html',body:'<div id="root"></div>'}));
  await page.goto('https://feedback.test');
  await page.setContent('<div id="root"></div>');
- await page.addStyleTag({content:css+' :root{--bg-card:#fff;--bg-secondary:#f5f0e8;--border-primary:#e4d8c7;--text-primary:#253044;} body{margin:0;background:#dad5ce;font-family:Arial,sans-serif;}'});
+ await addIsolatedStyles(page, css+' :root{--bg-card:#fff;--bg-secondary:#f5f0e8;--border-primary:#e4d8c7;--text-primary:#253044;} body{margin:0;background:#dad5ce;font-family:Arial,sans-serif;}');
  await page.evaluate(({language,ageDialog})=>{const w=window as any;w.testLanguage=language;w.testAgeDialog=ageDialog;localStorage.setItem("mushaf_measurement_choice_v1",JSON.stringify({version:1,age:"adult",allowed:false}));w.sent=[];w.fetch=async(_url:any,options:any)=>{w.sent.push(JSON.parse(options.body));return {type:'opaque'}};},{language,ageDialog});
  await page.addScriptTag({content:script});await page.getByRole('button',{name:'Open feedback',exact:true}).click();
 }

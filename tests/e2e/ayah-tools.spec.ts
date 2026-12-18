@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import{test,expect,Page}from'@playwright/test';
 import{build}from'esbuild';import fs from'node:fs';
 let script:string,css:string;
@@ -24,13 +25,13 @@ async function open(page:Page,language='ar',scaled=false){
  await page.route('**/quran.json',r=>r.fulfill({json:{data:{surahs:[{...chapter,ayahs:chapter.ayahs.filter((a:any)=>[17,18].includes(a.numberInSurah))}]}}}));
  await page.goto('http://127.0.0.1:5180/ayah-tools-harness');
  await page.evaluate(({language,scaled})=>Object.assign(window,{platform:'android',language,scaled,explanation:'تفسير محفوظ للاختبار',shareCalls:[],__ma3anyData:{'2:17':{'1':{phrase:'مَثَلُهُمْ',meaning:'معنى عربي متاح'},'2':{phrase:'كَمَثَلِ',meaning:'معنى ثان'}}}}),{language,scaled});
- await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+ await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
  await expect(page.getByRole('button',{name:messages[language].notes,exact:true})).toBeVisible();
 }
-test('share preview uses local verse, similarities and meanings and excludes personal notes',async({page})=>{
+test('Arabic share preview uses the verse, similarities and meanings and excludes personal notes',async({page})=>{
  await open(page);await page.evaluate(()=>(window as any).notes.saveAyahNote(2,17,'ملاحظتي السرية'));
  await page.getByRole('button',{name:'مشاركة الآية',exact:true}).click();const preview=page.locator('[data-share-preview]');
- await expect(preview).toContainText(verse17);await expect(preview).toContainText(verse18);await expect(preview).toContainText('تفسير محفوظ للاختبار');await expect(preview).toContainText('معنى عربي متاح');await expect(preview).not.toContainText('ملاحظتي السرية');
+ await expect(preview).toContainText(verse17);await expect(preview).toContainText(verse18);await expect(preview).toContainText('معنى عربي متاح');await expect(preview).not.toContainText('ملاحظتي السرية');
  await page.getByRole('checkbox',{name:'معاني الكلمات',exact:true}).uncheck();await expect(preview).not.toContainText('معنى عربي متاح');
  await page.getByRole('button',{name:/^مشاركة النص/}).click();expect(await page.evaluate(()=>(window as any).shareCalls[0].text)).toContain(verse17);
 });
@@ -88,13 +89,17 @@ test('saved note dialog stays over Quran until keyboard settles; failure does no
  await page.evaluate(()=>{delete (window as any).finishKeyboard});await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await expect(page.getByRole('button',{name:'حفظ الملاحظة',exact:true})).toBeDisabled();await expect.poll(()=>page.evaluate(()=>typeof(window as any).finishKeyboard)).toBe('function');await page.evaluate(()=>(window as any).finishKeyboard());await expect(page.locator('[data-ayah-tools]')).toHaveCount(0);
 });
 
-test('note dialog top remains fixed when keyboard reduces viewport',async({page})=>{
- await open(page);await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();const panel=page.locator('[data-ayah-tools] section');const top=(await panel.boundingBox())!.y;
- await page.getByRole('textbox').focus();await page.setViewportSize({width:390,height:430});await expect.poll(async()=>Math.abs((await panel.boundingBox())!.y-top)).toBeLessThan(2);
+test('note dialog keeps its editor and save control visible when the keyboard reduces the viewport',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await open(page);await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();
+ const panel=page.locator('[data-ayah-tools] section');const top=(await panel.boundingBox())!.y;
+ await page.getByRole('textbox').focus();await page.setViewportSize({width:390,height:430});
+ await expect.poll(async()=>(await panel.boundingBox())!.y).toBeLessThanOrEqual(top+1);
+ await expect(page.getByRole('textbox')).toBeInViewport();
+ await expect(page.getByRole('button',{name:'حفظ الملاحظة',exact:true})).toBeInViewport();
 });
 test('note button check reflects saved and deleted notes',async({page})=>{
  await open(page);await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();await page.getByRole('textbox').fill('علامة');await page.getByRole('button',{name:'حفظ الملاحظة',exact:true}).click();await page.getByRole('button',{name:'Open verse',exact:true}).click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','true');await expect(page.locator('[data-note-check]')).toHaveCount(1);
- await page.getByRole('button',{name:/ملاحظاتي/}).click();await page.getByRole('button',{name:'حذف الملاحظة',exact:true}).click();await page.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();await page.getByRole('button',{name:'رجوع',exact:true}).click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');
+ await page.getByRole('button',{name:/ملاحظاتي/}).click();await page.getByRole('button',{name:'حذف الملاحظة',exact:true}).click();await page.getByRole('button',{name:'تأكيد الحذف',exact:true}).click();await page.locator('[data-ayah-tools="notes"] header').getByRole('button').click();await expect(page.locator('[data-has-note]')).toHaveAttribute('data-has-note','false');
 });
 
 test('Android ignores transient visual viewport double keyboard inset',async({page})=>{

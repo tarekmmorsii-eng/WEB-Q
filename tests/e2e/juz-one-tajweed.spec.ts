@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -12,8 +13,8 @@ async function bundle(mode: string) {
         window.service=service;
         function App(){const[open,setOpen]=React.useState(true);const[ayah,setAyah]=React.useState(22);return <><button onClick={()=>setOpen(true)}>Open</button><button onClick={()=>setAyah(141)}>Last</button><button onClick={()=>setAyah(142)}>Outside</button><button onClick={()=>setAyah(22)}>Sample</button><AyahOptionsModal isOpen={open} onClose={()=>setOpen(false)} surahNumber={2} ayahNumber={ayah} language="ar" currentRating={null} onRate={()=>{}} onBookmark={()=>{}} isBookmarked={false} tafsir="تفسير تجريبي"/></>}
         createRoot(document.getElementById('root')).render(<App/>);
-    `, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', define: { 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': JSON.stringify(mode) } });
-    return r.outputFiles[0].text;
+    `, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', outdir: 'out', define: { 'import.meta.env': '{}', 'import.meta.env.DEV': 'false', 'import.meta.env.MODE': JSON.stringify(mode) } });
+    return r.outputFiles.find(file => file.path.endsWith('.js'))!.text;
 }
 test.beforeAll(async () => { trial = await bundle('tajweed-trial'); production = await bundle('production'); });
 async function mount(page: any, raw = fixture, script = trial) {
@@ -22,7 +23,7 @@ async function mount(page: any, raw = fixture, script = trial) {
     await page.route('https://api.quranhub.com/**', (route: any) => route.fulfill({ json: route.request().url().includes('/tajweed/rules') ? definitions : raw }));
     await page.setContent('<style>:root{--bg-card:#fff;--text-primary:#222;--bg-secondary:#eee}</style><div id="root"></div>');
     const css = fs.readdirSync('dist/assets').find(n => n.startsWith('index-') && n.endsWith('.css'))!;
-    await page.addStyleTag({ content: fs.readFileSync('dist/assets/' + css, 'utf8') });
+    await addIsolatedStyles(page, fs.readFileSync('dist/assets/' + css, 'utf8'));
     await page.addScriptTag({ content: script });
 }
 async function open(page: any) { await page.getByRole('button', { name: 'أحكام التجويد', exact: true }).click(); }

@@ -100,9 +100,11 @@ test('already downloaded language does not ask or download again',async({page})=
 test('background download waits for welcome screens, stores translation and avoids repeat downloads',async({page})=>{
  let requests=0;await page.route('https://api.alquran.cloud/**',r=>{requests++;return r.fulfill({json:{code:200,data:fixture}})});await open(page);
  await page.evaluate(()=>(window as any).render('fr',false));
- await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('fr'))).toBe(true);
  await expect(page.getByRole('dialog')).toHaveCount(0);
+ expect(requests).toBe(0);
+ expect(await page.evaluate(()=>(window as any).api.getTranslation('fr'))).toBeNull();
  await page.evaluate(()=>(window as any).render('fr',true));
+ await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('fr'))).toBe(true);
  await expect(page.getByRole('dialog')).toContainText('Le sens des mots');
  await expect(page.getByRole('heading')).toContainText('terminé');
  await page.evaluate(()=>(window as any).api.prepareLanguage('fr',()=>{}));expect(requests).toBe(1);
@@ -114,8 +116,12 @@ for (const ready of [true, false]) test(`Turkish completes without mixed-languag
  await page.route('https://api.quran.com/**',r=>{wordRequests++;return r.abort();});
  await open(page);
  await page.evaluate(ready=>(window as any).render('tr',ready),ready);
+ if(!ready) {
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(()=>(window as any).api.getTranslation('tr'))).toBeNull();
+  await page.evaluate(()=>(window as any).render('tr',true));
+ }
  await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('tr'))).toBe(true);
- if(!ready) await page.evaluate(()=>(window as any).render('tr',true));
  await expect(page.getByRole('heading')).toContainText('İndirme tamamlandı');
  expect(wordRequests).toBe(0);
  expect(await page.evaluate(()=>(window as any).api.getWbwData('tr'))).toBeNull();
@@ -144,7 +150,7 @@ test('Arabic uses bundled data and unsupported language has an exit without wait
  await page.evaluate(()=>(window as any).render('unsupported',true));
  await expect(page.getByRole('heading')).toContainText('not currently available');
  await expect(page.getByRole('progressbar')).toHaveCount(0);
- await page.getByRole('button').click();await expect(page.getByRole('dialog')).toHaveCount(0);
+ await page.getByRole('button',{name:'Continue to the Mushaf',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('Filipino full-source format is normalized for the existing verse viewer',async({page})=>{

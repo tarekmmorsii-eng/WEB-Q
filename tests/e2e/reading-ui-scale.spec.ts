@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect, Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFileSync, existsSync } from 'node:fs';
@@ -26,7 +27,7 @@ test.beforeAll(async()=>{
         {view==='index'?<ReadingDialogScale fullScreen><Index isOpen language="ar" initialSurahId={2} t={translations.ar} mutashabihatData={[data]} isDarkMode={false} onClose={()=>setView('none')}/></ReadingDialogScale>:null}
         </FeedbackProvider></ReadingUiScaleProvider>}
         createRoot(document.getElementById('root')).render(<App/>);
-    `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env.DEV':'false','import.meta.env.MODE':'"production"'}});
+    `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env':'{}','import.meta.env.DEV':'false','import.meta.env.MODE':'"production"'}});
     script=result.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
     const index=readFileSync('dist/index.html','utf8');
     css=readFileSync(path.join('dist',index.match(/href="([^"]+\.css)"/)![1]),'utf8');
@@ -39,7 +40,7 @@ async function open(page:Page){
         const file=path.join(process.cwd(),'public',decodeURIComponent(url.pathname));
         return existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
-    await page.goto('https://reading-ui.test');await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+    await page.goto('https://reading-ui.test');await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
 }
 
 test('meaning card grows, wraps and remains within the viewport',async({page})=>{

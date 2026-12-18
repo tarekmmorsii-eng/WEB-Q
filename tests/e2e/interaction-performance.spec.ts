@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect, Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ test.beforeAll(async () => {
     const baselineFile = process.env.INTERACTION_BASELINE || 'artifacts/interaction-baseline-renderer.tsx';
     for (const old of [true, false]) {
         const output = await build({ stdin: { contents: entry, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false,
-            format: 'iife', outdir:'out', define: { 'process.env.NODE_ENV': '"production"' },
+            format: 'iife', outdir:'out', define: { 'import.meta.env': '{}', 'process.env.NODE_ENV': '"production"' },
             plugins: [{ name: 'baseline', setup(builder) {
                 if (old) builder.onLoad({ filter: /QPCV2PageRenderer\.tsx$/ }, args => ({ contents: readFileSync(baselineFile,'utf8'), loader:'tsx', resolveDir:path.dirname(args.path) }));
             } }],
@@ -27,7 +28,7 @@ test.beforeAll(async () => {
         const script=output.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
         if (old) baseline=script; else current=script;
     }
-    const dir=process.env.INTERACTION_CSS_DIST || 'artifacts/performance-dist';
+    const dir=process.env.INTERACTION_CSS_DIST || 'dist';
     const href=readFileSync(path.join(dir,'index.html'),'utf8').match(/href="([^"]+\.css)"/)![1];
     css=readFileSync(path.join(dir,href),'utf8');
 });
@@ -44,7 +45,7 @@ async function open(page: Page, script: string, enlarged: boolean) {
         (window as any).enlarged=enlarged;
         localStorage.setItem('mushaf-word-review-v1',JSON.stringify({'2:17:1':{key:'2:17:1',surah:2,ayah:17,position:1,page:4,word:'test',forgotten:true,pronunciation:false,note:''}}));
     },enlarged);
-    await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+    await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
     await expect(page.locator('[data-word-surah]').first()).toBeVisible();
     await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(600);
 }

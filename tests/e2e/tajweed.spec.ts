@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ async function open(page: any, response: any = fixture) {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.setContent('<div id="root"></div>');
     const css = fs.readdirSync('dist/assets').find(n => n.startsWith('index-') && n.endsWith('.css'))!;
-    await page.addStyleTag({ content: fs.readFileSync('dist/assets/' + css, 'utf8') });
+    await addIsolatedStyles(page, fs.readFileSync('dist/assets/' + css, 'utf8'));
     await page.addScriptTag({ content: script });
     await page.getByRole('button', { name: 'أحكام التجويد', exact: true }).click();
 }

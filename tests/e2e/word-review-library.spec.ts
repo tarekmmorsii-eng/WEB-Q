@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect, Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFileSync, existsSync } from 'node:fs';
@@ -31,7 +32,7 @@ async function open(page: Page, seed = true) {
     });
     await page.goto('https://words.test/');
     if (seed) await page.evaluate(rows => localStorage.setItem('mushaf-word-review-v1', JSON.stringify(Object.fromEntries(rows.map(r => [r.key, r])))), records);
-    await page.addStyleTag({ content: css }); await page.addScriptTag({ content: script });
+    await addIsolatedStyles(page, css); await page.addScriptTag({ content: script });
     await expect(page.locator('[data-words-library]')).toBeVisible();
     await expect(page.locator('[data-words-library]')).toHaveCSS('position','relative');
     await expect(page.locator('[data-words-library]')).toHaveCSS('background-color','rgb(255, 255, 255)');
@@ -114,7 +115,7 @@ test('never falls back to corrupted saved context when Quran loading fails', asy
     // The more specific route is registered last so it takes precedence.
     await open(page);
     await page.route('https://words.test/quran.json',route=>route.fulfill({status:500,body:''}));
-    await page.reload();await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+    await page.reload();await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
     await expect(page.getByText('تعذّر تحميل نص الآيات.',{exact:false})).toBeVisible();
     await expect(page.locator('[data-review-verse]')).toHaveCount(0);
     await expect(page.getByText('سياق خاطئ يجب عدم عرضه')).toHaveCount(0);

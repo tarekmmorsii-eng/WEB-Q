@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
@@ -8,7 +9,7 @@ test.beforeAll(async()=>{
  test.setTimeout(90000);
  const result=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import Words from './components/WordsLibrary';import Tooltip from './components/WordMeaningTooltip';import Header from './components/Header';import{FeedbackProvider}from'./contexts/FeedbackContext';import{translations}from'./i18n/translations';import{ViewMode}from'./types';
  const record={key:'2:17:1',surah:2,ayah:17,position:1,page:4,word:'مَثَلُهُمْ',forgotten:true,pronunciation:false,note:'ملاحظة المستخدم'};
- function App(){const[language,setLanguage]=useState('ar'),[view,setView]=useState('words');window.wordLocale={setLanguage,setView};return view==='words'?<Words language={language} onClose={()=>{}}/>:view==='tooltip'?<Tooltip language={language} review={record} word="مَثَلُهُمْ" meaning="Meaning" position={{x:160,y:250}} onClose={()=>{}}/>:<FeedbackProvider language={language}><Header currentMode={ViewMode.SHOW_ALL} setMode={()=>{}} toggleState={0} isVisible onInteraction={()=>{}} t={translations[language]} isRTL={translations[language].dir==='rtl'}/></FeedbackProvider>};createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',outdir:'out'});
+ function App(){const[language,setLanguage]=useState('ar'),[view,setView]=useState('words');window.wordLocale={setLanguage,setView};return view==='words'?<Words language={language} onClose={()=>{}}/>:view==='tooltip'?<Tooltip language={language} review={record} word="مَثَلُهُمْ" meaning="Meaning" position={{x:160,y:250}} onClose={()=>{}}/>:<FeedbackProvider language={language}><Header currentMode={ViewMode.SHOW_ALL} setMode={()=>{}} toggleState={0} isVisible onInteraction={()=>{}} t={translations[language]} isRTL={translations[language].dir==='rtl'}/></FeedbackProvider>};createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',outdir:'out',define:{'import.meta.env':'{}'}});
  script=result.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
  const index=readFileSync('dist/index.html','utf8');css=readFileSync(path.join('dist',index.match(/href="([^"]+\.css)"/)![1]),'utf8')+readFileSync('components/wordsLibrary.css','utf8');
 });
@@ -19,7 +20,7 @@ for(const language of languages)test(`word UI uses existing ${language}.json thr
  await page.goto('https://words-locale.test/');
  const saved={key:'2:17:1',surah:2,ayah:17,position:1,page:4,word:'مَثَلُهُمْ',forgotten:true,pronunciation:false,note:'ملاحظة المستخدم'};
  await page.evaluate(record=>localStorage.setItem('mushaf-word-review-v1',JSON.stringify({[record.key]:record})),saved);
- await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+ await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
  await page.waitForFunction(()=>!!(window as any).wordLocale);
  await page.evaluate(l=>(window as any).wordLocale.setLanguage(l),language);
  const library=page.locator('[data-words-library]');

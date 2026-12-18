@@ -1,6 +1,7 @@
 import { chromium, devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { allowWebTajweedFonts } from './web-reader-fonts';
 
 type Clip = { surah: number; ayah: number; duration: number };
 type Reader = { id: string; name: string; authorId?: string; clips: Clip[] };
@@ -202,6 +203,7 @@ test('mobile recitation controls hide while playing and return on a tap outside 
 test('keeps all right-hand menus fully visible during recitation with the Tajweed legend open', async ({ page }) => {
     await page.setViewportSize({ width: 1536, height: 650 });
     await openReader(page, 1);
+    await allowWebTajweedFonts(page);
     const panel = page.locator('[data-shelf-panel]');
     await panel.locator('[data-shelf-action="tajweed"]').click();
     const legend = page.locator('[data-web-tajweed-colors]');
