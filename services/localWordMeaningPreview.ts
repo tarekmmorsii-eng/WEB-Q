@@ -1,6 +1,6 @@
 import type { StoredWbwData } from './translationStorageService';
 
-export const localWordMeaningLanguages = ['tr', 'fr', 'fa'] as const;
+export const localWordMeaningLanguages = ['tr', 'fr', 'fa', 'sq', 'zh', 'ur', 'hi'] as const;
 export const localWordMeaningPreviewPath = '/';
 
 export function isLoopbackAddress(hostname: string): boolean {

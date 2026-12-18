@@ -118,10 +118,11 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
             return;
         }
         const word = request.method === 'GET' &&
-            /^\/reader\/word-meaning\/(tr|fr|fa)\/(\d{1,3})\/(\d{1,3})\/(\d{1,3})$/.exec(request.url ?? '');
+            /^\/reader\/word-meaning\/([a-z]{2})\/(\d{1,3})\/(\d{1,3})\/(\d{1,3})$/.exec(request.url ?? '');
         const download = request.method === 'GET' &&
-            /^\/reader\/word-meanings\/(tr|fr|fa)(?:\?revision=([a-f\d]{64}))?$/.exec(request.url ?? '');
-        if (!word && !download) {
+            /^\/reader\/word-meanings\/([a-z]{2})(?:\?revision=([a-f\d]{64}))?$/.exec(request.url ?? '');
+        const route = download || word;
+        if (!route || !Object.hasOwn(resources, route[1])) {
             response.writeHead(404).end();
             return;
         }
@@ -132,7 +133,7 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
             return;
         }
         response.setHeader('Access-Control-Allow-Origin', siteOrigin);
-        const language = (download || word)[1];
+        const language = route[1];
         const location = word ? word.slice(2).join(':') : null;
         if (location && !Object.hasOwn(reference, location)) {
             response.writeHead(404).end();

@@ -8,7 +8,10 @@ export const resources = Object.freeze({
     tr: { id: 555, names: ['turkish'] },
     fr: { id: 806, names: ['french'] },
     fa: { id: 552, names: ['persian'] },
-
+    sq: { id: 1011, names: ['albanian'] },
+    zh: { id: 1012, names: ['chinese', 'chinese (simplified)'] },
+    ur: { id: 104, names: ['urdu'] },
+    hi: { id: 551, names: ['hindi'] },
 });
 
 export async function oauthToken(clientId, clientSecret, request = fetch) {

@@ -9,7 +9,9 @@ import { startWebWordMeanings } from './web-word-meanings-server.mjs';
 test('serves aligned lookups and updates installed reader copies for the configured site', async t => {
     const directory = await mkdtemp(join(tmpdir(), 'mushaf-word-meanings-test-'));
     const siteOrigin = 'https://mushafalmurajaa.com';
-    const texts = { tr: 'Hamd', fr: 'Louange', fa: 'ستایش' };
+    const texts = {
+        tr: 'Hamd', fr: 'Louange', fa: 'ستایش', sq: 'Lavdërimi', zh: '一切赞颂', ur: 'تمام تعریف', hi: 'सब प्रशंसा',
+    };
     const synced = [];
     let withdrawn;
     const source = {
@@ -27,7 +29,7 @@ test('serves aligned lookups and updates installed reader copies for the configu
             }];
             const language = Object.keys(resources).find(code => resources[code].id === id);
             return [{ resource_id: id, resource_content_id: id, word_id: 7,
-                language_name: resources[language].names[0], text: texts[language] }];
+                language_name: language === 'zh' ? 'Chinese (Simplified)' : resources[language].names[0], text: texts[language] }];
         },
     };
     const { server, refresh } = await startWebWordMeanings({
@@ -42,6 +44,8 @@ test('serves aligned lookups and updates installed reader copies for the configu
         assert.deepEqual(synced, [
             ['quran_core', 1], ['word_by_word_translations', 555],
             ['word_by_word_translations', 806], ['word_by_word_translations', 552],
+            ['word_by_word_translations', 1011], ['word_by_word_translations', 1012],
+            ['word_by_word_translations', 104], ['word_by_word_translations', 551],
         ]);
         for (const [language, meaning] of Object.entries(texts)) {
             const response = await request(`/reader/word-meaning/${language}/1/2/1`);
@@ -64,6 +68,8 @@ test('serves aligned lookups and updates installed reader copies for the configu
         assert.equal((await request('/reader/word-meaning/tr/1/2/2')).status, 404);
         assert.equal((await request('/reader/word-meaning/tr/1/2/9')).status, 404);
         assert.equal((await request('/word-meanings/tr')).status, 404);
+        assert.equal((await request('/reader/word-meanings/en')).status, 404);
+        assert.equal((await request('/reader/word-meaning/en/1/2/1')).status, 404);
         assert.equal((await request('/reader/word-meaning/tr/1/2/1', 'https://other.invalid')).status, 403);
         assert.equal((await request('/reader/word-meanings/tr', 'https://other.invalid')).status, 403);
         assert.equal((await fetch(address + '/reader/word-meanings/tr')).status, 403);
