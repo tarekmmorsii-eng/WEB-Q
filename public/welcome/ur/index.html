@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ed">
+  <meta name="description" content="قرآنی الفاظ کا تلفظ سنیں، معنی پڑھیں، اپنا حفظ آزمائیں اور اپنی تلاوت ریکارڈ کریں۔">
+  <title>مصحف المراجعہ — پڑھیں، سنیں اور دہرائیں</title>
+  <link rel="icon" href="../media/mark.webp" type="image/webp">
+  <link rel="stylesheet" href="../style.css?languages=1">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="#top" aria-label="مصحف المراجعہ">
+        <img src="../media/mark.webp" alt="" width="44" height="44">
+        <span>مصحف المراجعہ</span>
+      </a>
+      <nav aria-label="صفحے کی رہنمائی">
+        <a href="#faq">عام سوالات</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-link" href="https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app&amp;hl=ur"><bdi>Google Play</bdi><span class="play-symbol" aria-hidden="true"></span></a>
+        <a class="header-link web-link" href="https://mushafalmurajaa.com/" aria-label="ویب مصحف کھولیں">مصحف<span class="web-link-extra">ویب پر</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="welcome-languages" aria-label="صفحے کی زبان"><a href="../" lang="ar" hreflang="ar">العربية</a><a href="../en/" lang="en" hreflang="en">English</a><a href="../ur/" lang="ur" hreflang="ur" aria-current="page">اردو</a></nav>
+    <div class="shell edition-notice-top">
+      <ul class="edition-notice" aria-label="روایت اور دستیابی"><li>صرف روایتِ حفص عن عاصم میں دستیاب</li><li>مکمل طور پر مفت اور اشتہارات سے پاک</li></ul>
+    </div>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">کیا آپ کے بچے نے کبھی پوچھا ہے کہ <em>قرآن کا یہ لفظ کیسے پڑھتے ہیں</em> یا اس کا مطلب کیا ہے؟</h1>
+        <p>الفاظ کا درست تلفظ تجوید کے ساتھ سنیں اور دستیاب معنی پڑھیں۔ مصحف کے اسی صفحے سے اپنا حفظ اور تجوید آزمائیں۔</p>
+        <div class="actions">
+          <a class="button" href="https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app&amp;hl=ur">ایپ ڈاؤن لوڈ کریں از <bdi>Google Play</bdi></a>
+          <a class="jump" href="#word">دیکھیں یہ کیسے کام کرتا ہے <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div aria-hidden="true" class="hero-arch"></div>
+        <div class="hero-phone mushaf-frame">
+          <img src="../media/reader.webp" alt="سورۂ انعام کا صفحہ اور مصحف کی ٹول بار" width="680" height="1473" fetchpriority="high">
+        </div>
+        <a class="hero-detail preview-link" href="../media/word-meaning.webp" aria-label="لفظ کے معنی کی تصویر بڑی کریں">
+          <img src="../media/word-meaning.webp" alt="منتخب قرآنی لفظ اور اس کا معنی" width="1240" height="709">
+        </a>
+      </div>
+    </section>
+
+    <section id="word" class="word-section" aria-labelledby="word-title">
+      <div class="shell word-grid">
+        <div class="section-copy">
+          <h2 id="word-title">لفظ کو چھوئیں، تلفظ سنیں اور معنی پڑھیں</h2>
+          <p>لفظ کا تلفظ تجوید کے ساتھ سنیں۔ اس نمونے میں لفظ کا معنی، اگر دستیاب ہو، عربی میں دکھایا جاتا ہے۔</p>
+        </div>
+        <div class="word-demo">
+          <div class="demo-reader mushaf-frame" id="page-600" role="group" aria-label="مصحف کا صفحہ ۶۰۰۔ تلفظ اور معنی کے لیے کوئی لفظ منتخب کریں۔">
+            <img class="demo-photo page-photo" src="../media/reader-page600-photo.webp" alt="مصحف کا صفحہ ۶۰۰، سورۂ عادیات، قارعہ اور تکاثر کی آیات" width="1020" height="1920">
+            <div id="demo-word-targets" class="page-overlay"></div>
+            <div id="word-card" class="word-card" hidden>
+              <div class="word-card-header">
+                <strong id="selected-word"></strong>
+                <button type="button" id="play-word" aria-label="لفظ دوبارہ سنیں" title="لفظ دوبارہ سنیں">▶</button>
+                <button type="button" id="close-word" aria-label="لفظ کے معنی بند کریں" title="لفظ کے معنی بند کریں">×</button>
+              </div>
+              <p id="selected-meaning" aria-live="polite"></p>
+              <p id="word-status" role="status"></p>
+            </div>
+          </div>
+          <p class="demo-caption">سننے کے لیے لفظ کو چھوئیں</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="review" class="shell review-grid" aria-labelledby="review-title">
+      <div class="section-copy">
+        <h2 id="review-title">اسی صفحے پر اپنا حفظ آزمائیں</h2>
+        <p>آیات یا الفاظ چھپائیں اور مشکل مقامات کی مشق کریں۔</p>
+        <div class="practice-controls">
+          <div class="practice-quick" role="group" aria-label="حفظ کی آزمائش شروع کریں">
+            <button type="button" data-practice-mode="all" aria-controls="practice-page" aria-pressed="false">آیات چھپائیں</button>
+            <button type="button" data-practice-mode="random-words" aria-controls="practice-page" aria-pressed="false">الفاظ چھپائیں</button>
+            <button type="button" data-practice-mode="weak" aria-controls="practice-page" aria-pressed="false">درجے کے مطابق</button>
+          </div>
+          <label for="practice-mode">چھپانے کا طریقہ</label>
+          <select id="practice-mode" aria-controls="practice-page" aria-describedby="practice-hint">
+            <option value="">چھپانے کا طریقہ منتخب کریں</option>
+            <optgroup label="آیات چھپائیں">
+              <option value="all">تمام آیات چھپائیں</option>
+              <option value="random-verses">مختلف آیات بے ترتیب چھپائیں</option>
+              <option value="first">پہلا لفظ چھپائیں</option>
+              <option value="last">آخری لفظ چھپائیں</option>
+              <option value="first-only">صرف پہلا لفظ دکھائیں</option>
+              <option value="last-only">صرف آخری لفظ دکھائیں</option>
+            </optgroup>
+            <optgroup label="الفاظ چھپائیں">
+              <option value="random-words">مختلف الفاظ بے ترتیب چھپائیں</option>
+              <option value="all-words">تمام الفاظ چھپائیں</option>
+              <option value="difficult">مشکل الفاظ چھپائیں</option>
+            </optgroup>
+            <optgroup label="درجۂ حفظ کے مطابق آیات چھپائیں">
+              <option value="weak">کمزور حفظ والی آیات چھپائیں</option>
+              <option value="medium">درمیانے حفظ والی آیات چھپائیں</option>
+              <option value="good">اچھی طرح یاد آیات چھپائیں</option>
+              <option value="unrated">وہ آیات چھپائیں جن کا درجہ مقرر نہیں</option>
+            </optgroup>
+          </select>
+          <div class="practice-actions">
+            <button type="button" id="practice-reset" disabled>دوبارہ شروع کریں</button>
+            <button type="button" id="practice-show" disabled>سب دکھائیں</button>
+          </div>
+          <p id="practice-hint" hidden></p>
+          <p id="practice-note-guide" hidden>
+            <a class="preview-link" href="../media/hifz600-word-meaning-review.webp">لفظ کو مشکل نشان زد کرنے کا بٹن دیکھیں</a>
+            <a class="preview-link" href="../media/hifz600-word-note-editor.webp">الفاظ کی مشکل درج کرنے کے اختیارات دیکھیں</a>
+          </p>
+        </div>
+      </div>
+      <figure class="practice-figure">
+        <div class="mushaf-frame" id="practice-page" role="group" aria-label="صفحہ ۶۰۰ پر چھپانے اور دکھانے کی آزمائش">
+          <img class="page-photo" src="../media/reader-page600-photo.webp" alt="مصحف کا صفحہ ۶۰۰ — عادیات، قارعہ اور تکاثر" width="1020" height="1920" loading="lazy">
+          <div id="practice-masks" class="page-overlay"></div>
+        </div>
+        <figcaption>چھپے ہوئے حصے کو چھو کر ظاہر کریں
+          <span id="practice-status" role="status"></span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="ratings" class="walkthrough" aria-labelledby="ratings-title">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2 id="ratings-title">اپنے حفظ کا درجہ مقرر کریں اور پیش رفت دیکھیں</h2>
+          <p>ہر آیت یا سورت کے حفظ کا درجہ مقرر کریں۔ آیات کے رنگین نمبر اور حفظ کے اعدادوشمار بتاتے ہیں کہ مزید دہرائی کہاں چاہیے۔</p>
+          <ul class="rating-key" aria-label="آیات کے درجوں کے رنگ">
+            <li><span class="rating-good"></span>اچھا</li>
+            <li><span class="rating-medium"></span>درمیانہ</li>
+            <li><span class="rating-weak"></span>کمزور</li>
+          </ul>
+        </div>
+        <div class="gallery" data-gallery="ratings" aria-label="آیات اور سورت کے حفظ کی درجہ بندی کی تصاویر"></div>
+      </div>
+    </section>
+
+    <section id="record" class="record-section" aria-labelledby="record-title">
+      <div class="shell record-grid">
+        <div class="section-copy">
+          <h2 id="record-title">اپنی تلاوت ریکارڈ کریں اور شیئر کریں</h2>
+          <p>آیت بہ آیت تلاوت ریکارڈ کریں اور گھر والوں، استاد یا طلبہ سے شیئر کریں۔ مصحف المراجعہ میں سنتے وقت زیرِ تلاوت آیت نمایاں ہوتی ہے۔</p>
+          <a class="text-link" href="#shared-recitation">ریکارڈنگ استعمال کرنے کا طریقہ <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="gallery" data-gallery="record" aria-label="تلاوت کی ریکارڈنگ اور ذخیرے کی تصاویر"></div>
+      </div>
+    </section>
+
+    <section id="tajweed-walkthrough" class="walkthrough">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2>رنگین مصحف سے تجوید سیکھیں اور آزمائیں</h2>
+          <p>تمام ۶۰۴ صفحات پر احکامِ تجوید کے رنگ، اسباق، صفحے یا سورت کی مثالیں اور اسی صفحے سے مشقی سوالات۔</p>
+        </div>
+        <div class="gallery" data-gallery="tajweed" aria-label="مصحفِ تجوید کی تصاویر"></div>
+      </div>
+    </section>
+    <section id="tafsir-walkthrough" class="walkthrough">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2>مصحفِ تفسیر</h2>
+          <p>آیت اور اس کی تفسیر ایک ساتھ پڑھیں۔ معاون زبانوں میں تلفظ کی تحریری رہنمائی بھی دستیاب ہے۔</p>
+          <p class="tafsir-source">عربی تفسیر کا ماخذ ہے <cite>«المختصر في تفسير القرآن الكريم»</cite>، جسے مرکزِ تفسیر برائے قرآنی مطالعات کی نگرانی میں علما نے تیار کیا۔ ابتدائی متن شیخ سید محمد بن محمد المختار الشنقیطی نے لکھا۔</p>
+        </div>
+        <figure class="gallery tafsir-figure">
+          <a class="preview-link gallery-shot mushaf-frame" href="../media/tafsir-with-more.webp" aria-label="مصحفِ تفسیر اور مزید مینو کی تصویر بڑی کریں">
+            <img src="../media/tafsir-with-more.webp" alt="سورۂ انعام کی آیت، اس کی تفسیر اور نمایاں مصحفِ تفسیر کا بٹن" width="720" height="1578" loading="lazy">
+          </a>
+          <figcaption>آیت اور تفسیر ایک ہی صفحے پر۔</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="irab-walkthrough" class="walkthrough">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2>آیات کا اعراب</h2>
+          <p>مستند کتبِ اعراب سے آیات اور الفاظ کا اعراب دیکھیں، انٹرنیٹ کے بغیر بھی۔</p>
+        </div>
+        <div class="gallery" data-gallery="irab" aria-label="آیات کے اعراب کی تصاویر"></div>
+      </div>
+    </section>
+    <section id="similar-guide" class="walkthrough" aria-labelledby="similar-guide-title">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2 id="similar-guide-title">متشابہ آیات کی رہنمائی</h2>
+          <p>ایک سورت یا مختلف سورتوں کی متشابہ آیات کا موازنہ کریں اور زیرِ مطالعہ آیت کے مشابہ مقامات دیکھیں۔</p>
+        </div>
+        <div class="gallery" data-gallery="similar-guide" aria-label="متشابہات کی رہنمائی اور آیت کے مشابہ مقامات"></div>
+      </div>
+    </section>
+    <section id="similar-walkthrough" class="walkthrough">
+      <div class="shell walkthrough-grid">
+        <div class="section-copy">
+          <h2>متشابہات کی آزمائش</h2>
+          <p>آیت کا مقام پہچانیں اور اسے مکمل کریں۔ سورت، پارے، حزب یا ربع کے مطابق آزمائش میں اپنی غلطیاں دہرائیں۔</p>
+        </div>
+        <div class="gallery" data-gallery="similar" aria-label="متشابہات کی آزمائش کی تصاویر"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <div class="shell faq-grid">
+        <h2 id="faq-title">اکثر پوچھے جانے والے سوالات</h2>
+        <div class="faq-list">
+          <details>
+            <summary>کیا مصحف انٹرنیٹ کے بغیر کام کرتا ہے؟</summary>
+            <p>مصحف پڑھیں، اپنا حفظ آزمائیں اور آیات کا اعراب انٹرنیٹ کے بغیر دیکھیں۔ کچھ تفاسیر اور تلاوتیں پہلی بار ڈاؤن لوڈ کرنا ہوتی ہیں۔</p>
+          </details>
+          <details id="shared-recitation">
+            <summary>تلاوت کی ریکارڈنگ کیسے استعمال کریں؟</summary>
+            <p>وصول کرنے والے کے پاس مصحف المراجعہ ہو تو وہ آیات کے نمایاں ہونے کے ساتھ تلاوت سن سکتے ہیں۔ ایپ کے باہر سننے کے لیے آڈیو فائل بھی شیئر کی جا سکتی ہے۔</p>
+            <p><strong>ریکارڈنگ:</strong> آیت کا نمبر چھوئیں اور اپنی آواز میں ریکارڈ کریں منتخب کریں۔ جاری رکھنے کے لیے محفوظ کریں اور اگلی آیت شروع کریں کا انتخاب کریں، یا آخر میں ریکارڈنگ روک کر محفوظ کریں۔</p>
+            <p><strong>سماعت:</strong> تلاوتِ آیات میں قاریوں کی فہرست سے میری آواز منتخب کریں اور اپنی پہلی ریکارڈ کی ہوئی آیت سے شروع کریں۔</p>
+            <p><strong>شیئر اور درآمد:</strong> ریکارڈنگ کے ذخیرے میں میری ریکارڈنگ بھیجیں کھولیں اور درآمد کی فائل یا آڈیو فائل منتخب کریں۔ اگر واٹس ایپ سے موصول فائل ایپ میں نہ کھلے تو اسے محفوظ کریں اور شامل کیے گئے قاریوں کے ٹیب سے فائل درآمد کریں منتخب کریں۔</p>
+          </details>
+          <details>
+            <summary>اپنا ڈیٹا کیسے محفوظ اور بحال کروں؟</summary>
+            <p>ترتیبات میں بیک اپ کی مدد سے نوٹس، نشانیاں اور حفظ کے درجے کسی فائل میں یا اس سروس پر محفوظ کریں <bdi>Google Drive</bdi>۔ ریکارڈنگز بھی شامل کی جا سکتی ہیں اور ضرورت پر ڈیٹا بحال کیا جا سکتا ہے۔</p>
+          </details>
+          <details>
+            <summary>کیا میں متن بڑا کر سکتا ہوں اور تلاوت کی یاد دہانی لگا سکتا ہوں؟</summary>
+            <p>متن بڑا کریں یا روشن، تاریک یا زیادہ واضح انداز منتخب کریں۔ اطلاعات فعال ہوں تو اسکرین مقفل ہونے پر بھی یاد دہانی مل سکتی ہے۔</p>
+          </details>
+          <details>
+            <summary>کون سی زبانیں دستیاب ہیں؟</summary>
+            <p>مصحف کا انٹرفیس ۳۱ زبانوں میں دستیاب ہے۔ معاون زبانوں میں آیات کے تلفظ کی تحریری رہنمائی بھی ملتی ہے۔</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" aria-labelledby="download-title">
+      <div class="shell download-content">
+        <img src="../media/mark.webp" alt="" width="64" height="64" loading="lazy">
+        <h2 id="download-title">قرآن کی روزانہ تلاوت شروع کریں</h2>
+        <ul class="edition-notice" aria-label="روایت اور دستیابی"><li>صرف روایتِ حفص عن عاصم میں دستیاب</li><li>مکمل طور پر مفت اور اشتہارات سے پاک</li></ul>
+        <a class="button" href="https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app&amp;hl=ur">ایپ ڈاؤن لوڈ کریں از <bdi>Google Play</bdi></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-content">
+      <a class="brand" href="#top"><img src="../media/mark.webp" alt="" width="34" height="34">مصحف المراجعہ</a>
+      <a class="text-link" href="mailto:info@mushafalmurajaa.com">ہم سے رابطہ کریں</a>
+    </div>
+  </footer>
+
+  <dialog class="image-dialog" aria-label="ایپ کی تصویر بڑی کریں">
+    <form method="dialog">
+      <button aria-label="تصویر بند کریں" autofocus>×</button>
+    </form>
+    <img alt="">
+  </dialog>
+  <script src="../page600.js"></script>
+  <script src="../page600-targets.js?practice=2"></script>
+  <script src="locale.js"></script>
+  <script src="../interactions.js?languages=1"></script>
+  <script src="../practice.js?languages=1"></script>
+  <script>
+    const dialog = document.querySelector('.image-dialog');
+    const preview = dialog.querySelector('img');
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('.preview-link');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      preview.alt = link.querySelector('img')?.alt ?? link.textContent.trim();
+      preview.src = link.href;
+      dialog.showModal();
+    });
+
+    document.querySelector('a[href="#shared-recitation"]').addEventListener('click', () => {
+      document.getElementById('shared-recitation').open = true;
+    });
+  </script>
+</body>
+</html>

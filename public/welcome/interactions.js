@@ -1,3 +1,7 @@
+const welcomeLanguage = document.documentElement.lang;
+const welcomeRTL = document.documentElement.dir === 'rtl';
+const welcomeMedia = new URL('media/', document.currentScript.src);
+const welcomeT = key => typeof welcomeCopy === 'undefined' ? key : (welcomeCopy[key] ?? key);
 const reader = document.getElementById('page-600');
 const wordsContainer = document.getElementById('demo-word-targets');
 const card = document.getElementById('word-card');
@@ -30,7 +34,7 @@ async function pronounce(word) {
     await sound.play();
   } catch {
     if (request === playbackRequest) {
-      wordStatus.textContent = 'تعذّر تشغيل الصوت. جرّب إعادة الاستماع.';
+      wordStatus.textContent = welcomeT('تعذّر تشغيل الصوت. جرّب إعادة الاستماع.');
       placeCard();
     }
   }
@@ -54,6 +58,8 @@ function selectWord(button, word) {
   selected = { button, word };
   button.setAttribute('aria-pressed', 'true');
   wordTitle.textContent = word.word;
+  wordMeaning.dir = 'rtl';
+  wordMeaning.lang = 'ar';
   wordMeaning.textContent = word.meaning.replaceAll('`', '');
   card.hidden = false;
   placeCard();
@@ -126,7 +132,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   const track = document.createElement('div');
   track.className = 'gallery-track';
   track.tabIndex = 0;
-  track.setAttribute('aria-label', 'اللقطات، استخدم السهمين للتنقل');
+  track.setAttribute('aria-label', welcomeT('اللقطات، استخدم السهمين للتنقل'));
   const controls = document.createElement('div');
   controls.className = 'gallery-controls';
   const position = document.createElement('span');
@@ -135,20 +141,21 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   position.setAttribute('aria-live', 'polite');
   const prev = document.createElement('button');
   const next = document.createElement('button');
-  for (const [button, text, label] of [[prev, '→', 'اللقطة السابقة'], [next, '←', 'اللقطة التالية']]) {
+  for (const [button, text, label] of [[prev, welcomeRTL ? '→' : '←', 'اللقطة السابقة'], [next, welcomeRTL ? '←' : '→', 'اللقطة التالية']]) {
     button.type = 'button';
     button.textContent = text;
-    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-label', welcomeT(label));
   }
   controls.append(prev, position, next);
 
-  const slides = entries.map(([file, title]) => {
+  const slides = entries.map(([file, sourceTitle]) => {
+    const title = welcomeT(sourceTitle);
     const figure = document.createElement('figure');
     figure.className = 'gallery-slide';
     const link = document.createElement('a');
     link.className = 'preview-link gallery-shot mushaf-frame';
-    link.href = 'media/' + file + '.webp';
-    link.setAttribute('aria-label', 'كبّر لقطة ' + title);
+    link.href = new URL(file + '.webp', welcomeMedia).href;
+    link.setAttribute('aria-label', welcomeT('كبّر لقطة') + ' ' + title);
     const img = document.createElement('img');
     img.src = link.href;
     img.alt = title;
@@ -165,22 +172,23 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   gallery.append(track, controls);
 
   let index = 0;
-  const arabic = new Intl.NumberFormat('ar-EG');
+  const arabic = new Intl.NumberFormat(welcomeLanguage === 'ar' ? 'ar-EG' : welcomeLanguage);
   function update(at) {
     index = at;
     prev.disabled = at === 0;
     next.disabled = at === slides.length - 1;
     position.textContent = arabic.format(at + 1) + ' / ' + arabic.format(slides.length);
   }
+  const leadingEdge = element => element.getBoundingClientRect()[welcomeRTL ? 'right' : 'left'];
   function go(at) {
     if (at < 0 || at >= slides.length) return;
-    const distance = slides[at].getBoundingClientRect().right - track.getBoundingClientRect().right;
+    const distance = leadingEdge(slides[at]) - leadingEdge(track);
     track.scrollBy({ left: distance, behavior: 'instant' });
     update(at);
   }
   function sync() {
-    const right = track.getBoundingClientRect().right;
-    const at = slides.findIndex(slide => Math.abs(slide.getBoundingClientRect().right - right) < slide.clientWidth / 2);
+    const start = leadingEdge(track);
+    const at = slides.findIndex(slide => Math.abs(leadingEdge(slide) - start) < slide.clientWidth / 2);
     if (at >= 0 && at !== index) update(at);
   }
   prev.addEventListener('click', () => go(index - 1));
@@ -189,7 +197,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   track.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    go(index + (event.key === 'ArrowLeft' ? 1 : -1));
+    go(index + (event.key === (welcomeRTL ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1));
   });
   update(0);
 }

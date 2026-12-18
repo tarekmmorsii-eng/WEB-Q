@@ -75,6 +75,10 @@ section[id] { scroll-margin-block-start: 24px; }
 .play-symbol { width: 13px; height: 14px; flex: none; background: conic-gradient(from 185deg, #20b57a 0 33%, #24a5ee 33% 57%, #ffbf36 57% 74%, #ec5552 74%); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 
 .edition-notice-top { padding-block: 14px 0; }
+.welcome-languages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px auto 0; font: 400 14px / 1.5 var(--explanation-font); }
+.welcome-languages a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 10px; text-decoration: none; }
+.welcome-languages a[aria-current="page"] { background: var(--green); color: #fffdf7; }
+.welcome-languages a:not([aria-current]):hover { background: #eaf0e7; }
 .edition-notice { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 0; padding: 0; list-style: none; font: 400 13px / 1.6 var(--explanation-font); text-align: center; }
 .edition-notice li { padding: 5px 12px; border: 1px solid #d9dfd4; border-radius: 999px; background: #eaf0e7; color: var(--green); }
 .download-content .edition-notice li { border-color: #e4eddf59; background: #fffdf712; color: #fffdf7; }
