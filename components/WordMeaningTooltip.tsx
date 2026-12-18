@@ -7,12 +7,14 @@ import { useWordReviews, type WordReview } from '../services/wordReview';
 import WordReviewEditor from './WordReviewEditor';
 import { useReadingUiScale } from './ReadingUiScale';
 import { useWebShelfDialogTarget } from './WebShelfDialogs';
+import { hasWebWordMeanings, loadWebWordMeaning } from '../services/webWordMeanings';
 
 export interface WordMeaningDetails {
     word: string;
     meaning: string;
     position: { x: number; y: number };
     isFallback?: boolean;
+    needsWebMeaning?: boolean;
     review: WordReview;
 }
 
@@ -25,11 +27,17 @@ interface WordMeaningTooltipProps extends Omit<WordMeaningDetails, 'review'> {
     hideTooltipHint?: string;
 }
 
-const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, stacked = false, isFallback = false, fallbackMessage, hideTooltipHint }) => {
+const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', review: initialReview, word, meaning, onClose, position, stacked = false, isFallback = false, needsWebMeaning = false, fallbackMessage, hideTooltipHint }) => {
     const locale=translations[language as Language]||translations.en;
     const text=locale.wordReview;
     const reviews = useWordReviews();
     const review = initialReview && (reviews[initialReview.key] ?? initialReview);
+    const { surah, ayah, position: wordPosition } = initialReview ?? {};
+    const lookupKey = needsWebMeaning && initialReview && hasWebWordMeanings(language)
+        ? `${language}:${initialReview.key}` : null;
+    const [fetchedMeaning, setFetchedMeaning] = useState<{ key: string; text: string }>();
+    const webMeaning = lookupKey && fetchedMeaning?.key === lookupKey ? fetchedMeaning.text : undefined;
+    const showFallback = isFallback && !webMeaning;
     const [editing, setEditing] = useState(false);
     const readingScale = useReadingUiScale();
     const dock = useWebShelfDialogTarget();
@@ -40,11 +48,20 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
     const tooltipRef = useRef<HTMLDivElement>(null);
     const [tooltipHeight, setTooltipHeight] = useState<number>(0);
 
+    useEffect(() => {
+        if (!lookupKey || surah === undefined || ayah === undefined || wordPosition === undefined) return;
+        const controller = new AbortController();
+        void loadWebWordMeaning(language, surah, ayah, wordPosition, controller.signal).then(text => {
+            if (text && !controller.signal.aborted) setFetchedMeaning({ key: lookupKey, text });
+        }).catch(() => {});
+        return () => controller.abort();
+    }, [lookupKey, language, surah, ayah, wordPosition]);
+
     useLayoutEffect(() => {
         if (!inDock && tooltipRef.current) {
             setTooltipHeight(tooltipRef.current.offsetHeight);
         }
-    }, [inDock, word, meaning, isFallback, readingScale, viewport, editing, review, language]);
+    }, [inDock, word, meaning, webMeaning, showFallback, readingScale, viewport, editing, review, language]);
 
     useEffect(() => {
         const resize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -153,14 +170,18 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                 {editing && review ? <div className="p-3 text-[var(--text-primary)]"><button type="button" dir={locale.dir} style={{color:'var(--text-primary, #1e293b)',backgroundColor:'var(--bg-card, #fff)',border:'1px solid var(--border-primary, #ddd)',borderRadius:6,padding:'6px 10px'}} className="text-xs mb-3" onClick={()=>setEditing(false)}><span aria-hidden="true">{locale.dir==='rtl'?'→':'←'}</span> {text.backToMeaning}</button><WordReviewEditor record={review} language={language}/></div> : <div className="p-3 px-4" style={enlarged ? { padding: `${12 * readingScale}px ${16 * readingScale}px` } : undefined}>
                     <p
                         dir="auto"
+                        lang={webMeaning ? language : undefined}
                         className="text-[var(--text-primary)] text-lg md:text-xl leading-relaxed text-center font-medium m-0"
                         style={{ fontFamily: "'Amiri', serif", ...(enlarged ? { fontSize: 20 * readingScale } : {}) }}
                     >
-                        {meaning}
+                        {webMeaning ?? meaning}
                     </p>
 
+                    {webMeaning && <a href="https://quran.foundation/" target="_blank" rel="noreferrer"
+                        className="dialog-muted mt-1 block text-center text-xs underline" lang="en" dir="ltr">Quran Foundation</a>}
+
                     {/* Fallback message - يظهر فقط عند استخدام لغة بديلة */}
-                    {isFallback && (
+                    {showFallback && (
                         <p
                             className="text-[10px] leading-relaxed text-center mt-2 pt-2 border-t border-[var(--border-primary)] m-0"
                             style={{
@@ -175,7 +196,7 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                     )}
 
                     {/* Hint: يمكنك إخفاء النافذة من الإعدادات */}
-                    {isFallback && hideTooltipHint && (
+                    {showFallback && hideTooltipHint && (
                         <p className="text-red-500 text-[10px] leading-relaxed text-center mt-1 m-0" style={enlarged ? { fontSize: 10 * readingScale } : undefined}>
                             {hideTooltipHint}
                         </p>

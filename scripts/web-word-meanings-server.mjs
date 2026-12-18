@@ -1,0 +1,208 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { alignWords, compileWordMeanings, createSyncClient, oauthToken, resources } from './web-word-content-sync.mjs';
+
+const day = 86_400_000;
+const maximumAge = 7 * day;
+const languages = Object.keys(resources);
+
+async function readJson(path) {
+    try { return JSON.parse(await readFile(path, 'utf8')); }
+    catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+
+async function writeAtomic(path, bytes) {
+    const temporary = path + '.' + randomUUID() + '.tmp';
+    try {
+        await writeFile(temporary, bytes, { mode: 0o600, flag: 'wx' });
+        await rename(temporary, path);
+    } finally {
+        await unlink(temporary).catch(() => {});
+    }
+}
+
+export async function startWebWordMeanings({ directory, reference, getClient, siteOrigin, port, host }) {
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const checkpointPath = join(directory, 'web-word-sync.json');
+    let state = await readJson(checkpointPath) ?? {};
+    let pending;
+    let retryAt = 0;
+    const inMemory = new Map();
+    const count = Object.keys(reference).length;
+
+    const fresh = record => Boolean(record && Date.now() - record.syncedAt < day);
+    const assetPath = (key, digest) => {
+        if (!/^[a-f\d]{64}$/.test(digest)) throw new Error('Invalid private content checksum');
+        return join(directory, key + '-' + digest + '.json');
+    };
+
+    async function saveCheckpoint(key, record) {
+        const previous = state[key];
+        const updated = { ...state, [key]: record };
+        await writeAtomic(checkpointPath, JSON.stringify(updated));
+        state = updated;
+        if (previous?.digest && previous.digest !== record.digest) {
+            inMemory.delete(key);
+            await unlink(assetPath(key, previous.digest)).catch(() => {});
+        }
+    }
+
+    async function refreshResource(client, key, group, id, transform, coreDigest) {
+        const previous = state[key];
+        const sameCore = previous?.coreDigest === coreDigest;
+        if (fresh(previous) && sameCore) return;
+        const change = await client.changes(group, id, previous?.token);
+        const checkpoint = { token: change.token, syncedAt: Date.now(), coreDigest };
+
+        if (change.action === 'remove') {
+            await saveCheckpoint(key, { ...checkpoint, removed: true });
+        } else if (change.action === 'keep' && sameCore && (previous?.digest || previous?.removed)) {
+            await saveCheckpoint(key, { ...previous, ...checkpoint });
+        } else {
+            const value = await transform(await client.snapshot(group, id));
+            const bytes = JSON.stringify(value);
+            const digest = createHash('sha256').update(bytes).digest('hex');
+            if (digest !== previous?.digest) await writeAtomic(assetPath(key, digest), bytes);
+            await saveCheckpoint(key, { ...checkpoint, digest });
+            inMemory.set(key, { digest, value: Promise.resolve(value) });
+        }
+    }
+
+    function readAsset(key, digest) {
+        const cached = inMemory.get(key);
+        if (cached?.digest === digest) return cached.value;
+        const value = readJson(assetPath(key, digest));
+        inMemory.set(key, { digest, value });
+        void value.catch(() => { if (inMemory.get(key)?.value === value) inMemory.delete(key); });
+        return value;
+    }
+
+    function refresh() {
+        if (pending) return pending;
+        if (Date.now() < retryAt) return;
+        const current = state.core;
+        const languagesReady = !current?.digest || languages.every(code => (
+            fresh(state[code]) && state[code].coreDigest === current.digest
+        ));
+        if (fresh(current) && languagesReady) return;
+        retryAt = Date.now() + 60_000;
+
+        pending = (async () => {
+            const client = await getClient();
+            await refreshResource(client, 'core', 'quran_core', 1, rows => alignWords(reference, rows));
+            if (!state.core?.digest) return;
+            const digest = state.core.digest;
+            const locations = await readAsset('core', digest);
+            if (!locations) throw new Error('Private Quran word alignment is unavailable');
+            for (const code of languages) {
+                try {
+                    await refreshResource(client, code, 'word_by_word_translations', resources[code].id,
+                        rows => compileWordMeanings(code, count, locations, rows), digest);
+                } catch (error) {
+                    console.error('Word meaning sync for %s failed: %s', code, error.message);
+                }
+            }
+        })().catch(error => console.error('Quran Foundation sync failed:', error.message))
+            .finally(() => { pending = undefined; });
+        return pending;
+    }
+
+    async function handle(request, response) {
+        response.setHeader('Cache-Control', 'no-store');
+        if (request.method === 'GET' && request.url === '/healthz') {
+            response.writeHead(204).end();
+            return;
+        }
+        const match = request.method === 'GET' &&
+            /^\/reader\/word-meaning\/(tr|fr|fa)\/(\d{1,3})\/(\d{1,3})\/(\d{1,3})$/.exec(request.url ?? '');
+        if (!match) {
+            response.writeHead(404).end();
+            return;
+        }
+        response.setHeader('Vary', 'Origin');
+        const sameOrigin = !request.headers.origin && request.headers['sec-fetch-site'] === 'same-origin';
+        if (request.headers.origin !== siteOrigin && !sameOrigin) {
+            response.writeHead(403).end();
+            return;
+        }
+        response.setHeader('Access-Control-Allow-Origin', siteOrigin);
+        const [, language, surah, ayah, position] = match;
+        const location = `${surah}:${ayah}:${position}`;
+        if (!Object.hasOwn(reference, location)) {
+            response.writeHead(404).end();
+            return;
+        }
+
+        void refresh();
+        const record = state[language];
+        if (record?.removed || state.core?.removed) {
+            response.writeHead(404).end();
+            return;
+        }
+        if (!record?.digest || record.coreDigest !== state.core?.digest || Date.now() - record.syncedAt > maximumAge) {
+            response.writeHead(503, { 'Retry-After': '30' }).end();
+            return;
+        }
+        const pack = await readAsset(language, record.digest);
+        const meaning = pack?.data[`${surah}:${ayah}`]?.[position]?.translation;
+        if (!meaning) {
+            response.writeHead(404).end();
+            return;
+        }
+        response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+            .end(JSON.stringify({ language, location, meaning }));
+    }
+
+    const server = createServer((request, response) => {
+        void handle(request, response).catch(error => {
+            console.error('Word meaning request failed:', error.message);
+            if (!response.headersSent) response.writeHead(503, { 'Retry-After': '30' });
+            response.end();
+        });
+    });
+    await new Promise((ready, failed) => {
+        server.once('error', failed);
+        server.listen(port, host, () => { server.off('error', failed); ready(); });
+    });
+    const timer = setInterval(refresh, 60 * 60 * 1000);
+    server.on('close', () => clearInterval(timer));
+    void refresh();
+    return { server, refresh };
+}
+
+function setting(name) {
+    const value = process.env[name]?.trim();
+    if (!value) throw new Error('Missing server setting ' + name);
+    return value;
+}
+
+async function main() {
+    const siteOrigin = new URL(setting('MUSHAF_WEB_READER_ORIGIN')).origin;
+    const clientId = setting('MUSHAF_QF_CLIENT_ID');
+    const clientSecret = setting('MUSHAF_QF_CLIENT_SECRET');
+    const directory = resolve(setting('MUSHAF_QF_CACHE_DIR'));
+    for (const webRoot of ['../public/', '../dist/']) {
+        const inside = relative(fileURLToPath(new URL(webRoot, import.meta.url)), directory);
+        if (!inside || (inside !== '..' && !inside.startsWith('..' + sep) && !isAbsolute(inside))) {
+            throw new Error('The Content Sync cache must be outside the public website directories');
+        }
+    }
+    const reference = JSON.parse(gunzipSync(await readFile(new URL('../content/web-word-meanings/reference.json.gz', import.meta.url))));
+    if (Object.keys(reference).length !== 77432) throw new Error('Unexpected Mushaf word reference count');
+
+    const { server } = await startWebWordMeanings({
+        directory, reference, siteOrigin,
+        port: Number(process.env.PORT ?? 18743),
+        host: process.env.MUSHAF_QF_HOST ?? '0.0.0.0',
+        getClient: async () => createSyncClient(clientId, await oauthToken(clientId, clientSecret)),
+    });
+    console.log('Word meaning service is listening on port', server.address().port);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    await main();
+}
