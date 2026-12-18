@@ -4102,6 +4102,7 @@ export default function App() {
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}
           currentLanguage={settings.language as Language}
+          isWebsite={!isNative}
         />
 
         {isTranslationManagerOpen && (

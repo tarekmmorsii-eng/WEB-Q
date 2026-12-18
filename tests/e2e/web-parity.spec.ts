@@ -27,6 +27,48 @@ async function clickShelfControl(page: Page, category: string, action: string, o
     await clickReaderControl(page.locator(`[data-shelf-panel] [data-shelf-action="${action}"]`), opened);
 }
 
+test('shares the official website and keeps the clipboard untouched on cancellation', async ({ page }) => {
+    const website = 'https://mushafalmurajaa.com/';
+    const playStore = 'https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app';
+    const clipboardWrites: string[] = [];
+    const deviceShares: ShareData[] = [];
+    await page.exposeFunction('recordShareClipboard', (value: string) => { clipboardWrites.push(value); });
+    await page.exposeFunction('recordDeviceShare', (data: ShareData) => { deviceShares.push(data); });
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+            writeText: (value: string) => window['recordShareClipboard'](value),
+        }});
+        Object.defineProperty(navigator, 'share', { value: async (data: ShareData) => {
+            await window['recordDeviceShare'](data);
+            throw new DOMException('Share cancelled', 'AbortError');
+        }});
+    });
+    await openReader(page);
+    const dialog = page.getByRole('dialog', { name: 'مشاركة الموقع', exact: true });
+    await clickShelfControl(page, 'settings', 'share', dialog);
+    await expect(dialog.getByRole('link')).toHaveCount(3);
+    await expect(dialog.getByText('Messenger', { exact: true })).toHaveCount(0);
+
+    const link = async (name: string) => new URL((await dialog.getByRole('link', { name }).getAttribute('href'))!);
+    const whatsapp = (await link('WhatsApp')).searchParams.get('text')!;
+    const telegram = (await link('Telegram')).searchParams;
+    const text = telegram.get('text');
+    expect(whatsapp).toBe(`${website}\n\n${text}`);
+    expect(whatsapp.match(/https?:\/\/\S+/g)).toEqual([website, playStore]);
+    expect(text).toContain('أخفِ الآيات لاختبار حفظك');
+    expect(telegram.get('url')).toBe(website);
+    expect((await link('Facebook')).searchParams.get('u')).toBe(website);
+
+    await dialog.getByRole('button', { name: 'المشاركة عبر الجهاز' }).click();
+    await expect.poll(() => deviceShares).toEqual([{ title: 'مصحف المراجعة', text, url: website }]);
+    await expect(dialog).toBeVisible();
+    expect(clipboardWrites).toEqual([]);
+
+    page.once('dialog', alert => alert.accept());
+    await dialog.getByRole('button', { name: 'نسخ رابط الموقع' }).click();
+    await expect.poll(() => clipboardWrites).toEqual([website]);
+});
+
 test('shows numbered rounds with detailed correction and reviews a persisted mistake', async ({ page }) => {
     await openReader(page);
     const opener = page.locator('[data-open-web-mutashabihat-quiz]');
