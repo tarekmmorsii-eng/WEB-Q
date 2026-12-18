@@ -75,6 +75,7 @@ for (const platform of ['android', 'web']) {
             await expect.poll(() => page.evaluate(() => (window as any).calls.length))
                 .toBe(platform === 'android' ? 1 : 0);
             await page.evaluate(() => { (window as any).calls = []; });
+            if (mode !== 'page') await page.locator('.search-details-toggle').click();
             if (mode === 'text') {
                 await page.getByPlaceholder('Text', { exact: true }).fill('sample');
                 await page.getByPlaceholder('Text', { exact: true }).press('Enter');

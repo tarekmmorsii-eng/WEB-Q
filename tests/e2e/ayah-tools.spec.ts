@@ -132,12 +132,12 @@ for(const language of Object.keys(messages))test(`notes and sharing complete loc
 
 test('notes library matches unified light and dark palette on a narrow phone',async({page})=>{
  await page.setViewportSize({width:320,height:740});await library(page);
- const root=page.locator('[data-notes-library]');await expect(root.locator('.library-logo')).toBeVisible();
+ const root=page.locator('[data-notes-library]');await expect(root.locator('header .modal-title-icon')).toBeVisible();
  for(const dark of [false,true]){
   await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
   await expect(root).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
-  await expect(root.locator('.library-card h3').first()).toHaveCSS('color',dark?'rgb(251, 191, 36)':'rgb(146, 64, 14)');
-  await expect(root.locator('[data-note-text]').first()).toHaveCSS('color',dark?'rgb(203, 213, 225)':'rgb(51, 65, 85)');
+  await expect(root.locator('.library-card h3').first()).toHaveCSS('color',dark?'rgb(241, 245, 249)':'rgb(30, 41, 59)');
+  await expect(root.locator('[data-note-text]').first()).toHaveCSS('color',dark?'rgb(203, 213, 225)':'rgb(71, 85, 105)');
   await expect(root.locator('[data-note-key]').first()).toHaveCSS('background-color',dark?'rgb(15, 23, 42)':'rgb(255, 255, 255)');
   expect(await root.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.screenshot({path:`artifacts/library-notes-${dark?'dark':'light'}-320.png`});

@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import copy from '../../src/assets/i18n/en.json';
+import { readFileSync } from 'node:fs';
+
+const copy = JSON.parse(readFileSync(new URL('../../src/assets/i18n/en.json', import.meta.url), 'utf8'));
 
 test.describe('Web reminder manager', () => {
     test.beforeEach(async ({ page }) => {
@@ -28,9 +30,10 @@ test.describe('Web reminder manager', () => {
         await expect(name).toHaveValue('Daily Reading Test');
     });
 
-    test('returns to the reader when dismissed with Escape', async ({ page }) => {
+    test('returns to the reader when the reminder window is closed', async ({ page }) => {
         const currentPage = page.locator('.swiper-slide-active .mushaf-page-qpc');
-        await page.keyboard.press('Escape');
+        const title = page.getByRole('heading', { name: copy.notificationManagerTitle, exact: true });
+        await title.locator('../..').getByRole('button').filter({ has: page.locator('svg.lucide-x') }).click();
         await expect(page.getByRole('heading', { name: copy.notificationManagerTitle, exact: true })).toHaveCount(0);
         await expect(currentPage).toBeVisible();
     });

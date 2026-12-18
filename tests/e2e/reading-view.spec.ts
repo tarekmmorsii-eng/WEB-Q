@@ -127,7 +127,7 @@ test('reflows without losing any words, changes size, and restores original page
     await page.getByRole('button',{name:'عرض المصحف',exact:true}).click();
     await expect(page.locator('.mushaf-page-qpc')).toBeVisible();
     await page.waitForTimeout(750);
-    expect((await page.locator('.mushaf-page-qpc').screenshot()).equals(original)).toBe(true);
+    expect(sameRaster(await page.locator('.mushaf-page-qpc').screenshot(), original)).toBe(true);
     await enter(page);
     await expect(page.locator('output')).toHaveText('106%');
 });
@@ -361,7 +361,8 @@ test('Android and application bars overlay both views without moving or squeezin
 test('audio player clears Android and app bars, with a visible red close button',async({page})=>{
     test.setTimeout(90000);
     const bundle=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import Player from './components/FloatingAudioPlayer';function App(){const[playing,set]=useState(false);window.setPlaying=set;return <Player isOpen currentLanguage="ar" selectedReciterId="test" isPlaying={playing} isPaused={false} isUiVisible playbackRate={1} groupRepetitions={1} ayahRepetitions={1} onClose={()=>window.playerCloseCount=(window.playerCloseCount||0)+1} onTogglePlay={()=>{}}/>}createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',plugins:[{name:'reciters',setup(b){b.onResolve({filter:/useReciters$/},()=>({path:'reciters',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export const useReciters=()=>({reciters:[{id:"test",name:"Test"}],loading:false});'}))}}]});
-    await page.goto('http://127.0.0.1:5180');
+    await page.route('https://player.test/', route => route.fulfill({ contentType: 'text/html', body: '<div id="root"></div>' }));
+    await page.goto('https://player.test/');
     await page.setContent('<div id="root"></div><div id="navigation-bar" style="position:fixed;bottom:48px;height:90px;width:100%"></div>');
     await addIsolatedStyles(page, css);
     await page.evaluate(()=>document.documentElement.style.setProperty('--android-navigation-bar-height','48px'));
