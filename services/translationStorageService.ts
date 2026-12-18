@@ -116,19 +116,29 @@ export interface StoredWbwData {
     languageCode: string;
     data: any; // { "surah:ayah": { "position": { translation: "..." } } }
     timestamp: number;
+    phrases?: Record<string, Partial<Record<number, { arabic: string; translation: string }>>>;
 }
 
 /**
  * حفظ بيانات معاني الكلمات للغة معينة
  */
-export async function saveWbwData(wbwData: StoredWbwData): Promise<void> {
+export function saveWbwData(wbwData: StoredWbwData): Promise<void> {
+    return saveWbwBatch([wbwData]);
+}
+
+export async function saveWbwBatch(packs: readonly StoredWbwData[]): Promise<void> {
     const db = await openDB();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(WBW_STORE_NAME, 'readwrite');
         const store = tx.objectStore(WBW_STORE_NAME);
-        store.put(wbwData);
         tx.oncomplete = () => { db.close(); resolve(); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
+        tx.onabort = () => { db.close(); reject(tx.error ?? new Error('Could not save word meanings')); };
+        try {
+            for (const pack of packs) store.put(pack);
+        } catch (error) {
+            tx.abort();
+            reject(error);
+        }
     });
 }
 

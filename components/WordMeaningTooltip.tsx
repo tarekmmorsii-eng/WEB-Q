@@ -141,7 +141,9 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
                         <X size={17} aria-hidden="true" />
                     </button>}
                     <span
-                        className="text-amber-800 dark:text-amber-400 font-bold text-xl leading-none block text-center truncate"
+                        lang="ar"
+                        dir="rtl"
+                        className="text-amber-800 dark:text-amber-400 font-bold text-xl leading-snug block text-center"
                         style={{ fontFamily: "'Amiri', serif", ...(enlarged ? { fontSize: 20 * readingScale, whiteSpace: 'normal', lineHeight: 1.5 } : {}) }}
                     >
                         {word}
@@ -150,7 +152,8 @@ const WordMeaningTooltip: React.FC<WordMeaningTooltipProps> = ({ language='ar', 
 
                 {editing && review ? <div className="p-3 text-[var(--text-primary)]"><button type="button" dir={locale.dir} style={{color:'var(--text-primary, #1e293b)',backgroundColor:'var(--bg-card, #fff)',border:'1px solid var(--border-primary, #ddd)',borderRadius:6,padding:'6px 10px'}} className="text-xs mb-3" onClick={()=>setEditing(false)}><span aria-hidden="true">{locale.dir==='rtl'?'→':'←'}</span> {text.backToMeaning}</button><WordReviewEditor record={review} language={language}/></div> : <div className="p-3 px-4" style={enlarged ? { padding: `${12 * readingScale}px ${16 * readingScale}px` } : undefined}>
                     <p
-                        className="text-[var(--text-primary)] text-lg md:text-xl leading-relaxed text-center dir-rtl font-medium m-0"
+                        dir="auto"
+                        className="text-[var(--text-primary)] text-lg md:text-xl leading-relaxed text-center font-medium m-0"
                         style={{ fontFamily: "'Amiri', serif", ...(enlarged ? { fontSize: 20 * readingScale } : {}) }}
                     >
                         {meaning}

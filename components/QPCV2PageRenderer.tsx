@@ -22,7 +22,8 @@ import { PAGE_DIVISIONS } from '../constants/pageDivisions';
 import { JUZ_SECTIONS } from '../constants';
 import { translations, Language } from '../i18n/translations';
 import { getMushafData, saveMushafData } from '../utils/db';
-import { getWbwData, getWbwWordMeaning } from '../services/translationStorageService';
+import { getWbwWordMeaning, type StoredWbwData } from '../services/translationStorageService';
+import { getReaderWordMeanings } from '../services/localWordMeaningPreview';
 import { useLanguageDataVersion } from '../hooks/useLanguageDataVersion';
 import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
@@ -502,42 +503,17 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
     const wordReviews = useWordReviews();
     const [selectedWordMeaning, setSelectedWordMeaning] = useState<WordMeaningDetails | null>(null);
-    const [wbwTranslationData, setWbwTranslationData] = useState<any>(null);
     const languageDataVersion = useLanguageDataVersion(language);
-    // ⭐ Ref لضمان الوصول لأحدث بيانات WbW في معالجات الأحداث (حل مشكلة Closure القديم)
-    const wbwDataRef = useRef<any>(null);
+    const wbwDataRef = useRef<StoredWbwData | null>(null);
 
-    // ⭐ تحميل بيانات معاني الكلمات المترجمة من IndexedDB عند تغيير اللغة
     useEffect(() => {
-        if (language === 'ar') {
-            // العربية تستخدم الملف المدمج __ma3anyData
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
-            return;
-        }
+        wbwDataRef.current = null;
+        if (language === 'ar') return;
         let cancelled = false;
-        getWbwData(language).then(result => {
-            if (cancelled) return;
-            if (result?.data) {
-                setWbwTranslationData(result.data);
-                wbwDataRef.current = result.data;
-                console.log(`✅ WbW translation data loaded for ${language}: ${Object.keys(result.data).length} ayahs`);
-                // تشخيص: طباعة أول 3 مفاتيح للتأكد من البنية
-                const sampleKeys = Object.keys(result.data).slice(0, 3);
-                sampleKeys.forEach(key => {
-                    const positions = Object.keys(result.data[key]);
-                    console.log(`  📖 Key "${key}": ${positions.length} words, sample:`, result.data[key][positions[0]]);
-                });
-            } else {
-                setWbwTranslationData(null);
-                wbwDataRef.current = null;
-                console.warn(`⚠️ No WbW data found in IndexedDB for language: ${language}`);
-            }
-        }).catch(err => {
-            if (cancelled) return;
-            console.warn('⚠️ Failed to load WbW data:', err);
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
+        getReaderWordMeanings(language).then(result => {
+            if (!cancelled) wbwDataRef.current = result;
+        }).catch(error => {
+            if (!cancelled) console.warn('Failed to load word meanings:', error);
         });
         return () => { cancelled = true; };
     }, [language, languageDataVersion]);
@@ -2067,11 +2043,13 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         } : undefined;
         if (!showWordMeanings) { play?.(); return; }
 
-        const arabicMeaning = (window as any).__ma3anyData?.[`${word.surah}:${word.ayah}`]?.[word.word];
-        const displayWord = arabicMeaning?.phrase || word.originalText || '';
-        const wbwData = wbwDataRef.current;
-        const foreignMeaning = language !== 'ar' && wbwData
-            ? getWbwWordMeaning(wbwData, word.surah, word.ayah, word.word)
+        const verse = `${word.surah}:${word.ayah}`;
+        const arabicMeaning = (window as any).__ma3anyData?.[verse]?.[word.word];
+        const stored = language !== 'ar' ? wbwDataRef.current : null;
+        const phrase = stored?.phrases?.[verse]?.[word.word];
+        const displayWord = phrase?.arabic || arabicMeaning?.phrase || word.originalText || '';
+        const foreignMeaning = stored
+            ? phrase?.translation ?? getWbwWordMeaning(stored.data, word.surah, word.ayah, word.word)
             : undefined;
         const key = wordReviewKey(word.surah, word.ayah, word.word);
         const details: WordMeaningDetails = {
