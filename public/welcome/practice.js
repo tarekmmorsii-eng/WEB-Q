@@ -8,7 +8,8 @@
   const status = document.getElementById('practice-status');
   const hint = document.getElementById('practice-hint');
   const noteGuide = document.getElementById('practice-note-guide');
-  const number = new Intl.NumberFormat('ar-EG');
+  const number = new Intl.NumberFormat(welcomeLanguage === 'ar' ? 'ar-EG' : welcomeLanguage);
+  const copy = typeof welcomePractice === 'undefined' ? null : welcomePractice;
   const surahs = { 100: 'العاديات', 101: 'القارعة', 102: 'التكاثر' };
 
   // Sample reviews match the earlier walkthrough. Number positions come from the photo.
@@ -38,7 +39,7 @@
       const key = `${word.surah}:${word.ayah}`;
       const id = `${key}:${word.position}`;
       if (!verses.has(key)) {
-        const label = `الآية ${number.format(word.ayah)} من سورة ${surahs[word.surah]}`;
+        const label = copy?.verse(number.format(word.ayah), copy.surahs[word.surah]) ?? `الآية ${number.format(word.ayah)} من سورة ${surahs[word.surah]}`;
         verses.set(key, { key, label, words: [] });
       }
       verses.get(key).words.push({ ...word, id, line, bounds: mushafPage600Targets[id] });
@@ -46,7 +47,7 @@
   }
   const verseList = [...verses.values()];
   const words = verseList.flatMap(verse => verse.words.map(word => ({
-    label: `الكلمة ${number.format(word.position)} من ${verse.label}`,
+    label: copy?.word(number.format(word.position), verse.label) ?? `الكلمة ${number.format(word.position)} من ${verse.label}`,
     words: [word],
   })));
   const levels = { weak: 'أحمر', medium: 'أصفر', good: 'أخضر' };
@@ -98,7 +99,7 @@
   }
 
   function updateStatus() {
-    status.textContent = count ? `كشفت ${number.format(revealed)} من ${number.format(count)} موضعًا` : '';
+    status.textContent = count ? (copy?.progress(number.format(revealed), number.format(count)) ?? `كشفت ${number.format(revealed)} من ${number.format(count)} موضعًا`) : '';
   }
 
   function addMask(group, value) {
@@ -106,7 +107,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'practice-mask';
-      button.setAttribute('aria-label', `اكشف ${group.label}`);
+      button.setAttribute('aria-label', (copy?.reveal(group.label) ?? `اكشف ${group.label}`));
       if (index) button.tabIndex = -1;
       if (value === 'difficult') button.dataset.note = difficult[group.words[0].id];
       placePageTarget(button, bounds);
@@ -121,7 +122,7 @@
         revealed += visible ? 1 : -1;
         for (const area of buttons) {
           area.classList.toggle('is-revealed', visible);
-          area.setAttribute('aria-label', visible ? `${revealedText}، اضغط لإعادة الإخفاء` : `اكشف ${group.label}`);
+          area.setAttribute('aria-label', visible ? (copy?.hide(revealedText) ?? `${revealedText}، اضغط لإعادة الإخفاء`) : (copy?.reveal(group.label) ?? `اكشف ${group.label}`));
         }
         updateStatus();
       });
@@ -160,9 +161,9 @@
     noteGuide.hidden = !isDifficult;
     hint.hidden = !isRating && !isDifficult;
     if (isDifficult) {
-      hint.textContent = 'جرّب على كلمات معلّمة مسبقًا. لما تكشف كلمة، يظهر لون الصعوبة: الأصفر للنسيان والبرتقالي لصعوبة النطق.';
+      hint.textContent = copy?.difficult ?? 'جرّب على كلمات معلّمة مسبقًا. لما تكشف كلمة، يظهر لون الصعوبة: الأصفر للنسيان والبرتقالي لصعوبة النطق.';
     } else if (isRating) {
-      hint.textContent = value === 'unrated' ? 'التقييمات هنا أمثلة. الآيات اللي أرقامها داخل دوائر المصحف العادية هي غير المقيّمة.' : `التقييمات هنا أمثلة. خلفية رقم كل آية مخفية باللون ال${levels[value]}.`;
+      hint.textContent = value === 'unrated' ? (copy?.unrated ?? 'التقييمات هنا أمثلة. الآيات اللي أرقامها داخل دوائر المصحف العادية هي غير المقيّمة.') : (copy?.rating(value) ?? `التقييمات هنا أمثلة. خلفية رقم كل آية مخفية باللون ال${levels[value]}.`);
     }
   }
 
