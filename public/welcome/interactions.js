@@ -129,7 +129,11 @@ const galleries = {
 
 for (const gallery of document.querySelectorAll('[data-gallery]')) {
   const catalogue = galleries[gallery.dataset.gallery];
-  const entries = welcomeLanguage === 'ur' && gallery.dataset.gallery === 'tajweed' ? catalogue.slice(0, 1) : catalogue;
+  const entries = typeof welcomeGalleryImages === 'undefined' ? catalogue : catalogue.filter(([file]) => welcomeGalleryImages.has(file));
+  if (!entries.length) {
+    gallery.hidden = true;
+    continue;
+  }
   const track = document.createElement('div');
   track.className = 'gallery-track';
   if (entries.length > 1) track.tabIndex = 0;

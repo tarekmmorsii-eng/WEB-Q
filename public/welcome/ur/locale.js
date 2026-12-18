@@ -35,3 +35,4 @@ const welcomePractice = {
 "rating": (x=>'چھپی آیات کے نمبروں کا رنگ '+({weak:'سرخ',medium:'زرد',good:'سبز'}[x])+' ہے۔'),
 "surahs": {"100":"عادیات","101":"قارعہ","102":"تکاثر"}
 };
+const welcomeGalleryImages = new Set(["hifz600-word-meaning-review", "hifz600-word-note-editor", "irab-books-web", "irab-verse-web", "irab-words-web", "rating600-ayah", "rating600-stats", "rating600-surah", "reader", "reader-page600-photo", "record-guide-live", "record-guide-own-player", "record-guide-tab-send", "similar-ayah-results", "similar-guide-inside", "similar-rounds", "similar-verses", "tafsir-with-more", "tajweed-juz30-web", "word-meaning"]);

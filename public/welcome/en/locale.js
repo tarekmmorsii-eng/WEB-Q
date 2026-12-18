@@ -35,3 +35,4 @@ const welcomePractice = {
 "rating": (x=>'The hidden verses have '+({weak:'red',medium:'yellow',good:'green'}[x])+' number badges.'),
 "surahs": {"100":"Al-Adiyat","101":"Al-Qari’ah","102":"At-Takathur"}
 };
+const welcomeGalleryImages = new Set(["hifz600-word-meaning-review", "hifz600-word-note-editor", "irab-books-web", "irab-verse-web", "irab-words-web", "rating600-ayah", "rating600-stats", "rating600-surah", "reader", "reader-page600-photo", "record-guide-live", "record-guide-own-player", "record-guide-tab-send", "similar-ayah-results", "similar-guide-inside", "similar-rounds", "similar-verses", "tafsir-with-more", "tajweed-juz30-web", "tajweed-lesson-web", "tajweed-page-quiz-web", "tajweed-page-witnesses-web", "tajweed-surah-witnesses-web", "word-meaning"]);
