@@ -1,6 +1,7 @@
 import { SURAHS } from '../constants/surahData';
 import { getLocalAyahText } from '../utils/ayahTextHelper';
 import type { AyahIrabWord } from './ayahIrabTrialWords';
+import irabVersion from '../content/web-irab/v2/manifest.json';
 
 const base = '/data/ayah-irab/v2';
 const recentFiles = new Map<string, Promise<unknown>>();
@@ -46,7 +47,7 @@ function loadJson<T>(path: string): Promise<T> {
     if (request) {
         recentFiles.delete(path);
     } else {
-        request = fetch(`${base}/${path}`).then(response => {
+        request = fetch(`${base}/${path}?v=${irabVersion.version}`).then(response => {
             if (!response.ok) throw new Error(`Unable to read I'rab data: ${path}`);
             return response.json();
         }).catch(error => {
