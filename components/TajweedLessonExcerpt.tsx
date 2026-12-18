@@ -1,7 +1,8 @@
 import AyahPronunciation from './AyahTransliteration';
 import { Fragment, createContext, useContext, useEffect, useState, type CSSProperties } from 'react';
 import type { LessonPassage } from '../i18n/tajweedLessonTypes';
-import { webTajweedPalette, webTajweedFamily, loadWebTajweedFont, getWebTajweedWordFont } from '../services/webTajweedFont';
+import { webTajweedPalette, webTajweedFamily, loadWebTajweedFont, getWebTajweedWordCorrection } from '../services/webTajweedFont';
+import TajweedWordGlyph from './TajweedWordGlyph';
 import { loadReviewWordFont, loadWordReviewVerses, type ReviewVerse } from '../services/wordReviewVerses';
 import { getQcfAlignedWords } from './ikhfaPageWitnesses';
 
@@ -13,15 +14,8 @@ type ExcerptFont = 'plain' | 'colored';
 
 const plainFamily = (page: number) => `review-p${page}-v2`;
 
-// Use the same reviewed stop-mark and word-slot variants as the reading page.
-function overrideFamily(page: number, reference?: string) {
-    if (!reference) return undefined;
-    const family = getWebTajweedWordFont(page, reference, false, true)?.fontFamily;
-    return family === `p${page}-v2` ? plainFamily(page) : family;
-}
-
 function needsPlainFont(page: number, words: readonly LessonWord[]) {
-    return words.some(word => word.reference && getWebTajweedWordFont(page, word.reference, false, true));
+    return words.some(word => word.reference && getWebTajweedWordCorrection(page, word.reference));
 }
 
 function loadExcerptFont(page: number, colored: boolean, needsPlain: boolean): Promise<ExcerptFont> {
@@ -42,16 +36,12 @@ function renderExcerptPage({ page, words }: ExcerptPage, font: ExcerptFont) {
             '--tajweed-excerpt-dark-palette': webTajweedPalette(page),
         } as CSSProperties : { fontFamily: plainFamily(page) }}>
         {words.map((word, index) => {
-            const fontFamily = colored ? overrideFamily(page, word.reference) : undefined;
-            const hasWaslaPalette = !!fontFamily && fontFamily === 'p60-tajweed-wasla-v2';
+            const correction = colored && word.reference ? getWebTajweedWordCorrection(page, word.reference) : undefined;
             return <Fragment key={`${index}:${word.glyph}`}>
                 {index > 0 && ' '}
-                <span className={hasWaslaPalette ? `tajweed-excerpt-colored ${word.className ?? ''}` : word.className}
-                    style={hasWaslaPalette ? {
-                        fontFamily,
-                        '--tajweed-excerpt-dark-palette': webTajweedPalette(page),
-                    } as CSSProperties : { fontFamily }}>
-                    {word.glyph}
+                <span className={word.className}>
+                    {correction ? <TajweedWordGlyph correction={correction} glyph={word.glyph}
+                        plainFamily={plainFamily(page)} /> : word.glyph}
                 </span>
             </Fragment>;
         })}

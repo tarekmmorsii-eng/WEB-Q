@@ -1,0 +1,41 @@
+/* Recolor the two separate parts of the wasla without changing the source font. */
+[data-web-tajweed-correction="wasla"] {
+    position: relative;
+    display: inline-block;
+    --wasla-head: calc(100% - 0.31em);
+    --wasla-stem: calc(100% - 0.216em);
+    --wasla-split: calc(50% - 0.42em);
+}
+
+.tajweed-wasla-word {
+    display: inline-block;
+    clip-path: polygon(-100% -100%, var(--wasla-head) -100%, var(--wasla-head) var(--wasla-split),
+        var(--wasla-stem) var(--wasla-split), var(--wasla-stem) 200%, -100% 200%);
+}
+
+.tajweed-wasla-mark {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #9fa5a5;
+    clip-path: polygon(var(--wasla-head) -100%, 200% -100%, 200% 200%, var(--wasla-stem) 200%,
+        var(--wasla-stem) var(--wasla-split), var(--wasla-head) var(--wasla-split));
+}
+
+.dark .tajweed-wasla-mark {
+    color: #919999;
+}
+
+[data-web-tajweed-correction="stop"] {
+    position: relative;
+    display: inline-block;
+}
+
+[data-web-tajweed-stop-mark] {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: 0;
+    text-align: left;
+    unicode-bidi: bidi-override;
+}

@@ -1,4 +1,5 @@
-import { getWebTajweedWordFont, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
+import { getWebTajweedWordCorrection, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
+import TajweedWordGlyph from './TajweedWordGlyph';
 import { getWebTafsirPassage, type WebTafsirEdition } from '../services/webMushafTafsir';
 import AyahPronunciation, { hasAyahPronunciation } from './AyahTransliteration';
 import { guideTafsirAyahUnavailable } from '../i18n/guideTafsirText';
@@ -2060,6 +2061,7 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             word: displayWord,
             meaning: foreignMeaning || arabicMeaning?.meaning || word.meaning || t.wordReview.meaningUnavailable,
             position: { x, y },
+            needsWebMeaning: language !== 'ar' && !foreignMeaning,
             isFallback: language !== 'ar' && !foreignMeaning && !hasWbwSupport(language),
         };
         if (onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
@@ -2309,8 +2311,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const verseKey = word.surah + ':' + word.ayah;
                                         const decoration = word.isEnd ? verseDecorations.get(`${word.surah}-${word.ayah}`) : undefined;
                                         const isWitnessWord = !word.isEnd && tajweedWitness?.verse === verseKey && tajweedWitness.focus.includes(word.word);
-                                        const tajweedWordFont = showWebTajweed && !word.isEnd
-                                            ? getWebTajweedWordFont(pageNumber, verseKey + ':' + word.word, shouldHide, isDarkMode) : undefined;
+                                        const tajweedCorrection = showWebTajweed && !word.isEnd
+                                            ? getWebTajweedWordCorrection(pageNumber, verseKey + ':' + word.word) : undefined;
                                         const review = !word.isEnd ? wordReviews[wordReviewKey(word.surah, word.ayah, word.word)] : undefined;
 
                                         return (
@@ -2334,7 +2336,6 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             : "hover:text-amber-600 outline-none"
                                                     )}
                                                     style={{
-                                                        ...tajweedWordFont,
                                                         fontSize: isSpecialPage ? '1.5rem' : fontSizeClass,
                                                         lineHeight: '1.2',
                                                         flexShrink: line.isCentered ? 0 : 1,
@@ -2487,6 +2488,10 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                                 mutashabihatType={decoration?.mutashabihatType ?? 'none'}
                                                             />
                                                         </span>
+                                                    ) : tajweedCorrection ? (
+                                                        <TajweedWordGlyph correction={tajweedCorrection} glyph={word.text || ''}
+                                                            plainFamily={`p${pageNumber}-v2`} hidden={shouldHide}
+                                                            stopColor={colorStopSigns ? accentColor : undefined} />
                                                     ) : (
                                                         <span style={showWebTajweed && shouldHide ? { visibility: 'hidden' } : undefined} dangerouslySetInnerHTML={{
                                                             __html: (() => {
