@@ -262,7 +262,7 @@ export const TRANSLATION_EDITIONS: Record<string, EditionInfo> = {
     },
     ku: {
         editionId: 'ku.asan',
-        author: 'Muhammad Asan',
+        author: 'Burhan Muhammad-Amin',
         source: 'alquran-cloud',
         nameAr: 'الكردية',
         nameEn: 'Kurdî',

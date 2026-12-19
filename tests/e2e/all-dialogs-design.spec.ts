@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import {test,expect} from '@playwright/test';
 import {build} from 'esbuild';
 import fs from 'node:fs';
@@ -26,7 +27,7 @@ test.beforeAll(async()=>{
 for(const dark of [false,true])test(`dialogs retain margins and neutral palette ${dark?'dark':'light'}`,async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.route('https://dialogs.test/**',route=>{const url=new URL(route.request().url());if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<html dir="rtl"><meta charset="utf-8"><style>body{margin:0;--bg-primary:#e8f5e9;--bg-card:#f1f8f2;--bg-secondary:#c8e6c9;--text-primary:#1b5e20;--border-primary:#a5d6a7}</style><div id="root"></div></html>'});const file=path.join(process.cwd(),'public',decodeURIComponent(url.pathname));return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''})});
- await page.goto('https://dialogs.test/');await page.addStyleTag({content:css});await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);await page.addScriptTag({content:script});
+ await page.goto('https://dialogs.test/');await addIsolatedStyles(page, css);await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);await page.addScriptTag({content:script});
 
  const settings=page.locator('[data-settings-dialog]');
  const openSection=async(id:string)=>{
@@ -35,7 +36,7 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
  };
  await expect(settings.getByRole('button',{name:'المزيد من الإعدادات',exact:true})).toHaveCount(0);
  await expect(settings.getByText('القائمة الجانبية العائمة',{exact:true})).toHaveCount(0);
- await expect(settings.locator('[data-settings-section-button]')).toHaveCount(7);
+ await expect(settings.locator('[data-settings-section-button]')).toHaveCount(9);
  await openSection('appearance');
  await expect(settings.getByRole('combobox').first()).toBeVisible();
  await openSection('about');
@@ -120,7 +121,7 @@ for(const dark of [false,true])test(`dialogs retain margins and neutral palette 
 
 test('foreign surah names remain complete on one line; Arabic keeps its inline layout',async({page})=>{
  await page.route('https://stats.test/**',route=>{const url=new URL(route.request().url());if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<html><meta charset="utf-8"><div id="root"></div></html>'});const file=path.join(process.cwd(),'public',decodeURIComponent(url.pathname));return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''})});
- await page.goto('https://stats.test/');await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+ await page.goto('https://stats.test/');await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
  await page.evaluate(()=>(window as any).setView('stats'));
  for(const locale of fs.readdirSync('src/assets/i18n').filter(f=>f.endsWith('.json')&&f!=='ar.json').map(f=>f.slice(0,-5)))for(const width of (['en','tr'].includes(locale)?[320,390,711]:[320])){
   await page.setViewportSize({width,height:844});await page.evaluate(locale=>(window as any).setLocale(locale),locale);await expect(page.locator('[data-stats-surah-name]')).toHaveCount(114);await page.evaluate(()=>document.fonts.ready);

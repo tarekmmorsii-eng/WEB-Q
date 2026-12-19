@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+    <title>تجربة معاني الكلمات · مصحف المراجعة</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #242b37; background: #eee9e0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px; }
+        main { max-width: 36rem; margin: 8vh auto; padding: clamp(20px, 5vw, 44px); background: #fffdf9; border: 1px solid #d9d0be; border-radius: 18px; }
+        h1 { margin: 0 0 16px; font-size: clamp(23px, 4vw, 32px); }
+        p { line-height: 1.75; }
+        label { display: block; font-weight: 650; margin-block: 22px 8px; }
+        input { max-width: 100%; font: inherit; }
+        input::file-selector-button, a, button { border-radius: 8px; padding: 8px 12px; border: 1px solid #bba58f; font: inherit; cursor: pointer; }
+        input::file-selector-button, button { background: #f4ede3; color: inherit; }
+        a { display: inline-block; background: #874121; border-color: #874121; color: #fff; text-decoration: none; }
+        [hidden] { display: none; }
+    </style>
+    <script type="module" src="./local-word-preview.js"></script>
+</head>
+<body>
+    <main>
+        <h1>تجربة معاني الكلمات</h1>
+        <p>التركية والفرنسية والفارسية من نسخة Android Beta 89. تُقرأ الملفات من جهازك وتُحفظ داخل هذا المتصفح.</p>
+        <label for="beta-word-folder">مجلد ملفات البيتا <bdi dir="ltr">word-packs-private-86</bdi></label>
+        <input id="beta-word-folder" type="file" webkitdirectory disabled>
+        <p id="word-preview-status" role="status"></p>
+        <a id="open-word-preview" hidden>افتح المصحف</a>
+        <button id="clear-word-preview" type="button" hidden>مسح بيانات التجربة</button>
+    </main>
+</body>
+</html>

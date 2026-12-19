@@ -1,48 +1,40 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
-test.describe('Notification Manager', () => {
+const copy = JSON.parse(readFileSync(new URL('../../src/assets/i18n/en.json', import.meta.url), 'utf8'));
+
+test.describe('Web reminder manager', () => {
     test.beforeEach(async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem('hasSeenTour', 'true');
+            localStorage.setItem('quran_language_selected', 'true');
+            localStorage.setItem('quran_last_page', '4');
+            localStorage.setItem('quran_app_settings', JSON.stringify({ language: 'en', theme: 'classic-mushaf' }));
+            localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
+        });
+        await page.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1'
+            ? route.continue() : route.abort());
         await page.goto('/');
-        // Open Settings -> Notifications (Assuming standard navigation)
-        // Based on NotificationManager.tsx, we need to find where it's triggered.
-        // Let's assume there's a button to open notifications.
-        const notificationButton = page.locator('button:has-text("الإشعارات"), button:has-text("Notifications")');
-        if (await notificationButton.isVisible()) {
-            await notificationButton.click();
-        } else {
-            // Try opening settings first if it's hidden there
-            await page.locator('button[aria-label="Settings"], button[aria-label="إعدادات"], .lucide-settings').first().click();
-            await page.locator('button:has-text("الإشعارات"), button:has-text("Notifications")').click();
-        }
+        const settings = page.locator('[data-shelf-category="settings"]');
+        if (await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
+        await page.locator('[data-shelf-panel] [data-shelf-action="reminders"]').click();
+        await expect(page.getByRole('heading', { name: copy.notificationManagerTitle, exact: true })).toBeVisible();
     });
 
-    test('should allow typing spaces in notification name', async ({ page }) => {
-        // Click "Add Notification"
-        await page.locator('button:has-text("إضافة إشعار"), button:has-text("Add Notification")').click();
-
-        // Find the name input
-        const nameInput = page.locator('input[placeholder*="اسم الإشعار"], input[placeholder*="Notification Name"]');
-        await nameInput.fill('Daily Reading');
-
-        // Verify the value contains a space
-        await expect(nameInput).toHaveValue('Daily Reading');
-
-        // Test typing specifically with space key if possible
-        await nameInput.focus();
-        await page.keyboard.type(' Test');
-        await expect(nameInput).toHaveValue('Daily Reading Test');
+    test('keeps spaces typed into the reminder name', async ({ page }) => {
+        await page.getByRole('button', { name: copy.addNotification, exact: true }).first().click();
+        const name = page.getByPlaceholder(copy.notificationNamePlaceholder);
+        await name.fill('Daily Reading');
+        await name.press('Space');
+        await name.pressSequentially('Test');
+        await expect(name).toHaveValue('Daily Reading Test');
     });
 
-    test('space bar still works for mushaf reveal when not in input', async ({ page }) => {
-        // Close notification modal if open
-        await page.keyboard.press('Escape');
-
-        // Wait for mushaf to be visible
-        const mushaf = page.locator('.mushaf-page-qpc');
-        await expect(mushaf).toBeVisible();
-
-        // Check for hidden words (is-hidden-qpc or similar)
-        // We might need to be in a specific mode to test this.
-        // This test is a bit more complex as it depends on app state.
+    test('returns to the reader when the reminder window is closed', async ({ page }) => {
+        const currentPage = page.locator('.swiper-slide-active .mushaf-page-qpc');
+        const title = page.getByRole('heading', { name: copy.notificationManagerTitle, exact: true });
+        await title.locator('../..').getByRole('button').filter({ has: page.locator('svg.lucide-x') }).click();
+        await expect(page.getByRole('heading', { name: copy.notificationManagerTitle, exact: true })).toHaveCount(0);
+        await expect(currentPage).toBeVisible();
     });
 });

@@ -5,6 +5,7 @@ import { Loader2, CheckCircle, Globe, X } from 'lucide-react';
 import { translations, Language } from '../i18n/translations';
 import { TRANSLATION_EDITIONS } from '../utils/translationMapper';
 import { prepareLanguage, isLanguageReady, WordMeaningsDownloadError } from '../services/initialLanguageDownload';
+import { canDownloadWebWordMeanings } from '../services/webWordMeanings';
 
 export default function InitialLanguageDownload({ language, ready, onDismiss, requireConfirmation = false, onDownloadStart, forceTranslationRefresh = false }: {
     language: string | null; ready: boolean; onDismiss: () => void;
@@ -63,8 +64,8 @@ export default function InitialLanguageDownload({ language, ready, onDismiss, re
             <button type="button" className="modal-standard-close" aria-label={t.close} onClick={onDismiss}><X aria-hidden="true" /></button>
             </header>
             {offering && <button type="button" className="dialog-action dialog-action--primary w-full p-3 mt-4 rounded-xl" onClick={() => { onDownloadStart?.(); setApproved(true); }}>{t.downloadAction}</button>}
-            {status === 'loading' && <p role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t.initialLanguageDownload.title} className="my-3">{percent}%</p>}
-            {!hasDownloadableMeanings && !hasBundledMeanings && !unavailable && <p className="mt-4 text-sm leading-relaxed">{t.initialLanguageDownload.noWbw}</p>}
+            {status === 'loading' && !unavailable && <p role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t.initialLanguageDownload.title} className="my-3">{percent}%</p>}
+            {!hasDownloadableMeanings && !hasBundledMeanings && !unavailable && !canDownloadWebWordMeanings(language) && <p className="mt-4 text-sm leading-relaxed">{t.initialLanguageDownload.noWbw}</p>}
             {status === 'partial' && <p role="status" className="mt-4 text-sm leading-relaxed">{t.quranWordMeanings} · {t.error}</p>}
             {(status === 'error' || status === 'partial') && !unavailable && <button type="button" className="dialog-action dialog-action--primary w-full p-3 mt-4 rounded-xl" onClick={() => setAttempt(n => n + 1)}>{t.privacyContribution.retry}</button>}
             <button type="button" className="dialog-action w-full p-3 mt-4 rounded-xl" onClick={onDismiss}>{t.privacyContribution.continue}</button>

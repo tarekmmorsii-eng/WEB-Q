@@ -1,14 +1,19 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { allowWebTajweedFonts } from './web-reader-fonts';
 
-async function openReader(page: Page, location: number) {
-    await page.addInitScript(startPage => {
+const turkishPronunciation = JSON.parse(readFileSync(new URL('../../src/assets/turkish-transliteration.json', import.meta.url), 'utf8')) as string[][];
+
+async function openReader(page: Page, location: number, language = 'ar') {
+    await page.addInitScript(({ startPage, language }) => {
         localStorage.setItem('hasSeenTour', 'true');
         localStorage.setItem('quran_language_selected', 'true');
         localStorage.setItem('quran_last_page', String(startPage));
-        localStorage.setItem('quran_app_settings', JSON.stringify({ language: 'ar', theme: 'classic-mushaf' }));
+        localStorage.setItem('quran_app_settings', JSON.stringify({ language, theme: 'classic-mushaf' }));
         localStorage.setItem('mushaf_measurement_choice_v1', JSON.stringify({ version: 1, age: 'unknown', allowed: false }));
-    }, location);
+    }, { startPage: location, language });
     await page.route(/^https?:\/\//, route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+    await allowWebTajweedFonts(page);
     await page.goto('/');
     await expect(page.locator('.swiper-slide-active [data-word-surah]').first()).toBeVisible();
 }
@@ -23,20 +28,35 @@ async function chooseEdition(page: Page, edition: 'tajweed' | 'tafsir') {
     await clickShelfAction(page, 'reading', edition);
 }
 
-test('loads local Tajweed with the reviewed correction on page 60 and keeps it while turning pages', async ({ page }) => {
+test('uses the verified Tajweed page and corrects the wasla without a modified font', async ({ page }) => {
     await openReader(page, 60);
     await chooseEdition(page, 'tajweed');
     const active = page.locator('.swiper-slide-active [data-web-tajweed-page="60"]');
     await expect(active.locator('[data-line-type="ayah"]').first()).toHaveCSS('font-family', /p60-tajweed-v4/);
-    await expect(active.locator('[data-word-surah="3"][data-word-ayah="78"]').first()).toBeAttached();
-    const corrected = await active.locator('[data-word-surah="3"][data-word-ayah="78"]').evaluateAll(words =>
-        words.some(word => getComputedStyle(word).fontFamily.includes('p60-tajweed-wasla-v2')));
-    expect(corrected).toBe(true);
+    const corrected = active.locator('[data-word-surah="3"][data-word-ayah="78"] [data-web-tajweed-correction="wasla"]');
+    await expect(corrected).toBeVisible();
+    await expect(corrected).toHaveCSS('font-family', /p60-v2/);
+    await expect(corrected.locator('.tajweed-wasla-mark')).toHaveCSS('color', 'rgb(159, 165, 165)');
     await expect(page.locator('[data-web-tajweed-colors]')).toBeVisible();
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('.swiper-slide-active [data-web-tajweed-page="61"]')).toBeVisible();
     await chooseEdition(page, 'tajweed');
     await expect(page.locator('.swiper-slide-active [data-web-tajweed-page]')).toHaveCount(0);
+});
+
+test('matches the reviewed stop sign and the following word on Tajweed page 475', async ({ page }) => {
+    await openReader(page, 475);
+    await chooseEdition(page, 'tajweed');
+    const verse = page.locator('.swiper-slide-active [data-web-tajweed-page="475"] [data-word-surah="40"][data-word-ayah="77"]');
+    const stop = verse.locator('[data-web-tajweed-correction="stop"]');
+    await expect(stop).toHaveText('\ufcc9\ufcca');
+    await expect(stop.locator('[data-web-tajweed-stop-mark]')).toHaveCSS('font-family', /p475-v2/);
+    const signOffset = await stop.evaluate(word => {
+        const mark = word.querySelector('[data-web-tajweed-stop-mark]')!;
+        return mark.getBoundingClientRect().left - word.getBoundingClientRect().right;
+    });
+    expect(Math.abs(signOffset)).toBeLessThan(1);
+    await expect(verse.locator('[data-web-tajweed-correction="haq"]')).toHaveText('\ufcca');
 });
 
 test('opens Tafsir directly and offers its language and credits in Appearance settings', async ({ page }) => {
@@ -80,6 +100,26 @@ test('keeps Tafsir and reading magnification independent', async ({ page }) => {
     await chooseEdition(page, 'tafsir');
     await expect(page.locator('[data-enlarged-reading]')).toHaveCount(0);
     await expect(page.locator('.swiper-slide-active [data-word-surah="1"]').first()).toBeVisible();
+});
+
+test('shows Turkish pronunciation with Tafsir in both reading sizes', async ({ page }) => {
+    await openReader(page, 1, 'tr');
+    const active = page.locator('.swiper-slide-active');
+    const pronunciation = '[data-ayah-transliteration="1:2"]';
+    const tafsir = '[data-web-tafsir-verse="1:2"]';
+    await expect(active.locator(pronunciation)).toHaveCount(0);
+    await chooseEdition(page, 'tafsir');
+    await expect(active.locator(pronunciation)).toBeVisible();
+    await expect(active.locator(pronunciation)).toHaveText(turkishPronunciation[0][1]);
+    await expect(active.locator(tafsir)).toHaveAttribute('lang', 'tr');
+
+    await page.locator('#enlarged-reading-toggle').click();
+    const magnified = page.locator('[data-enlarged-reading]');
+    await expect(magnified.locator(pronunciation)).toBeVisible();
+    await expect(magnified.locator(tafsir)).toBeVisible();
+    await page.locator('#enlarged-reading-toggle').click();
+    await chooseEdition(page, 'tafsir');
+    await expect(active.locator(pronunciation)).toHaveCount(0);
 });
 
 test('opens the reference Tajweed lessons, changes language, and completes a rule quiz', async ({ page }) => {

@@ -17,9 +17,9 @@ import {
     deleteWbwData,
 } from '../services/translationStorageService';
 import { translations, Language } from '../i18n/translations';
+import { downloadAlQuranCloudTranslation, needsCloudTranslationRefresh } from '../services/initialLanguageDownload';
 import {
     TRANSLATION_EDITIONS,
-    getAlQuranCloudUrl,
     getFawazAhmedSurahUrl,
     isTranslationAvailable,
     EditionInfo
@@ -74,7 +74,12 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
         try {
             const all = await getAllTranslations();
             const map = new Map<string, StoredTranslation>();
-            all.forEach(item => map.set(item.languageCode, item));
+            for (const item of all) {
+                const edition = TRANSLATION_EDITIONS[item.languageCode];
+                if (!edition || !needsCloudTranslationRefresh(edition.editionId, item.data)) {
+                    map.set(item.languageCode, item);
+                }
+            }
             setStoredTranslations(map);
         } catch (err) {
             console.error('Failed to load stored translations:', err);
@@ -139,29 +144,6 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
     };
 
     /**
-     * جلب ترجمة كاملة من Al Quran Cloud API
-     * ترجع كائن يحتوي على جميع السور والآيات
-     */
-    const fetchFromAlQuranCloud = async (editionId: string): Promise<any> => {
-        const url = getAlQuranCloudUrl(editionId);
-        setProgressPercent(15);
-
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`API error: ${response.status} ${response.statusText}`);
-        }
-
-        setProgressPercent(30);
-        const json = await response.json();
-
-        if (json.code !== 200 || !json.data) {
-            throw new Error('Invalid API response');
-        }
-
-        return json.data;
-    };
-
-    /**
      * جلب ترجمة + معاني الكلمات من FawazAhmed API + Quran.com API
      * يطلب 114 سورة ويجمعها في كائن واحد مع WbW
      * التحميل المزدوج داخل نفس الحلقة
@@ -216,7 +198,9 @@ const TranslationManagerModal: React.FC<TranslationManagerModalProps> = ({
             if (edition.source === 'alquran-cloud') {
                 // المرحلة 1: تحميل الترجمة من Al Quran Cloud API (5% -> 35%)
                 setProgressMsg(`${t.downloading || 'Downloading...'}... (${t.downloadingTranslation || 'Verse Translation'})`);
-                translationResult = await fetchFromAlQuranCloud(edition.editionId);
+                setProgressPercent(15);
+                translationResult = await downloadAlQuranCloudTranslation(edition.editionId);
+                setProgressPercent(30);
 
                 // المرحلة 2: تحميل معاني الكلمات من Quran.com API v4 - فقط إذا كانت اللغة تدعمها
                 if (edition.hasWbw) {

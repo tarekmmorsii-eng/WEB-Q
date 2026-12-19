@@ -2,34 +2,33 @@ import ModalTitleIcon from './ModalTitleIcon';
 import React from 'react';
 import { X, MessageCircle, Send, Facebook, MessageSquare, Copy, Share, Share2 } from 'lucide-react';
 import { translations, Language } from '../i18n/translations';
+import { GOOGLE_PLAY_URL, WEBSITE_SHARE_URL, websiteShareLabels, websiteShareText } from '../i18n/websiteShareText';
 
 interface SocialShareModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentLanguage: Language;
-    shareUrl?: string;
-    shareTitle?: string;
-    shareText?: string;
+    isWebsite: boolean;
 }
 
 export default function SocialShareModal({
     isOpen,
     onClose,
     currentLanguage,
-    shareUrl = 'https://play.google.com/store/apps/details?id=com.mushafalmurajaa.app',
-    shareTitle,
-    shareText
+    isWebsite
 }: SocialShareModalProps) {
     const t = translations[currentLanguage];
     
     if (!isOpen) return null;
 
-    const defaultTitle = t.shareAppTitle;
-    const defaultText = t.shareAppText;
-
-    const finalTitle = shareTitle || defaultTitle;
-    const finalText = shareText || defaultText;
-    const fullMessage = `${finalTitle}\n${finalText}\n${shareUrl}`;
+    const shareUrl = isWebsite ? WEBSITE_SHARE_URL : GOOGLE_PLAY_URL;
+    const shareTitle = isWebsite ? t.mushafAlMurajaa : t.shareAppTitle;
+    const shareText = isWebsite ? websiteShareText[currentLanguage] : t.shareAppText;
+    const labels = isWebsite ? websiteShareLabels[currentLanguage] : undefined;
+    const fullMessage = isWebsite
+        ? `${shareUrl}\n\n${shareText}`
+        : `${shareTitle}\n${shareText}\n${shareUrl}`;
+    const encodedUrl = encodeURIComponent(shareUrl);
 
     const shareOptions = [
         {
@@ -42,26 +41,25 @@ export default function SocialShareModal({
             name: 'Telegram',
             icon: Send,
 
-            url: `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(finalText)}`
+            url: `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(shareText)}`
         },
-        {
+        ...(isWebsite ? [] : [{
             name: 'Messenger',
             icon: MessageSquare,
-
-            url: `fb-messenger://share/?link=${encodeURIComponent(shareUrl)}` // Note: Desktop might need a different handling
-        },
+            url: `fb-messenger://share/?link=${encodedUrl}`
+        }]),
         {
             name: 'Facebook',
             icon: Facebook,
 
-            url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`
+            url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`
         }
     ];
 
     const handleCopyLink = async () => {
         try {
             await navigator.clipboard.writeText(shareUrl);
-            alert(t.linkCopied);
+            alert(labels?.linkCopied ?? t.linkCopied);
         } catch (err) {
             console.error('Failed to copy:', err);
         }
@@ -71,12 +69,13 @@ export default function SocialShareModal({
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: finalTitle,
-                    text: finalText,
+                    title: shareTitle,
+                    text: shareText,
                     url: shareUrl
                 });
                 onClose();
             } catch (err) {
+                if (isWebsite && err instanceof DOMException && err.name === 'AbortError') return;
                 console.error('Native share failed:', err);
             }
         }
@@ -101,14 +100,14 @@ export default function SocialShareModal({
 
                 {/* Content */}
                 <div className="p-6">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className={isWebsite ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-4'}>
                         {shareOptions.map((opt) => (
                             <a
                                 key={opt.name}
                                 href={opt.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="dialog-action flex flex-col items-center gap-2 p-4 rounded-xl transition-colors"
+                                className={`dialog-action flex flex-col items-center gap-2 rounded-xl transition-colors ${isWebsite ? 'px-1 py-4' : 'p-4'}`}
                             >
                                 <opt.icon size={32} />
                                 <span className="text-sm font-bold">{opt.name}</span>
@@ -122,7 +121,7 @@ export default function SocialShareModal({
                             className="w-full flex items-center justify-center gap-3 p-3 dialog-action rounded-xl transition-colors font-medium"
                         >
                             <Copy size={20} aria-hidden="true" />
-                            <span>{t.copyLink}</span>
+                            <span>{labels?.copyLink ?? t.copyLink}</span>
                         </button>
 
                         {navigator.share && (
@@ -131,18 +130,19 @@ export default function SocialShareModal({
                                 className="w-full flex items-center justify-center gap-3 p-3 dialog-action dialog-action--primary rounded-xl transition-colors font-bold"
                             >
                                 <Share size={20} />
-                                <span>{t.otherOptions}</span>
+                                <span>{labels?.deviceShare ?? t.otherOptions}</span>
                             </button>
                         )}
                     </div>
                 </div>
 
-                {/* Footer Message */}
-                <div className="p-4 bg-[var(--bg-secondary)] text-center">
-                    <p className="text-[10px] dialog-muted px-4">
-                        {t.shareAppDescNative}
-                    </p>
-                </div>
+                {!isWebsite && (
+                    <div className="p-4 bg-[var(--bg-secondary)] text-center">
+                        <p className="text-[10px] dialog-muted px-4">
+                            {t.shareAppDescNative}
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     );

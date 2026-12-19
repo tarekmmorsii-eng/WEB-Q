@@ -1,7 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
+import { SURAHS } from '../../constants/surahData';
 let script: string;
-const fixture = { surahs: Array.from({length:114},(_,i)=>({number:i+1,ayahs:Array.from({length:i===113?134:54},(_,j)=>({numberInSurah:j+1,text:'TEST FIXTURE'}))})) };
+const fixture = {
+    surahs: SURAHS.map(({ number, ayahCount }) => ({
+        number,
+        ayahs: Array.from({ length: ayahCount }, (_, i) => ({ numberInSurah: i + 1, text: 'TEST FIXTURE' })),
+    })),
+};
 test.beforeAll(async()=>{
  const result=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Panel from './components/InitialLanguageDownload';import{prepareLanguage}from'./services/initialLanguageDownload';import{getTranslation,getWbwData}from'./services/translationStorageService';window.api={prepareLanguage,getTranslation,getWbwData};window.updates=[];window.addEventListener('language-data-updated',e=>window.updates.push(e.detail));const root=createRoot(document.getElementById('root'));window.render=(language,ready,confirm=false)=>root.render(<Panel key={language+confirm} language={language} ready={ready} requireConfirmation={confirm} onDismiss={()=>root.render(null)}/>);`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife'});script=result.outputFiles[0].text;
 });
@@ -22,6 +28,56 @@ test('test refresh requests German again and preserves saved data if refresh fai
  expect(failed).toBe(true);expect(requests).toBe(2);
  expect(await page.evaluate(async()=>(await(window as any).api.getTranslation('de')).data.surahs.length)).toBe(114);
 });
+
+const incompleteEditions = [
+    {
+        language: 'ko', id: 'ko.korean', surah: 40, ayah: 81,
+        source: 'https://quranenc.com/api/v1/translation/aya/korean_hamid/40/81',
+        text: '하나님은 너희에게 항상 그 분의 예증을 보이고 있으나 그래 도 너희는 하나님의 예증을 거역 하느뇨',
+        response: (text: string) => ({ result: { sura: '40', aya: '81', translation: text } }),
+    },
+    {
+        language: 'ku', id: 'ku.asan', surah: 108, ayah: 3,
+        source: 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/kur-burhanmuhammada/108.json',
+        text: 'بێگومان ھەر ناحەزت دوا بڕاوە (ئەی موحەممەد ﷺ)',
+        response: (text: string) => ({ chapter: [{ chapter: 108, verse: 3, text }] }),
+    },
+];
+
+for (const { language, id, surah, ayah, source, text, response } of incompleteEditions) {
+    test(`fills the known blank verse for ${id} and rejects a changed supplement`, async ({ page }) => {
+        const primary = structuredClone(fixture);
+        const row = primary.surahs[surah - 1].ayahs[ayah - 1];
+        let supplementRequests = 0;
+        let supplied = text;
+        await page.route(`https://api.alquran.cloud/v1/quran/${id}`, route =>
+            route.fulfill({ json: { code: 200, data: primary } }));
+        await page.route(source, route => {
+            supplementRequests++;
+            return route.fulfill({ json: response(supplied) });
+        });
+        await open(page);
+        const download = () => page.evaluate(async language =>
+            (window as any).api.prepareLanguage(language, () => {}, true).then(() => true, () => false), language);
+        const storedVerse = () => page.evaluate(async ({ language, surah, ayah }) =>
+            (await (window as any).api.getTranslation(language)).data.surahs[surah - 1].ayahs[ayah - 1].text,
+        { language, surah, ayah });
+
+        expect(await download()).toBe(true);
+        expect(supplementRequests).toBe(0);
+        expect(await storedVerse()).toBe(row.text);
+
+        row.text = ' ';
+        expect(await download()).toBe(true);
+        expect(supplementRequests).toBe(1);
+        expect(await storedVerse()).toBe(text);
+
+        supplied = 'CHANGED SOURCE TEXT';
+        expect(await download()).toBe(false);
+        expect(supplementRequests).toBe(2);
+        expect(await storedVerse()).toBe(text);
+    });
+}
 
 test('changing language asks first, cancel downloads nothing, approval downloads',async({page})=>{
  let requests=0;await page.route('https://api.alquran.cloud/**',r=>{requests++;return r.fulfill({json:{code:200,data:fixture}})});await open(page);
@@ -44,9 +100,11 @@ test('already downloaded language does not ask or download again',async({page})=
 test('background download waits for welcome screens, stores translation and avoids repeat downloads',async({page})=>{
  let requests=0;await page.route('https://api.alquran.cloud/**',r=>{requests++;return r.fulfill({json:{code:200,data:fixture}})});await open(page);
  await page.evaluate(()=>(window as any).render('fr',false));
- await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('fr'))).toBe(true);
  await expect(page.getByRole('dialog')).toHaveCount(0);
+ expect(requests).toBe(0);
+ expect(await page.evaluate(()=>(window as any).api.getTranslation('fr'))).toBeNull();
  await page.evaluate(()=>(window as any).render('fr',true));
+ await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('fr'))).toBe(true);
  await expect(page.getByRole('dialog')).toContainText('Le sens des mots');
  await expect(page.getByRole('heading')).toContainText('terminé');
  await page.evaluate(()=>(window as any).api.prepareLanguage('fr',()=>{}));expect(requests).toBe(1);
@@ -58,8 +116,12 @@ for (const ready of [true, false]) test(`Turkish completes without mixed-languag
  await page.route('https://api.quran.com/**',r=>{wordRequests++;return r.abort();});
  await open(page);
  await page.evaluate(ready=>(window as any).render('tr',ready),ready);
+ if(!ready) {
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.evaluate(()=>(window as any).api.getTranslation('tr'))).toBeNull();
+  await page.evaluate(()=>(window as any).render('tr',true));
+ }
  await expect.poll(()=>page.evaluate(async()=>!!await(window as any).api.getTranslation('tr'))).toBe(true);
- if(!ready) await page.evaluate(()=>(window as any).render('tr',true));
  await expect(page.getByRole('heading')).toContainText('İndirme tamamlandı');
  expect(wordRequests).toBe(0);
  expect(await page.evaluate(()=>(window as any).api.getWbwData('tr'))).toBeNull();
@@ -88,7 +150,7 @@ test('Arabic uses bundled data and unsupported language has an exit without wait
  await page.evaluate(()=>(window as any).render('unsupported',true));
  await expect(page.getByRole('heading')).toContainText('not currently available');
  await expect(page.getByRole('progressbar')).toHaveCount(0);
- await page.getByRole('button').click();await expect(page.getByRole('dialog')).toHaveCount(0);
+ await page.getByRole('button',{name:'Continue to the Mushaf',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('Filipino full-source format is normalized for the existing verse viewer',async({page})=>{

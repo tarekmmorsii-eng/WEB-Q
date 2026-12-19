@@ -672,6 +672,10 @@ export default function TajweedLearningSheet({
                             {sources.map(source => <li key={source.url}>
                                 <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
                             </li>)}
+                            <li><a href="https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/"
+                                target="_blank" rel="noopener noreferrer" lang="en" dir="ltr">
+                                Quran Foundation · QCF Tajweed
+                            </a></li>
                         </ul>
                     </div>}
                 </div>}

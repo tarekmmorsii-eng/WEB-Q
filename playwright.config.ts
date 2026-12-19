@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const existingPreview = process.env.MUSHAF_TEST_BASE_URL;
+const baseURL = existingPreview || 'http://127.0.0.1:5174';
+
 export default defineConfig({
     testDir: './tests/e2e',
     fullyParallel: true,
@@ -8,7 +11,7 @@ export default defineConfig({
     workers: process.env.CI ? 1 : undefined,
     reporter: 'html',
     use: {
-        baseURL: 'http://localhost:5173',
+        baseURL,
         trace: 'on-first-retry',
     },
     projects: [
@@ -17,9 +20,9 @@ export default defineConfig({
             use: { ...devices['Desktop Chrome'] },
         },
     ],
-    webServer: {
-        command: 'npm run dev',
-        url: 'http://localhost:5173',
+    webServer: existingPreview ? undefined : {
+        command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort',
+        url: baseURL,
         reuseExistingServer: !process.env.CI,
     },
 });

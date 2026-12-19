@@ -1,6 +1,8 @@
 ﻿import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { webTafsirAssets } from './scripts/web-tafsir-assets';
+import { webIrabAssets } from './scripts/web-irab-assets';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
@@ -10,7 +12,7 @@ export default defineConfig(({ mode }) => {
       port: 5174,
       host: '0.0.0.0',
     },
-    plugins: [react()],
+    plugins: [react(), webTafsirAssets(), webIrabAssets()],
     esbuild: {
       drop: ['console', 'debugger'],
     },

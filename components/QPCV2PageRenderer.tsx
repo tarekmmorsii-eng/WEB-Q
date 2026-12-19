@@ -1,5 +1,7 @@
-import { getWebTajweedWordFont, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
+import { getWebTajweedWordCorrection, webTajweedFamily, webTajweedPalette } from '../services/webTajweedFont';
+import TajweedWordGlyph from './TajweedWordGlyph';
 import { getWebTafsirPassage, type WebTafsirEdition } from '../services/webMushafTafsir';
+import AyahPronunciation, { hasAyahPronunciation } from './AyahTransliteration';
 import { guideTafsirAyahUnavailable } from '../i18n/guideTafsirText';
 import { useWordReviews, wordReviewKey } from '../services/wordReview';
 
@@ -21,7 +23,8 @@ import { PAGE_DIVISIONS } from '../constants/pageDivisions';
 import { JUZ_SECTIONS } from '../constants';
 import { translations, Language } from '../i18n/translations';
 import { getMushafData, saveMushafData } from '../utils/db';
-import { getWbwData, getWbwWordMeaning } from '../services/translationStorageService';
+import { getWbwWordMeaning, type StoredWbwData } from '../services/translationStorageService';
+import { canDownloadWebWordMeanings, getReaderWordMeanings } from '../services/webWordMeanings';
 import { useLanguageDataVersion } from '../hooks/useLanguageDataVersion';
 import { hasWbwSupport } from '../utils/translationMapper';
 import { findAllMutashabihatForAyah } from '../utils/mutashabihatProcessor';
@@ -501,42 +504,17 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
 
     const wordReviews = useWordReviews();
     const [selectedWordMeaning, setSelectedWordMeaning] = useState<WordMeaningDetails | null>(null);
-    const [wbwTranslationData, setWbwTranslationData] = useState<any>(null);
     const languageDataVersion = useLanguageDataVersion(language);
-    // ⭐ Ref لضمان الوصول لأحدث بيانات WbW في معالجات الأحداث (حل مشكلة Closure القديم)
-    const wbwDataRef = useRef<any>(null);
+    const wbwDataRef = useRef<StoredWbwData | null>(null);
 
-    // ⭐ تحميل بيانات معاني الكلمات المترجمة من IndexedDB عند تغيير اللغة
     useEffect(() => {
-        if (language === 'ar') {
-            // العربية تستخدم الملف المدمج __ma3anyData
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
-            return;
-        }
+        wbwDataRef.current = null;
+        if (language === 'ar') return;
         let cancelled = false;
-        getWbwData(language).then(result => {
-            if (cancelled) return;
-            if (result?.data) {
-                setWbwTranslationData(result.data);
-                wbwDataRef.current = result.data;
-                console.log(`✅ WbW translation data loaded for ${language}: ${Object.keys(result.data).length} ayahs`);
-                // تشخيص: طباعة أول 3 مفاتيح للتأكد من البنية
-                const sampleKeys = Object.keys(result.data).slice(0, 3);
-                sampleKeys.forEach(key => {
-                    const positions = Object.keys(result.data[key]);
-                    console.log(`  📖 Key "${key}": ${positions.length} words, sample:`, result.data[key][positions[0]]);
-                });
-            } else {
-                setWbwTranslationData(null);
-                wbwDataRef.current = null;
-                console.warn(`⚠️ No WbW data found in IndexedDB for language: ${language}`);
-            }
-        }).catch(err => {
-            if (cancelled) return;
-            console.warn('⚠️ Failed to load WbW data:', err);
-            setWbwTranslationData(null);
-            wbwDataRef.current = null;
+        getReaderWordMeanings(language).then(result => {
+            if (!cancelled) wbwDataRef.current = result;
+        }).catch(error => {
+            if (!cancelled) console.warn('Failed to load word meanings:', error);
         });
         return () => { cancelled = true; };
     }, [language, languageDataVersion]);
@@ -1580,24 +1558,38 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             });
             previous = verse;
         }
-        return blocks;
+        return { blocks, hiddenVerses };
     }, [webReadingTafsir, pageData, mode, isHidden]);
 
     const renderWebTafsir = (word: AdaptedWord) => {
-        if (!word.isEnd || !webReadingTafsir) return null;
+        if (!word.isEnd || !webReadingTafsir || !webCommentary) return null;
         const verseKey = word.surah + ':' + word.ayah;
-        const block = webCommentary?.get(verseKey);
-        if (!block || block.hidden) return null;
-        const passage = block.passage === undefined ? undefined : webReadingTafsir.passages[block.passage];
-        const label = block.first === word.ayah ? formatNumber(word.ayah, language)
-            : `${formatNumber(block.first, language)}–${formatNumber(word.ayah, language)}`;
+        const block = webCommentary.blocks.get(verseKey);
+        const showPronunciation = isActive && !webCommentary.hiddenVerses.has(verseKey)
+            && hasAyahPronunciation(language, word.surah, word.ayah);
+        const tafsir = block && !block.hidden ? block : undefined;
+        if (!showPronunciation && !tafsir) return null;
+        const passage = tafsir?.passage === undefined ? undefined : webReadingTafsir.passages[tafsir.passage];
+        const ayahLabel = formatNumber(word.ayah, language);
+        const label = tafsir && tafsir.first !== word.ayah
+            ? `${formatNumber(tafsir.first, language)}–${ayahLabel}`
+            : ayahLabel;
         return (
-            <article key={verseKey} data-web-tafsir-verse={verseKey} className="web-tafsir-card"
-                lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
-                <h3>{t.tafsirAyah} · {label}</h3>
-                <p>{passage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
-                {passage?.footnotes && <p className="web-tafsir-footnotes">{passage.footnotes}</p>}
-            </article>
+            <React.Fragment key={verseKey}>
+                {showPronunciation && (
+                    <div className="web-tafsir-pronunciation">
+                        <AyahPronunciation language={language} surah={word.surah} ayah={word.ayah} />
+                    </div>
+                )}
+                {tafsir && (
+                    <article data-web-tafsir-verse={verseKey} className="web-tafsir-card"
+                        lang={webReadingTafsir.language} dir={webReadingTafsir.direction}>
+                        <h3>{t.tafsirAyah} · {label}</h3>
+                        <p>{passage?.text || guideTafsirAyahUnavailable[webReadingTafsir.language]}</p>
+                        {passage?.footnotes && <p className="web-tafsir-footnotes">{passage.footnotes}</p>}
+                    </article>
+                )}
+            </React.Fragment>
         );
     };
 
@@ -2052,11 +2044,13 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
         } : undefined;
         if (!showWordMeanings) { play?.(); return; }
 
-        const arabicMeaning = (window as any).__ma3anyData?.[`${word.surah}:${word.ayah}`]?.[word.word];
-        const displayWord = arabicMeaning?.phrase || word.originalText || '';
-        const wbwData = wbwDataRef.current;
-        const foreignMeaning = language !== 'ar' && wbwData
-            ? getWbwWordMeaning(wbwData, word.surah, word.ayah, word.word)
+        const verse = `${word.surah}:${word.ayah}`;
+        const arabicMeaning = (window as any).__ma3anyData?.[verse]?.[word.word];
+        const stored = language !== 'ar' ? wbwDataRef.current : null;
+        const phrase = stored?.phrases?.[verse]?.[word.word];
+        const displayWord = phrase?.arabic || arabicMeaning?.phrase || word.originalText || '';
+        const foreignMeaning = stored
+            ? phrase?.translation ?? getWbwWordMeaning(stored.data, word.surah, word.ayah, word.word)
             : undefined;
         const key = wordReviewKey(word.surah, word.ayah, word.word);
         const details: WordMeaningDetails = {
@@ -2067,7 +2061,9 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
             word: displayWord,
             meaning: foreignMeaning || arabicMeaning?.meaning || word.meaning || t.wordReview.meaningUnavailable,
             position: { x, y },
-            isFallback: language !== 'ar' && !foreignMeaning && !hasWbwSupport(language),
+            needsWebMeaning: language !== 'ar' && !foreignMeaning,
+            isFallback: language !== 'ar' && !foreignMeaning && (!hasWbwSupport(language) || canDownloadWebWordMeanings(language)),
+            fromQuranFoundation: Boolean(foreignMeaning && stored?.revision),
         };
         if (onOpenDesktopWordMeaning) onOpenDesktopWordMeaning(details, play);
         else { play?.(); setSelectedWordMeaning(details); }
@@ -2316,8 +2312,8 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                         const verseKey = word.surah + ':' + word.ayah;
                                         const decoration = word.isEnd ? verseDecorations.get(`${word.surah}-${word.ayah}`) : undefined;
                                         const isWitnessWord = !word.isEnd && tajweedWitness?.verse === verseKey && tajweedWitness.focus.includes(word.word);
-                                        const tajweedWordFont = showWebTajweed && !word.isEnd
-                                            ? getWebTajweedWordFont(pageNumber, verseKey + ':' + word.word, shouldHide, isDarkMode) : undefined;
+                                        const tajweedCorrection = showWebTajweed && !word.isEnd
+                                            ? getWebTajweedWordCorrection(pageNumber, verseKey + ':' + word.word) : undefined;
                                         const review = !word.isEnd ? wordReviews[wordReviewKey(word.surah, word.ayah, word.word)] : undefined;
 
                                         return (
@@ -2341,7 +2337,6 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                             : "hover:text-amber-600 outline-none"
                                                     )}
                                                     style={{
-                                                        ...tajweedWordFont,
                                                         fontSize: isSpecialPage ? '1.5rem' : fontSizeClass,
                                                         lineHeight: '1.2',
                                                         flexShrink: line.isCentered ? 0 : 1,
@@ -2494,6 +2489,10 @@ const QPCV2PageRenderer: React.FC<QPCV2PageRendererProps> = ({
                                                                 mutashabihatType={decoration?.mutashabihatType ?? 'none'}
                                                             />
                                                         </span>
+                                                    ) : tajweedCorrection ? (
+                                                        <TajweedWordGlyph correction={tajweedCorrection} glyph={word.text || ''}
+                                                            plainFamily={`p${pageNumber}-v2`} hidden={shouldHide}
+                                                            stopColor={colorStopSigns ? accentColor : undefined} />
                                                     ) : (
                                                         <span style={showWebTajweed && shouldHide ? { visibility: 'hidden' } : undefined} dangerouslySetInnerHTML={{
                                                             __html: (() => {

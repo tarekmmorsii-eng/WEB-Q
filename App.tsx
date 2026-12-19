@@ -92,6 +92,7 @@ import FullscreenExitButton from './components/FullscreenExitButton';
 import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import InitialLanguageDownload from './components/InitialLanguageDownload';
+import { watchWebWordMeaningUpdates } from './services/webWordMeanings';
 import { ViewMode, LocationData, VerseBookmark, Ayah, PageData, NotificationItem, MemorizationRating, SurahRating, AppSettings, type MoreShortcut } from './types';
 import { fetchPage, getAyahPage, getAyahPageSync, getCachedPageAyahs, getCachedPageFirstAyah, getJuzForPage } from './services/quranService';
 import { getAyahText } from './utils/ayahTextHelper';
@@ -275,6 +276,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 };
 
 export default function App() {
+  useEffect(watchWebWordMeaningUpdates, []);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [isLandscapeMode, setIsLandscapeMode] = useState(false);
   const ayahAudio = useAyahAudio({
@@ -4102,6 +4104,7 @@ export default function App() {
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}
           currentLanguage={settings.language as Language}
+          isWebsite={!isNative}
         />
 
         {isTranslationManagerOpen && (

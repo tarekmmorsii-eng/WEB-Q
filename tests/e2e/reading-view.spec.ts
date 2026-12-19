@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect, Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFileSync, existsSync } from 'node:fs';
@@ -50,7 +51,7 @@ function App(){
 test.beforeAll(async () => {
     const buildScript = async (baseline = false) => {
         const result = await build({ stdin: { contents: entry, loader: 'tsx', resolveDir: process.cwd() },
-            bundle: true, write: false, format: 'iife', outdir: 'out',
+            bundle: true, write: false, format: 'iife', outdir: 'out', define: { 'import.meta.env': '{}' },
             plugins: [{ name: 'test-audio', setup(builder) {
                 builder.onResolve({ filter: /useWordByWordAudio$/ }, () => ({ path: 'audio', namespace: 'mock' }));
                 builder.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({ contents: `import{useState}from'react';export function useWordByWordAudio(){const[activeWord,set]=useState(null);return{activeWord,stopAudio:()=>set(null),playWordAudio:(s,a,w)=>{window.calls.push(['word-audio',s,a,w]);set({surah:s,ayah:a,word:w})}}}`, resolveDir: process.cwd() }));
@@ -78,7 +79,7 @@ async function open(page: Page, bundle = script) {
         return route.fulfill({ status:404,body:'' });
     });
     await page.goto('https://reading.test');
-    await page.addStyleTag({ content:css });
+    await addIsolatedStyles(page, css);
     await page.addScriptTag({ content:bundle });
     await expect(page.locator('.mushaf-page-qpc [data-word-surah]').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -126,7 +127,7 @@ test('reflows without losing any words, changes size, and restores original page
     await page.getByRole('button',{name:'عرض المصحف',exact:true}).click();
     await expect(page.locator('.mushaf-page-qpc')).toBeVisible();
     await page.waitForTimeout(750);
-    expect((await page.locator('.mushaf-page-qpc').screenshot()).equals(original)).toBe(true);
+    expect(sameRaster(await page.locator('.mushaf-page-qpc').screenshot(), original)).toBe(true);
     await enter(page);
     await expect(page.locator('output')).toHaveText('106%');
 });
@@ -360,9 +361,10 @@ test('Android and application bars overlay both views without moving or squeezin
 test('audio player clears Android and app bars, with a visible red close button',async({page})=>{
     test.setTimeout(90000);
     const bundle=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import Player from './components/FloatingAudioPlayer';function App(){const[playing,set]=useState(false);window.setPlaying=set;return <Player isOpen currentLanguage="ar" selectedReciterId="test" isPlaying={playing} isPaused={false} isUiVisible playbackRate={1} groupRepetitions={1} ayahRepetitions={1} onClose={()=>window.playerCloseCount=(window.playerCloseCount||0)+1} onTogglePlay={()=>{}}/>}createRoot(document.getElementById('root')).render(<App/>);`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',plugins:[{name:'reciters',setup(b){b.onResolve({filter:/useReciters$/},()=>({path:'reciters',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:'export const useReciters=()=>({reciters:[{id:"test",name:"Test"}],loading:false});'}))}}]});
-    await page.goto('http://127.0.0.1:5180');
+    await page.route('https://player.test/', route => route.fulfill({ contentType: 'text/html', body: '<div id="root"></div>' }));
+    await page.goto('https://player.test/');
     await page.setContent('<div id="root"></div><div id="navigation-bar" style="position:fixed;bottom:48px;height:90px;width:100%"></div>');
-    await page.addStyleTag({content:css});
+    await addIsolatedStyles(page, css);
     await page.evaluate(()=>document.documentElement.style.setProperty('--android-navigation-bar-height','48px'));
     await page.addScriptTag({content:bundle.outputFiles[0].text});
     for(const width of [390,768,1024]){
@@ -535,7 +537,7 @@ test('original virtual pager preserves page and full width through repeated rota
 
 test('original text follows viewport before a delayed orientation commit', async ({page}) => {
     await page.setContent('<div class="quran-swiper-container"><div class="swiper"><div class="swiper-wrapper"><div class="swiper-slide" style="width:384px"><div class="mushaf-page-qpc" data-device-type="mobile" data-orientation="portrait" style="height:100%;min-height:100%;display:flex"><div class="qpc-v2-line" style="flex:1 1 0px;min-height:0"><span class="qpc-v2-text">نص</span></div></div></div></div></div></div>');
-    await page.addStyleTag({content:css});
+    await addIsolatedStyles(page, css);
     for(const viewport of [{width:833,height:384},{width:384,height:833}]){
         // Deliberately leave React's attribute and inline styles in the OLD
         // orientation, reproducing the surface/DOM commit ordering on Android.
@@ -608,7 +610,7 @@ test('difficult-word explanation toggles only on click without selecting the hid
  window.calls=[];createRoot(document.getElementById('root')).render(<FeedbackProvider language="ar"><Header currentMode={ViewMode.SHOW_ALL} setMode={(...args)=>window.calls.push(args)} toggleState={0} isVisible={true} onInteraction={()=>{}} t={translations.ar} isRTL/></FeedbackProvider>);
  `,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife'});
  await page.route('https://header.test/',route=>route.fulfill({contentType:'text/html',body:'<html dir="rtl"><meta charset="utf-8"><div id="root"></div></html>'}));
- await page.goto('https://header.test/');await page.addStyleTag({content:css});await page.addScriptTag({content:result.outputFiles[0].text});
+ await page.goto('https://header.test/');await addIsolatedStyles(page, css);await page.addScriptTag({content:result.outputFiles[0].text});
  await page.locator('#tour-btn-HIDE_RANDOM_WORDS').click();
  const info=page.getByRole('button',{name:'توضيح الكلمات الصعبة',exact:true});
  await expect(info).toHaveAttribute('aria-expanded','false');

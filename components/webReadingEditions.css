@@ -70,11 +70,18 @@
     border: 1px solid var(--border-primary);
     border-radius: 10px;
 }
-.reading-page-qpc .web-tafsir-card {
+.web-tafsir-pronunciation {
+    color: var(--text-secondary);
+    font: .95rem/1.65 'Almarai', system-ui, sans-serif;
+    min-inline-size: 0;
+    margin-block-end: 6px;
+}
+.web-tafsir-pronunciation:empty { display: none; }
+.reading-page-qpc :is(.web-tafsir-card, .web-tafsir-pronunciation) {
     flex: 0 0 100%;
     font-size: clamp(14px, calc(var(--reading-font-size) * .48), 24px);
 }
-.shelf-mushaf-page .quran-lines-container > .web-tafsir-card {
+.shelf-mushaf-page .quran-lines-container > :is(.web-tafsir-card, .web-tafsir-pronunciation:not(:empty)) {
     display: block !important;
     height: auto !important;
     font-weight: 400 !important;

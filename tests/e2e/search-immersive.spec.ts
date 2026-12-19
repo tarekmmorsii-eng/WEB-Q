@@ -35,11 +35,11 @@ test.beforeAll(async () => {
             }
             createRoot(document.getElementById('root')).render(<App />);
         `, resolveDir: process.cwd(), loader: 'tsx' },
-        bundle: true, write: false, format: 'iife', outdir: 'out',
+        bundle: true, write: false, format: 'iife', outdir: 'out', define: { 'import.meta.env': '{}' },
         plugins: [{ name: 'mock-native', setup(build) {
             build.onResolve({ filter: /^@capacitor\/core$/ }, () => ({ path: 'native', namespace: 'mock' }));
             build.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({ contents: `
-                export const Capacitor = { getPlatform: () => window.platform };
+                export const Capacitor = { getPlatform: () => window.platform, isNativePlatform: () => window.platform === 'android' };
                 export const registerPlugin = () => ({ hideKeyboard: () => window.holdKeyboard ? new Promise(resolve => { window.finishKeyboard = resolve; }) : Promise.resolve(), setVisible: async options => { window.calls.push({
                     type: 'bars', ...options, inputsRemaining: document.querySelectorAll('input').length
                 }); return { top: 32, bottom: 48 }; } });
@@ -75,6 +75,7 @@ for (const platform of ['android', 'web']) {
             await expect.poll(() => page.evaluate(() => (window as any).calls.length))
                 .toBe(platform === 'android' ? 1 : 0);
             await page.evaluate(() => { (window as any).calls = []; });
+            if (mode !== 'page') await page.locator('.search-details-toggle').click();
             if (mode === 'text') {
                 await page.getByPlaceholder('Text', { exact: true }).fill('sample');
                 await page.getByPlaceholder('Text', { exact: true }).press('Enter');

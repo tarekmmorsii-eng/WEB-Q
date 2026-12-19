@@ -1,3 +1,4 @@
+import { addIsolatedStyles } from './isolated-styles';
 import { test, expect, Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFileSync, existsSync } from 'node:fs';
@@ -26,7 +27,7 @@ test.beforeAll(async()=>{
         {view==='index'?<ReadingDialogScale fullScreen><Index isOpen language="ar" initialSurahId={2} t={translations.ar} mutashabihatData={[data]} isDarkMode={false} onClose={()=>setView('none')}/></ReadingDialogScale>:null}
         </FeedbackProvider></ReadingUiScaleProvider>}
         createRoot(document.getElementById('root')).render(<App/>);
-    `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env.DEV':'false','import.meta.env.MODE':'"production"'}});
+    `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'out',format:'iife',define:{'import.meta.env':'{}','import.meta.env.DEV':'false','import.meta.env.MODE':'"production"'}});
     script=result.outputFiles.find(f=>f.path.endsWith('.js'))!.text;
     const index=readFileSync('dist/index.html','utf8');
     css=readFileSync(path.join('dist',index.match(/href="([^"]+\.css)"/)![1]),'utf8');
@@ -39,7 +40,7 @@ async function open(page:Page){
         const file=path.join(process.cwd(),'public',decodeURIComponent(url.pathname));
         return existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
-    await page.goto('https://reading-ui.test');await page.addStyleTag({content:css});await page.addScriptTag({content:script});
+    await page.goto('https://reading-ui.test');await addIsolatedStyles(page, css);await page.addScriptTag({content:script});
 }
 
 test('meaning card grows, wraps and remains within the viewport',async({page})=>{
@@ -134,15 +135,15 @@ test('ayah child windows share close/back controls and return to verse options',
  await page.getByRole('button',{name:'مشاركة الآية',exact:true}).click();
  const share=page.locator('[data-ayah-tools="share"]');await expect(share).toBeVisible();
  const signature=await share.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})));
- await share.locator('[data-ayah-dialog-button="back"]').click();
+ await share.locator('header [data-ayah-dialog-button]').click();
  await page.getByRole('button',{name:'ملاحظاتي',exact:true}).click();const notes=page.locator('[data-ayah-tools="notes"]');await expect(notes).toBeVisible();
  expect(await notes.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await notes.locator('[data-ayah-dialog-button="back"]').click();
+ await notes.locator('header [data-ayah-dialog-button]').click();
  await page.getByRole('button',{name:/تفسير الآية/}).click();const tafsir=page.locator('[data-tafsir-panel]');await expect(tafsir).toBeVisible();
  expect(await tafsir.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await tafsir.locator('[data-ayah-dialog-button="back"]').click();await expect(tafsir).toHaveCount(0);
+ await tafsir.locator('[data-ayah-dialog-button]').click();await expect(tafsir).toHaveCount(0);
  await page.getByRole('button',{name:/عرض المتشابهات/}).click();const similar=page.locator('[data-mutashabihat-panel]');await expect(similar).toBeVisible();
  expect(await similar.locator('[data-ayah-dialog-button]').evaluateAll(el=>el.map(e=>({kind:e.getAttribute('data-ayah-dialog-button'),classes:e.className,size:e.querySelector('svg')?.getAttribute('width')})))).toEqual(signature);
- await similar.locator('[data-ayah-dialog-button="back"]').click();await expect(page.getByRole('button',{name:'ملاحظاتي',exact:true})).toBeVisible();
+ await similar.locator('[data-ayah-dialog-button]').click();await expect(page.getByRole('button',{name:'ملاحظاتي',exact:true})).toBeVisible();
  await page.locator('[data-ayah-dialog-button="close"]').click();await expect(buttons).toHaveCount(0);
 });

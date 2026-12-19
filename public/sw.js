@@ -411,6 +411,9 @@ self.addEventListener('fetch', (event) => {
     // Ignore non-http (e.g., chrome-extension)
     if (!url.protocol.startsWith('http')) return;
 
+    // Read publisher-hosted fonts directly; the public build uses no downloaded font bundle.
+    if (url.origin === 'https://verses.quran.foundation' && url.pathname.startsWith('/fonts/quran/hafs/v4/')) return;
+
     // A. Fonts Strategy: Cache First (instant after first visit)
     if (url.pathname.match(/\.(woff2|ttf|otf)$/)) {
         event.respondWith(
