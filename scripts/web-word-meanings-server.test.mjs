@@ -9,6 +9,7 @@ import { startWebWordMeanings } from './web-word-meanings-server.mjs';
 test('serves aligned lookups and updates installed reader copies for the configured site', async t => {
     const directory = await mkdtemp(join(tmpdir(), 'mushaf-word-meanings-test-'));
     const siteOrigin = 'https://mushafalmurajaa.com';
+    const previewOrigin = 'http://127.0.0.1:5282';
     const texts = {
         tr: 'Hamd', fr: 'Louange', fa: 'ستایش', sq: 'Lavdërimi', zh: '一切赞颂', ur: 'تمام تعریف', hi: 'सब प्रशंसा',
     };
@@ -33,14 +34,20 @@ test('serves aligned lookups and updates installed reader copies for the configu
         },
     };
     const { server, refresh } = await startWebWordMeanings({
-        directory, siteOrigin, port: 0, host: '127.0.0.1',
+        directory, siteOrigin, previewOrigin, port: 0, host: '127.0.0.1',
         getClient: async () => source,
         reference: { '1:2:1': 'الْحَمْدُ', '1:2:2': 'لِلَّهِ' },
     });
     try {
-        await refresh();
         const address = `http://127.0.0.1:${server.address().port}`;
         const request = (path, origin = siteOrigin) => fetch(address + path, { headers: { Origin: origin } });
+        const preview = await fetch(address + '/reader/word-meanings/tr', {
+            headers: { Origin: previewOrigin, 'Accept-Encoding': 'gzip' },
+        });
+        assert.equal(preview.status, 200);
+        assert.equal(preview.headers.get('access-control-allow-origin'), previewOrigin);
+        assert.equal(preview.headers.get('content-encoding'), 'gzip');
+        assert.equal((await preview.json()).data['1:2'][1].translation, texts.tr);
         assert.deepEqual(synced, [
             ['quran_core', 1], ['word_by_word_translations', 555],
             ['word_by_word_translations', 806], ['word_by_word_translations', 552],
@@ -72,6 +79,7 @@ test('serves aligned lookups and updates installed reader copies for the configu
         assert.equal((await request('/reader/word-meaning/en/1/2/1')).status, 404);
         assert.equal((await request('/reader/word-meaning/tr/1/2/1', 'https://other.invalid')).status, 403);
         assert.equal((await request('/reader/word-meanings/tr', 'https://other.invalid')).status, 403);
+        assert.equal((await request('/reader/word-meanings/tr', 'http://127.0.0.1:5283')).status, 403);
         assert.equal((await fetch(address + '/reader/word-meanings/tr')).status, 403);
 
         // Withdrawals remove installed copies; an ordinary lookup continues to report no meaning.

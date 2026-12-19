@@ -103,7 +103,7 @@ async function syncWebWordMeanings(origin: string, language: string, previous: S
     const revision = previous?.revision && revisionPattern.test(previous.revision) ? previous.revision : null;
     const query = revision ? '?revision=' + revision : '';
     const response = await fetch(`${origin}/reader/word-meanings/${language}${query}`, {
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(150_000),
         cache: 'no-store',
         credentials: 'omit',
         redirect: 'error',
