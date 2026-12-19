@@ -1,0 +1,3 @@
+# The reviewed Tafsir files are verified byte for byte, including their final CRLF.
+public/data/guide-tafsir/v2/ar.json -text
+public/data/guide-tafsir/v2/en.json -text
