@@ -5,6 +5,7 @@
 تُشغّل خدمة الموقع من جذر المشروع بالأمر `node scripts/web-word-meanings-server.mjs`.
 تُضبط على خادم الخدمة متغيرات `MUSHAF_QF_CLIENT_ID` و`MUSHAF_QF_CLIENT_SECRET` لتطبيق إنتاج لديه صلاحية `content.sync.read`.
 يكون `MUSHAF_WEB_READER_ORIGIN` هو عنوان الموقع، مثل `https://mushafalmurajaa.com`، و`MUSHAF_QF_CACHE_DIR` مجلدًا دائمًا خاصًا بالخدمة خارج مجلدات الموقع العامة.
+عند ضبط عنوان مصحف المراجعة الرسمي، تقبل الخدمة التنزيل أيضًا من `https://www.mushafalmurajaa.com`.
 يمكن ضبط `MUSHAF_WEB_PREVIEW_ORIGIN` على `http://127.0.0.1:5282` لكي تختبر المعاينة المحلية نفس الخادم. تحدد `MUSHAF_QF_WORD_REFERENCE` مسار ملف فهرس المصحف إذا كان الخادم يعمل من مستودع منفصل.
 يحتوي متغير المستودع `WEB_WORD_MEANINGS_ORIGIN` على عنوان الخدمة عبر بروتوكول HTTPS. تستخدمه خطوة بناء الموقع عند الرفع.
 

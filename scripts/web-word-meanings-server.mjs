@@ -36,6 +36,9 @@ export async function startWebWordMeanings({ directory, reference, getClient, si
     let retryAt = 0;
     const inMemory = new Map();
     const allowedOrigins = new Set([siteOrigin]);
+    if (siteOrigin === 'https://mushafalmurajaa.com') {
+        allowedOrigins.add('https://www.mushafalmurajaa.com');
+    }
     if (previewOrigin) allowedOrigins.add(previewOrigin);
     const count = Object.keys(reference).length;
 

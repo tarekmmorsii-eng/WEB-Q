@@ -77,6 +77,11 @@ test('serves aligned lookups and updates installed reader copies for the configu
         assert.equal((await request('/word-meanings/tr')).status, 404);
         assert.equal((await request('/reader/word-meanings/en')).status, 404);
         assert.equal((await request('/reader/word-meaning/en/1/2/1')).status, 404);
+        const publicAlias = 'https://www.mushafalmurajaa.com';
+        const aliasDownload = await request('/reader/word-meanings/tr', publicAlias);
+        assert.equal(aliasDownload.status, 200);
+        assert.equal(aliasDownload.headers.get('access-control-allow-origin'), publicAlias);
+        assert.equal((await aliasDownload.json()).data['1:2'][1].translation, texts.tr);
         assert.equal((await request('/reader/word-meaning/tr/1/2/1', 'https://other.invalid')).status, 403);
         assert.equal((await request('/reader/word-meanings/tr', 'https://other.invalid')).status, 403);
         assert.equal((await request('/reader/word-meanings/tr', 'http://127.0.0.1:5283')).status, 403);
