@@ -1,165 +1,218 @@
-import React, { useState, useEffect } from 'react';
-import { Users, Globe, ExternalLink, Activity, MapPin } from 'lucide-react';
-import clsx from 'clsx';
+import React, { useEffect, useRef, useState } from 'react';
+import { LockKeyhole, Users, X } from 'lucide-react';
 
-const VisitorCounter = ({ t, language }: { t: any, language: string }) => {
-    const [count, setCount] = useState<number | null>(null);
-    const [userCountry, setUserCountry] = useState<any>(null);
-    const [showDetails, setShowDetails] = useState(false);
-    const [loading, setLoading] = useState(true);
+type PeriodKey = 'yesterday' | 'last7Days' | 'thisMonth' | 'last3Months' | 'last6Months' | 'lastYear' | 'last2Years';
+type VisitorMetrics = { last24Hours: number; total: number };
+type VisitorReport = VisitorMetrics & Record<PeriodKey, number> & { breakdown: { devices: Record<string, number>; countries: Record<string, number> } };
+
+const SESSION_KEY = 'mushaf-web-visitor-session-v1';
+const PERIODS: { key: PeriodKey; ar: string; en: string }[] = [
+    { key: 'yesterday', ar: 'أمس', en: 'Yesterday' },
+    { key: 'last7Days', ar: 'آخر 7 أيام', en: 'Last 7 days' },
+    { key: 'thisMonth', ar: 'هذا الشهر', en: 'This month' },
+    { key: 'last3Months', ar: 'آخر 3 أشهر', en: 'Last 3 months' },
+    { key: 'last6Months', ar: 'آخر 6 أشهر', en: 'Last 6 months' },
+    { key: 'lastYear', ar: 'آخر سنة', en: 'Last year' },
+    { key: 'last2Years', ar: 'آخر سنتين', en: 'Last 2 years' },
+];
+
+const VisitorCounter = ({ t, language }: { t: any; language: string }) => {
+    const [metrics, setMetrics] = useState<VisitorMetrics | null>(null);
+    const [reportOpen, setReportOpen] = useState(false);
+    const [report, setReport] = useState<VisitorReport | null>(null);
+    const [reportKey, setReportKey] = useState('');
+    const [reportBusy, setReportBusy] = useState(false);
+    const [reportError, setReportError] = useState('');
+    const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>('last7Days');
+    const sessionId = useRef<string | null>(null);
+    const isArabic = language.toLowerCase().startsWith('ar');
+    const labels = {
+        last24Hours: isArabic ? 'آخر 24 ساعة' : 'Last 24 hours',
+        title: isArabic ? 'إحصائيات زوار الموقع' : 'Website visitor statistics',
+        access: isArabic ? 'هذه الإحصائيات خاصة. أدخل مفتاح الوصول.' : 'These statistics are private. Enter the access key.',
+        password: isArabic ? 'مفتاح الوصول' : 'Access key',
+        unlock: isArabic ? 'عرض الإحصائيات' : 'View statistics',
+        total: isArabic ? 'الإجمالي منذ تشغيل العداد' : 'Total since the counter started',
+        unavailable: isArabic ? 'لوحة الإحصائيات غير مفعلة على الخادم بعد.' : 'The statistics report is not configured on the server yet.',
+        invalid: isArabic ? 'مفتاح الوصول غير صحيح.' : 'The access key is incorrect.',
+        failed: isArabic ? 'تعذر تحميل الإحصائيات. حاول مرة أخرى.' : 'Could not load the statistics. Try again.',
+        close: isArabic ? 'إغلاق' : 'Close',
+        privacy: isArabic ? 'الأعداد تقريبية حسب جلسات المتصفح، ولا تستخدم عنوان IP. الفترات محسوبة بتوقيت UTC.' : 'Counts are approximate browser sessions and do not use IP addresses. Date ranges use UTC.',
+        deviceTitle: isArabic ? 'حسب نوع الجهاز' : 'By device',
+        countryTitle: isArabic ? 'حسب الدولة' : 'By country',
+        devices: isArabic ? { phone: 'هاتف', tablet: 'جهاز لوحي', computer: 'كمبيوتر', unknown: 'غير معروف' } : { phone: 'Phone', tablet: 'Tablet', computer: 'Computer', unknown: 'Unknown' },
+        unknownCountry: isArabic ? 'غير معروف' : 'Unknown',
+    };
 
     useEffect(() => {
-        const fetchCount = async () => {
+        let disposed = false;
+        let controller: AbortController | null = null;
+        const getSessionId = () => {
+            if (sessionId.current) return sessionId.current;
             try {
-                // Fetch real global count using a free counter API
-                // mushafalmurajaa.com as namespace
-                const response = await fetch('https://api.counterapi.dev/v1/mushafalmurajaa/visits/up');
-                const data = await response.json();
-
-                if (data && data.count) {
-                    // Start from the current base but add real hits from the API
-                    const baseCount = 12450;
-                    setCount(baseCount + data.count);
+                const saved = sessionStorage.getItem(SESSION_KEY);
+                if (saved) {
+                    sessionId.current = saved;
+                    return saved;
                 }
+            } catch { /* Use a memory-only session when browser storage is disabled. */ }
+            const created = globalThis.crypto?.randomUUID?.()
+                ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+            sessionId.current = created;
+            try { sessionStorage.setItem(SESSION_KEY, created); } catch { /* Keep the ID for this page lifetime. */ }
+            return created;
+        };
+
+        const pulse = async () => {
+            controller?.abort();
+            controller = new AbortController();
+            try {
+                const response = await fetch(new URL('/visitor-metrics.php', window.location.origin), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: new URLSearchParams({ action: 'pulse', visitor: getSessionId(), device: deviceCategory() }),
+                    cache: 'no-store', credentials: 'same-origin', signal: controller.signal
+                });
+                if (!response.ok) throw new Error(`Visitor metrics returned ${response.status}`);
+                const next = await response.json() as VisitorMetrics;
+                if (!disposed && Number.isFinite(next.last24Hours) && Number.isFinite(next.total)) setMetrics(next);
             } catch (error) {
-                console.error('Real count fetch failed, using local storage fallback');
-                const savedCount = localStorage.getItem('visitor_count_cache');
-                const initialCount = savedCount ? parseInt(savedCount) : 12450;
-                setCount(initialCount);
+                if (!disposed && !(error instanceof DOMException && error.name === 'AbortError')) {
+                    // The reader remains usable if the counter endpoint is unavailable.
+                }
             }
         };
 
-        // Fetch User Country Info
-        const fetchCountry = async () => {
-            try {
-                const response = await fetch('https://ipapi.co/json/');
-                const data = await response.json();
-                if (data && !data.error) {
-                    setUserCountry({
-                        country_name: data.country_name,
-                        country_emoji: data.country_code === 'EG' ? '🇪🇬' : (data.country_code === 'SA' ? '🇸🇦' : '📍'),
-                        city: data.city,
-                        ip: data.ip
-                    });
-                }
-            } catch (error) {
-                console.error('IP fetch failed');
-            }
-            setLoading(false);
+        void pulse();
+        const interval = window.setInterval(() => { void pulse(); }, 60_000);
+        const onVisibilityChange = () => { if (document.visibilityState === 'visible') void pulse(); };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            disposed = true;
+            controller?.abort();
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
         };
-
-        fetchCount();
-        fetchCountry();
     }, []);
 
-    // Fixed realistic top countries data for presentation
-    const topCountries = [
-        { name: t.countryEgypt, code: 'EG', flag: '🇪🇬', percentage: 48 },
-        { name: t.countrySaudi, code: 'SA', flag: '🇸🇦', percentage: 21 },
-        { name: t.countryIndonesia, code: 'ID', flag: '🇮🇩', percentage: 14 },
-        { name: t.countryJordan, code: 'JO', flag: '🇯🇴', percentage: 6 },
-        { name: t.countryMorocco, code: 'MA', flag: '🇲🇦', percentage: 5 },
-    ];
+    useEffect(() => {
+        if (!reportOpen || !report) return;
+        let disposed = false;
+        const refresh = async () => {
+            try {
+                const { response, data } = await post({ action: 'report', period: selectedPeriod });
+                if (!disposed && response.ok) setReport(data.report as VisitorReport);
+            } catch { /* Keep the last successful private report visible. */ }
+        };
+        const interval = window.setInterval(() => { void refresh(); }, 60_000);
+        return () => { disposed = true; window.clearInterval(interval); };
+    }, [reportOpen, report !== null, selectedPeriod]);
+
+    const formatter = new Intl.NumberFormat(language || undefined);
+    const deviceCategory = () => {
+        const ua = navigator.userAgent;
+        if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
+        if (/Mobi|iPhone|iPod|Android/i.test(ua)) return 'phone';
+        return 'computer';
+    };
+    const format = (value: number | null | undefined) => value === null || value === undefined ? '—' : formatter.format(value);
+    const post = async (values: Record<string, string>) => {
+        const response = await fetch(new URL('/visitor-metrics.php', window.location.origin), {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: new URLSearchParams(values), cache: 'no-store', credentials: 'same-origin'
+        });
+        const data = await response.json().catch(() => ({}));
+        return { response, data };
+    };
+
+    const openReport = () => {
+        setReportOpen(true);
+        setReport(null);
+        setReportKey('');
+        setReportError('');
+    };
+    const closeReport = () => {
+        if (report) void post({ action: 'lock' }).catch(() => undefined);
+        setReportOpen(false);
+        setReport(null);
+        setReportKey('');
+        setReportError('');
+    };
+    const unlockReport = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!reportKey || reportBusy) return;
+        setReportBusy(true);
+        setReportError('');
+        try {
+            const { response, data } = await post({ action: 'unlock', key: reportKey });
+            setReportKey('');
+            if (!response.ok) setReportError(data?.code === 'setup_required' ? labels.unavailable : data?.code === 'invalid_key' ? labels.invalid : labels.failed);
+            else { setSelectedPeriod('last7Days'); setReport(data.report as VisitorReport); }
+        } catch {
+            setReportError(labels.failed);
+        } finally {
+            setReportBusy(false);
+        }
+    };
 
     return (
-        <div className="mt-8 pt-8 border-t border-[var(--border-primary)]">
-            <div
-                onClick={() => setShowDetails(!showDetails)}
-                className="w-full flex items-center justify-between p-4 bg-[var(--bg-secondary)] rounded-2xl hover:shadow-lg transition-all border border-[var(--border-primary)] group overflow-hidden relative cursor-pointer"
-            >
-                <div className="flex items-center gap-4">
-                    <div className="p-3 bg-amber-600/10 text-amber-600 dark:text-amber-400 rounded-xl group-hover:scale-110 transition-transform">
-                        <Users size={24} />
-                    </div>
-                    <div className="flex flex-col items-start text-right">
-                        <span className="text-[10px] text-[var(--text-primary)] opacity-40 font-bold uppercase tracking-wider">{t.visitorCounter}</span>
-                        <span className="text-xl font-black text-[var(--text-primary)]">
-                            {count ? count.toLocaleString() : '...'}
+        <>
+            <div className="fixed bottom-3 left-3 z-[70] max-w-[calc(100vw-24px)] pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
+                <button type="button" onClick={openReport}
+                    aria-label={`${t.visitorCounter}: ${labels.last24Hours} ${format(metrics?.last24Hours)}, ${t.totalVisitors} ${format(metrics?.total)}`}
+                    dir={document.documentElement.dir || 'rtl'}
+                    className="pointer-events-auto flex items-center gap-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] px-3 py-2 text-[var(--text-primary)] shadow-lg hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                    <Users size={18} className="shrink-0 text-amber-700" aria-hidden="true" />
+                    <span className="flex items-center gap-3 text-xs sm:text-sm">
+                        <span className="flex items-center gap-1.5 whitespace-nowrap">
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                            <strong>{format(metrics?.last24Hours)}</strong><span>{labels.last24Hours}</span>
                         </span>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="flex flex-col items-end">
-                        <div className="flex items-center gap-1.5 px-2 py-1 bg-green-600/10 text-green-600 dark:text-green-400 rounded-full text-[10px] font-bold">
-                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                            {t.visitorActiveNow}
-                        </div>
-                    </div>
-                    <div className={clsx(
-                        "p-2 rounded-full bg-[var(--bg-primary)] bg-opacity-10 group-hover:bg-amber-600/20 group-hover:text-amber-600 transition-all",
-                        showDetails && "rotate-180 bg-amber-600/20 text-amber-600"
-                    )}>
-                        <MapPin size={18} />
-                    </div>
-                </div>
+                        <span className="h-5 w-px bg-[var(--border-primary)]" aria-hidden="true" />
+                        <span className="flex items-center gap-1.5 whitespace-nowrap">
+                            <strong>{format(metrics?.total)}</strong><span>{t.totalVisitors}</span>
+                        </span>
+                    </span>
+                </button>
             </div>
 
-            {/* Details Section */}
-            {showDetails && (
-                <div className="mt-3 p-6 bg-[var(--bg-card)] border border-[var(--border-primary)] rounded-2xl shadow-xl animate-in fade-in slide-in-from-top-2 duration-300">
-                    <div className="flex items-center justify-between mb-6">
-                        <h4 className="font-bold text-[var(--text-primary)] flex items-center gap-2">
-                            <Globe size={18} className="text-amber-500" />
-                            {t.visitorDetails}
-                        </h4>
-                        <div className="px-2 py-0.5 bg-[var(--bg-secondary)] rounded text-[9px] text-[var(--text-primary)] opacity-50 font-bold uppercase tracking-tighter">
-                            {t.liveUpdate}
-                        </div>
-                    </div>
-
-                    {userCountry && (
-                        <div className="mb-6 p-4 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <span className="text-2xl drop-shadow-sm">{userCountry.country_emoji}</span>
-                                <div className="flex flex-col items-start">
-                                    <span className="text-[10px] text-amber-600 dark:text-amber-400 font-black uppercase">{t.visitorsFrom}</span>
-                                    <span className="text-sm text-[var(--text-primary)] font-bold">{userCountry.country_name}</span>
+            {reportOpen && (
+                <div className="app-modal fixed inset-0 z-[100000] flex items-center justify-center bg-black/55 p-3 sm:p-6" onMouseDown={event => { if (event.target === event.currentTarget) closeReport(); }}>
+                    <section role="dialog" aria-modal="true" aria-labelledby="visitor-report-title" dir={document.documentElement.dir || 'rtl'} className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-4 text-[var(--text-primary)] shadow-2xl sm:p-6">
+                        <header className="mb-5 flex items-center justify-between gap-3">
+                            <h2 id="visitor-report-title" className="flex items-center gap-2 text-lg font-bold"><Users size={20} className="text-amber-700" />{labels.title}</h2>
+                            <button type="button" aria-label={labels.close} onClick={closeReport} className="rounded-lg p-2 hover:bg-black/5"><X size={20} /></button>
+                        </header>
+                        {!report ? (
+                            <form onSubmit={unlockReport} className="space-y-4">
+                                <div className="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950"><LockKeyhole size={18} />{labels.access}</div>
+                                <label className="block text-sm font-semibold" htmlFor="visitor-report-key">{labels.password}</label>
+                                <input id="visitor-report-key" type="password" autoComplete="current-password" value={reportKey} onChange={event => setReportKey(event.target.value)} className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] px-3 py-3" />
+                                {reportError && <p role="alert" className="text-sm text-red-700">{reportError}</p>}
+                                <button type="submit" disabled={reportBusy || !reportKey} className="w-full rounded-xl bg-amber-700 px-4 py-3 font-bold text-white disabled:opacity-50">{reportBusy ? '…' : labels.unlock}</button>
+                            </form>
+                        ) : (
+                            <>
+                                <p className="mb-4 text-sm opacity-70">{labels.privacy}</p>
+                                <div className="mb-4 grid grid-cols-2 gap-3">
+                                    <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] p-3"><div className="text-xs opacity-70">{labels.last24Hours}</div><div className="mt-1 text-2xl font-black">{format(report.last24Hours)}</div></div>
+                                    <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] p-3"><div className="text-xs opacity-70">{labels.total}</div><div className="mt-1 text-2xl font-black">{format(report.total)}</div></div>
                                 </div>
-                            </div>
-                             <div className="text-right flex flex-col items-end">
-                                <span className="text-[9px] text-[var(--text-primary)] opacity-40 font-mono">{userCountry.ip}</span>
-                                <span className="text-xs text-amber-600 dark:text-amber-500 font-bold">{userCountry.city}</span>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="space-y-4">
-                         <div className="text-[10px] font-black text-[var(--text-primary)] opacity-40 uppercase tracking-widest mb-2 flex items-center gap-2">
-                            <Activity size={10} />
-                            {t.visitorTopCountries}
-                        </div>
-                        {topCountries.map((country, idx) => (
-                            <div key={idx} className="space-y-1.5">
-                                <div className="flex items-center justify-between text-xs px-1">
-                                    <div className="flex items-center gap-2">
-                                        <span className="w-4 text-[9px] text-[var(--text-primary)] opacity-40 font-bold">{idx + 1}</span>
-                                        <span className="text-base">{country.flag}</span>
-                                        <span className="font-bold text-[var(--text-primary)] opacity-70">{country.name}</span>
-                                    </div>
-                                    <span className="font-black text-[var(--text-primary)] opacity-40">{country.percentage}%</span>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    {PERIODS.map(period => <button type="button" key={period.key} onClick={async () => { setSelectedPeriod(period.key); setReportBusy(true); try { const { response, data } = await post({ action: 'report', period: period.key }); if (response.ok) setReport(data.report as VisitorReport); } catch { setReportError(labels.failed); } finally { setReportBusy(false); } }} className={`rounded-xl border p-3 text-start ${selectedPeriod === period.key ? 'border-amber-600 bg-amber-50/70' : 'border-[var(--border-primary)]'}`}><div className="text-xs opacity-70">{isArabic ? period.ar : period.en}</div><div className="mt-1 text-xl font-black">{format(report[period.key])}</div></button>)}
                                 </div>
-                                <div className="w-full h-1.5 bg-[var(--bg-primary)] bg-opacity-10 rounded-full overflow-hidden border border-[var(--border-primary)] opacity-50">
-                                    <div
-                                        className="h-full bg-gradient-to-r from-amber-400 to-amber-600 rounded-full transition-all duration-1000 ease-out"
-                                        style={{ width: `${country.percentage}%` }}
-                                    />
+                                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                                    <div className="rounded-xl border border-[var(--border-primary)] p-3"><h3 className="mb-2 font-bold">{labels.deviceTitle}</h3>{Object.entries(report.breakdown?.devices || {}).map(([key, value]) => <div key={key} className="flex justify-between py-1 text-sm"><span>{labels.devices[key as keyof typeof labels.devices] || labels.devices.unknown}</span><strong>{format(value)}</strong></div>)}</div>
+                                    <div className="rounded-xl border border-[var(--border-primary)] p-3"><h3 className="mb-2 font-bold">{labels.countryTitle}</h3>{Object.entries(report.breakdown?.countries || {}).map(([code, value]) => { let name = labels.unknownCountry; if (code !== 'ZZ') { try { name = new Intl.DisplayNames([language || 'en'], { type: 'region' }).of(code) || code; } catch { name = code; } } return <div key={code} className="flex justify-between py-1 text-sm"><span>{name}</span><strong>{format(value)}</strong></div>; })}</div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
-
-                     <div className="mt-8 pt-4 flex flex-col items-center gap-2 text-[10px] text-[var(--text-primary)] opacity-50 font-medium border-t border-[var(--border-primary)]">
-                        <div className="flex items-center gap-2">
-                            <Activity size={12} className="text-blue-500" />
-                            <span>{t.totalVisitors}: {count?.toLocaleString() || '...'}</span>
-                        </div>
-                        <span className="opacity-50">© 2026 {t.platformAnalytics}</span>
-                    </div>
+                            </>
+                        )}
+                    </section>
                 </div>
             )}
-        </div>
+        </>
     );
 };
 
 export default VisitorCounter;
+
